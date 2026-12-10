@@ -12,6 +12,8 @@ conformance suite.
 - **Quick Start:** Tools > Strand > Help > Quick Start ([English](Documentation~/tutorial.md), [Español](Documentation~/tutorial.es.md)).
 - **What to use and when, as Markdown:** Tools > Strand > Help ([English](Documentation~/guide.md), [Español](Documentation~/guide.es.md)).
 - **Add an Event:** Add Component > Strand > Strand Event, or GameObject > Strand > Strand Event.
+- **Debug:** Tools > Strand > Debugger shows every run while playing, the result of each step and
+  Condition, and errors with where they happened. Add breakpoints from a card's ⋮ menu.
 - **Modules:** Tools > Strand > Modules. Built in: Core, Unity Basics, Tween, Audio, Input and
   Save & Load ([module guides](Documentation~/modules/)).
 - **Write a module:** Tools > Strand > Help > Writing Modules, and the

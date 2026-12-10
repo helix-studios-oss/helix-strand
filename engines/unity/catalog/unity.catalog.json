@@ -2,7 +2,7 @@
   "format": "strand.catalog/0",
   "engine": "unity",
   "package": "com.helixstudios.strand",
-  "version": "0.3.1-preview.1",
+  "version": "0.4.0-preview.1",
   "nodes": [
     {
       "id": "core.lifecycle.on-start@1",

@@ -114,6 +114,51 @@ namespace Strand.Catalog
         public IReadOnlyList<CompiledNode> Instructions => InstructionArray;
         internal CompiledNode[] TriggerArray { get; }
         internal CompiledNode[] InstructionArray { get; }
+
+        Dictionary<CompiledNode, string>? paths;
+
+        /// <summary>
+        /// The document path of a node of this Event ("instructions/2/conditions/0"), or null.
+        /// For debuggers; the index is built on first use.
+        /// </summary>
+        public string? PathOf(CompiledNode node)
+        {
+            if (paths == null)
+            {
+                var index = new Dictionary<CompiledNode, string>();
+                AddList(index, TriggerArray, "triggers");
+                AddList(index, InstructionArray, "instructions");
+                paths = index;
+            }
+            return paths.TryGetValue(node, out var path) ? path : null;
+        }
+
+        static void AddList(Dictionary<CompiledNode, string> index, CompiledNode[] list, string path)
+        {
+            for (int i = 0; i < list.Length; i++)
+                AddNode(index, list[i], path + "/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        static void AddNode(Dictionary<CompiledNode, string> index, CompiledNode node, string path)
+        {
+            index[node] = path;
+            var ps = node.Descriptor.Params;
+            for (int i = 0; i < ps.Count && i < node.Params.Length; i++)
+                if (node.Params[i] is ParamValue pv) AddValue(index, pv, path + "/" + ps[i].Name);
+        }
+
+        static void AddValue(Dictionary<CompiledNode, string> index, ParamValue pv, string path)
+        {
+            switch (pv.Kind)
+            {
+                case ParamValue.ParamKind.Nodes: AddList(index, pv.Nodes, path); break;
+                case ParamValue.ParamKind.Signal: AddNode(index, pv.Signal!, path); break;
+                case ParamValue.ParamKind.List:
+                    for (int i = 0; i < pv.Items.Length; i++)
+                        AddValue(index, pv.Items[i], path + "/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    break;
+            }
+        }
     }
 
     /// <summary>Validates documents against a catalog (format §6) and compiles them.</summary>

@@ -52,7 +52,7 @@ Triggers, Instructions, Conditions and Signals share one shape:
 | `type` | yes | NodeId | Which node this is |
 | `key` | no | string | Stable key, unique in the document, used by editors and debuggers |
 | `enabled` | no | boolean | Default `true`. Disabled nodes keep their configuration but do not run |
-| `breakpoint` | no | boolean | Default `false`. Editor-only pause point; no effect on semantics |
+| `breakpoint` | no | boolean | Default `false`. Pause point for debuggers (execution §11.1); no effect on semantics |
 | `note` | no | string | Free text |
 | `negate` | no | boolean | Conditions only. Default `false`. Inverts the result |
 | `params` | no | object | Parameter name → Value. Missing parameters take their catalog default |

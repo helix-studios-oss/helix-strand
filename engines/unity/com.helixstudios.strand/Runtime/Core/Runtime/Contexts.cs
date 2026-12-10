@@ -166,7 +166,7 @@ namespace Strand.Runtime
         public void Log(string text, string level = "info")
         {
             Host.LogHandler?.Invoke(run, text, level);
-            if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.Log, Event) { Run = run.Id, Text = text, Level = level });
+            if (Event.Tracing) Host.Emit(new TraceEvent(TraceKind.Log, Event) { Run = run.Id, Text = text, Level = level });
         }
     }
 }

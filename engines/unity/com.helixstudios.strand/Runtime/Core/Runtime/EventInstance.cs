@@ -44,6 +44,11 @@ namespace Strand.Runtime
         /// <summary>Load order in its Host; on-change Triggers only see changes made after the Event was loaded.</summary>
         internal long LoadSeq { get; set; }
         public IReadOnlyList<Run> ActiveRuns => runs;
+
+        /// <summary>Trace this Event even when <see cref="Host.TraceAllEvents"/> is off.</summary>
+        public bool Traced { get; set; }
+
+        internal bool Tracing => Host.Tracer != null && (Host.TraceAllEvents || Traced);
         public int QueuedRequests => queue.Count;
 
         public void Enable()
@@ -141,7 +146,7 @@ namespace Strand.Runtime
         {
             var run = new Run(this, ++runNumber, args, Host.NextRunSeq());
             runs.Add(run);
-            if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.RunStart, this) { Run = run.Id });
+            if (Tracing) Host.Emit(new TraceEvent(TraceKind.RunStart, this) { Run = run.Id });
             run.Drive(resume: false);
         }
 
@@ -159,7 +164,7 @@ namespace Strand.Runtime
 
         void Trace(TraceKind kind)
         {
-            if (!Host.Tracing) return;
+            if (!Tracing) return;
             var e = new TraceEvent(kind, this);
             if (kind == TraceKind.RequestDropped) e.Reason = "busy";
             Host.Emit(e);

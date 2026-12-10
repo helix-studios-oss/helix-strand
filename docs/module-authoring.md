@@ -34,7 +34,7 @@ com.example.strand.lights/
   "version": "1.0.0",
   "displayName": "Strand Lights (example module)",
   "unity": "2022.3",
-  "dependencies": { "com.helixstudios.strand": "0.3.1-preview.1" }
+  "dependencies": { "com.helixstudios.strand": "0.4.0-preview.1" }
 }
 ```
 

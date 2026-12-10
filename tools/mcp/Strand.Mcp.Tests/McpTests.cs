@@ -175,6 +175,29 @@ public class McpTests
     }
 
     [Fact]
+    public void TraceReadExplainsWhatRan()
+    {
+        // Recorded by the Unity Debugger's recorder (StrandDebugger) for a door with no key.
+        string root = Path.Combine(Path.GetTempPath(), "strand-trace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            File.Copy(Path.Combine(RepoRoot(), "tools/mcp/Strand.Mcp.Tests/Data/door.trace.json"), Path.Combine(root, "door.trace.json"));
+            var tools = new StrandTools(new Knowledge(new ServerOptions { Root = root }));
+            var all = Result(tools.TraceRead("door.trace.json"));
+            var lines = all["entries"]!.AsArray().Select(e => e!["what"]!.GetValue<string>()).ToList();
+            Assert.Contains("condition (keys) ≥ 1 was false", lines);
+            Assert.Contains("false: 1. If (keys) ≥ 1", lines);
+            Assert.Contains(lines, l => l.StartsWith("Run 1 FAILED at 3. Set tries", StringComparison.Ordinal) && l.Contains("Undefined variable"));
+
+            var errors = Result(tools.TraceRead("door.trace.json", errors_only: true));
+            Assert.Equal(2, errors["matching_entries"]!.GetValue<int>()); // the warning log and the failed run
+            Assert.True(tools.TraceRead("").IsError); // no Unity project given
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void DescribeIncludesGuideAndEngines()
     {
         var r = Result(Tools.CatalogDescribe("core.control.wait-seconds@1"));

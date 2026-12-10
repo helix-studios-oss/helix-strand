@@ -94,13 +94,38 @@ namespace Strand.Runtime
         /// <summary>Receives trace events (execution §11). Null turns tracing off at no cost.</summary>
         public Action<TraceEvent>? Tracer { get; set; }
 
+        /// <summary>
+        /// True (the default) traces every Event. False traces only Events whose
+        /// <see cref="EventInstance.Traced"/> is on, so an editor can watch one Event cheaply.
+        /// </summary>
+        public bool TraceAllEvents { get; set; } = true;
+
+        /// <summary>
+        /// Also trace each Condition checked, with its result (trace kind <c>check</c>). Off by default:
+        /// it is a debugging aid, not part of the conformance traces.
+        /// </summary>
+        public bool TraceConditions { get; set; }
+
+        /// <summary>
+        /// Called before each Instruction starts, with the run, the node's path and the node. Returning
+        /// true holds the run there, before the node starts, until <see cref="Run.Resume"/>: a
+        /// breakpoint. Null (the default) costs nothing.
+        /// </summary>
+        public Func<Run, string, CompiledNode, bool>? BreakHandler { get; set; }
+
         /// <summary>Receives messages from log nodes: the run, the text and the level (info, warning, error).</summary>
         public Action<Run, string, string>? LogHandler { get; set; }
 
         /// <summary>Raised when a node implementation throws an unexpected exception.</summary>
         public event Action<Run, Exception>? NodeException;
 
-        internal bool Tracing => Tracer != null;
+        /// <summary>
+        /// Raised when a run ends with an error (status <c>error</c>), after <see cref="NodeException"/>
+        /// for exceptions. <see cref="Run.Reason"/> is the error code; <see cref="Run.ErrorAt"/> and
+        /// <see cref="Run.ErrorMessage"/> say where and what.
+        /// </summary>
+        public event Action<Run>? RunFailed;
+
 
         internal void Emit(TraceEvent e)
         {
@@ -112,6 +137,8 @@ namespace Strand.Runtime
         }
 
         internal void ReportException(Run run, Exception e) => NodeException?.Invoke(run, e);
+
+        internal void ReportFailure(Run run) => RunFailed?.Invoke(run);
 
         internal long NextRunSeq() => ++runSeq;
 

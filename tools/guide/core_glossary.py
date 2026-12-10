@@ -72,4 +72,8 @@ G("negate", ("Invert (NOT)", "Invertir (NOT)"), ("Turns a Condition around: *is 
 G("velocity", ("Velocity", "Velocidad (velocity)"), ("A direction and speed together, in units per second: (0, 5, 0) goes up 5 units each second.",
    "Una dirección y una velocidad juntas, en unidades por segundo: (0, 5, 0) sube 5 unidades por segundo."), "node:unity.transform.keep-moving@1"),
 G("vector", ("Vector", "Vector"), ("Two or three numbers together, like a position (x, y, z) or a direction.", "Dos o tres números juntos, como una posición (x, y, z) o una dirección."), "node:unity.math.vector@1"),
+G("breakpoint", ("Breakpoint", "Breakpoint"), ("A mark on a step (the red dot) that pauses the game before that step starts, so you can look around and then Continue or Step. Add it from the card's ⋮ menu.",
+   "Una marca en un paso (el punto rojo) que pausa el juego antes de que ese paso empiece, para mirar y después seguir con Continue o Step. Se agrega desde el menú ⋮ de la tarjeta."), "topic:debugging", [("punto de interrupción", "punto de interrupción")]),
+G("trace", ("Trace", "Traza"), ("The recording of what Events did while playing: runs, each step's result, Condition checks, logs and errors, in order. The Debugger window shows it.",
+   "La grabación de lo que hicieron los Events mientras jugabas: ejecuciones, el resultado de cada paso, las Conditions, logs y errores, en orden. La ventana Debugger la muestra."), "topic:debugging", [("recording", "grabación")]),
 ]

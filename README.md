@@ -48,7 +48,11 @@ Early development. Done so far:
 - **Guide and demos:** an interactive Guide window in Unity (every node with examples, lessons,
   a glossary, English and Spanish) and three demos: Basics, Trivia Rush and Nebula Run.
 - **M3:** the [MCP server](tools/mcp/): agents search the catalog, read the guide, write,
-  validate and simulate Events, and scaffold nodes and modules.
+  validate and simulate Events, read what ran in the last Play session, and scaffold nodes and
+  modules.
+- **M4:** the Debugger: a timeline of every run with the result of each step and Condition,
+  errors with where they happened, live variables, breakpoints and stepping, and result marks on
+  the Inspector cards while playing.
 
 See the [roadmap](docs/ROADMAP.md).
 

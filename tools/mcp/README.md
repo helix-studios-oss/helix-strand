@@ -70,6 +70,7 @@ Assets/Events/door.strand.json."*
 | `event_validate` | Checks an Event against the engine's catalog and shows it as the Inspector would. Gives advice for common mistakes. |
 | `event_simulate` | Runs one or more Events without an engine: wait, press and release keys, send commands, fire Triggers, set variables, enable and disable objects. Reports logs, engine calls, variables, runs and errors. |
 | `event_read`, `event_write` | Read and write `.json` files under the root folder. Writing validates first and needs `overwrite` to replace a file. |
+| `trace_read` | What really ran in the last Play session in Unity (`Library/Strand/trace.json`, saved by the Debugger, Strand 0.4 or later): runs, each step's result, Condition checks, logs and errors with where they happened, each step as its Inspector sentence. Filters by object, Event, run or errors only. |
 | `conformance_run` | Runs the conformance suite on the C# core. |
 | `node_scaffold` | The code of a new node (registration, class, guide page with an example), for Unity or for the core. |
 | `module_scaffold` | The files of a new Unity module, like [example-lights](../../modules/example-lights/unity/). |

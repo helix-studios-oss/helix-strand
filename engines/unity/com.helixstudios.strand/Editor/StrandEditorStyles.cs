@@ -28,6 +28,7 @@ namespace Strand.Unity.Editing
         public static Color BrandLight => Hex("#A78BFA");
         public static Color Running => Dark ? Hex("#4ADE80") : Hex("#15803D");
         public static Color RunningCard => Dark ? Hex("#1F3A2A") : Hex("#CDEFD9");
+        public static Color PausedCard => Dark ? Hex("#4A3418") : Hex("#FBE3C4");
         public static Color Problem => Dark ? Hex("#FB923C") : Hex("#C2410C");
         public static Color Danger => Dark ? Hex("#F87171") : Hex("#B91C1C");
 

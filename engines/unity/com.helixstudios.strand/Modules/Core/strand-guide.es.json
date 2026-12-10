@@ -2580,7 +2580,45 @@
       "related": [
         "topic:waiting",
         "topic:reentry",
-        "term:budget"
+        "term:budget",
+        "topic:debugging"
+      ]
+    },
+    {
+      "id": "debugging",
+      "title": "Depurar: ¿por qué no anduvo?",
+      "icon": "bug",
+      "group": "concepts",
+      "order": 17,
+      "summary": "Mientras jugás, cada tarjeta muestra qué hizo la última vez, y **Tools > Strand > Debugger** lista cada paso de cada Event en orden. Los breakpoints pausan el juego antes de un paso.",
+      "body": [
+        "## Leé las tarjetas mientras jugás",
+        "Seleccioná un objeto durante el Play. Las tarjetas que están corriendo ahora se ven **verdes**. Cada tarjeta muestra además una marca chica de su último resultado:",
+        "- **✓** terminó. **✗** terminó con resultado falso, como un If cuyas Conditions fallaron.",
+        "- Las Conditions muestran **true** o **false**: abrí el If para ver cuál lo frenó.",
+        "- **skipped** (desactivada), **canceled** (la ejecución se cortó) o **error** (la ejecución se detuvo ahí; pasá el mouse para ver el motivo).",
+        "Las marcas apagadas son de una ejecución anterior. Los errores también salen en la Console, con el objeto, el Event y el paso.",
+        "## La ventana Debugger",
+        "Abrila con **Tools > Strand > Debugger** o con el botón del bicho arriba de un Strand Event. Mientras está abierta, se graba cada Event:",
+        "- **Events** a la izquierda: hacé click en uno para ver solo sus pasos; doble click para seleccionar su objeto.",
+        "- **Timeline**: ejecuciones que empiezan y terminan, cada paso con ✓ o ✗, Conditions con true o false, logs y errores, en orden.",
+        "- **Variables**: las globales, y las locales del objeto del Event elegido, en vivo.",
+        "- **Pause on error** frena el juego en el momento en que falla una ejecución. **Save** guarda la grabación en un archivo que podés compartir.",
+        "## Breakpoints y paso a paso",
+        "Abrí el menú **⋮** de una tarjeta y elegí **Add breakpoint**: aparece un punto rojo. Cuando una ejecución llega a ese paso, el juego se pausa **antes** de que empiece y la tarjeta se pone naranja. Después:",
+        "- **Continue** la deja seguir (el botón Pause de Unity hace lo mismo).",
+        "- **Step** corre ese paso y pausa antes del siguiente de la misma ejecución.",
+        "- **Stop run** la cancela.",
+        "> Los breakpoints se guardan en el Event, así que también funcionan en cada copia de un prefab. Si los agregás durante el Play, duran hasta que termina, como cualquier cambio hecho jugando.",
+        "## Preguntale a un agente",
+        "Después de cada Play la grabación se guarda en `Library/Strand/trace.json`. Un agente de IA conectado con el servidor MCP de Strand la lee con **trace_read** y te puede decir qué paso falló y por qué."
+      ],
+      "related": [
+        "term:breakpoint",
+        "term:trace",
+        "topic:mistakes",
+        "topic:conditions",
+        "node:core.debug.log@1"
       ]
     },
     {
@@ -4132,6 +4170,24 @@
       "term": "Vector",
       "definition": "Dos o tres números juntos, como una posición (x, y, z) o una dirección.",
       "more": "node:unity.math.vector@1"
+    },
+    {
+      "id": "breakpoint",
+      "term": "Breakpoint",
+      "definition": "Una marca en un paso (el punto rojo) que pausa el juego antes de que ese paso empiece, para mirar y después seguir con Continue o Step. Se agrega desde el menú ⋮ de la tarjeta.",
+      "aliases": [
+        "punto de interrupción"
+      ],
+      "more": "topic:debugging"
+    },
+    {
+      "id": "trace",
+      "term": "Traza",
+      "definition": "La grabación de lo que hicieron los Events mientras jugabas: ejecuciones, el resultado de cada paso, las Conditions, logs y errores, en orden. La ventana Debugger la muestra.",
+      "aliases": [
+        "grabación"
+      ],
+      "more": "topic:debugging"
     }
   ],
   "lessons": [

@@ -2580,7 +2580,45 @@
       "related": [
         "topic:waiting",
         "topic:reentry",
-        "term:budget"
+        "term:budget",
+        "topic:debugging"
+      ]
+    },
+    {
+      "id": "debugging",
+      "title": "Debugging: why didn't it work?",
+      "icon": "bug",
+      "group": "concepts",
+      "order": 17,
+      "summary": "While playing, every card shows what it did the last time, and **Tools > Strand > Debugger** lists every step of every Event in order. Breakpoints pause the game before a step.",
+      "body": [
+        "## Read the cards while playing",
+        "Select an object during Play. Cards that are running now are **green**. Each card also shows a small mark of its last result:",
+        "- **✓** it finished. **✗** it finished with a false result, like an If whose Conditions failed.",
+        "- Conditions show **true** or **false**: expand the If to see which one stopped it.",
+        "- **skipped** (disabled), **canceled** (the run was cut) or **error** (the run stopped there; hover for the reason).",
+        "Faded marks belong to an earlier run. Errors also appear in the Console, with the object, the Event and the step.",
+        "## The Debugger window",
+        "Open it with **Tools > Strand > Debugger** or the bug button at the top of a Strand Event. While it is open, every Event is recorded:",
+        "- **Events** on the left: click one to see only its steps; double-click to select its object.",
+        "- **Timeline**: runs starting and ending, each step with ✓ or ✗, Conditions with true or false, logs and errors, in order.",
+        "- **Variables**: global ones, and the local ones of the chosen Event's object, live.",
+        "- **Pause on error** stops the game the moment a run fails. **Save** writes the recording to a file you can share.",
+        "## Breakpoints and stepping",
+        "Open a card's **⋮** menu and choose **Add breakpoint**: a red dot appears. When a run reaches that step, the game pauses **before** it starts and the card turns orange. Then:",
+        "- **Continue** lets it go on (Unity's Pause button does the same).",
+        "- **Step** runs that step and pauses before the next one of the same run.",
+        "- **Stop run** cancels it.",
+        "> Breakpoints are saved in the Event, so they also work on every copy of a prefab. Added during Play, they last until Play ends, like any change made while playing.",
+        "## Ask an agent",
+        "After each Play session the recording is saved in `Library/Strand/trace.json`. An AI agent connected with the Strand MCP server reads it with **trace_read** and can tell you which step failed and why."
+      ],
+      "related": [
+        "term:breakpoint",
+        "term:trace",
+        "topic:mistakes",
+        "topic:conditions",
+        "node:core.debug.log@1"
       ]
     },
     {
@@ -4132,6 +4170,24 @@
       "term": "Vector",
       "definition": "Two or three numbers together, like a position (x, y, z) or a direction.",
       "more": "node:unity.math.vector@1"
+    },
+    {
+      "id": "breakpoint",
+      "term": "Breakpoint",
+      "definition": "A mark on a step (the red dot) that pauses the game before that step starts, so you can look around and then Continue or Step. Add it from the card's ⋮ menu.",
+      "aliases": [
+        "punto de interrupción"
+      ],
+      "more": "topic:debugging"
+    },
+    {
+      "id": "trace",
+      "term": "Trace",
+      "definition": "The recording of what Events did while playing: runs, each step's result, Condition checks, logs and errors, in order. The Debugger window shows it.",
+      "aliases": [
+        "recording"
+      ],
+      "more": "topic:debugging"
     }
   ],
   "lessons": [

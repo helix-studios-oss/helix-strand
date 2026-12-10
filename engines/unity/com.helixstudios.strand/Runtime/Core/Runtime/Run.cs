@@ -55,6 +55,7 @@ namespace Strand.Runtime
         }
 
         readonly List<Frame> stack = new List<Frame>();
+        bool passBreak;
         readonly List<Frame> framePool = new List<Frame>();
         readonly List<NodeContext> evalPool = new List<NodeContext>();
         int evalDepth;
@@ -78,6 +79,30 @@ namespace Strand.Runtime
         public bool IsActive { get; private set; } = true;
         public RunStatus? Status { get; private set; }
         public string? Reason { get; private set; }
+
+        /// <summary>
+        /// The path of the Instruction this run is held before, by <see cref="Host.BreakHandler"/>, or
+        /// null. A held run waits, with that node not yet started, until <see cref="Resume"/>.
+        /// </summary>
+        public string? HeldAt { get; private set; }
+
+        /// <summary>For a run that ended with an error: the path of the node that failed.</summary>
+        public string? ErrorAt { get; private set; }
+
+        /// <summary>For a run that ended with an error: what went wrong, in words.</summary>
+        public string? ErrorMessage { get; private set; }
+
+        /// <summary>
+        /// Lets a held run go on: the node it is held before starts on the next tick, without asking
+        /// the break handler again.
+        /// </summary>
+        public void Resume()
+        {
+            if (!IsActive || HeldAt == null) return;
+            HeldAt = null;
+            passBreak = true;
+            SuspendedFrame = Host.Frame;
+        }
 
         internal long Seq { get; }
         internal long SuspendedFrame = long.MaxValue;
@@ -111,8 +136,11 @@ namespace Strand.Runtime
                 {
                     var frame = Top;
                     SuspendedFrame = long.MaxValue;
-                    var step = frame.Current!.Tick(frame.Bind(this));
-                    if (Handle(frame, step) == Flow.Yield) return;
+                    if (frame.Current != null) // else it was held before a node: start that node now
+                    {
+                        var step = frame.Current.Tick(frame.Bind(this));
+                        if (Handle(frame, step) == Flow.Yield) return;
+                    }
                 }
                 while (IsActive)
                 {
@@ -126,25 +154,34 @@ namespace Strand.Runtime
                     var node = frame.List[frame.Pc];
                     if (!node.Enabled)
                     {
-                        if (Host.Tracing) Emit(TraceKind.Skip, frame.CurrentPath);
+                        if (Event.Tracing) Emit(TraceKind.Skip, frame.CurrentPath);
                         frame.Prev = new Result(frame.Prev.Ok, Jump.Next);
                         frame.Pc++;
                         continue;
                     }
+                    var breakHandler = Host.BreakHandler;
+                    if (breakHandler != null && !passBreak && breakHandler(this, frame.CurrentPath, node))
+                    {
+                        HeldAt = frame.CurrentPath;
+                        return;
+                    }
+                    passBreak = false;
                     StepBudget();
                     frame.CurrentNode = node;
                     frame.Current = node.Descriptor.CreateInstruction!();
-                    if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.Enter, Event) { Run = Id, Path = frame.CurrentPath, Type = node.Descriptor.Id });
+                    if (Event.Tracing) Host.Emit(new TraceEvent(TraceKind.Enter, Event) { Run = Id, Path = frame.CurrentPath, Type = node.Descriptor.Id });
                     var step = frame.Current.Enter(frame.Bind(this));
                     if (Handle(frame, step) == Flow.Yield) return;
                 }
             }
             catch (StrandException e)
             {
+                NoteError(e.Message);
                 End(RunStatus.Error, e.Code);
             }
             catch (Exception e)
             {
+                NoteError(e.GetType().Name + ": " + e.Message);
                 Host.ReportException(this, e);
                 End(RunStatus.Error, ErrorCodes.Exception);
             }
@@ -173,7 +210,7 @@ namespace Strand.Runtime
             }
 
             var result = step.Result;
-            if (Host.Tracing)
+            if (Event.Tracing)
                 Host.Emit(new TraceEvent(TraceKind.Exit, Event) { Run = Id, Path = frame.CurrentPath, Ok = result.Ok, Jump = Names.Of(result.Jump) });
             frame.Current = null;
             frame.CurrentNode = null;
@@ -205,6 +242,14 @@ namespace Strand.Runtime
             return Handle(parent, step);
         }
 
+        void NoteError(string message)
+        {
+            // The innermost node that started and has not finished is the one that failed.
+            for (int i = stack.Count - 1; i >= 0 && ErrorAt == null; i--)
+                if (stack[i].Current != null) ErrorAt = stack[i].CurrentPath;
+            ErrorMessage = message;
+        }
+
         /// <summary>Adds the paths of the run's active nodes, outermost first (for debuggers and editors).</summary>
         public void GetActivePaths(List<string> into)
         {
@@ -221,7 +266,7 @@ namespace Strand.Runtime
                 if (frame.Current == null) continue;
                 try { frame.Current.Cancel(frame.Bind(this)); }
                 catch (Exception e) { Host.ReportException(this, e); }
-                if (Host.Tracing) Emit(TraceKind.Cancel, frame.CurrentPath);
+                if (Event.Tracing) Emit(TraceKind.Cancel, frame.CurrentPath);
             }
             End(RunStatus.Canceled, reason);
         }
@@ -232,8 +277,10 @@ namespace Strand.Runtime
             IsActive = false;
             Status = status;
             Reason = reason;
-            if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.RunEnd, Event) { Run = Id, Status = StatusName(status), Reason = reason });
+            HeldAt = null;
+            if (Event.Tracing) Host.Emit(new TraceEvent(TraceKind.RunEnd, Event) { Run = Id, Status = StatusName(status), Reason = reason });
             stack.Clear();
+            if (status == RunStatus.Error) Host.ReportFailure(this);
             Event.OnRunEnded(this);
         }
 
@@ -275,7 +322,10 @@ namespace Strand.Runtime
             bool result;
             try { result = condition.Descriptor.Condition!.Check(ctx); }
             finally { evalDepth--; }
-            return condition.Data.Negate ? !result : result;
+            if (condition.Data.Negate) result = !result;
+            if (Host.TraceConditions && Event.Tracing)
+                Host.Emit(new TraceEvent(TraceKind.Check, Event) { Run = Id, Path = Event.Compiled.PathOf(condition), Type = condition.Descriptor.Id, Ok = result });
+            return result;
         }
 
         NodeContext Rent(CompiledNode node)

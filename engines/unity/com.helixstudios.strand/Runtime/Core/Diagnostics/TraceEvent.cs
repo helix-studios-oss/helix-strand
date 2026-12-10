@@ -6,7 +6,11 @@ using Strand.Runtime;
 
 namespace Strand.Diagnostics
 {
-    public enum TraceKind { RunStart, RunEnd, RequestDropped, RequestQueued, Enter, Exit, Skip, Cancel, Log }
+    /// <summary>
+    /// Kinds of trace events. <see cref="Check"/> is only emitted when <see cref="Host.TraceConditions"/>
+    /// is on; conformance traces never contain it.
+    /// </summary>
+    public enum TraceKind { RunStart, RunEnd, RequestDropped, RequestQueued, Enter, Exit, Skip, Cancel, Log, Check }
 
     /// <summary>
     /// One trace event (execution §11). Hosts only create these while a tracer is attached, so
@@ -42,6 +46,7 @@ namespace Strand.Diagnostics
             TraceKind.Exit => "exit",
             TraceKind.Skip => "skip",
             TraceKind.Cancel => "cancel",
+            TraceKind.Check => "check",
             _ => "log",
         };
 

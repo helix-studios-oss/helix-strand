@@ -22,7 +22,7 @@ con el Input Manager clásico o con los dos.
 
 1. **Window > Package Manager > + > Add package from git URL…** y pegá
    `https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
-   O **Install package from tarball…** con `com.helixstudios.strand-0.3.1-preview.1.tgz`, o
+   O **Install package from tarball…** con `com.helixstudios.strand-0.4.0-preview.1.tgz`, o
    **Install package from disk…** y el `package.json` de la carpeta.
 2. Cuando compila aparece el menú **Tools > Strand**.
 

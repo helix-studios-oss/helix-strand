@@ -33,6 +33,8 @@ public sealed class StrandTools
         4. event_simulate to check the behavior: press keys, send commands, set variables, wait.
         5. event_write saves it to a .json file; in Unity, open the Strand Event's "Document (JSON)" section and
            use Paste JSON, or keep the file for the person to review.
+        6. When something does not work in the game, trace_read shows what really ran in the last Play session:
+           which steps finished, which Conditions were false, logs and errors with where they happened.
         The default engine is unity; engine "core" means nodes every engine has.
         """;
 
@@ -215,8 +217,8 @@ public sealed class StrandTools
     });
 
     [McpServerTool(Name = "spec_read", ReadOnly = true, Idempotent = true)]
-    [Description("Reads the Strand specification: format (the Event JSON), execution (how runs, waits and reentry work), catalog, core-nodes, or event-schema (JSON Schema).")]
-    public CallToolResult SpecRead([Description("format, execution, catalog, core-nodes or event-schema.")] string name = "format") => RunText(() =>
+    [Description("Reads the Strand specification: format (the Event JSON), execution (how runs, waits and reentry work), catalog, core-nodes, event-schema (JSON Schema) or trace-file (what trace_read reads).")]
+    public CallToolResult SpecRead([Description("format, execution, catalog, core-nodes, event-schema or trace-file.")] string name = "format") => RunText(() =>
     {
         string resource = name switch
         {
@@ -225,8 +227,9 @@ public sealed class StrandTools
             "catalog" => "spec/catalog-v0.md",
             "core-nodes" => "spec/nodes/core-v0.md",
             "event-schema" => "spec/schema/event-v0.schema.json",
+            "trace-file" => "spec/trace-file-v0.md",
             "readme" => "spec/README.md",
-            _ => throw new ToolError("Specs: format, execution, catalog, core-nodes, event-schema."),
+            _ => throw new ToolError("Specs: format, execution, catalog, core-nodes, event-schema, trace-file."),
         };
         return Knowledge.Resource(resource) ?? throw new ToolError(resource + " is missing from this build.");
     });
@@ -305,6 +308,35 @@ public sealed class StrandTools
         return result;
     });
 
+    [McpServerTool(Name = "trace_read", ReadOnly = true, Idempotent = true)]
+    [Description("""
+        Reads a Strand trace (strand.trace/0) recorded by the Unity Debugger: every run, the result of each step and
+        Condition, logs and errors (with where they happened) of a Play session, each step written as the Inspector
+        shows it. Use it to find out why an Event did not do what was expected. Without a path it reads the Unity
+        project's last Play session (Library/Strand/trace.json; needs --unity-project).
+        """)]
+    public CallToolResult TraceRead(
+        [Description("A trace file under the root folder. Empty: the Unity project's last Play session.")] string path = "",
+        [Description("Only Events on objects whose name contains this.")] string object_name = "",
+        [Description("Only Events whose name or id contains this.")] string event_name = "",
+        [Description("Only this run number (runs are numbered per Event).")] int run = 0,
+        [Description("Only failed runs, warnings, errors and ignored Triggers.")] bool errors_only = false,
+        [Description("Also list each step as it starts, not only its result.")] bool every_step = false,
+        [Description("The most entries returned (the last ones).")] int limit = 200) => Run(() =>
+    {
+        string file;
+        if (path.Length > 0) file = SafePath(path);
+        else if (k.Options.UnityProject != null) file = Path.Combine(k.Options.UnityProject, "Library", "Strand", "trace.json");
+        else throw new ToolError("Give the path of a trace file, or start the server with --unity-project to read the last Play session.");
+        if (!File.Exists(file))
+            throw new ToolError(path.Length > 0 ? $"{path} does not exist." : "No trace yet: play the scene in Unity (Strand 0.4 or later) and stop; the trace is saved when Play mode ends.");
+        var trace = JsonNode.Parse(File.ReadAllText(file)) as JsonObject ?? throw new ToolError("The trace file is not a JSON object.");
+        var result = Traces.Read(trace, k.Engine(trace["engine"]?.GetValue<string>() is "core" ? "core" : "unity"),
+            new Traces.Filter(object_name, event_name, run, errors_only, every_step, limit));
+        result["file"] = file;
+        return result;
+    });
+
     [McpServerTool(Name = "event_write", Destructive = true)]
     [Description("Validates an Event and writes it, formatted, to a .json file under the server's root folder. Refuses invalid Events unless allow_invalid is true.")]
     public CallToolResult EventWrite(
@@ -372,7 +404,7 @@ public sealed class StrandTools
         [Description("UPM package name, for example com.mystudio.strand.inventory.")] string package,
         [Description("One sentence on what the module does.")] string? summary = null,
         [Description("Author name.")] string? author = null) => Run(() =>
-        Scaffold.Module(module_id, name, package, summary, author, "0.3.1-preview.1"));
+        Scaffold.Module(module_id, name, package, summary, author, "0.4.0-preview.1"));
 
     // ------------------------------------------------------------------ helpers
 

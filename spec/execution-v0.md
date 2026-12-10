@@ -142,8 +142,27 @@ and `f` (frame); run events also have `run`.
 | `skip` | `path` | A disabled node is skipped |
 | `cancel` | `path` | An active node is canceled |
 | `log` | `text`, `level` | `core.debug.log@1` runs |
+| `check` | `path`, `type`, `ok` | A Condition is evaluated (optional, §11.1) |
 
 The trace is the contract checked by the [conformance suite](../conformance/).
+
+### 11.1 Debugging aids
+
+These are optional and off by default. They never appear in conformance traces, and a Host behaves
+exactly as above while they are off.
+
+- **Condition checks.** A Host MAY emit `check` events (`path`, `type`, `ok`) each time a Condition
+  is evaluated, with its result after `negate`. `path` is the Condition's document path
+  (`instructions/1/conditions/0`). Disabled Conditions are not checked (§6).
+- **Watching one Event.** A Host MAY trace only some Events, so an editor can watch one cheaply.
+- **Breakpoints.** A debugging Host MAY **hold** a run before an Instruction starts, for example
+  one whose `breakpoint` is true (format §3) or every Instruction while stepping. The node has
+  not started (no `enter`), the run stays active and keeps its place, and reentry treats it as
+  running. When the debugger resumes it, the node starts on the next tick. Canceling a held run
+  ends it like any other run. Holding changes timing, so traces recorded with breakpoints may
+  differ from traces without them.
+- **Error location.** When a run ends with an error, a Host SHOULD report the path of the node
+  that failed and a message, for example `instructions/1/then/0: undefined variable 'missing'`.
 
 ## 12. Text conversion
 

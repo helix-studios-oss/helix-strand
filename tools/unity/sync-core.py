@@ -28,21 +28,32 @@ def copy_sources(src_dir, dst_dir):
 
 
 def clean_cs(dir_):
+    """Removes the copied .cs files. Their .meta files stay, so Unity keeps the same GUIDs."""
     if not os.path.isdir(dir_):
         return
     for dirpath, _, filenames in os.walk(dir_):
         for name in filenames:
-            if name.endswith(".cs") or name.endswith(".cs.meta"):
+            if name.endswith(".cs"):
+                os.remove(os.path.join(dirpath, name))
+
+
+def drop_orphan_metas(dir_):
+    """Removes the .meta of a source file that no longer exists in the core."""
+    for dirpath, _, filenames in os.walk(dir_):
+        for name in filenames:
+            if name.endswith(".cs.meta") and not os.path.exists(os.path.join(dirpath, name[:-5])):
                 os.remove(os.path.join(dirpath, name))
 
 
 core_dst = os.path.join(PKG, "Runtime", "Core")
 clean_cs(core_dst)
 copy_sources(os.path.join(ROOT, "core", "dotnet", "src", "Strand.Core"), core_dst)
+drop_orphan_metas(core_dst)
 
 conf_dst = os.path.join(PKG, "Tests", "Editor", "Conformance")
 clean_cs(conf_dst)
 copy_sources(os.path.join(ROOT, "core", "dotnet", "src", "Strand.Conformance"), conf_dst)
+drop_orphan_metas(conf_dst)
 
 cases_dst = os.path.join(PKG, "Tests", "Conformance~", "cases")
 shutil.rmtree(cases_dst, ignore_errors=True)

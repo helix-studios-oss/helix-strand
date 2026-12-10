@@ -46,6 +46,11 @@ namespace Strand.Unity.Editing
         readonly List<Action> refreshers = new List<Action>();
         readonly HashSet<string> highlighted = new HashSet<string>();
         readonly List<string> activePaths = new List<string>();
+        readonly Dictionary<string, Label> markChips = new Dictionary<string, Label>();
+        readonly Dictionary<string, VisualElement> breakpointDots = new Dictionary<string, VisualElement>();
+        readonly Dictionary<string, JObject> nodesByPath = new Dictionary<string, JObject>();
+        Strand.Runtime.EventInstance? watched;
+        int shownVersion = -1;
 
         StrandEvent Component => (StrandEvent)target;
         string Key(string path) => target.GetHashCode().ToString(CultureInfo.InvariantCulture) + ":" + path;
@@ -79,6 +84,8 @@ namespace Strand.Unity.Editing
             // here: a destroyed editor's serializedObject throws.
             disabled = true;
             poll?.Pause();
+            if (watched != null) StrandDebugger.Watch(watched, false);
+            watched = null;
         }
 
         // ------------------------------------------------------------------ document sync
@@ -103,6 +110,10 @@ namespace Strand.Unity.Editing
             cardHeaders.Clear();
             refreshers.Clear();
             highlighted.Clear();
+            markChips.Clear();
+            breakpointDots.Clear();
+            nodesByPath.Clear();
+            shownVersion = -1;
             content.Clear();
             try
             {
@@ -193,6 +204,7 @@ namespace Strand.Unity.Editing
             statusChip = S.Chip("", S.Running);
             statusChip.style.marginLeft = 6;
             top.Add(statusChip);
+            top.Add(S.IconButton("bug", "Debugger: what ran, in order, with the result of every step; breakpoints and stepping (Tools > Strand > Debugger).", () => StrandDebuggerWindow.Open(Component), 18));
             top.Add(S.IconButton("graduation-cap", "Strand Guide: what each piece does, with examples (Tools > Strand > Guide).", () => StrandGuide.OpenPage("topic:events"), 18));
             box.Add(top);
 
@@ -390,8 +402,9 @@ namespace Strand.Unity.Editing
             card.style.backgroundColor = S.Card;
             card.style.overflow = Overflow.Hidden;
             cards[path] = card;
+            if (node != null) nodesByPath[path] = node;
 
-            // Header: chevron, icon, sentence, chips, menu, remove.
+            // Header: chevron, breakpoint, icon, sentence, chips, menu, remove.
             var header = S.Row();
             header.style.minHeight = 26;
             header.style.paddingLeft = 4;
@@ -402,6 +415,18 @@ namespace Strand.Unity.Editing
             chevron.style.marginRight = 3;
             chevron.style.opacity = hasSettings ? 1f : 0f;
             header.Add(chevron);
+            if (kind == NodeKind.Instruction)
+            {
+                var dot = new VisualElement { tooltip = "Breakpoint: the Event pauses here, before this step starts. Remove it from the ⋮ menu." };
+                dot.style.width = 9;
+                dot.style.height = 9;
+                S.Radius(dot.style, 4.5f);
+                dot.style.backgroundColor = S.Danger;
+                dot.style.marginRight = 4;
+                dot.style.display = DisplayStyle.None;
+                breakpointDots[path] = dot;
+                header.Add(dot);
+            }
             var icon = StrandIcons.Image(known ? descriptor.Icon : "triangle-alert", known ? S.NodeColor(descriptor) : S.Problem, 16);
             icon.style.marginRight = 7;
             header.Add(icon);
@@ -423,11 +448,15 @@ namespace Strand.Unity.Editing
             sentence.pickingMode = PickingMode.Ignore;
             header.Add(sentence);
             if (!enabled) header.Add(S.Chip("OFF", S.Muted));
+            var markChip = S.Chip("", S.Running);
+            markChip.style.display = DisplayStyle.None;
+            markChips[path] = markChip;
+            header.Add(markChip);
             var help = S.IconButton("circle-help", "What is it for? Open its page in the Guide.", () => StrandGuide.OpenNode(type));
             help.style.display = known ? DisplayStyle.Flex : DisplayStyle.None;
             header.Add(help);
             Button? menuButton = null;
-            menuButton = S.IconButton("ellipsis-vertical", "Move, duplicate, copy, disable…", () => ShowCardMenu(menuButton!, list, index, kind));
+            menuButton = S.IconButton("ellipsis-vertical", "Move, duplicate, copy, disable…", () => ShowCardMenu(menuButton!, list, index, kind, path));
             header.Add(menuButton);
             var remove = S.IconButton("minus", "Remove", () => { list.RemoveAt(index); Commit(true); });
             header.Add(remove);
@@ -505,7 +534,7 @@ namespace Strand.Unity.Editing
             return block;
         }
 
-        void ShowCardMenu(VisualElement anchor, List<object?> list, int index, NodeKind kind)
+        void ShowCardMenu(VisualElement anchor, List<object?> list, int index, NodeKind kind, string? path = null)
         {
             var menu = new GenericMenu();
             var node = list[index] as JObject;
@@ -521,6 +550,11 @@ namespace Strand.Unity.Editing
                 {
                     bool negate = node.Get("negate") is bool n && n;
                     AddItem(negate ? "Remove NOT" : "Invert (NOT)", true, () => { if (negate) node.Remove("negate"); else node.Set("negate", true); });
+                }
+                if (kind == NodeKind.Instruction && path != null)
+                {
+                    bool on = HasBreakpoint(path, node);
+                    menu.AddItem(new GUIContent(on ? "Remove breakpoint" : "Add breakpoint"), false, () => ToggleBreakpoint(path, node, !on));
                 }
                 menu.AddSeparator("");
             }
@@ -946,23 +980,72 @@ namespace Strand.Unity.Editing
             return null;
         }
 
+        // ------------------------------------------------------------------ play mode: running cards, results, breakpoints
+
+        bool HasBreakpoint(string path, JObject node)
+        {
+            var instance = Application.isPlaying ? Component.Instance : null;
+            if (instance != null) return StrandDebugger.HasBreakpoint(instance, path, null) || (node.Get("breakpoint") is bool b && b && !Muted(instance, path));
+            return node.Get("breakpoint") is bool on && on;
+        }
+
+        static bool Muted(Strand.Runtime.EventInstance instance, string path) =>
+            !StrandDebugger.HasBreakpoint(instance, path, null) && StrandDebugger.IsMuted(instance, path);
+
+        void ToggleBreakpoint(string path, JObject node, bool on)
+        {
+            // The document keeps it (while playing, until Play mode ends, like every change made then);
+            // the running Event gets it now.
+            if (on) node.Set("breakpoint", true); else node.Remove("breakpoint");
+            Commit(false);
+            var instance = Application.isPlaying ? Component.Instance : null;
+            if (instance != null)
+            {
+                StrandDebugger.SetLiveBreakpoint(instance, path, on);
+                StrandDebugger.MuteDocumentBreakpoint(instance, path, !on);
+            }
+            UpdateBreakpointDots();
+        }
+
+        void UpdateBreakpointDots()
+        {
+            foreach (var pair in breakpointDots)
+            {
+                bool on = nodesByPath.TryGetValue(pair.Key, out var node) && HasBreakpoint(pair.Key, node);
+                pair.Value.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         void UpdateRunning()
         {
             var instance = Application.isPlaying ? Component.Instance : null;
+            if (!ReferenceEquals(instance, watched))
+            {
+                if (watched != null) StrandDebugger.Watch(watched, false);
+                watched = instance;
+                if (watched != null) StrandDebugger.Watch(watched, true);
+                shownVersion = -1;
+            }
             activePaths.Clear();
             if (instance != null) foreach (var run in instance.ActiveRuns) run.GetActivePaths(activePaths);
+            string? heldAt = null;
+            if (instance != null) foreach (var h in StrandDebugger.Held) if (ReferenceEquals(h.Run.Event, instance)) { heldAt = h.Path; break; }
+            var record = StrandDebugger.RecordOf(instance);
 
             if (Application.isPlaying)
             {
                 if (instance == null) SetStatus("Not running", S.Problem, "The Event did not load. See the Console for problems.");
+                else if (heldAt != null) SetStatus("⏸ Paused", S.Problem, $"Paused before {heldAt}. Continue or step in the Debugger (bug button).");
                 else if (instance.ActiveRuns.Count > 0) SetStatus($"▶ Running{(instance.ActiveRuns.Count > 1 ? " ×" + instance.ActiveRuns.Count : "")}", S.Running, "Highlighted cards are running now.");
+                else if (record != null && record.LastError != null && record.Marks.TryGetValue(record.LastErrorAt ?? "", out var m) && m.Run == record.LastRun)
+                    SetStatus("⚠ Last run failed", S.Danger, $"Run {record.LastRun} stopped at {record.LastErrorAt}: {record.LastError}");
                 else SetStatus(instance.IsEnabled ? "● Waiting" : "○ Disabled", instance.IsEnabled ? S.Running : S.Muted,
-                    instance.IsEnabled ? "Waiting for a Trigger." : "The component is disabled.");
+                    instance.IsEnabled ? "Waiting for a Trigger." + (record != null && record.Started > 0 ? $" Runs so far: {record.Started}." : "") : "The component is disabled.");
             }
 
             foreach (var path in new List<string>(highlighted))
             {
-                if (activePaths.Contains(path)) continue;
+                if (activePaths.Contains(path) || path == heldAt) continue;
                 if (cardHeaders.TryGetValue(path, out var header)) header.style.backgroundColor = Color.clear;
                 highlighted.Remove(path);
             }
@@ -971,6 +1054,47 @@ namespace Strand.Unity.Editing
                 if (!cardHeaders.TryGetValue(path, out var header)) continue;
                 header.style.backgroundColor = S.RunningCard; // every poll, since hovering resets it
                 highlighted.Add(path);
+            }
+            if (heldAt != null && cardHeaders.TryGetValue(heldAt, out var heldHeader))
+            {
+                heldHeader.style.backgroundColor = S.PausedCard;
+                highlighted.Add(heldAt);
+            }
+
+            if (StrandDebugger.Version == shownVersion) return;
+            shownVersion = StrandDebugger.Version;
+            UpdateBreakpointDots();
+            UpdateMarks(record);
+        }
+
+        /// <summary>Shows on each card what it did the last time: ✓, false, skipped, canceled or the error.</summary>
+        void UpdateMarks(StrandEventRecord? record)
+        {
+            foreach (var pair in markChips)
+            {
+                var chip = pair.Value;
+                if (record == null || !Application.isPlaying || !record.Marks.TryGetValue(pair.Key, out var mark))
+                {
+                    chip.style.display = DisplayStyle.None;
+                    continue;
+                }
+                bool latest = mark.Run == record.LastRun;
+                (string text, Color color, string tip) = mark.Kind switch
+                {
+                    StrandMarkKind.Ok => ("✓", S.Running, "Finished"),
+                    StrandMarkKind.False => ("✗", S.Problem, "Finished with a false result (an If whose Conditions failed, a check that did not pass…)"),
+                    StrandMarkKind.Skipped => ("skipped", S.Muted, "Skipped: it is disabled"),
+                    StrandMarkKind.Canceled => ("canceled", S.Muted, "Canceled while it ran (the Event stopped, restarted or was disabled)"),
+                    StrandMarkKind.Error => ("error", S.Danger, "The run stopped here: " + (record.LastError ?? "error")),
+                    StrandMarkKind.CheckTrue => ("true", S.Running, "This Condition was true"),
+                    _ => ("false", S.Problem, "This Condition was false"),
+                };
+                chip.text = text;
+                chip.style.color = color;
+                chip.style.backgroundColor = new Color(color.r, color.g, color.b, 0.16f);
+                chip.style.opacity = latest ? 1f : 0.45f;
+                chip.tooltip = $"{tip}.\nRun {mark.Run} at {mark.Time:0.00} s{(latest ? " (the last run)" : $" (an earlier run; the last is {record.LastRun})")}.";
+                chip.style.display = DisplayStyle.Flex;
             }
         }
 

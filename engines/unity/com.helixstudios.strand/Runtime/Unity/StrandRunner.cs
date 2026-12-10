@@ -134,6 +134,10 @@ namespace Strand.Unity
         {
             host = new Host(StrandCatalog.Current) { LogHandler = OnLog };
             host.NodeException += (run, e) => Debug.LogException(e, run.Event.Owner as Object);
+            host.RunFailed += OnRunFailed;
+#if UNITY_EDITOR
+            StrandDebugger.Attach(host);
+#endif
             // Global Variables assets in a Resources folder give globals their first values.
             foreach (var globals in Resources.LoadAll<StrandGlobalVariables>(""))
                 globals.ApplyTo(host);
@@ -145,6 +149,9 @@ namespace Strand.Unity
             // Local variables belong to the GameObject, so every Event on it shares them.
             var ev = runner.host.Load(document, owner, owner.gameObject);
             runner.events[owner] = ev;
+#if UNITY_EDITOR
+            StrandDebugger.OnLoaded(ev);
+#endif
             foreach (var trigger in ev.Compiled.Triggers)
             {
                 if (!trigger.Enabled) continue;
@@ -188,6 +195,18 @@ namespace Strand.Unity
             catch (System.Exception e) { Debug.LogException(e); }
 
             if (messages.Count > 0) messages.RemoveAll(m => m.Until <= Time.unscaledTime);
+        }
+
+        /// <summary>
+        /// A run that ends with an error is reported in the Console with where it failed. Exceptions
+        /// are already logged with their stack trace.
+        /// </summary>
+        static void OnRunFailed(Run run)
+        {
+            if (run.Reason == ErrorCodes.Exception) return;
+            var owner = run.Event.Owner as Object;
+            string where = run.ErrorAt != null ? $" at {run.ErrorAt}" : "";
+            Debug.LogError($"[Strand] {(owner != null ? owner.name : "?")} › {run.Event.Document.Name}: run {run.Id} stopped{where}. {StrandDebugger.Describe(run)}", owner);
         }
 
         void OnLog(Run run, string text, string level)

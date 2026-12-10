@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.4.0-preview.1] - 2026-12-10
+
+Debugging: see what every Event did, pause before a step and go step by step.
+
+### Debugger window (Tools > Strand > Debugger, or the bug button on a Strand Event)
+- A timeline of every run while playing: runs starting and ending (with their Target), each step
+  with ✓ or ✗, each Condition with true or false, logs, ignored or queued Triggers, and errors with
+  the step where they happened. Each step reads as its Inspector sentence.
+- An Events list with run and error counts (click to filter, double-click to select the object),
+  live global and local variables, search, "Selection only", "Every step", Clear and Save.
+- **Pause on error** pauses the game when a run fails.
+- The last Play session's recording is saved to `Library/Strand/trace.json` (format
+  `strand.trace/0`). The MCP server's new `trace_read` tool reads it.
+
+### Breakpoints and stepping
+- A card's ⋮ menu has **Add breakpoint** (Instructions): a red dot, stored in the document's
+  `breakpoint` field, so it works on every copy of a prefab. Added while playing, it applies at once.
+- When a run reaches it, the run is held before that step and the Editor pauses; the card turns
+  orange. **Continue** (or Unity's Pause button), **Step** (pause before the next step of the same
+  run) and **Stop run** are in the Debugger.
+
+### Inspector while playing
+- Each card shows its last result: ✓, ✗ (false), true/false for Conditions, skipped, canceled or
+  error (hover for the reason). Marks of earlier runs are faded.
+- The status chip says when the Event is paused or its last run failed.
+
+### Errors
+- A run that stops with an error (an undefined variable, a loop without a wait…) is now reported
+  in the Console with the object, the Event, the step and the reason. Before, it stopped silently.
+
+### Core
+- `Host.BreakHandler`, `Run.HeldAt`, `Run.Resume()`, `Host.TraceAllEvents` with
+  `EventInstance.Traced`, `Host.TraceConditions` (trace kind `check`), `Host.RunFailed`,
+  `Run.ErrorAt` and `Run.ErrorMessage`, `CompiledEvent.PathOf`. Conformance traces are unchanged.
+
 ## [0.3.1-preview.1] - 2026-12-10
 
 - Install from GitHub: Package Manager > **+** > **Add package from git URL** >
