@@ -21,7 +21,8 @@ On each tick the Host MUST, in order:
 1. Advance `time += dt`, `realTime += realDt` and `frame += 1`.
 2. **Resume** every run that was suspended before this tick began, in ascending order of run start.
    A run that suspends during tick N is resumed for the first time in tick N+1.
-3. Fire `core.lifecycle.on-tick@1` Triggers of enabled Events, in document order.
+3. **Dispatch variable changes** (§13.1): fire `core.variables.on-change@1` Triggers.
+4. Fire `core.lifecycle.on-tick@1` Triggers of enabled Events, in document order.
 
 Triggers caused by the engine (collisions, input…) may request runs at any moment; those runs start
 immediately (§4).
@@ -156,3 +157,21 @@ The Host provides two variable scopes: `global` (shared by all Events) and `loca
 A variable is created by its first assignment and keeps that type (`number`, `string`, `bool`,
 vector). Assigning a value of another type ends the run with error `type-mismatch`. Reading an
 undefined variable ends the run with error `undefined-variable`.
+
+### 13.1 Change notifications
+
+An assignment that gives a variable a different value (same type and same content), or creates it, is a
+**change**. The Host collects changes and dispatches them at step 3 of the next tick:
+
+- One dispatch per variable per tick, in the order of each variable's first change. The run gets
+  the params `previous` (the value before the first change of that tick, or null for a new variable)
+  and `value` (the latest value).
+- A variable whose latest value equals `previous` is not dispatched.
+- A dispatch reaches an Event only if the Event was loaded before the variable's latest assignment.
+  So initial values written by the Host before loading never fire on-change.
+- A local variable only reaches Events whose owner is the variable's owner.
+- Within an Event, every enabled `core.variables.on-change@1` Trigger whose `scope` and `name` match
+  requests a run (§4), in document order.
+- Changes made by runs started during a dispatch are delivered at the next tick, so a chain of
+  changes advances one step per tick and cannot loop inside one tick.
+

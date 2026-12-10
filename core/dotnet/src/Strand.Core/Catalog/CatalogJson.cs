@@ -22,6 +22,8 @@ namespace Strand.Catalog
                 P("title", JsonValue.FromString(d.Title)),
             };
             if (d.Description != null) props.Add(P("description", JsonValue.FromString(d.Description)));
+            if (d.Icon != null) props.Add(P("icon", JsonValue.FromString(d.Icon)));
+            if (d.Summary != null) props.Add(P("summary", JsonValue.FromString(d.Summary)));
             if (d.Kind == NodeKind.Signal) props.Add(P("returns", JsonValue.FromString(ParamDescriptor.TypeName(d.Returns))));
             var ps = new List<JsonValue>();
             foreach (var p in d.Params)
@@ -40,6 +42,15 @@ namespace Strand.Catalog
                     pp.Add(P("values", JsonValue.FromArray(values)));
                 }
                 if (p.Description != null) pp.Add(P("description", JsonValue.FromString(p.Description)));
+                if (p.Label != null) pp.Add(P("label", JsonValue.FromString(p.Label)));
+                if (p.Hint != null) pp.Add(P("hint", JsonValue.FromString(p.Hint)));
+                if (p.OptionLabels.Count > 0)
+                {
+                    var labels = new List<KeyValuePair<string, JsonValue>>();
+                    foreach (var v in p.EnumValues)
+                        if (p.OptionLabels.TryGetValue(v, out var label)) labels.Add(P(v, JsonValue.FromString(label)));
+                    pp.Add(P("optionLabels", JsonValue.FromObject(labels)));
+                }
                 ps.Add(JsonValue.FromObject(pp));
             }
             props.Add(P("params", JsonValue.FromArray(ps)));

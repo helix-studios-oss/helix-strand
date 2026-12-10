@@ -63,6 +63,30 @@ namespace Strand.Catalog
         public bool Required => Default == null;
         public IReadOnlyList<string> EnumValues { get; }
         public string? Description { get; set; }
+        /// <summary>Presentation hint for editors, such as <c>input</c>, <c>multiline</c> or <c>audio</c>. Never changes behaviour.</summary>
+        public string? Hint { get; set; }
+        /// <summary>A display label for editors; null means the name, made readable.</summary>
+        public string? Label { get; set; }
+
+        Dictionary<string, string>? optionLabels;
+
+        /// <summary>Display labels for enum values, for example <c>eq</c> shown as <c>=</c>. Presentation only.</summary>
+        public IReadOnlyDictionary<string, string> OptionLabels => optionLabels ?? (IReadOnlyDictionary<string, string>)EmptyLabels;
+        static readonly Dictionary<string, string> EmptyLabels = new Dictionary<string, string>();
+
+        /// <summary>The display label of an enum value: its option label, or the value itself.</summary>
+        public string OptionLabel(string value) => optionLabels != null && optionLabels.TryGetValue(value, out var label) ? label : value;
+
+        public ParamDescriptor WithOptionLabel(string value, string label)
+        {
+            if (Array.IndexOf((string[])EnumValues, value) < 0) throw new ArgumentException($"'{value}' is not a value of '{Name}'", nameof(value));
+            (optionLabels ??= new Dictionary<string, string>())[value] = label;
+            return this;
+        }
+
+        public ParamDescriptor WithHint(string hint) { Hint = hint; return this; }
+        public ParamDescriptor WithLabel(string label) { Label = label; return this; }
+        public ParamDescriptor WithDescription(string description) { Description = description; return this; }
 
         internal ParamValue? DefaultValue { get; }
 
@@ -144,6 +168,13 @@ namespace Strand.Catalog
         internal Condition? Condition { get; private set; }
         internal Signal? Signal { get; private set; }
 
+        /// <summary>The parameter with this name, or null.</summary>
+        public ParamDescriptor? Param(string name)
+        {
+            int i = IndexOf(name);
+            return i < 0 ? null : Params[i];
+        }
+
         public int IndexOf(string name)
         {
             for (int i = 0; i < Params.Count; i++) if (Params[i].Name == name) return i;
@@ -176,6 +207,44 @@ namespace Strand.Catalog
         {
             Description = description;
             return this;
+        }
+
+        /// <summary>
+        /// An icon name for editors. Names come from the Lucide icon set (lucide.dev), so every editor
+        /// can draw the same picture. Presentation only.
+        /// </summary>
+        public string? Icon { get; private set; }
+
+        /// <summary>
+        /// A sentence that editors show as the node's title, with <c>{param}</c> placeholders for
+        /// parameter values, for example "Move {target} by {offset} in {duration} s". Presentation only.
+        /// </summary>
+        public string? Summary { get; private set; }
+
+        public NodeDescriptor WithIcon(string icon)
+        {
+            Icon = icon;
+            return this;
+        }
+
+        public NodeDescriptor WithSummary(string summary)
+        {
+            Summary = summary;
+            return this;
+        }
+
+        /// <summary>The module that defines the node: the first segment of its id (<c>core</c>, <c>audio</c>…).</summary>
+        public string Module => Id.Substring(0, Id.IndexOf('.'));
+
+        /// <summary>The node's category: the second segment of its id (<c>control</c>, <c>variables</c>…).</summary>
+        public string Category
+        {
+            get
+            {
+                int first = Id.IndexOf('.');
+                int second = Id.IndexOf('.', first + 1);
+                return second < 0 ? Id.Substring(first + 1, Id.IndexOf('@') - first - 1) : Id.Substring(first + 1, second - first - 1);
+            }
         }
 
         sealed class LambdaCondition : Condition

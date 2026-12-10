@@ -22,6 +22,63 @@ namespace Strand.Runtime
         public Host(NodeCatalog? catalog = null)
         {
             Catalog = catalog ?? NodeCatalog.CreateCore();
+            Variables.Changed += OnVariableChanged;
+        }
+
+        // Variable changes waiting for the next on-change dispatch (execution §13.1).
+        sealed class PendingChange
+        {
+            public VariableScope Scope;
+            public string Name = "";
+            public object? Owner;
+            public Value Previous;
+            public Value Value;
+            public long LoadLimit;
+        }
+
+        readonly List<PendingChange> pendingChanges = new List<PendingChange>();
+        readonly List<PendingChange> dispatchBuffer = new List<PendingChange>();
+        long loadSeq;
+
+        void OnVariableChanged(VariableChange change)
+        {
+            var owner = change.Scope == VariableScope.Global ? null : change.Owner;
+            foreach (var p in pendingChanges)
+            {
+                if (p.Scope == change.Scope && p.Name == change.Name && Equals(p.Owner, owner))
+                {
+                    p.Value = change.Value;
+                    p.LoadLimit = loadSeq;
+                    return;
+                }
+            }
+            pendingChanges.Add(new PendingChange { Scope = change.Scope, Name = change.Name, Owner = owner, Previous = change.Previous, Value = change.Value, LoadLimit = loadSeq });
+        }
+
+        void DispatchChanges()
+        {
+            if (pendingChanges.Count == 0) return;
+            dispatchBuffer.Clear();
+            dispatchBuffer.AddRange(pendingChanges);
+            pendingChanges.Clear();
+            eventBuffer.Clear();
+            eventBuffer.AddRange(events);
+            foreach (var change in dispatchBuffer)
+            {
+                if (change.Previous == change.Value) continue;
+                string scope = change.Scope == VariableScope.Global ? "global" : "local";
+                var args = new RunArgs(null, null, new Dictionary<string, Value> { ["value"] = change.Value, ["previous"] = change.Previous });
+                foreach (var ev in eventBuffer)
+                {
+                    if (ev.LoadSeq > change.LoadLimit || ev.IsDestroyed) continue;
+                    if (change.Scope == VariableScope.Local && !Equals(ev.Owner, change.Owner)) continue;
+                    ev.Fire(CoreIds.OnChange, args, t =>
+                        t.TryGetLiteral("scope", out var s) && s.ToText() == scope &&
+                        t.TryGetLiteral("name", out var n) && n.ToText() == change.Name);
+                }
+            }
+            dispatchBuffer.Clear();
+            eventBuffer.Clear();
         }
 
         public NodeCatalog Catalog { get; }
@@ -67,7 +124,7 @@ namespace Strand.Runtime
         public EventInstance Load(EventDocument document, object? owner = null)
         {
             var compiled = Validator.Compile(document, Catalog);
-            var ev = new EventInstance(this, compiled, owner);
+            var ev = new EventInstance(this, compiled, owner) { LoadSeq = ++loadSeq };
             events.Add(ev);
             if (document.Enabled) ev.Enable();
             return ev;
@@ -89,8 +146,9 @@ namespace Strand.Runtime
         }
 
         /// <summary>
-        /// Advances the clocks, resumes the runs suspended before this tick in start order, then fires
-        /// on-tick Triggers (execution §2).
+        /// Advances the clocks, resumes the runs suspended before this tick in start order, fires
+        /// on-change Triggers for variables changed since the last tick, then fires on-tick Triggers
+        /// (execution §2).
         /// </summary>
         public void Tick(double deltaTime, double? realDeltaTime = null)
         {
@@ -104,6 +162,8 @@ namespace Strand.Runtime
             resumeBuffer.Sort(BySeq);
             foreach (var run in resumeBuffer) if (run.IsActive) run.Drive(resume: true);
             resumeBuffer.Clear();
+
+            DispatchChanges();
 
             eventBuffer.Clear();
             eventBuffer.AddRange(events);

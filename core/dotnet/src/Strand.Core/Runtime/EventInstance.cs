@@ -33,6 +33,8 @@ namespace Strand.Runtime
         public ReentryPolicy Policy { get; }
         public bool IsEnabled { get; private set; }
         public bool IsDestroyed { get; private set; }
+        /// <summary>Load order in its Host; on-change Triggers only see changes made after the Event was loaded.</summary>
+        internal long LoadSeq { get; set; }
         public IReadOnlyList<Run> ActiveRuns => runs;
         public int QueuedRequests => queue.Count;
 
@@ -162,5 +164,6 @@ namespace Strand.Runtime
         public const string OnStart = "core.lifecycle.on-start@1";
         public const string OnTick = "core.lifecycle.on-tick@1";
         public const string OnCommand = "core.event.on-command@1";
+        public const string OnChange = "core.variables.on-change@1";
     }
 }

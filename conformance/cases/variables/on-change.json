@@ -1,0 +1,135 @@
+{
+  "id": "variables/on-change",
+  "spec": "0",
+  "title": "On change fires once per tick with the previous and latest value",
+  "vars": {
+    "global": {
+      "coins": 0
+    }
+  },
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:variables/on-change",
+    "triggers": [
+      {
+        "type": "core.variables.on-change@1",
+        "params": {
+          "scope": "global",
+          "name": "coins"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "coins ",
+                {
+                  "signal": "core.args.param@1",
+                  "params": {
+                    "name": "previous"
+                  }
+                },
+                " -> ",
+                {
+                  "signal": "core.args.param@1",
+                  "params": {
+                    "name": "value"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "tick": 0.1
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 1
+      }
+    },
+    {
+      "tick": 0.1
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 1
+      }
+    },
+    {
+      "tick": 0.1
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 2
+      }
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 3
+      }
+    },
+    {
+      "tick": 0.1
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 4
+      }
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "coins",
+        "value": 3
+      }
+    },
+    {
+      "tick": 0.1
+    },
+    {
+      "set": {
+        "scope": "global",
+        "name": "other",
+        "value": 7
+      }
+    },
+    {
+      "tick": 0.1
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "coins 0 -> 1",
+      "f": 2
+    },
+    {
+      "ev": "log",
+      "text": "coins 1 -> 3",
+      "f": 4
+    }
+  ]
+}

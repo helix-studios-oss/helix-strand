@@ -55,6 +55,27 @@ namespace Strand.Runtime
 
     public enum VariableScope { Global, Local }
 
+    /// <summary>One variable assignment that changed a value.</summary>
+    public readonly struct VariableChange
+    {
+        public VariableChange(VariableScope scope, string name, object? owner, Value previous, Value value)
+        {
+            Scope = scope;
+            Name = name;
+            Owner = owner;
+            Previous = previous;
+            Value = value;
+        }
+
+        public VariableScope Scope { get; }
+        public string Name { get; }
+        /// <summary>The owner of a local variable; null for global variables.</summary>
+        public object? Owner { get; }
+        /// <summary>The value before the change; null on the first assignment.</summary>
+        public Value Previous { get; }
+        public Value Value { get; }
+    }
+
     /// <summary>
     /// Strict variables (execution §13): created by their first assignment, which fixes their type.
     /// Local variables belong to an owner (the object that owns the Event).
@@ -72,13 +93,35 @@ namespace Strand.Runtime
             _ => throw new StrandException(ErrorCodes.InvalidValue, "unknown scope " + scope),
         };
 
+        /// <summary>Raised after an assignment gives a variable a different value, including its first one.</summary>
+        public event Action<VariableChange>? Changed;
+
         public void Set(VariableScope scope, string name, Value value, object? owner = null)
         {
             var store = Store(scope, owner, create: true)!;
-            if (store.TryGetValue(name, out var current) && current.TypeName != value.TypeName)
+            bool existed = store.TryGetValue(name, out var current);
+            if (existed && current.TypeName != value.TypeName)
                 throw new StrandException(ErrorCodes.TypeMismatch, $"{ScopeName(scope)}.{name} is {current.TypeName}, not {value.TypeName}");
             store[name] = value;
+            if (!existed || current != value) Changed?.Invoke(new VariableChange(scope, name, owner, existed ? current : Value.Null, value));
         }
+
+        /// <summary>Removes a variable, so that its next assignment may give it another type.</summary>
+        public bool Remove(VariableScope scope, string name, object? owner = null) =>
+            Store(scope, owner, create: false)?.Remove(name) ?? false;
+
+        /// <summary>A copy of the variables of one scope (and owner, for local variables).</summary>
+        public Dictionary<string, Value> Snapshot(VariableScope scope, object? owner = null)
+        {
+            var store = Store(scope, owner, create: false);
+            return store == null ? new Dictionary<string, Value>(StringComparer.Ordinal) : new Dictionary<string, Value>(store, StringComparer.Ordinal);
+        }
+
+        /// <summary>Owners that have local variables.</summary>
+        public IEnumerable<object> Owners => locals.Keys;
+
+        /// <summary>Forgets the local variables of an owner, for example when it is destroyed.</summary>
+        public void ForgetOwner(object owner) => locals.Remove(owner);
 
         public Value Get(VariableScope scope, string name, object? owner = null)
         {

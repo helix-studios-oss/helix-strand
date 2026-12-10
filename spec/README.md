@@ -8,6 +8,7 @@ The specification is the source of truth for Strand. Engine adapters and ports i
 | [format-v0.md](format-v0.md) | The Event document format (`.strand.json`) |
 | [execution-v0.md](execution-v0.md) | Execution semantics: runs, lists, results, ticks, reentry, cancellation, traces |
 | [nodes/core-v0.md](nodes/core-v0.md) | The `core` node catalog for v0 |
+| [catalog-v0.md](catalog-v0.md) | The machine-readable catalog: node and param fields, icons, summary templates, hints |
 | [schema/event-v0.schema.json](schema/event-v0.schema.json) | JSON Schema of an Event document |
 | [schema/conformance-case-v0.schema.json](schema/conformance-case-v0.schema.json) | JSON Schema of a conformance case |
 | [rfcs/](rfcs/) | Proposals for changes |

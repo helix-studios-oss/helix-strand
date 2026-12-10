@@ -20,6 +20,13 @@ export function toText(v) {
   return String(v);
 }
 
+// Value equality for on-change: same type and same content.
+function sameValue(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 function typeOfValue(v) {
   if (v === null) return 'null';
   if (Array.isArray(v)) return 'vector' + v.length;
@@ -198,6 +205,7 @@ export const triggers = {
   'core.lifecycle.on-start@1': { params: {} },
   'core.lifecycle.on-tick@1': { params: {} },
   'core.event.on-command@1': { params: { command: { type: 'string' } } },
+  'core.variables.on-change@1': { params: { scope: SCOPE, name: { type: 'string' } } },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -293,6 +301,8 @@ export class Host {
     this.events = [];
     this.onTrace = onTrace ?? (() => {});
     this.runSeq = 0; // global creation order for resumption
+    this.loadSeq = 0;
+    this.pendingChanges = []; // execution §13.1
   }
 
   trace(e) { this.onTrace({ ...e, t: this.time, f: this.frame }); }
@@ -303,7 +313,26 @@ export class Host {
     if (store.has(name) && typeOfValue(store.get(name)) !== typeOfValue(value)) {
       throw new StrandError('type-mismatch', `${scope}.${name}`);
     }
+    const existed = store.has(name);
+    const previous = existed ? store.get(name) : null;
     store.set(name, value);
+    if (existed && sameValue(previous, value)) return;
+    const pending = this.pendingChanges.find((c) => c.scope === scope && c.name === name);
+    if (pending) { pending.value = value; pending.loadLimit = this.loadSeq; }
+    else this.pendingChanges.push({ scope, name, previous, value, loadLimit: this.loadSeq });
+  }
+
+  dispatchChanges() {
+    const changes = this.pendingChanges;
+    this.pendingChanges = [];
+    const events = [...this.events];
+    for (const c of changes) {
+      if (sameValue(c.previous, c.value)) continue;
+      for (const ev of events) {
+        if (ev.loadSeq > c.loadLimit) continue;
+        ev.fireTriggers('core.variables.on-change@1', { params: { value: c.value, previous: c.previous }, scope: c.scope, name: c.name });
+      }
+    }
   }
 
   getVar(scope, name) {
@@ -316,6 +345,7 @@ export class Host {
     const problems = validate(doc);
     if (problems.length) throw new StrandError('invalid-document', JSON.stringify(problems));
     const ev = new EventInstance(this, doc);
+    ev.loadSeq = ++this.loadSeq;
     this.events.push(ev);
     if (doc.enabled !== false) ev.enable();
     return ev;
@@ -327,6 +357,7 @@ export class Host {
     for (const ev of this.events) for (const run of ev.runs) if (run.suspendedFrame < this.frame) toResume.push(run);
     toResume.sort((a, b) => a.seq - b.seq);
     for (const run of toResume) if (run.active) run.drive(true);
+    this.dispatchChanges();
     for (const ev of this.events) ev.fireTriggers('core.lifecycle.on-tick@1', {});
   }
 }
@@ -355,11 +386,12 @@ class EventInstance {
 
   stop() { this.queue = []; for (const run of [...this.runs]) run.cancel('stopped'); }
 
-  fireTriggers(type, { target = null, params = {}, command } = {}) {
+  fireTriggers(type, { target = null, params = {}, command, scope, name } = {}) {
     if (!this.enabled) return;
     for (const trig of this.doc.triggers) {
       if (trig.enabled === false || trig.type !== type) continue;
       if (type === 'core.event.on-command@1' && trig.params?.command !== command) continue;
+      if (type === 'core.variables.on-change@1' && ((trig.params?.scope ?? 'global') !== scope || trig.params?.name !== name)) continue;
       this.request({ source: 'self', target, params });
     }
   }

@@ -14,6 +14,7 @@ Parameters marked *list* hold Nodes.
 | `core.lifecycle.on-start@1` | — | Once, the first time the Event is enabled |
 | `core.lifecycle.on-tick@1` | — | At the end of every tick (step 3 of the tick) |
 | `core.event.on-command@1` | `command`: string | When the Host delivers a command with that name. Target and params come from the command |
+| `core.variables.on-change@1` | `scope`: enum `global`/`local` (default `global`), `name`: string | At the next tick after the variable changes (execution §13.1). Params `previous` and `value` |
 
 ## Instructions — control flow
 
@@ -73,7 +74,7 @@ Parameters marked *list* hold Nodes.
 
 ## Parameter defaults
 
-Parameters without a stated default are required: `core.event.on-command@1` `command`,
+Parameters without a stated default are required: `core.event.on-command@1` `command`, `core.variables.on-change@1` `name`,
 `core.variables.set@1` `name`, `core.variables.get@1` `name` and `core.args.param@1` `name`.
 Other defaults: lists `[]`, numbers `0`, text `""`, bool `false`, `core.debug.log@1` `text` `""`,
 `core.variables.set@1` `value` `null`, `core.control.wait-frames@1` `frames` `1`, enums as listed.
