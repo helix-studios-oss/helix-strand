@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "input",
+  "name": "Input",
+  "version": "0.2.0",
+  "summary": "One field for keyboard, mouse, gamepad or Input Actions.",
+  "description": "Press and release Triggers, a held Condition and direction and pointer Signals. A binding field accepts a key, a mouse or gamepad button, WASD, a stick, or an action of the project-wide Input Actions. Works with the Input System package and with the legacy Input Manager.",
+  "icon": "gamepad-2",
+  "color": "#FB923C",
+  "category": "Input",
+  "nodes": "input.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/modules/input.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Input" }
+  },
+  "dependencies": {}
+}

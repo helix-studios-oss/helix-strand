@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "tween",
+  "name": "Tween",
+  "version": "0.2.0",
+  "summary": "Animate position, rotation, scale, color and opacity with easing curves.",
+  "description": "Instructions that change a value over time: move, rotate, scale, tint and fade, with 25 easing curves, game or real time, and a choice to wait for the end or continue at once. A new tween on the same object and property replaces the running one.",
+  "icon": "spline",
+  "color": "#F472B6",
+  "category": "Animation",
+  "nodes": "tween.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/modules/tween.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Tween" }
+  },
+  "dependencies": {}
+}

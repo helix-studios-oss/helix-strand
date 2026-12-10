@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "audio",
+  "name": "Audio",
+  "version": "0.2.0",
+  "summary": "Sounds and music by channel, with volumes, fades and pooling.",
+  "description": "Play sound effects, ambient loops, voice lines, UI sounds and music on separate channels, each with its own volume under a master volume. Sources are pooled, music crossfades, and every channel can be stopped or faded at once.",
+  "icon": "volume-2",
+  "color": "#22D3EE",
+  "category": "Audio",
+  "nodes": "audio.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/modules/audio.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Audio" }
+  },
+  "dependencies": {}
+}

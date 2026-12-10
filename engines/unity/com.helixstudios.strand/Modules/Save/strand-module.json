@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "save",
+  "name": "Save & Load",
+  "version": "0.2.0",
+  "summary": "Save slots with global variables and the objects you mark with Save State.",
+  "description": "Save, load and delete numbered slots. A save holds the global variables and, for every object with a Save State component, the parts you choose: its Local Variables, its position and rotation, and whether it is active. Files are JSON in the player's data folder.",
+  "icon": "save",
+  "color": "#4ADE80",
+  "category": "Data",
+  "nodes": "save.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/modules/save.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Save" }
+  },
+  "dependencies": {}
+}

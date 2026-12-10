@@ -34,6 +34,7 @@ documentation, the MCP server and AI agents read this file; they never need the 
 | `returns` | signals | Value type of a Signal |
 | `icon` | no | Icon name from [Lucide](https://lucide.dev/icons) (ISC license), for example `timer` |
 | `summary` | no | Sentence template that editors show as the node's title (below) |
+| `deprecated` | no | Note for a node that should no longer be used, usually naming its replacement. It keeps working; editors hide it from pickers |
 | `params` | yes | Parameters, in display order |
 
 The **module** of a node is the first segment of its id, and its **category** is the second. Editors
@@ -55,7 +56,7 @@ group nodes by module and category.
 
 ## Presentation fields never change behaviour
 
-`icon`, `summary`, `label`, `optionLabels`, `hint` and `description` are presentation only. Two Hosts that
+`icon`, `summary`, `deprecated`, `label`, `optionLabels`, `hint` and `description` are presentation only. Two Hosts that
 differ only in these fields MUST produce the same traces. A Host MAY omit them, and an editor MUST work
 without them (falling back to `title` and the param names).
 

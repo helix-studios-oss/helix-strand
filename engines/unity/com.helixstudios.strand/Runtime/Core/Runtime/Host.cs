@@ -73,7 +73,7 @@ namespace Strand.Runtime
                 foreach (var ev in eventBuffer)
                 {
                     if (ev.LoadSeq > change.LoadLimit || ev.IsDestroyed) continue;
-                    if (change.Scope == VariableScope.Local && !Equals(ev.Owner, change.Owner)) continue;
+                    if (change.Scope == VariableScope.Local && !Equals(ev.LocalScope, change.Owner)) continue;
                     ev.Fire(CoreIds.OnChange, args, t =>
                         t.TryGetLiteral("scope", out var s) && s.ToText() == scope &&
                         t.TryGetLiteral("name", out var n) && n.ToText() == change.Name);
@@ -123,10 +123,13 @@ namespace Strand.Runtime
         /// Validates, compiles and adds an Event. If the document is enabled, the Event is enabled now,
         /// which fires its on-start Triggers. Throws <see cref="ValidationException"/> if invalid.
         /// </summary>
-        public EventInstance Load(EventDocument document, object? owner = null)
+        public EventInstance Load(EventDocument document, object? owner = null) => Load(document, owner, null);
+
+        /// <summary>Loads an Event whose local variables are keyed by <paramref name="localScope"/> instead of its owner.</summary>
+        public EventInstance Load(EventDocument document, object? owner, object? localScope)
         {
             var compiled = Validator.Compile(document, Catalog);
-            var ev = new EventInstance(this, compiled, owner) { LoadSeq = ++loadSeq };
+            var ev = new EventInstance(this, compiled, owner, localScope) { LoadSeq = ++loadSeq };
             events.Add(ev);
             if (document.Enabled) ev.Enable();
             return ev;

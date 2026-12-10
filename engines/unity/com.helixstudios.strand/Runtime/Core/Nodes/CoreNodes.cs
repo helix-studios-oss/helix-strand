@@ -87,7 +87,7 @@ namespace Strand.Nodes
 
             // Signals
             catalog.Add(NodeDescriptor.ForSignal("core.variables.get@1", "Variable", ParamType.Any,
-                c => c.Host.Variables.Get(Variables.ParseScope(c.Enum("scope")), c.Text("name"), c.Event.Owner),
+                c => c.Host.Variables.Get(Variables.ParseScope(c.Enum("scope")), c.Text("name"), c.Event.LocalScope),
                 Enum("scope", "global", Scopes), String("name", null)));
             catalog.Add(NodeDescriptor.ForSignal("core.math.add@1", "Add", ParamType.Number, c => Value.FromNumber(c.Number("a") + c.Number("b")), Number("a"), Number("b")));
             catalog.Add(NodeDescriptor.ForSignal("core.math.subtract@1", "Subtract", ParamType.Number, c => Value.FromNumber(c.Number("a") - c.Number("b")), Number("a"), Number("b")));
@@ -328,7 +328,7 @@ namespace Strand.Nodes
         {
             protected internal override Step Enter(InstructionContext ctx)
             {
-                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), ctx.Any("value"), ctx.Event.Owner);
+                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), ctx.Any("value"), ctx.Event.LocalScope);
                 return Step.Next;
             }
         }

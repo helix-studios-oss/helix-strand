@@ -231,6 +231,18 @@ namespace Strand.Catalog
             return this;
         }
 
+        /// <summary>
+        /// Set when the node should no longer be used: a short note, usually naming its replacement.
+        /// Deprecated nodes keep working; editors hide them from pickers.
+        /// </summary>
+        public string? Deprecated { get; private set; }
+
+        public NodeDescriptor WithDeprecated(string note)
+        {
+            Deprecated = note;
+            return this;
+        }
+
         /// <summary>The module that defines the node: the first segment of its id (<c>core</c>, <c>audio</c>…).</summary>
         public string Module => Id.Substring(0, Id.IndexOf('.'));
 

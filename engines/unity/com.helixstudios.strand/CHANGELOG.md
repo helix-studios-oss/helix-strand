@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.2.0-preview.1] - 2026-12-10
+
+A redesign of the editor around icons, sentences and modules.
+
+### Inspector
+- Every node has an icon and reads as a sentence ("Move Self by (0, 3, 0) in 1 s and wait"). Cards are one line, collapsed by default, with chips for NOT, OFF (disabled) and OLD (deprecated).
+- New header with the Strand mark, status and the "If it fires while running" choice; sections with counts; full-width "Add…" bars with Paste and Expand/Collapse all.
+- New node picker: icons, groups by module and category, recent nodes, keyboard navigation.
+- Special fields: variable names with suggestions, tags, scenes, multiline text, audio clips, prefabs, input bindings and an ease picker with curve previews.
+- 116 icons from Lucide (ISC), see Third Party Notices.
+
+### Modules
+- Module system: each module has a `strand-module.json` manifest (`strand.module/0`).
+- Tools > Strand > Modules: Installed tab (nodes and docs per module) and Registry tab (an index in `strand.registry/0`, install with the Package Manager, private registry URLs, `minStrand` check).
+- Built-in modules: **Tween** (move, rotate, scale, color, fade, 25 eases), **Audio** (sounds and music by channel, volumes, fades), **Input** (one binding field for keyboard, mouse, gamepad and Input Actions) and **Save & Load** (slots, Save State component, On game loaded).
+- Module icons can live in the module's `Editor/StrandIcons` folder.
+
+### Runtime
+- Variables: **Local Variables** component and **Global Variables** asset (in a Resources folder) with live values in Play mode. Local variables belong to the GameObject, shared by all its Events.
+- New core Trigger **On variable change** (`core.variables.on-change@1`), with `previous` and `value`.
+- New Unity nodes: On collision, Destroy, Spawn, Load scene, Set text (UI Text, TextMeshPro, Text Mesh) and Send command (runs On command on another object's Events).
+- Deprecated, still working: On key down, Is key held, Move by and Rotate by from 0.1. Use the Input and Tween modules.
+
+### Documentation
+- Guide "What to use and when" (English and Spanish) with nine recipes.
+- New Quick Start, module guides, the Module Registry (English and Spanish) and Writing Modules.
+- Demo scene: save and load (F5/F9), sounds, a floating key and a lamp that reacts to `hasKey`.
+
 ## [0.1.0-preview.2] - 2026-12-10
 
 Fixes found by running the MVP in Unity 6.7 (6000.7.0f1) with Fast Enter Play Mode.

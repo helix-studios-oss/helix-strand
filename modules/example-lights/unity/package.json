@@ -1,0 +1,12 @@
+{
+  "name": "com.example.strand.lights",
+  "version": "1.0.0",
+  "displayName": "Strand Lights (example module)",
+  "description": "A small example of a Strand module: Instructions, a Condition, a Signal, a Trigger and an Inspector field for Unity lights.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": { "name": "Helix Studios" },
+  "dependencies": {
+    "com.helixstudios.strand": "0.2.0-preview.1"
+  }
+}

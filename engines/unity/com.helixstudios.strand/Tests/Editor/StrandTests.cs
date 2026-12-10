@@ -38,7 +38,7 @@ namespace Strand.Unity.Tests
         [Test]
         public void DemoDocumentsAreValid()
         {
-            foreach (var json in new[] { StrandDemoDocuments.Welcome, StrandDemoDocuments.Spin, StrandDemoDocuments.PickUp, StrandDemoDocuments.OpenDoor })
+            foreach (var json in new[] { StrandDemoDocuments.Welcome, StrandDemoDocuments.Save, StrandDemoDocuments.Load, StrandDemoDocuments.Spin, StrandDemoDocuments.Float, StrandDemoDocuments.PickUp, StrandDemoDocuments.LampColor, StrandDemoDocuments.OpenDoor })
             {
                 var problems = Validator.Validate(EventDocument.Parse(json), StrandCatalog.Current);
                 Assert.IsEmpty(problems, string.Join("\n", problems));
@@ -50,6 +50,25 @@ namespace Strand.Unity.Tests
         {
             Assert.IsTrue(StrandCatalog.Current.TryGet(UnityNodes.OnKeyDown, NodeKind.Trigger, out _));
             Assert.IsTrue(StrandCatalog.Current.TryGet("unity.transform.move-by@1", NodeKind.Instruction, out _));
+        }
+
+        [Test]
+        public void ModuleNodesAreInTheCatalog()
+        {
+            Assert.IsTrue(StrandCatalog.Current.TryGet("tween.transform.move-to@1", NodeKind.Instruction, out _));
+            Assert.IsTrue(StrandCatalog.Current.TryGet("audio.sound.play@1", NodeKind.Instruction, out _));
+            Assert.IsTrue(StrandCatalog.Current.TryGet("input.button.on-press@1", NodeKind.Trigger, out _));
+            Assert.IsTrue(StrandCatalog.Current.TryGet("save.game.save@1", NodeKind.Instruction, out _));
+        }
+
+        [Test]
+        public void EveryNodeHasAnIconAndSummary()
+        {
+            foreach (var node in StrandCatalog.Current.All)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(node.Icon), node.Id + " has no icon");
+                Assert.IsFalse(string.IsNullOrEmpty(node.Summary), node.Id + " has no summary");
+            }
         }
 
         [Test]

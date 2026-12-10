@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Audio",
+    "rootNamespace": "Strand.Modules.Audio",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

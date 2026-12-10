@@ -4,19 +4,19 @@ using System.Collections.Generic;
 using System.Globalization;
 using Strand.Catalog;
 using Strand.Documents;
-using Strand.Json;
-using Strand.Values;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using S = Strand.Unity.Editing.StrandEditorStyles;
 
 namespace Strand.Unity.Editing
 {
     /// <summary>
-    /// The Strand Event Inspector: a Triggers list and an Instructions list of cards, each with its
-    /// settings, nested lists for If/While/Repeat and "Add…" buttons that open a searchable picker.
-    /// Edits the component's JSON document; every change is undoable.
+    /// The Strand Event Inspector. Each node is a one-line card whose title reads as a sentence
+    /// ("Move Door by (0, 3, 0) in 1.5 s"); click it to edit its settings. Instructions that hold
+    /// lists (If, While, Repeat) show them nested below. Edits the component's JSON document; every
+    /// change is undoable.
     /// </summary>
     [CustomEditor(typeof(StrandEvent))]
     internal sealed class StrandEventEditor : UnityEditor.Editor
@@ -24,33 +24,35 @@ namespace Strand.Unity.Editing
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static readonly HashSet<string> Collapsed = new HashSet<string>();
+        static readonly HashSet<string> Expanded = new HashSet<string>();
         static readonly string[] Policies = { "ignore", "restart", "queue", "parallel" };
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
         static readonly List<string> PolicyLabels = new List<string>
-            { "Ignore new requests", "Restart from the top", "Queue requests", "Run in parallel" };
+            { "Ignore the new trigger", "Restart from the top", "Queue it for later", "Run in parallel" };
 
         SerializedProperty documentProp = null!;
         VisualElement root = null!;
         VisualElement content = null!;
-        Label? status;
-        Label? running;
-        TextField? jsonView;
+        Label? statusChip;
         JObject? doc;
         string lastJson = "";
+        TextField? jsonView;
+        readonly Dictionary<string, VisualElement> cardHeaders = new Dictionary<string, VisualElement>();
         readonly Dictionary<string, VisualElement> cards = new Dictionary<string, VisualElement>();
         readonly List<Action> refreshers = new List<Action>();
         readonly HashSet<string> highlighted = new HashSet<string>();
         readonly List<string> activePaths = new List<string>();
 
         StrandEvent Component => (StrandEvent)target;
+        string Key(string path) => target.GetHashCode().ToString(CultureInfo.InvariantCulture) + ":" + path;
 
         public override VisualElement CreateInspectorGUI()
         {
             documentProp = serializedObject.FindProperty("document");
             root = new VisualElement();
+            root.style.marginTop = 2;
             if (targets.Length > 1)
             {
                 root.Add(new HelpBox("Editing several Strand Events at once is not supported yet.", HelpBoxMessageType.Info));
@@ -67,7 +69,7 @@ namespace Strand.Unity.Editing
 
         void Poll()
         {
-            if (target == null || doc == null && content == null) return;
+            if (target == null || content == null) return;
             serializedObject.Update();
             if (documentProp.stringValue != lastJson)
             {
@@ -82,6 +84,7 @@ namespace Strand.Unity.Editing
             serializedObject.Update();
             lastJson = documentProp.stringValue;
             cards.Clear();
+            cardHeaders.Clear();
             refreshers.Clear();
             highlighted.Clear();
             content.Clear();
@@ -101,12 +104,13 @@ namespace Strand.Unity.Editing
                 return;
             }
             content.Add(Header());
-            content.Add(Section("Triggers", doc, "triggers", NodeKind.Trigger, "triggers",
-                "Triggers start the Event when something happens."));
-            content.Add(Section("Instructions", doc, "instructions", NodeKind.Instruction, "instructions",
-                "Instructions run from top to bottom. Some wait; some contain more Instructions."));
-            content.Add(Advanced());
+            content.Add(Section("Triggers", "triggers", NodeKind.Trigger,
+                "Triggers start the Event when something happens: the game starts, a key is pressed, an object enters a trigger…"));
+            content.Add(Section("Instructions", "instructions", NodeKind.Instruction,
+                "Instructions run from top to bottom each time a Trigger fires. Some wait (Wait, tweens); some hold more Instructions (If, While, Repeat)."));
+            content.Add(Footer());
             Validate();
+            UpdateRunning();
         }
 
         void Commit(bool rebuild)
@@ -134,9 +138,9 @@ namespace Strand.Unity.Editing
             var raw = new TextField { multiline = true, value = documentProp.stringValue };
             raw.style.minHeight = 120;
             box.Add(raw);
-            var row = Row();
-            row.Add(new Button(() => { Set(raw.value); }) { text = "Apply text" });
-            row.Add(new Button(() => { Set(StrandEvent.EmptyDocument); }) { text = "Reset to an empty Event" });
+            var row = S.Row();
+            row.Add(new Button(() => Set(raw.value)) { text = "Apply text" });
+            row.Add(new Button(() => Set(StrandEvent.EmptyDocument)) { text = "Reset to an empty Event" });
             box.Add(row);
             return box;
 
@@ -149,42 +153,52 @@ namespace Strand.Unity.Editing
             }
         }
 
-        // ------------------------------------------------------------------ header and sections
+        // ------------------------------------------------------------------ header, sections, footer
 
         VisualElement Header()
         {
             var box = new VisualElement();
-            box.style.backgroundColor = StrandEditorStyles.Card;
-            box.style.borderLeftWidth = 4;
-            box.style.borderLeftColor = StrandEditorStyles.Brand;
-            StrandEditorStyles.Radius(box.style, 3);
-            StrandEditorStyles.Padding(box.style, 8, 6);
-            box.style.marginTop = 4;
+            box.style.backgroundColor = S.Card;
+            S.Radius(box.style, 6);
+            S.Padding(box.style, 8, 6);
+            box.style.marginBottom = 8;
 
-            var top = Row();
-            var badge = new Label("STRAND EVENT");
-            badge.style.color = StrandEditorStyles.Brand;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.fontSize = 10;
-            badge.style.marginRight = 8;
-            top.Add(badge);
-            var nameField = new TextField { value = doc!.Str("name") ?? "", isDelayed = true, tooltip = "A name for this Event (optional)." };
+            var top = S.Row();
+            var mark = StrandIcons.Image("strand-mark", Color.white, 20);
+            mark.style.marginRight = 6;
+            top.Add(mark);
+            var nameField = new TextField { value = doc!.Str("name") ?? "", isDelayed = true, tooltip = "A name for this Event, to tell it apart from the others on this object." };
             nameField.style.flexGrow = 1;
+            nameField.style.marginLeft = 0;
+            nameField.style.fontSize = 13;
+            nameField.style.unityFontStyleAndWeight = FontStyle.Bold;
             nameField.RegisterValueChangedCallback(e => { doc.Set("name", e.newValue); Commit(false); });
             top.Add(nameField);
+            statusChip = S.Chip("", S.Running);
+            statusChip.style.marginLeft = 6;
+            top.Add(statusChip);
             box.Add(top);
 
             var reentry = doc.Get("reentry") as JObject;
             string policy = reentry?.Str("policy") ?? "ignore";
             int policyIndex = Math.Max(0, Array.IndexOf(Policies, policy));
-            var policyRow = Row();
+            var policyRow = S.Row();
             policyRow.style.marginTop = 4;
-            policyRow.Add(FieldLabel("If already running", "What happens when a Trigger fires while this Event is still running."));
+            var caption = new Label("If it fires while running")
+            {
+                tooltip = "What happens when a Trigger fires while this Event is still running (for example, during a Wait).\n" +
+                          "Ignore: the new trigger is dropped. Restart: the running copy stops and a new one starts.\n" +
+                          "Queue: it runs after the current one. Parallel: several copies run at once.",
+            };
+            caption.style.color = S.Muted;
+            caption.style.fontSize = 11;
+            caption.style.width = 140;
+            policyRow.Add(caption);
             var policyField = new DropdownField(PolicyLabels, policyIndex);
             policyField.style.flexGrow = 1;
             policyRow.Add(policyField);
-            var limitField = new IntegerField { isDelayed = true, tooltip = "Queue: how many requests can wait. Parallel: how many runs at once." };
-            limitField.style.width = 50;
+            var limitField = new IntegerField { isDelayed = true, tooltip = "Queue: how many triggers can wait. Parallel: how many copies run at once." };
+            limitField.style.width = 44;
             limitField.value = reentry?.Get("limit") is double l ? (int)l : (policy == "parallel" ? 4 : 1);
             limitField.style.display = policy == "queue" || policy == "parallel" ? DisplayStyle.Flex : DisplayStyle.None;
             policyRow.Add(limitField);
@@ -202,51 +216,51 @@ namespace Strand.Unity.Editing
             });
             limitField.RegisterValueChangedCallback(e =>
             {
-                var r = doc.Get("reentry") as JObject;
-                if (r == null) return;
+                if (!(doc.Get("reentry") is JObject r)) return;
                 r.Set("limit", (double)Math.Max(1, e.newValue));
                 Commit(false);
             });
             box.Add(policyRow);
-
-            status = new Label();
-            status.style.marginTop = 4;
-            status.style.whiteSpace = WhiteSpace.Normal;
-            box.Add(status);
-            running = new Label();
-            running.style.color = StrandEditorStyles.Running;
-            running.style.display = DisplayStyle.None;
-            box.Add(running);
             return box;
         }
 
-        VisualElement Section(string title, JObject owner, string key, NodeKind kind, string path, string help)
+        VisualElement Section(string title, string key, NodeKind kind, string help)
         {
             var section = new VisualElement();
-            section.style.marginTop = 10;
-            var header = Row();
+            section.style.marginBottom = 10;
+            var header = S.Row();
+            header.style.marginBottom = 4;
+            header.style.paddingLeft = 2;
+            header.Add(StrandIcons.Image(S.KindIcon(kind), S.Accent(kind), 14));
             var label = new Label(title.ToUpperInvariant()) { tooltip = help };
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
-            label.style.color = StrandEditorStyles.Accent(kind);
+            label.style.fontSize = 11;
+            label.style.marginLeft = 5;
+            label.style.color = S.Text;
             header.Add(label);
-            int count = (owner.Get(key) as List<object?>)?.Count ?? 0;
-            var countLabel = new Label(count.ToString(CultureInfo.InvariantCulture));
-            countLabel.style.color = StrandEditorStyles.Muted;
-            countLabel.style.marginLeft = 6;
-            header.Add(countLabel);
+            int count = (doc!.Get(key) as List<object?>)?.Count ?? 0;
+            if (count > 0) header.Add(S.Chip(count.ToString(CultureInfo.InvariantCulture), S.Muted));
+            var spacer = new VisualElement();
+            spacer.style.flexGrow = 1;
+            header.Add(spacer);
+            var info = StrandIcons.Image("circle-help", S.Muted, 13);
+            info.pickingMode = PickingMode.Position;
+            info.tooltip = help;
+            header.Add(info);
             section.Add(header);
-            section.Add(NodeList(owner, () => owner, key, kind, path));
+            section.Add(NodeList(doc, () => doc!, key, kind, key, 0));
             return section;
         }
 
-        VisualElement Advanced()
+        VisualElement Footer()
         {
             var foldout = new Foldout { text = "Document (JSON)", value = false };
-            foldout.style.marginTop = 10;
+            foldout.style.marginTop = 2;
+            foldout.style.opacity = 0.8f;
             jsonView = new TextField { multiline = true, value = lastJson, isReadOnly = true };
             jsonView.style.whiteSpace = WhiteSpace.Normal;
             foldout.Add(jsonView);
-            var row = Row();
+            var row = S.Row();
             row.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = lastJson) { text = "Copy JSON" });
             row.Add(new Button(() =>
             {
@@ -262,7 +276,7 @@ namespace Strand.Unity.Editing
                 catch (Exception e) { Debug.LogWarning("[Strand] The clipboard does not hold an Event document: " + e.Message); }
             }) { text = "Paste JSON" });
             foldout.Add(row);
-            foldout.Add(new Label($"Object references: {Component.References.Count}") { style = { color = StrandEditorStyles.Muted, marginTop = 2 } });
+            foldout.Add(new Label($"Object references: {Component.References.Count}") { style = { color = S.Muted, marginTop = 2 } });
             return foldout;
         }
 
@@ -270,156 +284,228 @@ namespace Strand.Unity.Editing
 
         /// <param name="owner">The object holding the list, if it exists yet.</param>
         /// <param name="ensureOwner">Creates the holder when the first node is added.</param>
-        VisualElement NodeList(JObject? owner, Func<JObject> ensureOwner, string key, NodeKind kind, string path)
+        VisualElement NodeList(JObject? owner, Func<JObject> ensureOwner, string key, NodeKind kind, string path, int depth)
         {
             var container = new VisualElement();
-            container.style.marginTop = 3;
             var list = owner?.Get(key) as List<object?>;
             if (list != null)
-                for (int i = 0; i < list.Count; i++) container.Add(Card(list, i, kind, path + "/" + i));
-
-            var buttons = Row();
-            buttons.style.marginTop = 2;
-            var add = new Button { text = "Add " + StrandEditorStyles.KindName(kind) + "…" };
-            add.style.flexGrow = 1;
-            add.style.marginLeft = 0;
-            add.style.height = 22;
-            add.clicked += () => NodePicker.Show(add, kind, null, d =>
-            {
-                ensureOwner().Arr(key).Add(NewNode(d));
-                Commit(true);
-            });
-            buttons.Add(add);
-            var paste = new Button { text = "Paste", tooltip = "Paste a copied " + StrandEditorStyles.KindName(kind) + " at the end of this list." };
-            paste.style.marginRight = 0;
-            paste.style.height = 22;
-            paste.clicked += () =>
-            {
-                var node = ClipboardNode(kind);
-                if (node == null)
-                {
-                    Debug.LogWarning($"[Strand] The clipboard does not hold a {StrandEditorStyles.KindName(kind)}. Use Copy in a card's ⋮ menu first.");
-                    return;
-                }
-                ensureOwner().Arr(key).Add(node);
-                Commit(true);
-            };
-            buttons.Add(paste);
-            container.Add(buttons);
+                for (int i = 0; i < list.Count; i++) container.Add(Card(list, i, kind, path + "/" + i, depth));
+            container.Add(AddBar(ensureOwner, key, kind, path, depth));
             return container;
         }
 
-        VisualElement Card(List<object?> list, int index, NodeKind kind, string path)
+        VisualElement AddBar(Func<JObject> ensureOwner, string key, NodeKind kind, string path, int depth)
         {
-            var card = new VisualElement();
-            card.style.backgroundColor = StrandEditorStyles.Card;
-            card.style.borderLeftWidth = 3;
-            card.style.borderLeftColor = StrandEditorStyles.Accent(kind);
-            StrandEditorStyles.Radius(card.style, 3);
-            card.style.marginBottom = 3;
-            cards[path] = card;
+            var bar = S.Row();
+            bar.style.height = depth == 0 ? 26 : 22;
+            S.Radius(bar.style, 5);
+            S.Border4(bar.style, 1, S.Border);
+            bar.style.paddingLeft = 8;
+            bar.style.paddingRight = 2;
+            bar.style.marginTop = 1;
+            S.Hoverable(bar, S.Bar, S.BarHover);
+            bar.tooltip = $"Add a {S.KindName(kind)} at the end of this list.";
+            bar.Add(StrandIcons.Image("plus", S.Accent(kind), 14));
+            var label = new Label("Add " + S.KindName(kind) + "…");
+            label.style.marginLeft = 6;
+            label.style.color = S.Muted;
+            label.style.flexGrow = 1;
+            label.pickingMode = PickingMode.Ignore;
+            bar.Add(label);
+            Button? more = null;
+            more = S.IconButton("ellipsis-vertical", "List options", () =>
+            {
+                var menu = new GenericMenu();
+                var pasted = ClipboardNode(kind);
+                if (pasted != null)
+                    menu.AddItem(new GUIContent("Paste " + S.KindName(kind)), false, () =>
+                    {
+                        ensureOwner().Arr(key).Add(pasted);
+                        Commit(true);
+                    });
+                else menu.AddDisabledItem(new GUIContent("Paste " + S.KindName(kind)));
+                menu.AddSeparator("");
+                menu.AddItem(new GUIContent("Expand all"), false, () => { SetExpanded(path, true); Rebuild(); });
+                menu.AddItem(new GUIContent("Collapse all"), false, () => { SetExpanded(path, false); Rebuild(); });
+                menu.DropDown(more!.worldBound);
+            });
+            bar.Add(more);
+            bar.RegisterCallback<MouseDownEvent>(e =>
+            {
+                if (e.button != 0 || more.worldBound.Contains(e.mousePosition)) return;
+                NodePicker.Show(bar, kind, null, d =>
+                {
+                    var items = ensureOwner().Arr(key);
+                    items.Add(NewNode(d));
+                    if (HasSettings(d)) Expanded.Add(Key(path + "/" + (items.Count - 1)));
+                    Commit(true);
+                });
+                e.StopPropagation();
+            });
+            return bar;
+        }
 
+        void SetExpanded(string prefix, bool expanded)
+        {
+            foreach (var path in cards.Keys)
+            {
+                if (!path.StartsWith(prefix + "/", StringComparison.Ordinal)) continue;
+                if (expanded) Expanded.Add(Key(path)); else Expanded.Remove(Key(path));
+            }
+        }
+
+        static bool HasSettings(NodeDescriptor d)
+        {
+            foreach (var p in d.Params) if (p.Type != ParamType.Instructions) return true;
+            return false;
+        }
+
+        VisualElement Card(List<object?> list, int index, NodeKind kind, string path, int depth)
+        {
             var node = list[index] as JObject;
             string type = node?.Str("type") ?? "";
             bool known = StrandCatalog.Current.TryGet(type, kind, out var descriptor);
-            string stateKey = target.GetHashCode() + ":" + path; // per-object key for this Editor session
-            bool expanded = !Collapsed.Contains(stateKey);
-
-            var header = Row();
-            header.style.backgroundColor = StrandEditorStyles.CardHeader;
-            StrandEditorStyles.Padding(header.style, 4, 2);
-            StrandEditorStyles.Radius(header.style, 3);
-            var arrow = new Label(expanded ? "▾" : "▸");
-            arrow.style.width = 14;
-            header.Add(arrow);
-
             bool enabled = !(node?.Get("enabled") is bool b) || b;
-            var enabledToggle = new Toggle { value = enabled, tooltip = "Enabled. Disabled nodes are skipped." };
-            enabledToggle.style.marginRight = 4;
-            header.Add(enabledToggle);
+            bool hasSettings = known && HasSettings(descriptor);
+            bool expanded = hasSettings && Expanded.Contains(Key(path));
 
-            var title = new Label(known ? descriptor.Title : (type.Length > 0 ? type : "(no type)"));
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.marginRight = 6;
-            if (!known) title.style.color = StrandEditorStyles.Problem;
-            header.Add(title);
-            var summary = new Label();
-            summary.style.color = StrandEditorStyles.Muted;
-            summary.style.flexGrow = 1;
-            summary.style.flexShrink = 1;
-            summary.style.overflow = Overflow.Hidden;
-            summary.style.whiteSpace = WhiteSpace.NoWrap;
-            header.Add(summary);
+            var card = new VisualElement();
+            card.style.marginBottom = 3;
+            S.Radius(card.style, 5);
+            card.style.backgroundColor = S.Card;
+            card.style.overflow = Overflow.Hidden;
+            cards[path] = card;
 
-            if (kind == NodeKind.Condition && node != null)
+            // Header: chevron, icon, sentence, chips, menu, remove.
+            var header = S.Row();
+            header.style.minHeight = 26;
+            header.style.paddingLeft = 4;
+            header.style.paddingRight = 2;
+            S.Hoverable(header, Color.clear, S.CardHover);
+            cardHeaders[path] = header;
+            var chevron = StrandIcons.Image(expanded ? "chevron-down" : "chevron-right", S.Muted, 12);
+            chevron.style.marginRight = 3;
+            chevron.style.opacity = hasSettings ? 1f : 0f;
+            header.Add(chevron);
+            var icon = StrandIcons.Image(known ? descriptor.Icon : "triangle-alert", known ? S.NodeColor(descriptor) : S.Problem, 16);
+            icon.style.marginRight = 7;
+            header.Add(icon);
+            if (kind == NodeKind.Condition && node?.Get("negate") is bool neg && neg)
             {
-                bool negate = node.Get("negate") is bool n && n;
-                var not = new Button { text = "NOT", tooltip = "Invert this Condition." };
-                not.style.unityFontStyleAndWeight = negate ? FontStyle.Bold : FontStyle.Normal;
-                not.style.opacity = negate ? 1f : 0.45f;
-                not.clicked += () =>
-                {
-                    if (node.Get("negate") is bool v && v) node.Remove("negate"); else node.Set("negate", true);
-                    Commit(true);
-                };
+                var not = S.Chip("NOT", S.Danger, filled: true);
+                not.style.marginLeft = 0;
+                not.style.marginRight = 5;
+                not.tooltip = "This Condition is inverted.";
                 header.Add(not);
             }
-
-            var menu = new Button { text = "⋮", tooltip = "Move, duplicate, copy or delete." };
-            menu.style.width = 20;
-            menu.clicked += () => ShowCardMenu(menu, list, index, kind);
-            header.Add(menu);
+            var sentence = new Label();
+            sentence.style.flexGrow = 1;
+            sentence.style.flexShrink = 1;
+            sentence.style.whiteSpace = WhiteSpace.Normal;
+            sentence.style.color = S.Text;
+            sentence.style.paddingTop = 4;
+            sentence.style.paddingBottom = 4;
+            sentence.pickingMode = PickingMode.Ignore;
+            header.Add(sentence);
+            if (!enabled) header.Add(S.Chip("OFF", S.Muted));
+            Button? menuButton = null;
+            menuButton = S.IconButton("ellipsis-vertical", "Move, duplicate, copy, disable…", () => ShowCardMenu(menuButton!, list, index, kind));
+            header.Add(menuButton);
+            var remove = S.IconButton("minus", "Remove", () => { list.RemoveAt(index); Commit(true); });
+            header.Add(remove);
             card.Add(header);
 
+            if (node == null || !known)
+            {
+                sentence.text = S.Colored(S.Escape(type.Length > 0 ? type : "(no type)"), S.MissingHex, bold: true);
+                var warning = new HelpBox(node == null ? "This entry is not a node." : $"Unknown {S.KindName(kind)} '{type}'. Is the module that defines it installed? (Tools > Strand > Modules)", HelpBoxMessageType.Warning);
+                card.Add(warning);
+                return card;
+            }
+
+            header.tooltip = descriptor.Title + (string.IsNullOrEmpty(descriptor.Description) ? "" : "\n" + descriptor.Description)
+                + (descriptor.Deprecated != null ? "\nDeprecated: " + descriptor.Deprecated : "");
+            if (descriptor.Deprecated != null) header.Add(S.Chip("OLD", S.Problem));
+            Action refresh = () => sentence.text = StrandSentences.Node(node, descriptor, Component.GetReference);
+            refreshers.Add(refresh);
+            refresh();
+            card.style.opacity = enabled ? 1f : 0.55f;
+
+            // Body: simple settings (collapsible), then nested Instruction lists (always shown).
             var body = new VisualElement();
-            StrandEditorStyles.Padding(body.style, 6, 4);
+            body.style.backgroundColor = S.CardBody;
+            body.style.paddingLeft = 10;
+            body.style.paddingRight = 6;
+            body.style.paddingTop = 5;
+            body.style.paddingBottom = 6;
             body.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;
             card.Add(body);
+            foreach (var p in descriptor.Params)
+                if (p.Type != ParamType.Instructions) body.Add(ParamField(node, descriptor, p, path, depth));
 
-            if (node != null && known)
-            {
-                if (descriptor.Params.Count == 0)
-                    body.Add(new Label("No settings.") { style = { color = StrandEditorStyles.Muted } });
-                foreach (var p in descriptor.Params) body.Add(ParamField(node, p, path));
-                if (!string.IsNullOrEmpty(descriptor.Description)) title.tooltip = descriptor.Description;
-                Action refresh = () => summary.text = Summary(node, descriptor);
-                refreshers.Add(refresh);
-                refresh();
-            }
-            else
-            {
-                body.Add(new HelpBox(node == null ? "This entry is not a node." : $"Unknown {StrandEditorStyles.KindName(kind)} '{type}'. Is the package that defines it installed?", HelpBoxMessageType.Warning));
-            }
+            foreach (var p in descriptor.Params)
+                if (p.Type == ParamType.Instructions) card.Add(NestedInstructions(node, descriptor, p, path, depth));
 
-            card.style.opacity = enabled ? 1f : 0.55f;
-            enabledToggle.RegisterValueChangedCallback(e =>
+            header.RegisterCallback<MouseDownEvent>(e =>
             {
-                if (node == null) return;
-                if (e.newValue) node.Remove("enabled"); else node.Set("enabled", false);
-                card.style.opacity = e.newValue ? 1f : 0.55f;
-                Commit(false);
-            });
-
-            void Toggle()
-            {
+                if (e.button != 0 || !hasSettings) return;
+                if (menuButton.worldBound.Contains(e.mousePosition) || remove.worldBound.Contains(e.mousePosition)) return;
                 bool show = body.style.display == DisplayStyle.None;
                 body.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-                arrow.text = show ? "▾" : "▸";
-                if (show) Collapsed.Remove(stateKey); else Collapsed.Add(stateKey);
-            }
-            arrow.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Toggle(); });
-            title.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Toggle(); });
-            summary.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Toggle(); });
+                chevron.image = StrandIcons.Get(show ? "chevron-down" : "chevron-right");
+                if (show) Expanded.Add(Key(path)); else Expanded.Remove(Key(path));
+            });
             return card;
+        }
+
+        VisualElement NestedInstructions(JObject node, NodeDescriptor d, ParamDescriptor p, string path, int depth)
+        {
+            var block = new VisualElement();
+            block.style.paddingLeft = 12;
+            block.style.paddingRight = 4;
+            block.style.paddingBottom = 4;
+            block.style.paddingTop = 2;
+            block.style.backgroundColor = S.CardBody;
+            int lists = 0;
+            foreach (var q in d.Params) if (q.Type == ParamType.Instructions) lists++;
+            // An Else has a single list; its caption reads "Do". Single-list nodes need no caption.
+            if (lists > 1)
+            {
+                var caption = new Label(S.Nicify(p.Label ?? p.Name));
+                caption.style.color = S.Muted;
+                caption.style.fontSize = 10;
+                caption.style.marginBottom = 2;
+                block.Add(caption);
+            }
+            var guide = new VisualElement();
+            guide.style.borderLeftWidth = 2;
+            guide.style.borderLeftColor = new Color(S.Accent(NodeKind.Instruction).r, S.Accent(NodeKind.Instruction).g, S.Accent(NodeKind.Instruction).b, 0.45f);
+            guide.style.paddingLeft = 6;
+            var parameters = node.Get("params") as JObject;
+            guide.Add(NodeList(parameters, () => node.Obj("params"), p.Name, NodeKind.Instruction, path + "/" + p.Name, depth + 1));
+            block.Add(guide);
+            return block;
         }
 
         void ShowCardMenu(VisualElement anchor, List<object?> list, int index, NodeKind kind)
         {
             var menu = new GenericMenu();
+            var node = list[index] as JObject;
             AddItem("Move up", index > 0, () => { (list[index - 1], list[index]) = (list[index], list[index - 1]); });
             AddItem("Move down", index < list.Count - 1, () => { (list[index + 1], list[index]) = (list[index], list[index + 1]); });
             AddItem("Duplicate", true, () => list.Insert(index + 1, JsonModel.Clone(list[index])));
             menu.AddSeparator("");
+            if (node != null)
+            {
+                bool enabled = !(node.Get("enabled") is bool b) || b;
+                AddItem(enabled ? "Disable" : "Enable", true, () => { if (enabled) node.Set("enabled", false); else node.Remove("enabled"); });
+                if (kind == NodeKind.Condition)
+                {
+                    bool negate = node.Get("negate") is bool n && n;
+                    AddItem(negate ? "Remove NOT" : "Invert (NOT)", true, () => { if (negate) node.Remove("negate"); else node.Set("negate", true); });
+                }
+                menu.AddSeparator("");
+            }
             menu.AddItem(new GUIContent("Copy"), false, () => EditorGUIUtility.systemCopyBuffer = JsonModel.Write(list[index]));
             var pasted = ClipboardNode(kind);
             AddItem("Paste below", pasted != null, () => list.Insert(index + 1, pasted));
@@ -457,72 +543,75 @@ namespace Strand.Unity.Editing
 
         // ------------------------------------------------------------------ parameters
 
-        VisualElement ParamField(JObject node, ParamDescriptor p, string nodePath)
+        VisualElement ParamField(JObject node, NodeDescriptor d, ParamDescriptor p, string nodePath, int depth)
         {
             string name = p.Name;
             var parameters = node.Get("params") as JObject;
-            object? current = parameters != null && parameters.Has(name) ? parameters.Get(name) : DefaultOf(p);
+            object? current = parameters != null && parameters.Has(name) ? parameters.Get(name) : StrandSentences.DefaultOf(p);
 
-            if (p.Type == ParamType.Instructions || p.Type == ParamType.Conditions)
+            if (p.Type == ParamType.Conditions)
             {
                 var block = new VisualElement();
-                block.style.marginTop = 3;
-                block.style.marginBottom = 2;
-                // An Else has a single list; "Then" reads oddly under it, so it is shown as "Do".
-                bool elseList = name == "then" && (node.Str("type") ?? "").StartsWith("core.control.else@", StringComparison.Ordinal);
-                var caption = new Label(elseList ? "Do" : StrandEditorStyles.Nicify(name));
-                caption.style.color = StrandEditorStyles.Muted;
-                caption.style.fontSize = 11;
+                block.style.marginTop = 2;
+                block.style.marginBottom = 3;
+                var caption = new Label(name == "conditions" ? "Conditions (all must pass)" : S.Nicify(p.Label ?? name));
+                caption.style.color = S.Muted;
+                caption.style.fontSize = 10;
+                caption.style.marginBottom = 2;
                 block.Add(caption);
-                var nested = new VisualElement();
-                nested.style.backgroundColor = StrandEditorStyles.Nested;
-                StrandEditorStyles.Radius(nested.style, 3);
-                StrandEditorStyles.Padding(nested.style, 4, 3);
-                nested.style.borderLeftWidth = 2;
-                nested.style.borderLeftColor = StrandEditorStyles.Accent(p.Type == ParamType.Conditions ? NodeKind.Condition : NodeKind.Instruction);
-                nested.Add(NodeList(parameters, () => node.Obj("params"),
-                    name, p.Type == ParamType.Conditions ? NodeKind.Condition : NodeKind.Instruction, nodePath + "/" + name));
-                block.Add(nested);
+                var guide = new VisualElement();
+                guide.style.borderLeftWidth = 2;
+                var green = S.Accent(NodeKind.Condition);
+                guide.style.borderLeftColor = new Color(green.r, green.g, green.b, 0.45f);
+                guide.style.paddingLeft = 6;
+                guide.Add(NodeList(parameters, () => node.Obj("params"), name, NodeKind.Condition, nodePath + "/" + name, depth + 1));
+                block.Add(guide);
                 return block;
             }
 
-            var row = Row();
+            var row = S.Row();
             row.style.marginTop = 1;
+            row.style.marginBottom = 1;
             row.style.alignItems = Align.FlexStart;
-            row.Add(FieldLabel(StrandEditorStyles.Nicify(name), p.Description));
-            var editor = ValueEditor(current, p.Type, p, v => { node.Obj("params").Set(name, v); }, nodePath);
+            row.Add(FieldLabel(S.Nicify(p.Label ?? name), p.Description));
+            var editor = ValueEditor(current, p.Type, p, v => node.Obj("params").Set(name, v), nodePath + "/" + name,
+                sibling => parameters != null && parameters.Has(sibling) ? parameters.Get(sibling) : (d.Param(sibling) is ParamDescriptor sp ? StrandSentences.DefaultOf(sp) : null));
             editor.style.flexGrow = 1;
+            editor.style.flexShrink = 1;
             row.Add(editor);
             return row;
         }
 
         /// <summary>An editor for one value: a Signal box or a literal field, plus the Signal button.</summary>
-        VisualElement ValueEditor(object? current, ParamType type, ParamDescriptor? p, Action<object?> set, string path)
+        VisualElement ValueEditor(object? current, ParamType type, ParamDescriptor? p, Action<object?> set, string path, Func<string, object?>? sibling = null)
         {
-            var holder = Row();
+            var holder = S.Row();
             holder.style.alignItems = Align.FlexStart;
             VisualElement field;
             if (current is JObject sig && sig.Str("signal") is string signalId)
-                field = SignalEditor(sig, signalId, () => { set(p != null ? DefaultOf(p) : ""); Commit(true); }, path);
+                field = SignalEditor(sig, signalId, () => { set(p != null ? StrandSentences.DefaultOf(p) : ""); Commit(true); }, path);
+            else if (p != null && StrandFieldDrawers.DrawerFor(p.Hint) is Func<StrandFieldContext, VisualElement> drawer)
+                field = drawer(new StrandFieldContext(p, current, Component, sibling ?? (_ => null), (v, redraw) => { set(v); Commit(redraw); }));
             else
                 field = LiteralEditor(current, type, p, v => { set(v); Commit(false); });
             field.style.flexGrow = 1;
+            field.style.flexShrink = 1;
             holder.Add(field);
 
-            if (type != ParamType.Values)
+            if (type != ParamType.Values && !(current is JObject s2 && s2.Has("signal")))
             {
-                var source = new Button { text = "ƒ", tooltip = "Use a Signal: a value computed while running (a variable, math, time, an object's position…)." };
-                source.style.width = 20;
-                source.clicked += () => NodePicker.Show(source, NodeKind.Signal, d => Compatible(d.Returns, type), d =>
-                {
-                    var s = new JObject();
-                    s.Set("signal", d.Id);
-                    var ps = new JObject();
-                    foreach (var sp in d.Params) if (sp.Required) ps.Set(sp.Name, sp.Type == ParamType.String ? "" : null);
-                    s.Set("params", ps);
-                    set(s);
-                    Commit(true);
-                });
+                Button? source = null;
+                source = S.IconButton("square-function", "Use a Signal: a value computed while running (a variable, math, time, an object's position…).", () =>
+                    NodePicker.Show(source!, NodeKind.Signal, d => Compatible(d.Returns, type), d =>
+                    {
+                        var s = new JObject();
+                        s.Set("signal", d.Id);
+                        var ps = new JObject();
+                        foreach (var sp in d.Params) if (sp.Required) ps.Set(sp.Name, sp.Type == ParamType.String ? "" : null);
+                        s.Set("params", ps);
+                        set(s);
+                        Commit(true);
+                    }));
                 holder.Add(source);
             }
             return holder;
@@ -531,24 +620,26 @@ namespace Strand.Unity.Editing
         VisualElement SignalEditor(JObject sig, string signalId, Action clear, string path)
         {
             var box = new VisualElement();
-            box.style.backgroundColor = StrandEditorStyles.Nested;
+            box.style.backgroundColor = S.Nested;
             box.style.borderLeftWidth = 2;
-            box.style.borderLeftColor = StrandEditorStyles.Accent(NodeKind.Signal);
-            StrandEditorStyles.Radius(box.style, 3);
-            StrandEditorStyles.Padding(box.style, 4, 2);
-            var header = Row();
+            box.style.borderLeftColor = S.Accent(NodeKind.Signal);
+            S.Radius(box.style, 4);
+            S.Padding(box.style, 5, 3);
+            var header = S.Row();
             bool known = StrandCatalog.Current.TryGet(signalId, NodeKind.Signal, out var d);
-            var title = new Label("ƒ " + (known ? d.Title : signalId)) { tooltip = known ? d.Description : "Unknown Signal" };
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            header.Add(StrandIcons.Image(known ? d.Icon : "triangle-alert", known ? S.NodeColor(d) : S.Problem, 14));
+            var title = new Label { tooltip = known ? d.Title + "\n" + d.Description : "Unknown Signal" };
+            title.style.marginLeft = 5;
             title.style.flexGrow = 1;
-            if (!known) title.style.color = StrandEditorStyles.Problem;
+            title.style.flexShrink = 1;
+            title.style.whiteSpace = WhiteSpace.Normal;
+            title.text = known ? StrandSentences.Node(sig, d, Component.GetReference, 1) : S.Colored(S.Escape(signalId), S.MissingHex);
+            if (known) refreshers.Add(() => title.text = StrandSentences.Node(sig, d, Component.GetReference, 1));
             header.Add(title);
-            var remove = new Button(clear) { text = "×", tooltip = "Use a fixed value instead." };
-            remove.style.width = 20;
-            header.Add(remove);
+            header.Add(S.IconButton("x", "Use a fixed value instead", clear));
             box.Add(header);
             if (known)
-                foreach (var sp in d.Params) box.Add(ParamField(sig, sp, path + "/" + sp.Name));
+                foreach (var sp in d.Params) box.Add(ParamField(sig, d, sp, path, 2));
             return box;
         }
 
@@ -582,9 +673,10 @@ namespace Strand.Unity.Editing
                 }
                 case ParamType.Enum:
                 {
-                    var choices = new List<string>(p?.EnumValues ?? new string[0]);
-                    var f = new DropdownField(choices, Math.Max(0, choices.IndexOf(current as string ?? "")));
-                    f.RegisterValueChangedCallback(e => set(e.newValue));
+                    var values = new List<string>(p?.EnumValues ?? new string[0]);
+                    var labels = values.ConvertAll(v => p != null && p.OptionLabel(v) != v ? p.OptionLabel(v) : S.Nicify(v));
+                    var f = new DropdownField(labels, Math.Max(0, values.IndexOf(current as string ?? "")));
+                    f.RegisterValueChangedCallback(e => set(values[Math.Max(0, labels.IndexOf(e.newValue))]));
                     return f;
                 }
                 case ParamType.Vector2:
@@ -610,7 +702,7 @@ namespace Strand.Unity.Editing
                 }
                 case ParamType.Object:
                 case ParamType.Asset:
-                    return ObjectEditor(current, type, set);
+                    return ObjectEditor(current, type, p, set);
                 case ParamType.Values:
                     return ValuesEditor(current as List<object?>, set);
                 default:
@@ -618,46 +710,53 @@ namespace Strand.Unity.Editing
             }
         }
 
-        VisualElement ObjectEditor(object? current, ParamType type, Action<object?> set)
+        VisualElement ObjectEditor(object? current, ParamType type, ParamDescriptor? p, Action<object?> set)
         {
             string key = type == ParamType.Asset ? "asset" : "object";
             string? path = (current as JObject)?.Str(key);
-            var box = Row();
-            var modes = type == ParamType.Asset
-                ? new List<string> { "None", "Asset…" }
-                : new List<string> { "Self", "Target (from the Trigger)", "Object…" };
-            int mode = type == ParamType.Asset ? (path == null ? 0 : 1)
-                : path == null || path == Targets.Self ? 0 : path == Targets.Target ? 1 : 2;
-            var dropdown = new DropdownField(modes, mode);
-            dropdown.style.width = 120;
-            box.Add(dropdown);
+            var box = S.Row();
             var objectField = new ObjectField
             {
-                objectType = type == ParamType.Asset ? typeof(UnityEngine.Object) : typeof(GameObject),
+                objectType = type == ParamType.Asset ? StrandFieldDrawers.AssetTypeFor(p?.Hint) ?? typeof(UnityEngine.Object) : typeof(GameObject),
                 allowSceneObjects = type == ParamType.Object,
             };
             objectField.style.flexGrow = 1;
+            objectField.style.flexShrink = 1;
             if (path != null && path.StartsWith("#") && int.TryParse(path.Substring(1), out int index))
                 objectField.value = Component.GetReference(index);
-            bool picking = type == ParamType.Asset ? mode == 1 : mode == 2;
-            objectField.style.display = picking ? DisplayStyle.Flex : DisplayStyle.None;
-            box.Add(objectField);
-
-            dropdown.RegisterValueChangedCallback(e =>
-            {
-                int m = modes.IndexOf(e.newValue);
-                bool pick = type == ParamType.Asset ? m == 1 : m == 2;
-                objectField.style.display = pick ? DisplayStyle.Flex : DisplayStyle.None;
-                if (pick) return; // set when an object is chosen
-                set(m == 1 && type == ParamType.Object ? Reference(key, Targets.Target) : null);
-            });
             objectField.RegisterValueChangedCallback(e =>
             {
-                if (e.newValue == null) { set(null); return; }
+                if (e.newValue == null) { set(null); Commit(true); return; }
                 Undo.RecordObject(Component, "Assign Strand object");
                 int i = Component.AddReference(e.newValue);
                 EditorUtility.SetDirty(Component);
                 set(Reference(key, "#" + i.ToString(CultureInfo.InvariantCulture)));
+                Commit(true);
+            });
+
+            if (type == ParamType.Asset)
+            {
+                box.Add(objectField);
+                return box;
+            }
+            var modes = new List<string> { "Self", "Target", "Object…" };
+            int mode = path == null || path == Targets.Self ? 0 : path == Targets.Target ? 1 : 2;
+            var dropdown = new DropdownField(modes, mode)
+            {
+                tooltip = "Self: this Event's object. Target: the other object of the Trigger (what entered the trigger, what was hit…). Object…: pick one in the scene.",
+            };
+            dropdown.style.width = 82;
+            dropdown.style.flexShrink = 0;
+            box.Add(dropdown);
+            objectField.style.display = mode == 2 ? DisplayStyle.Flex : DisplayStyle.None;
+            box.Add(objectField);
+            dropdown.RegisterValueChangedCallback(e =>
+            {
+                int m = modes.IndexOf(e.newValue);
+                objectField.style.display = m == 2 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (m == 2) return; // set when an object is chosen
+                set(m == 1 ? Reference(key, Targets.Target) : null);
+                Commit(false);
             });
             return box;
         }
@@ -676,16 +775,16 @@ namespace Strand.Unity.Editing
             for (int i = 0; i < list.Count; i++)
             {
                 int index = i;
-                var row = Row();
+                var row = S.Row();
                 var editor = ValueEditor(list[i], ParamType.Any, null, v => { list[index] = v; set(list); }, "");
                 editor.style.flexGrow = 1;
                 row.Add(editor);
-                var remove = new Button(() => { list.RemoveAt(index); set(list); Commit(true); }) { text = "−", tooltip = "Remove" };
-                remove.style.width = 20;
-                row.Add(remove);
+                row.Add(S.IconButton("minus", "Remove this part", () => { list.RemoveAt(index); set(list); Commit(true); }));
                 box.Add(row);
             }
-            box.Add(new Button(() => { list.Add(""); set(list); Commit(true); }) { text = "+ Add part" });
+            var add = new Button(() => { list.Add(""); set(list); Commit(true); }) { text = "+ Add part" };
+            add.style.alignSelf = Align.FlexStart;
+            box.Add(add);
             return box;
         }
 
@@ -696,7 +795,7 @@ namespace Strand.Unity.Editing
 
         VisualElement AnyEditor(object? current, Action<object?> set)
         {
-            var box = Row();
+            var box = S.Row();
             int kind = current switch
             {
                 string _ => 0,
@@ -706,11 +805,13 @@ namespace Strand.Unity.Editing
                 null => 4,
                 _ => 0,
             };
-            var kindField = new DropdownField(AnyKinds, kind);
-            kindField.style.width = 80;
+            var kindField = new DropdownField(AnyKinds, kind) { tooltip = "The type of this value." };
+            kindField.style.width = 74;
+            kindField.style.flexShrink = 0;
             box.Add(kindField);
             var valueHolder = new VisualElement();
             valueHolder.style.flexGrow = 1;
+            valueHolder.style.flexShrink = 1;
             box.Add(valueHolder);
             Fill(kind, current);
             kindField.RegisterValueChangedCallback(e =>
@@ -752,103 +853,50 @@ namespace Strand.Unity.Editing
             return returns == type;
         }
 
-        static object? DefaultOf(ParamDescriptor p) => p.Default != null ? JsonModel.From(p.Default) : (p.Type == ParamType.String ? "" : null);
-
         static float Num(List<object?>? v, int i) => v != null && i < v.Count && v[i] is double d ? (float)d : 0f;
 
         /// <summary>Float → double without float noise (0.1f → 0.1).</summary>
         static double ToDouble(float f) => double.Parse(f.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
-        // ------------------------------------------------------------------ summaries
-
-        string Summary(JObject node, NodeDescriptor d)
-        {
-            var parameters = node.Get("params") as JObject;
-            var parts = new List<string>();
-            foreach (var p in d.Params)
-            {
-                object? v = parameters != null && parameters.Has(p.Name) ? parameters.Get(p.Name) : DefaultOf(p);
-                if (p.Type == ParamType.Instructions || p.Type == ParamType.Conditions)
-                {
-                    int count = (v as List<object?>)?.Count ?? 0;
-                    if (count > 0) parts.Add($"{count} {(p.Type == ParamType.Conditions ? "condition" : "instruction")}{(count == 1 ? "" : "s")}");
-                    continue;
-                }
-                if (parts.Count >= 3) continue;
-                parts.Add(Display(v, p.Type));
-            }
-            string text = string.Join("  ·  ", parts);
-            return text.Length > 80 ? text.Substring(0, 79) + "…" : text;
-        }
-
-        string Display(object? v, ParamType type)
-        {
-            switch (v)
-            {
-                case null: return type == ParamType.Object ? "Self" : "nothing";
-                case string s: return type == ParamType.Enum || type == ParamType.Color ? s : "\"" + (s.Length > 24 ? s.Substring(0, 23) + "…" : s) + "\"";
-                case double d: return NumberText.Format(d);
-                case bool b: return b ? "yes" : "no";
-                case List<object?> list:
-                    if (type == ParamType.Values) return string.Join(" + ", list.ConvertAll(x => Display(x, ParamType.Any)));
-                    return "(" + string.Join(", ", list.ConvertAll(x => x is double n ? NumberText.Format(n) : "?")) + ")";
-                case JObject o:
-                {
-                    if (o.Str("signal") is string id)
-                    {
-                        string title = StrandCatalog.Current.TryGet(id, out var sd) ? sd.Title : id;
-                        string? name = (o.Get("params") as JObject)?.Str("name");
-                        return "ƒ " + title + (name != null ? " " + name : "");
-                    }
-                    string? path = o.Str("object") ?? o.Str("asset");
-                    if (path == Targets.Target) return "Target";
-                    if (path == Targets.Self) return "Self";
-                    if (path != null && path.StartsWith("#") && int.TryParse(path.Substring(1), out int i))
-                    {
-                        var obj = Component.GetReference(i);
-                        return obj != null ? obj.name : "(missing)";
-                    }
-                    return path ?? "?";
-                }
-                default: return "?";
-            }
-        }
-
         // ------------------------------------------------------------------ validation and play mode
 
         void Validate()
         {
-            if (status == null) return;
+            if (statusChip == null) return;
             IReadOnlyList<Problem> problems;
             try { problems = Validator.Validate(EventDocument.Parse(lastJson), StrandCatalog.Current); }
             catch (FormatException e) { problems = new[] { new Problem("", "invalid-json", e.Message) }; }
 
-            foreach (var card in cards.Values) card.style.borderRightWidth = 0;
+            foreach (var card in cards.Values)
+            {
+                card.style.borderRightWidth = 0;
+                card.tooltip = "";
+            }
             if (problems.Count == 0)
             {
-                status.text = "✓ Ready to run";
-                status.style.color = StrandEditorStyles.Running;
-                status.tooltip = "";
+                if (!Application.isPlaying) SetStatus("✓ Ready", S.Running, "No problems found.");
                 return;
             }
-            status.text = $"⚠ {problems.Count} problem{(problems.Count == 1 ? "" : "s")}: " + Describe(problems[0]) + (problems.Count > 1 ? " …" : "");
-            status.style.color = StrandEditorStyles.Problem;
-            status.tooltip = string.Join("\n", Array.ConvertAll(ToArray(problems), Describe));
+            var lines = new List<string>();
+            foreach (var problem in problems) lines.Add(Describe(problem));
+            SetStatus($"⚠ {problems.Count} problem{(problems.Count == 1 ? "" : "s")}", S.Problem, string.Join("\n", lines));
             foreach (var problem in problems)
             {
                 var card = CardFor(problem.Path);
                 if (card == null) continue;
                 card.style.borderRightWidth = 3;
-                card.style.borderRightColor = StrandEditorStyles.Problem;
+                card.style.borderRightColor = S.Problem;
                 card.tooltip = Describe(problem);
             }
         }
 
-        static Problem[] ToArray(IReadOnlyList<Problem> list)
+        void SetStatus(string text, Color color, string tooltip)
         {
-            var array = new Problem[list.Count];
-            for (int i = 0; i < array.Length; i++) array[i] = list[i];
-            return array;
+            if (statusChip == null) return;
+            statusChip.text = text;
+            statusChip.tooltip = tooltip;
+            statusChip.style.color = color;
+            statusChip.style.backgroundColor = new Color(color.r, color.g, color.b, 0.16f);
         }
 
         static string Describe(Problem p) => (p.Path.Length > 0 ? p.Path + ": " : "") + p.Message;
@@ -868,52 +916,43 @@ namespace Strand.Unity.Editing
 
         void UpdateRunning()
         {
-            if (running == null) return;
             var instance = Application.isPlaying ? Component.Instance : null;
             activePaths.Clear();
             if (instance != null) foreach (var run in instance.ActiveRuns) run.GetActivePaths(activePaths);
 
             if (Application.isPlaying)
             {
-                running.style.display = DisplayStyle.Flex;
-                running.text = instance == null
-                    ? "Not running (see the Console for problems)."
-                    : instance.ActiveRuns.Count == 0 ? (instance.IsEnabled ? "● Waiting for a Trigger" : "○ Disabled")
-                    : $"▶ Running ({instance.ActiveRuns.Count} run{(instance.ActiveRuns.Count == 1 ? "" : "s")})";
+                if (instance == null) SetStatus("Not running", S.Problem, "The Event did not load. See the Console for problems.");
+                else if (instance.ActiveRuns.Count > 0) SetStatus($"▶ Running{(instance.ActiveRuns.Count > 1 ? " ×" + instance.ActiveRuns.Count : "")}", S.Running, "Highlighted cards are running now.");
+                else SetStatus(instance.IsEnabled ? "● Waiting" : "○ Disabled", instance.IsEnabled ? S.Running : S.Muted,
+                    instance.IsEnabled ? "Waiting for a Trigger." : "The component is disabled.");
             }
-            else running.style.display = DisplayStyle.None;
 
             foreach (var path in new List<string>(highlighted))
             {
                 if (activePaths.Contains(path)) continue;
-                if (cards.TryGetValue(path, out var card)) card.style.backgroundColor = StrandEditorStyles.Card;
+                if (cardHeaders.TryGetValue(path, out var header)) header.style.backgroundColor = Color.clear;
                 highlighted.Remove(path);
             }
             foreach (var path in activePaths)
             {
-                if (!cards.TryGetValue(path, out var card) || highlighted.Contains(path)) continue;
-                card.style.backgroundColor = new Color(0.22f, 0.42f, 0.28f);
+                if (!cardHeaders.TryGetValue(path, out var header)) continue;
+                header.style.backgroundColor = S.RunningCard; // every poll, since hovering resets it
                 highlighted.Add(path);
             }
         }
 
         // ------------------------------------------------------------------ helpers
 
-        static VisualElement Row()
-        {
-            var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            return row;
-        }
-
         static Label FieldLabel(string text, string? tooltip)
         {
             var label = new Label(text) { tooltip = tooltip ?? "" };
-            label.style.width = 120;
-            label.style.minWidth = 80;
-            label.style.flexShrink = 1;
-            label.style.paddingTop = 2;
+            label.style.width = 96;
+            label.style.minWidth = 70;
+            label.style.flexShrink = 0;
+            label.style.paddingTop = 3;
+            label.style.color = S.Muted;
+            label.style.fontSize = 11;
             return label;
         }
     }

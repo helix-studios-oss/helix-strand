@@ -11,6 +11,8 @@ The specification is the source of truth for Strand. Engine adapters and ports i
 | [catalog-v0.md](catalog-v0.md) | The machine-readable catalog: node and param fields, icons, summary templates, hints |
 | [schema/event-v0.schema.json](schema/event-v0.schema.json) | JSON Schema of an Event document |
 | [schema/conformance-case-v0.schema.json](schema/conformance-case-v0.schema.json) | JSON Schema of a conformance case |
+| [schema/module-v0.schema.json](schema/module-v0.schema.json) | JSON Schema of a module manifest (`strand-module.json`), see [docs/registry.md](../docs/registry.md) |
+| [schema/registry-v0.schema.json](schema/registry-v0.schema.json) | JSON Schema of a module registry index |
 | [rfcs/](rfcs/) | Proposals for changes |
 
 ## Status

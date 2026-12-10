@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Save",
+    "rootNamespace": "Strand.Modules.Save",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

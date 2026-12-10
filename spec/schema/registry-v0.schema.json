@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/registry-v0.schema.json",
+  "title": "Strand module registry index v0",
+  "type": "object",
+  "required": ["format", "name", "modules"],
+  "properties": {
+    "format": { "const": "strand.registry/0" },
+    "name": { "type": "string", "minLength": 1 },
+    "updated": { "type": "string", "format": "date" },
+    "modules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "name", "version", "status", "summary", "license", "engines"],
+      "properties": {
+        "id": { "$ref": "module-v0.schema.json#/$defs/moduleId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "version": { "$ref": "module-v0.schema.json#/$defs/semver" },
+        "status": { "enum": ["available", "planned", "deprecated"] },
+        "builtIn": { "type": "boolean", "default": false },
+        "verified": { "type": "boolean", "default": false },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string" },
+        "icon": { "$ref": "module-v0.schema.json#/$defs/icon" },
+        "color": { "$ref": "module-v0.schema.json#/$defs/color" },
+        "category": { "type": "string" },
+        "authors": { "type": "array", "items": { "type": "string" } },
+        "license": { "type": "string", "minLength": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "repository": { "type": "string", "format": "uri" },
+        "docs": { "type": "string" },
+        "replacedBy": { "$ref": "module-v0.schema.json#/$defs/moduleId" },
+        "engines": {
+          "type": "object",
+          "properties": {
+            "unity": {
+              "type": "object",
+              "properties": {
+                "package": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+                "git": { "type": "string", "description": "Git URL the Package Manager installs, with #tag" },
+                "minStrand": { "$ref": "module-v0.schema.json#/$defs/semver" }
+              },
+              "required": ["package"],
+              "additionalProperties": false
+            }
+          },
+          "patternProperties": { "^(godot|unreal|love|monogame|web)$": { "type": "object" } },
+          "additionalProperties": false
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "available" }, "builtIn": { "const": false } }, "required": ["status"] },
+          "then": { "properties": { "engines": { "minProperties": 1 } } }
+        }
+      ]
+    }
+  }
+}

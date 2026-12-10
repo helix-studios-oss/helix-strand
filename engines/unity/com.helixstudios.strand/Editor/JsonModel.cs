@@ -77,6 +77,26 @@ namespace Strand.Unity.Editing
             }
         }
 
+        /// <summary>Converts back to a core JSON value.</summary>
+        public static JsonValue ToJson(object? v)
+        {
+            switch (v)
+            {
+                case null: return JsonValue.Null;
+                case bool b: return JsonValue.FromBool(b);
+                case double d: return JsonValue.FromNumber(d);
+                case string s: return JsonValue.FromString(s);
+                case List<object?> list: return JsonValue.FromArray(list.ConvertAll(ToJson));
+                case JObject o:
+                {
+                    var props = new List<KeyValuePair<string, JsonValue>>();
+                    foreach (var k in o.Keys) props.Add(new KeyValuePair<string, JsonValue>(k, ToJson(o.Get(k))));
+                    return JsonValue.FromObject(props);
+                }
+                default: return JsonValue.Null;
+            }
+        }
+
         public static object? Clone(object? v)
         {
             switch (v)

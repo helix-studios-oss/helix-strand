@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/module-v0.schema.json",
+  "title": "Strand module manifest v0 (strand-module.json)",
+  "type": "object",
+  "required": ["format", "id", "name", "version", "summary", "license"],
+  "properties": {
+    "format": { "const": "strand.module/0" },
+    "id": { "$ref": "#/$defs/moduleId" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "version": { "$ref": "#/$defs/semver" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string" },
+    "icon": { "$ref": "#/$defs/icon" },
+    "color": { "$ref": "#/$defs/color" },
+    "category": { "type": "string" },
+    "nodes": {
+      "description": "Glob of the node ids the module owns. Always '<id>.*'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.\\*$"
+    },
+    "license": { "type": "string", "minLength": 1, "description": "SPDX expression" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "repository": { "type": "string", "format": "uri" },
+    "docs": { "type": "string", "description": "Path inside the package, or an https URL" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "builtIn": { "type": "boolean", "default": false },
+    "engines": {
+      "type": "object",
+      "properties": {
+        "unity": {
+          "type": "object",
+          "properties": {
+            "assembly": { "type": "string", "description": "Runtime assembly that holds the node providers" },
+            "editorAssembly": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "patternProperties": { "^(godot|unreal|love|monogame|web)$": { "type": "object" } },
+      "additionalProperties": false
+    },
+    "dependencies": {
+      "description": "Other Strand modules this one needs: module id -> minimum version",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/moduleId" },
+      "additionalProperties": { "$ref": "#/$defs/semver" }
+    }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "moduleId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "icon": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "A Lucide icon name" },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+  }
+}

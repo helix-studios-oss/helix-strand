@@ -1,4 +1,4 @@
-# Strand for Unity: tutorial
+# Strand for Unity: Quick Start
 
 Strand is open source visual scripting by Helix Studios. You build behavior in the Inspector,
 without code, with five ideas:
@@ -8,67 +8,91 @@ without code, with five ideas:
 | **Event** | One behavior: its Triggers and its ordered list of Instructions | "Open the door" |
 | **Trigger** | Starts the Event when something happens | Space is pressed |
 | **Instruction** | One step. Steps run top to bottom; some wait | Move the door, wait 2 seconds |
-| **Condition** | A yes/no question used by If, While, Wait until… | Do I have the key? |
+| **Condition** | A yes/no question for If, While, Wait until… | Do I have the key? |
 | **Signal** (ƒ) | A value computed while running | The value of the `hasKey` variable |
 
-> This is the **0.1 MVP**. What is missing is listed under "Limitations".
+This page gets you going in 10 minutes. To learn **what to use and when**, with recipes, open the
+**Guide** (**Tools > Strand > Guide: When to Use What (English)**).
 
 ## 1. Install
 
-Unity 2022.3 or newer (built for Unity 6; tested on Unity 6.7, 6000.7.0f1). Works with the Input System package, the legacy Input
-Manager, or both.
+Unity 2022.3 or newer (built for Unity 6; tested on Unity 6.7). Works with the Input System
+package, the legacy Input Manager, or both.
 
-1. Open a project (a test project is best).
-2. **Window > Package Manager**, then **+**:
-   - **Install package from tarball…** and pick `com.helixstudios.strand-0.1.0-preview.2.tgz`, or
-   - **Install package from disk…** and pick `package.json` inside the `com.helixstudios.strand` folder.
-3. When it compiles, the **Tools > Strand** menu appears.
+1. **Window > Package Manager > + > Install package from tarball…** and pick
+   `com.helixstudios.strand-0.2.0-preview.1.tgz` (or **Install package from disk…** and the
+   folder's `package.json`).
+2. When it compiles, the **Tools > Strand** menu appears.
 
 ## 2. Try the demo
 
 1. **Tools > Strand > Create Basic Demo Scene** creates `Assets/Strand Demo/Strand Basic Demo.unity`.
-2. Press **Play**. **Space** with no key: the door is locked and shakes. **K** picks up the key and
-   the lamp turns green. **Space** again: the door opens, waits 2 seconds and closes.
-3. Select **Door** while playing: the running Instruction is highlighted in **green** in the Inspector.
-   Log messages go to the Console.
+2. Press **Play** and try:
+   - **Space** without the key: the door is locked (sound and message).
+   - **K**: you pick up the key. The lamp turns from red to green **on its own**, because it reacts
+     to the `hasKey` variable changing.
+   - **Space** again: the door goes up, waits 2 seconds and comes down with a bounce.
+   - **F5** saves, **F9** loads: the key and the door go back to how they were when you saved.
+3. Select **Door**, **Key**, **Lamp** or **Game** while playing: the running Instruction is
+   highlighted in **green**.
 
-## 3. How the demo is built
+## 3. How it is built
 
-- **Game › Welcome:** *On start* → *Set variable* `hasKey` = false → *Show message*.
-- **Key › Spin:** *On start* → *While* (no Conditions = always) → *Rotate by* 360° in 2 s.
-- **Key › Pick up the key:** *On key down k* → set `hasKey` = true → lamp green → message → *Set active* false on *Self*.
-- **Door › Open the door:** *On key down space* → *If* (*Is true* of **ƒ Variable hasKey**) move up, wait,
-  move down; *Else* message, red lamp and a small shake. Reentry is *Ignore new requests*.
+| Object › Event | Trigger | What it does |
+|---|---|---|
+| Game › Welcome | On start | Shows a message with the controls |
+| Game › Save with F5 | On press F5 | *Save game*, sound, message |
+| Game › Load with F9 | On press F9 | *Load game*; with no save, an *Else* tells you and stops |
+| Key › Spin | On start | *While* forever: *Rotate by* 360° in 2 s |
+| Key › Float | On start | *While* forever: up and down with the *In Out Sine* ease |
+| Key › Pick up the key | On press K | `hasKey` = true, sound, message, shrinks and hides |
+| Lamp › Lamp shows the key | On start + On variable change `hasKey` | *If* has the key: green; *Else*: red |
+| Door › Open the door | On press Space | *If* `hasKey`: open, wait, close. *Else*: locked sound and a shake |
+
+`hasKey` starts as `false` thanks to the **Global Variables** asset in
+`Assets/Strand Demo/Resources`. Key and Door have **Save State**, which is why F5/F9 remember them.
 
 ## 4. Your first Event: a jumping cube
 
 1. **GameObject > 3D Object > Cube** at `(3, 0.5, 0)`, then **Add Component > Strand > Strand Event**.
-2. **Add Trigger… > On key down**, key `j`.
-3. **Add Instruction… > Move by**: offset `(0, 1.5, 0)`, duration `0.3`. Add another with `(0, -1.5, 0)`.
-4. Play and press **J**. Try the reentry options: *Queue requests* queues jumps; *Restart from the top* restarts.
+2. **Add Trigger… > On press** and pick **J** in the field (or type `<Keyboard>/j`).
+3. **Add Instruction… > Move by**: offset `(0, 1.5, 0)`, duration `0.3`, ease *Out Quad*. Add another
+   with `(0, -1.5, 0)` and ease *In Quad*.
+4. Play and press **J**. Try **If it fires while running**: *Queue* queues jumps; *Restart* restarts
+   the jump.
 
-**A Condition:** add an **If** with the Condition **Is key held** `left-shift` and a higher jump in
-its *Then*; add an **Else** below it and move the normal jump into it (**⋮ > Copy**, then **Paste**).
+**A Condition:** add an **If** with the Condition **Is held** `<Keyboard>/leftShift` and a higher jump
+in its *Then*; below it, an **Else** with the normal jump (**⋮ > Copy** and **Paste below**).
 
-**A Signal:** set a number variable `jumps` to 0 on start; after each jump use **Set variable** with
-**ƒ Add** (**ƒ Variable** `jumps` + 1) and **Show message** with **ƒ Join text** (`Jumps: ` + **ƒ Variable** `jumps`).
+**A Signal and a variable:** in an Event with *On start*, *Set variable* `jumps` = 0. After each jump,
+*Set variable* `jumps` with **ƒ Add** (**ƒ Variable** `jumps` + 1). And a new Event with **On variable
+change** `jumps` → *Show message* with **ƒ Join text** (`Jumps: ` + **ƒ Run parameter** `value`).
 
-## 5. Good to know
+## 5. Modules and documentation
 
-- *Exit* ends the current list only; *Stop* ends the whole run; *Restart* goes back to the top of the list.
-- A loop without any wait is stopped after 10,000 steps (`budget-exceeded`).
-- *Self* is the Event's object, *Target* the other object of the Trigger, *Object…* any scene object.
-- The header shows "✓ Ready to run" or the problems; cards with problems get an orange edge.
-- *On command* Triggers fire from code or a UI Button via `StrandEvent.SendCommand("name")`.
-- Each Event is stored as JSON (**Document (JSON)** to copy and paste it).
+- **Tools > Strand > Modules**: installed modules (Core, Unity, Tween, Audio, Input, Save) and the
+  Registry with upcoming ones.
+- **Tools > Strand > Help**: how the Module Registry works and how to write your own module.
 
-## 6. Run the tests in Unity
+## 6. Run the tests in Unity (optional)
 
-Add `"testables": [ "com.helixstudios.strand" ]` to `Packages/manifest.json`, then
-**Window > General > Test Runner > EditMode > Run All**: the 76 conformance cases of the spec plus
-the Unity catalog tests.
+Add `"testables": [ "com.helixstudios.strand" ]` to `Packages/manifest.json` (next to
+`"dependencies"`), then **Window > General > Test Runner > EditMode > Run All**: the spec's 79
+conformance cases plus the Unity catalog and module tests.
 
-## 7. Limitations
+## 7. Common problems
 
-Reorder with **⋮ > Move up/down** (no drag and drop yet), no multi-object editing, a small Unity
-catalog, no save/load, audio or animation nodes yet; *Show message* uses IMGUI.
+| Problem | Fix |
+|---|---|
+| Keys do nothing | **Edit > Project Settings > Player > Active Input Handling**. With the new Input System, the *Input System* package must be installed |
+| "Not running (see the Console…)" | The document is invalid. The Console says which node and parameter |
+| Colors don't change | The material needs `_BaseColor` (URP/HDRP) or `_Color` (Built-in) |
+| `undefined-variable` | A variable was read before it was set. Give it a starting value in **Global Variables** or **Local Variables**, or with *Set variable* on *On start* |
+| On trigger enter never fires | One of the two objects needs a Rigidbody, and the zone's collider needs *Is Trigger* |
+| F9 says "No save yet" | Save with F5 first. Saves go to `Application.persistentDataPath/Strand/Saves` |
+
+## 8. Limitations of this version
+
+- Reorder with **⋮ > Move up / Move down** (no drag and drop yet).
+- No multi-object editing.
+- *Show message* uses IMGUI and is meant for prototypes. For real UI use **Set text**.

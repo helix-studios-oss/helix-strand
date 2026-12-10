@@ -18,11 +18,12 @@ namespace Strand.Runtime
         int runNumber;
         bool started;
 
-        internal EventInstance(Host host, CompiledEvent compiled, object? owner)
+        internal EventInstance(Host host, CompiledEvent compiled, object? owner, object? localScope = null)
         {
             Host = host;
             Compiled = compiled;
             Owner = owner;
+            LocalScope = localScope ?? owner;
             Policy = compiled.Document.Reentry.Policy;
             limit = compiled.Document.Reentry.EffectiveLimit;
         }
@@ -32,6 +33,11 @@ namespace Strand.Runtime
         public EventDocument Document => Compiled.Document;
         /// <summary>The object that owns the Event: the Source of its runs and the owner of local variables.</summary>
         public object? Owner { get; }
+        /// <summary>
+        /// The key of the Event's local variables: by default its owner. Engines can share local
+        /// variables between Events, for example every Event on the same game object.
+        /// </summary>
+        public object? LocalScope { get; }
         public ReentryPolicy Policy { get; }
         public bool IsEnabled { get; private set; }
         public bool IsDestroyed { get; private set; }

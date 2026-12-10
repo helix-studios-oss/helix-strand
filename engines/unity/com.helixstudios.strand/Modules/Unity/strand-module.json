@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "unity",
+  "name": "Unity Basics",
+  "version": "0.2.0",
+  "summary": "Objects, physics Triggers, colors, scenes and on-screen messages in Unity.",
+  "description": "Unity-specific nodes: trigger and collision Triggers, set active, destroy, spawn a prefab, set a color, set a text, send a command to other Events, load a scene, show a message, and Signals for an object's position and name.",
+  "icon": "box",
+  "color": "#94A3B8",
+  "category": "Engine",
+  "nodes": "unity.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/guide.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Unity" }
+  },
+  "dependencies": {}
+}

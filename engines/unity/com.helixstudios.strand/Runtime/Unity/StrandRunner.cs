@@ -8,8 +8,9 @@ using UnityEngine;
 namespace Strand.Unity
 {
     /// <summary>
-    /// Owns the Strand Host while playing: ticks it every frame, polls the keys used by key Triggers,
-    /// routes log nodes to the Console and draws on-screen messages. Created automatically.
+    /// Owns the Strand Host while playing: ticks it every frame, keeps an index of Triggers by type
+    /// for modules that poll them, routes log nodes to the Console and draws on-screen messages.
+    /// Created automatically.
     /// </summary>
     [AddComponentMenu("")]
     [DefaultExecutionOrder(-1000)]
@@ -21,8 +22,8 @@ namespace Strand.Unity
         static StrandRunner? instance;
 
         readonly Dictionary<StrandEvent, EventInstance> events = new Dictionary<StrandEvent, EventInstance>();
-        readonly List<KeyValuePair<EventInstance, CompiledNode>> keyTriggers = new List<KeyValuePair<EventInstance, CompiledNode>>();
-        readonly List<KeyValuePair<EventInstance, CompiledNode>> keyBuffer = new List<KeyValuePair<EventInstance, CompiledNode>>();
+        readonly Dictionary<string, List<TriggerSlot>> triggersByType = new Dictionary<string, List<TriggerSlot>>();
+        readonly List<TriggerSlot> triggerBuffer = new List<TriggerSlot>();
         readonly List<Message> messages = new List<Message>();
         Host host = null!;
         GUIStyle? messageStyle;
@@ -35,8 +36,73 @@ namespace Strand.Unity
 
         public static Host? Host => instance != null ? instance.host : null;
 
+        /// <summary>The Host, created on first use while playing.</summary>
+        public static Host EnsureHost() => Instance.host;
+
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static System.Action? ticked;
+
+        /// <summary>
+        /// Raised every frame right after the Host's tick. Modules poll their Triggers here (input,
+        /// timers…), so the runs they start resume from the next frame on. Cleared when Play mode starts.
+        /// </summary>
+        public static event System.Action Ticked
+        {
+            add => ticked += value;
+            remove => ticked -= value;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => instance = null;
+        static void ResetStatics()
+        {
+            instance = null;
+            ticked = null;
+        }
+
+        /// <summary>A Trigger of a loaded Event.</summary>
+        public readonly struct TriggerSlot
+        {
+            public TriggerSlot(StrandEvent component, EventInstance ev, CompiledNode node)
+            {
+                Component = component;
+                Event = ev;
+                Node = node;
+            }
+
+            public StrandEvent Component { get; }
+            public EventInstance Event { get; }
+            public CompiledNode Node { get; }
+
+            /// <summary>Fires this Trigger only (not the Event's other Triggers of the same type).</summary>
+            public void Fire(RunArgs args)
+            {
+                var node = Node;
+                Event.Fire(node.Descriptor.Id, args, t => ReferenceEquals(t, node));
+            }
+        }
+
+        static readonly List<TriggerSlot> NoTriggers = new List<TriggerSlot>();
+
+        /// <summary>
+        /// The enabled Triggers of a type in every loaded Event. Copy the list before firing, since a
+        /// run can load or unload Events.
+        /// </summary>
+        public static IReadOnlyList<TriggerSlot> TriggersOfType(string id) =>
+            instance != null && instance.triggersByType.TryGetValue(id, out var list) ? list : NoTriggers;
+
+        /// <summary>Fires every loaded Trigger of a type whose literal params pass the filter.</summary>
+        public static void FireAll(string id, System.Func<TriggerSlot, bool> filter, System.Func<TriggerSlot, RunArgs> args)
+        {
+            if (instance == null || !instance.triggersByType.TryGetValue(id, out var list) || list.Count == 0) return;
+            var buffer = instance.triggerBuffer;
+            buffer.Clear();
+            buffer.AddRange(list);
+            foreach (var slot in buffer)
+                if (slot.Event.IsEnabled && !slot.Event.IsDestroyed && filter(slot)) slot.Fire(args(slot));
+            buffer.Clear();
+        }
 
         static StrandRunner Instance
         {
@@ -56,15 +122,24 @@ namespace Strand.Unity
         {
             host = new Host(StrandCatalog.Current) { LogHandler = OnLog };
             host.NodeException += (run, e) => Debug.LogException(e, run.Event.Owner as Object);
+            // Global Variables assets in a Resources folder give globals their first values.
+            foreach (var globals in Resources.LoadAll<StrandGlobalVariables>(""))
+                globals.ApplyTo(host);
         }
 
         internal static EventInstance Load(StrandEvent owner, EventDocument document)
         {
             var runner = Instance;
-            var ev = runner.host.Load(document, owner);
+            // Local variables belong to the GameObject, so every Event on it shares them.
+            var ev = runner.host.Load(document, owner, owner.gameObject);
             runner.events[owner] = ev;
             foreach (var trigger in ev.Compiled.Triggers)
-                if (trigger.Descriptor.Id == UnityNodes.OnKeyDown) runner.keyTriggers.Add(new KeyValuePair<EventInstance, CompiledNode>(ev, trigger));
+            {
+                if (!trigger.Enabled) continue;
+                string id = trigger.Descriptor.Id;
+                if (!runner.triggersByType.TryGetValue(id, out var list)) runner.triggersByType[id] = list = new List<TriggerSlot>();
+                list.Add(new TriggerSlot(owner, ev, trigger));
+            }
             return ev;
         }
 
@@ -72,9 +147,13 @@ namespace Strand.Unity
         {
             if (instance == null || !instance.events.TryGetValue(owner, out var ev)) return;
             instance.events.Remove(owner);
-            instance.keyTriggers.RemoveAll(p => p.Key == ev);
+            foreach (var list in instance.triggersByType.Values) list.RemoveAll(slot => slot.Event == ev);
             instance.host.Unload(ev);
         }
+
+        /// <summary>The loaded Events, by component.</summary>
+        public static IReadOnlyDictionary<StrandEvent, EventInstance> LoadedEvents =>
+            instance != null ? instance.events : (IReadOnlyDictionary<StrandEvent, EventInstance>)new Dictionary<StrandEvent, EventInstance>();
 
         /// <summary>Shows a message at the bottom of the screen for a number of seconds.</summary>
         public static void ShowMessage(string text, float seconds)
@@ -89,17 +168,12 @@ namespace Strand.Unity
         {
             host.Tick(Time.deltaTime, Time.unscaledDeltaTime);
 
-            // Key Triggers fire after the tick, so their runs resume from the next frame on.
-            keyBuffer.Clear();
-            keyBuffer.AddRange(keyTriggers);
-            foreach (var pair in keyBuffer)
-            {
-                var trigger = pair.Value;
-                if (!trigger.TryGetLiteral("key", out var key) || key.Kind != Values.ValueKind.Text) continue;
-                if (StrandInput.WasPressedThisFrame(key.AsText))
-                    pair.Key.Fire(UnityNodes.OnKeyDown, RunArgs.Empty, t => ReferenceEquals(t, trigger));
-            }
-            keyBuffer.Clear();
+            // Polled Triggers fire after the tick, so their runs resume from the next frame on.
+            FireAll(UnityNodes.OnKeyDown,
+                slot => slot.Node.TryGetLiteral("key", out var key) && key.Kind == Values.ValueKind.Text && StrandInput.WasPressedThisFrame(key.AsText),
+                _ => RunArgs.Empty);
+            try { ticked?.Invoke(); }
+            catch (System.Exception e) { Debug.LogException(e); }
 
             if (messages.Count > 0) messages.RemoveAll(m => m.Until <= Time.unscaledTime);
         }

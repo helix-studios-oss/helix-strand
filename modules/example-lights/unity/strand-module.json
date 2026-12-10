@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "lights",
+  "name": "Lights",
+  "version": "1.0.0",
+  "summary": "Switch, flicker and read Unity lights. An example of how to write a Strand module.",
+  "description": "Written for docs/module-authoring.md. It shows each kind of node: an Instruction that finishes at once, one that waits, a Condition, a Signal and a Trigger, plus a custom Inspector field.",
+  "icon": "lightbulb",
+  "color": "#FACC15",
+  "category": "Rendering",
+  "nodes": "lights.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "README.md",
+  "tags": ["example", "light"],
+  "engines": {
+    "unity": { "assembly": "Example.Strand.Lights", "editorAssembly": "Example.Strand.Lights.Editor" }
+  },
+  "dependencies": {}
+}

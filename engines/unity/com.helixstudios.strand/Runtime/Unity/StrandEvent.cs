@@ -14,6 +14,7 @@ namespace Strand.Unity
     /// <see cref="References"/> and written in the document as <c>{ "object": "#index" }</c>.
     /// </summary>
     [AddComponentMenu("Strand/Strand Event")]
+    [Icon(StrandIconPaths.Folder + "strand-event.png")]
     public sealed class StrandEvent : MonoBehaviour
     {
         public const string EmptyDocument =
@@ -84,6 +85,9 @@ namespace Strand.Unity
         /// </summary>
         public void SendCommand(string command) => Instance?.SendCommand(command);
 
+        /// <summary>Delivers a command with a Target object (the sender, for Send command).</summary>
+        public void SendCommand(string command, GameObject? target) => Instance?.SendCommand(command, target);
+
         /// <summary>Adds an object to the reference table and returns its index (reusing an existing entry).</summary>
         public int AddReference(UnityEngine.Object? obj)
         {
@@ -99,6 +103,8 @@ namespace Strand.Unity
         void OnTriggerExit(Collider other) => FireCollision(UnityNodes.OnTriggerExit, other.gameObject);
         void OnTriggerEnter2D(Collider2D other) => FireCollision(UnityNodes.OnTriggerEnter, other.gameObject);
         void OnTriggerExit2D(Collider2D other) => FireCollision(UnityNodes.OnTriggerExit, other.gameObject);
+        void OnCollisionEnter(Collision collision) => FireCollision(UnityNodes.OnCollisionEnter, collision.gameObject);
+        void OnCollisionEnter2D(Collision2D collision) => FireCollision(UnityNodes.OnCollisionEnter, collision.gameObject);
 
         void FireCollision(string trigger, GameObject other)
         {

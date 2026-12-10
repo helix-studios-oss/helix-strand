@@ -35,12 +35,16 @@ Event, a calculation…), and every run carries **Args** with its **Source** (th
 
 Early development. Done so far:
 
-- **M0:** the [v0 specification](spec/) and a [conformance suite](conformance/) of 76 cases.
+- **M0:** the [v0 specification](spec/) and a [conformance suite](conformance/) of 79 cases.
 - **M1:** the [C# core](core/dotnet/) (no dependencies, .NET Standard 2.1) and a `strand` CLI. It
-  passes all 76 cases, like the [JavaScript reference interpreter](tools/reference-js/).
-- **M2 (MVP):** the [Unity package](engines/unity/com.helixstudios.strand/) with the Strand Event
-  Inspector, Unity nodes, a demo scene and a tutorial. Tested in Unity 6.7 (6000.7.0f1) with the
-  Input System and Fast Enter Play Mode.
+  passes all 79 cases, like the [JavaScript reference interpreter](tools/reference-js/).
+- **M2:** the [Unity package](engines/unity/com.helixstudios.strand/): the Strand Event Inspector
+  with icons and sentence cards, variables (global and local), a demo scene, a Quick Start and a
+  [guide on what to use and when](engines/unity/com.helixstudios.strand/Documentation~/guide.md).
+  Tested in Unity 6.7 (6000.7.0f1) with the Input System and Fast Enter Play Mode.
+- **Modules:** Tween, Audio, Input and Save & Load ship with the Unity package. Modules have a
+  manifest and a [registry](docs/registry.md); see [writing a module](docs/module-authoring.md) and
+  the [example module](modules/example-lights/unity/).
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -53,7 +57,7 @@ core/dotnet/   C# core (no engine dependencies)
 tools/         CLI, MCP server, reference interpreter
 engines/       unity, godot, monogame, love, unreal adapters
 editor-web/    standalone editor
-modules/       Quest, Inventory, Dialogue, Behavior…
+modules/       separate modules (an example today; Dialogue, Quests, Inventory… later)
 docs/          documentation
 branding/      logos
 ```

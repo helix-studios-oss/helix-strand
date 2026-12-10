@@ -1,0 +1,20 @@
+{
+  "format": "strand.module/0",
+  "id": "core",
+  "name": "Core",
+  "version": "0.2.0",
+  "summary": "Control flow, waiting, variables, logic, math and text. Part of every Strand engine.",
+  "description": "The nodes defined by the Strand specification: On start, On tick, On command and On variable change; If, Else if, Else, While, Repeat and the jumps; Wait seconds, frames, until and while; Set variable and Log; True, Is true, All, Any and comparisons; and Signals for variables, math, text, run parameters and time. They behave the same on every engine that passes the conformance suite.",
+  "icon": "blocks",
+  "color": "#A78BFA",
+  "category": "Core",
+  "nodes": "core.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": ["Helix Studios"],
+  "docs": "Documentation~/guide.md",
+  "builtIn": true,
+  "engines": {
+    "unity": { "assembly": "HelixStudios.Strand.Core" }
+  },
+  "dependencies": {}
+}

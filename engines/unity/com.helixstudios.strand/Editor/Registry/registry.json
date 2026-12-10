@@ -1,0 +1,89 @@
+{
+  "format": "strand.registry/0",
+  "name": "Strand Community Registry (sample)",
+  "updated": "2026-12-10",
+  "modules": [
+    {
+      "id": "tween", "name": "Tween", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "summary": "Animate position, rotation, scale, color and opacity with easing curves.",
+      "icon": "spline", "color": "#F472B6", "category": "Animation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["animation", "ease", "juice"],
+      "engines": { "unity": { "package": "com.helixstudios.strand" } }
+    },
+    {
+      "id": "audio", "name": "Audio", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "summary": "Sounds and music by channel, with volumes, fades and pooling.",
+      "icon": "volume-2", "color": "#22D3EE", "category": "Audio", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["sound", "music", "mixer"],
+      "engines": { "unity": { "package": "com.helixstudios.strand" } }
+    },
+    {
+      "id": "input", "name": "Input", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "summary": "One field for keyboard, mouse, gamepad or Input Actions.",
+      "icon": "gamepad-2", "color": "#FB923C", "category": "Input", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["keyboard", "gamepad", "input system"],
+      "engines": { "unity": { "package": "com.helixstudios.strand" } }
+    },
+    {
+      "id": "save", "name": "Save & Load", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "summary": "Save slots with global variables and the objects you mark with Save State.",
+      "icon": "save", "color": "#4ADE80", "category": "Data", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["save", "load", "persistence"],
+      "engines": { "unity": { "package": "com.helixstudios.strand" } }
+    },
+    {
+      "id": "dialogue", "name": "Dialogue", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Conversations with speakers, choices and conditions, written as Strand Events.",
+      "icon": "messages-square", "color": "#F59E0B", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["story", "npc", "choices"], "engines": {}
+    },
+    {
+      "id": "quest", "name": "Quests", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Quests and tasks with progress, rewards and journal entries.",
+      "icon": "scroll-text", "color": "#EAB308", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["missions", "objectives"], "engines": {}
+    },
+    {
+      "id": "inventory", "name": "Inventory", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Items, stacks, equipment and loot, with Conditions to check what the player carries.",
+      "icon": "backpack", "color": "#A3E635", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["items", "equipment", "loot"], "engines": {}
+    },
+    {
+      "id": "stats", "name": "Stats", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Health, stamina and other stats with modifiers and status effects.",
+      "icon": "gauge", "color": "#F87171", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["rpg", "health", "buffs"], "engines": {}
+    },
+    {
+      "id": "behavior", "name": "Behavior", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "AI with states and goals: patrol, chase, flee and react, built from Events.",
+      "icon": "bot", "color": "#2DD4BF", "category": "AI", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["ai", "npc", "state machine"], "engines": {}
+    },
+    {
+      "id": "traversal", "name": "Traversal", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Climb, vault, swing and slide, with Triggers for each move.",
+      "icon": "footprints", "color": "#38BDF8", "category": "Character", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["parkour", "movement"], "engines": {}
+    },
+    {
+      "id": "shooter", "name": "Shooter", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Weapons, ammo, reloading, aiming and hits.",
+      "icon": "crosshair", "color": "#FB7185", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["guns", "combat"], "engines": {}
+    },
+    {
+      "id": "melee", "name": "Melee", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Combos, blocks, parries and hit reactions.",
+      "icon": "swords", "color": "#C084FC", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["combat", "soulslike"], "engines": {}
+    },
+    {
+      "id": "camera", "name": "Camera", "version": "0.1.0", "status": "planned", "verified": true,
+      "summary": "Follow, orbit and shake cameras, with smooth blends between them.",
+      "icon": "video", "color": "#818CF8", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["camera", "cinematic"], "engines": {}
+    }
+  ]
+}

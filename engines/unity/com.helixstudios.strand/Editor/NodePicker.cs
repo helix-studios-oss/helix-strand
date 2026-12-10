@@ -1,24 +1,31 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Strand.Catalog;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using S = Strand.Unity.Editing.StrandEditorStyles;
 
 namespace Strand.Unity.Editing
 {
-    /// <summary>A searchable dropdown listing the catalog's nodes of one kind, grouped by category.</summary>
+    /// <summary>
+    /// A searchable dropdown of the catalog's nodes of one kind, grouped by module and category, with
+    /// icons and descriptions. Recently used nodes come first. Arrow keys move, Enter picks.
+    /// </summary>
     internal sealed class NodePicker : EditorWindow
     {
+        const int RecentCount = 5;
+
         NodeKind kind;
         Func<NodeDescriptor, bool>? filter;
         Action<NodeDescriptor>? onPick;
         ToolbarSearchField? search;
         ScrollView? list;
         readonly List<NodeDescriptor> visible = new List<NodeDescriptor>();
+        readonly List<VisualElement> rows = new List<VisualElement>();
+        int selected;
 
         public static void Show(VisualElement anchor, NodeKind kind, Func<NodeDescriptor, bool>? filter, Action<NodeDescriptor> onPick)
         {
@@ -26,31 +33,32 @@ namespace Strand.Unity.Editing
             picker.kind = kind;
             picker.filter = filter;
             picker.onPick = onPick;
-            picker.titleContent = new GUIContent("Add " + StrandEditorStyles.KindName(kind));
-            picker.ShowAsDropDown(StrandEditorStyles.ToScreen(anchor), new Vector2(Mathf.Max(340, anchor.worldBound.width), 420));
+            picker.titleContent = new GUIContent("Add " + S.KindName(kind));
+            picker.ShowAsDropDown(S.ToScreen(anchor), new Vector2(Mathf.Max(360, anchor.worldBound.width), 460));
         }
 
         void CreateGUI()
         {
             var root = rootVisualElement;
-            root.style.paddingLeft = root.style.paddingRight = root.style.paddingTop = root.style.paddingBottom = 4;
-            root.style.borderLeftWidth = root.style.borderRightWidth = root.style.borderTopWidth = root.style.borderBottomWidth = 1;
-            var border = StrandEditorStyles.Border;
-            root.style.borderLeftColor = root.style.borderRightColor = root.style.borderTopColor = root.style.borderBottomColor = border;
+            root.style.backgroundColor = S.Dark ? S.Hex("#232327") : S.Hex("#F4F4F8");
+            S.Border4(root.style, 1, S.Border);
+            S.Padding(root.style, 6, 6);
 
-            var title = new Label("Add " + StrandEditorStyles.KindName(kind));
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.marginBottom = 4;
+            var title = S.Row();
+            title.Add(StrandIcons.Image(S.KindIcon(kind), S.Accent(kind), 15));
+            var label = new Label("Add " + S.KindName(kind));
+            label.style.unityFontStyleAndWeight = FontStyle.Bold;
+            label.style.marginLeft = 6;
+            title.Add(label);
+            title.style.marginBottom = 5;
             root.Add(title);
 
             search = new ToolbarSearchField();
             search.style.width = StyleKeyword.Auto;
+            search.style.marginLeft = 0;
+            search.style.marginRight = 0;
             search.RegisterValueChangedCallback(_ => Refresh());
-            search.RegisterCallback<KeyDownEvent>(e =>
-            {
-                if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && visible.Count > 0) Pick(visible[0]);
-                else if (e.keyCode == KeyCode.Escape) Close();
-            }, TrickleDown.TrickleDown);
+            search.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
             root.Add(search);
 
             list = new ScrollView();
@@ -61,159 +69,185 @@ namespace Strand.Unity.Editing
             search.Focus();
         }
 
+        void OnKey(KeyDownEvent e)
+        {
+            switch (e.keyCode)
+            {
+                case KeyCode.Return:
+                case KeyCode.KeypadEnter:
+                    if (selected >= 0 && selected < visible.Count) Pick(visible[selected]);
+                    e.StopPropagation();
+                    break;
+                case KeyCode.Escape:
+                    Close();
+                    break;
+                case KeyCode.DownArrow:
+                    Select(Math.Min(visible.Count - 1, selected + 1));
+                    e.StopPropagation();
+                    break;
+                case KeyCode.UpArrow:
+                    Select(Math.Max(0, selected - 1));
+                    e.StopPropagation();
+                    break;
+            }
+        }
+
+        void Select(int index)
+        {
+            if (index < 0 || index >= rows.Count) return;
+            if (selected >= 0 && selected < rows.Count) rows[selected].style.backgroundColor = Color.clear;
+            selected = index;
+            rows[selected].style.backgroundColor = S.Hover;
+            list?.ScrollTo(rows[selected]);
+        }
+
         void Refresh()
         {
             if (list == null) return;
             list.Clear();
             visible.Clear();
+            rows.Clear();
+            selected = 0;
             string query = search?.value?.Trim().ToLowerInvariant() ?? "";
             var nodes = new List<NodeDescriptor>();
             foreach (var d in StrandCatalog.Current.All)
             {
-                if (d.Kind != kind || (filter != null && !filter(d))) continue;
+                if (d.Kind != kind || d.Deprecated != null || (filter != null && !filter(d))) continue;
                 if (query.Length > 0 && !Matches(d, query)) continue;
                 nodes.Add(d);
             }
+
+            if (query.Length == 0)
+            {
+                var recent = new List<NodeDescriptor>();
+                foreach (var id in Recent())
+                    if (StrandCatalog.Current.TryGet(id, kind, out var d) && d.Deprecated == null && (filter == null || filter(d))) recent.Add(d);
+                if (recent.Count > 0)
+                {
+                    list.Add(GroupHeader("history", S.Muted, "Recent"));
+                    foreach (var d in recent) AddRow(d);
+                }
+            }
+
             nodes.Sort((a, b) =>
             {
-                int c = string.CompareOrdinal(StrandEditorStyles.Category(a), StrandEditorStyles.Category(b));
+                int c = ModuleOrder(a.Module).CompareTo(ModuleOrder(b.Module));
+                if (c == 0) c = string.CompareOrdinal(a.Module, b.Module);
+                if (c == 0) c = string.CompareOrdinal(a.Category, b.Category);
                 return c != 0 ? c : string.CompareOrdinal(a.Title, b.Title);
             });
 
-            string? category = null;
+            string? group = null;
             foreach (var d in nodes)
             {
-                string cat = StrandEditorStyles.Category(d);
-                if (cat != category)
+                string key = d.Module + "." + d.Category;
+                if (key != group)
                 {
-                    category = cat;
-                    var header = new Label(cat.ToUpperInvariant());
-                    header.style.fontSize = 10;
-                    header.style.color = StrandEditorStyles.Muted;
-                    header.style.marginTop = 6;
-                    header.style.marginBottom = 2;
-                    header.style.paddingLeft = 4;
-                    list.Add(header);
+                    group = key;
+                    var module = StrandModules.Find(d.Module);
+                    string moduleName = module?.Name ?? S.Nicify(d.Module);
+                    list.Add(GroupHeader(module?.Icon ?? "package", S.ForTheme(S.Hex(module?.Color ?? "#A78BFA")), moduleName + "  ·  " + S.Category(d)));
                 }
-                visible.Add(d);
-                list.Add(Entry(d));
+                AddRow(d);
             }
-            if (nodes.Count == 0) list.Add(new Label("No nodes match.") { style = { color = StrandEditorStyles.Muted, paddingLeft = 4 } });
+            if (visible.Count == 0)
+            {
+                var empty = new Label(query.Length > 0 ? "No nodes match. Try another word, or install a module (Tools > Strand > Modules)." : "No nodes of this kind.");
+                empty.style.color = S.Muted;
+                empty.style.paddingLeft = 4;
+                empty.style.whiteSpace = WhiteSpace.Normal;
+                list.Add(empty);
+            }
+            if (rows.Count > 0) rows[0].style.backgroundColor = S.Hover;
         }
 
-        VisualElement Entry(NodeDescriptor d)
+        static int ModuleOrder(string module) => module == "core" ? 0 : module == "unity" ? 2 : 1;
+
+        static VisualElement GroupHeader(string icon, Color color, string text)
         {
-            var entry = new VisualElement();
-            entry.style.paddingLeft = 6;
-            entry.style.paddingRight = 6;
-            entry.style.paddingTop = 3;
-            entry.style.paddingBottom = 3;
-            entry.style.borderLeftWidth = 3;
-            entry.style.borderLeftColor = StrandEditorStyles.Accent(d.Kind);
-            entry.style.marginBottom = 2;
-            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
-            var title = new Label(d.Title) { style = { unityFontStyleAndWeight = FontStyle.Bold } };
-            var id = new Label(d.Id) { style = { color = StrandEditorStyles.Muted, fontSize = 10 } };
-            row.Add(title);
-            row.Add(id);
-            entry.Add(row);
+            var header = S.Row();
+            header.style.marginTop = 7;
+            header.style.marginBottom = 2;
+            header.style.paddingLeft = 4;
+            header.Add(StrandIcons.Image(icon, color, 12));
+            var label = new Label(text.ToUpperInvariant());
+            label.style.fontSize = 10;
+            label.style.unityFontStyleAndWeight = FontStyle.Bold;
+            label.style.color = S.Muted;
+            label.style.marginLeft = 5;
+            header.Add(label);
+            return header;
+        }
+
+        void AddRow(NodeDescriptor d)
+        {
+            int index = visible.Count;
+            visible.Add(d);
+            var row = S.Row();
+            row.style.alignItems = Align.FlexStart;
+            S.Padding(row.style, 6, 4);
+            S.Radius(row.style, 4);
+            row.tooltip = d.Id;
+            var icon = StrandIcons.Image(d.Icon, S.NodeColor(d), 16);
+            icon.style.marginTop = 1;
+            row.Add(icon);
+            var text = new VisualElement();
+            text.style.marginLeft = 8;
+            text.style.flexShrink = 1;
+            text.style.flexGrow = 1;
+            text.pickingMode = PickingMode.Ignore;
+            var title = new Label(d.Title) { pickingMode = PickingMode.Ignore };
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            text.Add(title);
             if (!string.IsNullOrEmpty(d.Description))
             {
-                var description = new Label(d.Description) { style = { whiteSpace = WhiteSpace.Normal, color = StrandEditorStyles.Muted, fontSize = 11 } };
-                entry.Add(description);
+                var description = new Label(d.Description) { pickingMode = PickingMode.Ignore };
+                description.style.whiteSpace = WhiteSpace.Normal;
+                description.style.color = S.Muted;
+                description.style.fontSize = 11;
+                text.Add(description);
             }
-            entry.RegisterCallback<MouseEnterEvent>(_ => entry.style.backgroundColor = StrandEditorStyles.Hover);
-            entry.RegisterCallback<MouseLeaveEvent>(_ => entry.style.backgroundColor = StyleKeyword.Null);
-            entry.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Pick(d); });
-            return entry;
+            row.Add(text);
+            row.RegisterCallback<MouseEnterEvent>(_ => Select(index));
+            row.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Pick(d); });
+            rows.Add(row);
+            list!.Add(row);
         }
 
         static bool Matches(NodeDescriptor d, string query)
         {
-            string haystack = (d.Title + " " + d.Id + " " + d.Description + " " + StrandEditorStyles.Category(d)).ToLowerInvariant();
+            var module = StrandModules.Find(d.Module);
+            string haystack = (d.Title + " " + d.Id + " " + d.Description + " " + d.Summary + " " + d.Category + " " + module?.Name).ToLowerInvariant();
             foreach (var token in query.Split(' '))
                 if (token.Length > 0 && haystack.IndexOf(token, StringComparison.Ordinal) < 0) return false;
             return true;
+        }
+
+        string RecentKey => "Strand.RecentNodes." + kind;
+
+        List<string> Recent()
+        {
+            var ids = new List<string>(EditorPrefs.GetString(RecentKey, "").Split('|'));
+            ids.RemoveAll(string.IsNullOrEmpty);
+            return ids;
+        }
+
+        void Remember(string id)
+        {
+            var ids = Recent();
+            ids.Remove(id);
+            ids.Insert(0, id);
+            if (ids.Count > RecentCount) ids.RemoveRange(RecentCount, ids.Count - RecentCount);
+            EditorPrefs.SetString(RecentKey, string.Join("|", ids));
         }
 
         void Pick(NodeDescriptor d)
         {
             var callback = onPick;
             onPick = null;
+            Remember(d.Id);
             Close();
             callback?.Invoke(d);
-        }
-    }
-
-    internal static class StrandEditorStyles
-    {
-        public static bool Dark => EditorGUIUtility.isProSkin;
-        public static Color Card => Dark ? new Color(0.24f, 0.24f, 0.26f) : new Color(0.86f, 0.86f, 0.88f);
-        public static Color CardHeader => Dark ? new Color(0.28f, 0.28f, 0.31f) : new Color(0.80f, 0.80f, 0.83f);
-        public static Color Nested => Dark ? new Color(0.20f, 0.20f, 0.22f) : new Color(0.90f, 0.90f, 0.92f);
-        public static Color Border => Dark ? new Color(0.12f, 0.12f, 0.13f) : new Color(0.6f, 0.6f, 0.62f);
-        public static Color Hover => Dark ? new Color(0.33f, 0.30f, 0.42f) : new Color(0.78f, 0.74f, 0.90f);
-        public static Color Muted => Dark ? new Color(0.62f, 0.62f, 0.66f) : new Color(0.38f, 0.38f, 0.42f);
-        public static Color Brand => new Color(0.42f, 0.30f, 0.80f);
-        public static Color Running => new Color(0.30f, 0.80f, 0.45f);
-        public static Color Problem => new Color(0.95f, 0.45f, 0.30f);
-
-        public static Color Accent(NodeKind kind) => kind switch
-        {
-            NodeKind.Trigger => new Color(0.95f, 0.62f, 0.25f),
-            NodeKind.Instruction => new Color(0.36f, 0.58f, 0.95f),
-            NodeKind.Condition => new Color(0.35f, 0.78f, 0.50f),
-            _ => new Color(0.65f, 0.55f, 0.98f),
-        };
-
-        public static string KindName(NodeKind kind) => kind switch
-        {
-            NodeKind.Trigger => "Trigger",
-            NodeKind.Instruction => "Instruction",
-            NodeKind.Condition => "Condition",
-            _ => "Signal",
-        };
-
-        /// <summary>"core.control.if@1" → "Control".</summary>
-        public static string Category(NodeDescriptor d)
-        {
-            var parts = d.Id.Split('.');
-            string cat = parts.Length >= 3 ? parts[1] : parts[0];
-            return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(cat.Replace('-', ' '));
-        }
-
-        /// <summary>"left-shift" or "seconds" → "Left shift", "Seconds".</summary>
-        public static string Nicify(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return name;
-            string s = name.Replace('-', ' ');
-            return char.ToUpperInvariant(s[0]) + s.Substring(1);
-        }
-
-        /// <summary>Converts an element's bounds to screen coordinates, for dropdown windows.</summary>
-        public static Rect ToScreen(VisualElement element)
-        {
-            var bounds = element.worldBound;
-            var window = EditorWindow.mouseOverWindow ?? EditorWindow.focusedWindow;
-            var origin = window != null ? window.position.position : Vector2.zero;
-            return new Rect(origin + bounds.position, bounds.size);
-        }
-
-        public static void Border4(IStyle style, float width, Color color)
-        {
-            style.borderLeftWidth = style.borderRightWidth = style.borderTopWidth = style.borderBottomWidth = width;
-            style.borderLeftColor = style.borderRightColor = style.borderTopColor = style.borderBottomColor = color;
-        }
-
-        public static void Radius(IStyle style, float r)
-        {
-            style.borderTopLeftRadius = style.borderTopRightRadius = style.borderBottomLeftRadius = style.borderBottomRightRadius = r;
-        }
-
-        public static void Padding(IStyle style, float h, float v)
-        {
-            style.paddingLeft = style.paddingRight = h;
-            style.paddingTop = style.paddingBottom = v;
         }
     }
 }

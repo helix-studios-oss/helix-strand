@@ -24,6 +24,7 @@ namespace Strand.Catalog
             if (d.Description != null) props.Add(P("description", JsonValue.FromString(d.Description)));
             if (d.Icon != null) props.Add(P("icon", JsonValue.FromString(d.Icon)));
             if (d.Summary != null) props.Add(P("summary", JsonValue.FromString(d.Summary)));
+            if (d.Deprecated != null) props.Add(P("deprecated", JsonValue.FromString(d.Deprecated)));
             if (d.Kind == NodeKind.Signal) props.Add(P("returns", JsonValue.FromString(ParamDescriptor.TypeName(d.Returns))));
             var ps = new List<JsonValue>();
             foreach (var p in d.Params)
