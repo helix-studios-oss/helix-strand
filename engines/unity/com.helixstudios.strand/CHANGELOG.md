@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.0-preview.2] - 2026-12-10
+
+Fixes found by running the MVP in Unity 6.7 (6000.7.0f1) with Fast Enter Play Mode.
+
+- Fixed a compile error on Unity 6.7: the Inspector no longer uses `Object.GetInstanceID()`.
+- Static fields carry `NoAutoStaticsCleanup` on Unity 6.7 and newer, so the statics analyzer reports nothing. State still resets between Play sessions without a domain reload.
+- In the Editor, node providers are found through `TypeCache` instead of scanning `AppDomain` assemblies.
+- Inspector: the reentry setting is labelled "If already running" so it fits, and an Else's list is captioned "Do".
+
 ## [0.1.0-preview.1] - 2026-12-10
 
 First MVP.

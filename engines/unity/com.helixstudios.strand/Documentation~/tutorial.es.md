@@ -17,13 +17,13 @@ sin escribir código, con cinco ideas:
 
 ## 1. Instalar el paquete
 
-Requisitos: Unity 2022.3 o más nuevo (pensado para Unity 6). Funciona con el Input System nuevo,
+Requisitos: Unity 2022.3 o más nuevo (pensado para Unity 6; probado en Unity 6.7, 6000.7.0f1). Funciona con el Input System nuevo,
 con el Input Manager clásico o con ambos.
 
 1. Abrí tu proyecto (mejor uno de prueba).
 2. **Window > Package Manager**.
 3. Botón **+** (arriba a la izquierda) y elegí una opción:
-   - **Install package from tarball…** y elegí `com.helixstudios.strand-0.1.0-preview.1.tgz`, o
+   - **Install package from tarball…** y elegí `com.helixstudios.strand-0.1.0-preview.2.tgz`, o
    - **Install package from disk…** y elegí el `package.json` dentro de la carpeta `com.helixstudios.strand`.
 4. Esperá a que compile. Aparece el menú **Tools > Strand**.
 
@@ -50,7 +50,7 @@ Seleccioná cada objeto y mirá su componente **Strand Event**:
   - *If* con la Condition *Is true*, cuyo valor es la Signal **ƒ Variable hasKey**. Si da sí: mensaje, *Move by* hacia arriba, *Wait seconds 2* y *Move by* hacia abajo.
   - *Else*: mensaje de cerrado, lámpara roja y tres *Move by* cortitos que hacen temblar la puerta.
 
-Fijate el ajuste **If triggered while running: Ignore new requests**. Si apretás Espacio mientras la
+Fijate el ajuste **If already running: Ignore new requests**. Si apretás Espacio mientras la
 puerta se mueve, el pedido se ignora. Es la política de **reentrada** del Event.
 
 ## 4. Tu primer Event: un cubo que salta

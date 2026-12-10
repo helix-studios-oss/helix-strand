@@ -15,12 +15,12 @@ without code, with five ideas:
 
 ## 1. Install
 
-Unity 2022.3 or newer (built for Unity 6). Works with the Input System package, the legacy Input
+Unity 2022.3 or newer (built for Unity 6; tested on Unity 6.7, 6000.7.0f1). Works with the Input System package, the legacy Input
 Manager, or both.
 
 1. Open a project (a test project is best).
 2. **Window > Package Manager**, then **+**:
-   - **Install package from tarball…** and pick `com.helixstudios.strand-0.1.0-preview.1.tgz`, or
+   - **Install package from tarball…** and pick `com.helixstudios.strand-0.1.0-preview.2.tgz`, or
    - **Install package from disk…** and pick `package.json` inside the `com.helixstudios.strand` folder.
 3. When it compiles, the **Tools > Strand** menu appears.
 

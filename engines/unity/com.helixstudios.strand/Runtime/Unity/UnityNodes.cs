@@ -141,6 +141,9 @@ namespace Strand.Unity
 
         sealed class SetActive : Instruction
         {
+#if UNITY_6000_7_OR_NEWER
+            [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
             public static readonly SetActive Shared = new SetActive();
 
             protected override Step Enter(InstructionContext ctx)
@@ -152,6 +155,9 @@ namespace Strand.Unity
 
         sealed class SetColor : Instruction
         {
+#if UNITY_6000_7_OR_NEWER
+            [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
             public static readonly SetColor Shared = new SetColor();
 
             protected override Step Enter(InstructionContext ctx)
@@ -173,6 +179,9 @@ namespace Strand.Unity
 
         sealed class ShowMessage : Instruction
         {
+#if UNITY_6000_7_OR_NEWER
+            [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
             public static readonly ShowMessage Shared = new ShowMessage();
 
             protected override Step Enter(InstructionContext ctx)

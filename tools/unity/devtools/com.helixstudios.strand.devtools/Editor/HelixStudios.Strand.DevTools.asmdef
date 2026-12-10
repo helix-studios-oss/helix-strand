@@ -1,0 +1,8 @@
+{
+  "name": "HelixStudios.Strand.DevTools",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false
+}

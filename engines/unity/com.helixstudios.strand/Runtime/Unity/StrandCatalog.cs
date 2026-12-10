@@ -18,6 +18,9 @@ namespace Strand.Unity
     /// <summary>The catalog used in Unity: core nodes, Unity nodes and every <see cref="IStrandNodeProvider"/>.</summary>
     public static class StrandCatalog
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static NodeCatalog? current;
 
         public static NodeCatalog Current => current ??= Build();
@@ -40,20 +43,30 @@ namespace Strand.Unity
         static IEnumerable<IStrandNodeProvider> FindProviders()
         {
             var providers = new List<IStrandNodeProvider>();
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var type in CandidateTypes())
             {
-                Type[] types;
-                try { types = assembly.GetTypes(); }
-                catch (System.Reflection.ReflectionTypeLoadException e) { types = Array.FindAll(e.Types, t => t != null)!; }
-                foreach (var type in types)
-                {
-                    if (type.IsAbstract || type.IsInterface || !typeof(IStrandNodeProvider).IsAssignableFrom(type)) continue;
-                    if (type.GetConstructor(Type.EmptyTypes) == null) continue;
-                    providers.Add((IStrandNodeProvider)Activator.CreateInstance(type));
-                }
+                if (type.IsAbstract || type.IsInterface || !typeof(IStrandNodeProvider).IsAssignableFrom(type)) continue;
+                if (type.GetConstructor(Type.EmptyTypes) == null) continue;
+                providers.Add((IStrandNodeProvider)Activator.CreateInstance(type));
             }
             providers.Sort((a, b) => string.CompareOrdinal(a.GetType().FullName, b.GetType().FullName));
             return providers;
+        }
+
+        static IEnumerable<Type> CandidateTypes()
+        {
+#if UNITY_EDITOR
+            // The Editor keeps an index of types; scanning AppDomain assemblies there can touch unloaded ones.
+            return UnityEditor.TypeCache.GetTypesDerivedFrom<IStrandNodeProvider>();
+#else
+            var types = new List<Type>();
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try { types.AddRange(assembly.GetTypes()); }
+                catch (System.Reflection.ReflectionTypeLoadException e) { types.AddRange(Array.FindAll(e.Types, t => t != null)!); }
+            }
+            return types;
+#endif
         }
     }
 }

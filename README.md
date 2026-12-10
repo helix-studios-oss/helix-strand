@@ -39,7 +39,8 @@ Early development. Done so far:
 - **M1:** the [C# core](core/dotnet/) (no dependencies, .NET Standard 2.1) and a `strand` CLI. It
   passes all 76 cases, like the [JavaScript reference interpreter](tools/reference-js/).
 - **M2 (MVP):** the [Unity package](engines/unity/com.helixstudios.strand/) with the Strand Event
-  Inspector, Unity nodes, a demo scene and a tutorial.
+  Inspector, Unity nodes, a demo scene and a tutorial. Tested in Unity 6.7 (6000.7.0f1) with the
+  Input System and Fast Enter Play Mode.
 
 See the [roadmap](docs/ROADMAP.md).
 

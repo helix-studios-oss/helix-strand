@@ -15,6 +15,9 @@ namespace Strand.Unity
     [DefaultExecutionOrder(-1000)]
     public sealed class StrandRunner : MonoBehaviour
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static StrandRunner? instance;
 
         readonly Dictionary<StrandEvent, EventInstance> events = new Dictionary<StrandEvent, EventInstance>();

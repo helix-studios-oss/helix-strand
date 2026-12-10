@@ -21,8 +21,14 @@ namespace Strand.Unity.Editing
     [CustomEditor(typeof(StrandEvent))]
     internal sealed class StrandEventEditor : UnityEditor.Editor
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly HashSet<string> Collapsed = new HashSet<string>();
         static readonly string[] Policies = { "ignore", "restart", "queue", "parallel" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly List<string> PolicyLabels = new List<string>
             { "Ignore new requests", "Restart from the top", "Queue requests", "Run in parallel" };
 
@@ -173,7 +179,7 @@ namespace Strand.Unity.Editing
             int policyIndex = Math.Max(0, Array.IndexOf(Policies, policy));
             var policyRow = Row();
             policyRow.style.marginTop = 4;
-            policyRow.Add(FieldLabel("If triggered while running", "What happens when a Trigger fires while this Event is still running."));
+            policyRow.Add(FieldLabel("If already running", "What happens when a Trigger fires while this Event is still running."));
             var policyField = new DropdownField(PolicyLabels, policyIndex);
             policyField.style.flexGrow = 1;
             policyRow.Add(policyField);
@@ -316,7 +322,7 @@ namespace Strand.Unity.Editing
             var node = list[index] as JObject;
             string type = node?.Str("type") ?? "";
             bool known = StrandCatalog.Current.TryGet(type, kind, out var descriptor);
-            string stateKey = target.GetInstanceID() + ":" + path;
+            string stateKey = target.GetHashCode() + ":" + path; // per-object key for this Editor session
             bool expanded = !Collapsed.Contains(stateKey);
 
             var header = Row();
@@ -462,7 +468,9 @@ namespace Strand.Unity.Editing
                 var block = new VisualElement();
                 block.style.marginTop = 3;
                 block.style.marginBottom = 2;
-                var caption = new Label(StrandEditorStyles.Nicify(name));
+                // An Else has a single list; "Then" reads oddly under it, so it is shown as "Do".
+                bool elseList = name == "then" && (node.Str("type") ?? "").StartsWith("core.control.else@", StringComparison.Ordinal);
+                var caption = new Label(elseList ? "Do" : StrandEditorStyles.Nicify(name));
                 caption.style.color = StrandEditorStyles.Muted;
                 caption.style.fontSize = 11;
                 block.Add(caption);
@@ -681,6 +689,9 @@ namespace Strand.Unity.Editing
             return box;
         }
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly List<string> AnyKinds = new List<string> { "Text", "Number", "Yes/No", "Vector3", "Nothing" };
 
         VisualElement AnyEditor(object? current, Action<object?> set)
