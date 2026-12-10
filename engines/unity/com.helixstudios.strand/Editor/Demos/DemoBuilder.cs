@@ -27,7 +27,11 @@ namespace Strand.Unity.Editing
 
         public static Scene NewScene() => EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-        public void SaveScene(Scene scene, string path) => EditorSceneManager.SaveScene(scene, path);
+        public void SaveScene(Scene scene, string path)
+        {
+            StrandMenus.EnsureFolder(path.Substring(0, path.LastIndexOf('/')));
+            EditorSceneManager.SaveScene(scene, path);
+        }
 
         public GameObject Primitive(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material, Transform? parent = null, bool keepCollider = true)
         {

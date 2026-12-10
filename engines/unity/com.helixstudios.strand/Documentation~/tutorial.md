@@ -28,7 +28,7 @@ package, the legacy Input Manager, or both.
 ## 2. Try the demo
 
 1. **Tools > Strand > Demos > Basics: Door and Key** creates and opens
-   `Assets/Strand Demos/Basics/Strand Basics.unity`.
+   `Assets/Strand Demos/Scenes/1 Basics.unity`.
 2. Press **Play** and try:
    - **Space** without the key: the door is locked (sound and message).
    - **K**: you pick up the key. The lamp turns from red to green **on its own**, because it reacts
@@ -52,7 +52,7 @@ package, the legacy Input Manager, or both.
 | Door › Open the door | On press Space | *If* `hasKey`: open, wait, close. *Else*: locked sound and a shake |
 
 `hasKey` starts as `false` thanks to the **Global Variables** asset in
-`Assets/Strand Demo/Resources`. Key and Door have **Save State**, which is why F5/F9 remember them.
+`Assets/Strand Demos/1 Basics/Resources`. Key and Door have **Save State**, which is why F5/F9 remember them.
 
 ## 4. Your first Event: a jumping cube
 

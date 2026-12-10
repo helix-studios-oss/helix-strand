@@ -74,6 +74,7 @@ namespace Strand.Unity.Editing
                 return;
             }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            DemoLayout.MoveOldLayout();
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(demo.ScenePath) == null) demo.Build();
             else if (SceneManager.GetActiveScene().path != demo.ScenePath) EditorSceneManager.OpenScene(demo.ScenePath, OpenSceneMode.Single);
             var go = GameObject.Find(select ?? demo.Select);
@@ -88,6 +89,7 @@ namespace Strand.Unity.Editing
         public static void Create(StrandDemoInfo demo)
         {
             if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            DemoLayout.MoveOldLayout();
             demo.Build();
         }
 

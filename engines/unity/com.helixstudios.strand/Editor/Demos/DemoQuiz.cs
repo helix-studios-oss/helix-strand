@@ -15,8 +15,8 @@ namespace Strand.Unity.Editing
     /// </summary>
     internal static class DemoQuiz
     {
-        const string Folder = "Assets/Strand Demos/Intermediate";
-        const string Scene = Folder + "/Strand Trivia.unity";
+        const string Folder = DemoLayout.Root + "/2 Intermediate";
+        const string Scene = DemoLayout.Scenes + "/2 Intermediate - Trivia Rush.unity";
         const int QuestionCount = 10;
 
         public static StrandDemoInfo Info()
@@ -61,7 +61,7 @@ namespace Strand.Unity.Editing
             b.Sound("Wrong", DemoAudio.Locked());
             b.Sound("Click", DemoAudio.Click());
             b.Sound("Win", DemoAudio.Fanfare());
-            b.Globals("Trivia Globals",
+            b.Globals("Trivia Rush Globals",
                 DemoBuilder.Number("round"), DemoBuilder.Number("score"), DemoBuilder.Number("best"), DemoBuilder.Number("pick"),
                 DemoBuilder.Number("choice"), DemoBuilder.Number("correct"), DemoBuilder.Number("timeLeft", 10),
                 DemoBuilder.Bool("shown"), DemoBuilder.Bool("answered"), DemoBuilder.Bool("gameOver"),

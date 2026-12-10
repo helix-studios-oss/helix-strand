@@ -28,7 +28,7 @@ con el Input Manager clásico o con los dos.
 ## 2. Probar la demo
 
 1. **Tools > Strand > Demos > Basics: Door and Key** crea y abre
-   `Assets/Strand Demos/Basics/Strand Basics.unity`.
+   `Assets/Strand Demos/Scenes/1 Basics.unity`.
 2. **Play** y probá:
    - **Espacio** sin llave: la puerta está cerrada (sonido y mensaje).
    - **K**: agarrás la llave. La lámpara pasa de rojo a verde **sola**, porque reacciona al cambio
@@ -52,7 +52,7 @@ con el Input Manager clásico o con los dos.
 | Door › Open the door | On press Espacio | *If* `hasKey`: abre, espera, cierra. *Else*: suena cerrada y tiembla |
 
 La variable `hasKey` empieza en `false` gracias al asset **Global Variables** de
-`Assets/Strand Demo/Resources`. Key y Door tienen **Save State**, por eso F5/F9 los recuerdan.
+`Assets/Strand Demos/1 Basics/Resources`. Key y Door tienen **Save State**, por eso F5/F9 los recuerdan.
 
 ## 4. Tu primer Event: un cubo que salta
 

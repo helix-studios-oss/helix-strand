@@ -60,11 +60,11 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Select/Ship", priority = 60)] static void SelectShip() => Select("Ship");
         [MenuItem(Menu + "Select/Spawner", priority = 61)] static void SelectSpawner() => Select("Spawner");
         [MenuItem(Menu + "Select/Score Label", priority = 62)] static void SelectScore() => Select("Score Label");
-        [MenuItem(Menu + "Select/Prefab Enemy Drone", priority = 63)] static void SelectDrone() => SelectAsset("Assets/Strand Demos/Advanced/Prefabs/Enemy Drone.prefab");
-        [MenuItem(Menu + "Select/Prefab Power Up", priority = 64)] static void SelectPowerUp() => SelectAsset("Assets/Strand Demos/Advanced/Prefabs/Power Up.prefab");
-        [MenuItem(Menu + "Select/Basics Globals", priority = 80)] static void SelectBasicsGlobals() => SelectAsset("Assets/Strand Demos/Basics/Resources/Basics Globals.asset");
-        [MenuItem(Menu + "Select/Trivia Globals", priority = 81)] static void SelectTriviaGlobals() => SelectAsset("Assets/Strand Demos/Intermediate/Resources/Trivia Globals.asset");
-        [MenuItem(Menu + "Select/Shooter Globals", priority = 82)] static void SelectShooterGlobals() => SelectAsset("Assets/Strand Demos/Advanced/Resources/Shooter Globals.asset");
+        [MenuItem(Menu + "Select/Prefab Enemy Drone", priority = 63)] static void SelectDrone() => SelectAsset("Assets/Strand Demos/3 Advanced/Prefabs/Enemy Drone.prefab");
+        [MenuItem(Menu + "Select/Prefab Power Up", priority = 64)] static void SelectPowerUp() => SelectAsset("Assets/Strand Demos/3 Advanced/Prefabs/Power Up.prefab");
+        [MenuItem(Menu + "Select/Basics Globals", priority = 80)] static void SelectBasicsGlobals() => SelectAsset("Assets/Strand Demos/1 Basics/Resources/Basics Globals.asset");
+        [MenuItem(Menu + "Select/Trivia Globals", priority = 81)] static void SelectTriviaGlobals() => SelectAsset("Assets/Strand Demos/2 Intermediate/Resources/Trivia Rush Globals.asset");
+        [MenuItem(Menu + "Select/Shooter Globals", priority = 82)] static void SelectShooterGlobals() => SelectAsset("Assets/Strand Demos/3 Advanced/Resources/Nebula Run Globals.asset");
 
         static void SelectAsset(string path)
         {

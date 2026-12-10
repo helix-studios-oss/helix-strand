@@ -15,8 +15,8 @@ namespace Strand.Unity.Editing
     /// </summary>
     internal static class DemoShooter
     {
-        const string Folder = "Assets/Strand Demos/Advanced";
-        const string Scene = Folder + "/Strand Nebula Run.unity";
+        const string Folder = DemoLayout.Root + "/3 Advanced";
+        const string Scene = DemoLayout.Scenes + "/3 Advanced - Nebula Run.unity";
 
         public static StrandDemoInfo Info()
         {
@@ -67,7 +67,7 @@ namespace Strand.Unity.Editing
             b.Sound("Hit", DemoAudio.Hit());
             b.Sound("Power Up", DemoAudio.PowerUp());
             b.Sound("Hurt", DemoAudio.Hurt());
-            b.Globals("Shooter Globals",
+            b.Globals("Nebula Run Globals",
                 DemoBuilder.Number("score"), DemoBuilder.Number("hiScore"), DemoBuilder.Number("lives", 3),
                 DemoBuilder.Number("level", 1), DemoBuilder.Number("power"), DemoBuilder.Bool("gameOver"));
 

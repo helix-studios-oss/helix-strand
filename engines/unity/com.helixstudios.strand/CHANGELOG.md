@@ -21,7 +21,12 @@ An interactive Guide inside Unity and two new demo games.
   example Lights module has them. See module-authoring.md §10.
 
 ### Demos (Tools > Strand > Demos)
-- **Basics: Door and Key**, the previous demo, now in `Assets/Strand Demos/Basics`.
+- All demos live in `Assets/Strand Demos`: the scenes together in `Scenes` (`1 Basics`,
+  `2 Intermediate - Trivia Rush`, `3 Advanced - Nebula Run`) and each demo's audio, materials,
+  prefabs and Global Variables in `1 Basics`, `2 Intermediate` and `3 Advanced`. Opening a demo
+  moves files made by earlier previews (including `Assets/Strand Demo`) into this layout, keeping
+  their GUIDs; nothing is deleted.
+- **Basics: Door and Key**, the previous demo.
 - **Intermediate: Trivia Rush**: an original five-round quiz with UI buttons, keys 1 to 4, a timer
   bar, score, feedback colors and a saved best score. Questions are objects that answer a command.
 - **Advanced: Nebula Run**: a vertical space shooter with scrolling stars, three enemy types,
