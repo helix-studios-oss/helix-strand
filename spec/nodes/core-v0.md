@@ -60,13 +60,20 @@ Parameters marked *list* hold Nodes.
 
 ## Signals
 
-| NodeId | Params | Returns |
-|---|---|---|
-| `core.variables.get@1` | `scope` (default `global`), `name`: string | The variable's value |
-| `core.math.add@1` | `a`, `b`: number | `a + b` |
-| `core.math.subtract@1` | `a`, `b`: number | `a − b` |
-| `core.math.multiply@1` | `a`, `b`: number | `a × b` |
-| `core.text.concat@1` | `parts`: values | The parts converted to text and joined |
-| `core.args.param@1` | `name`: string | The run's named param, or `null` |
-| `core.time.now@1` | `clock`: `game` \| `real` (default `game`) | Current time in seconds |
-| `core.time.frame@1` | — | Current frame |
+| NodeId | Params | Return type | Returns |
+|---|---|---|---|
+| `core.variables.get@1` | `scope` (default `global`), `name`: string | any | The variable's value |
+| `core.math.add@1` | `a`, `b`: number | number | `a + b` |
+| `core.math.subtract@1` | `a`, `b`: number | number | `a − b` |
+| `core.math.multiply@1` | `a`, `b`: number | number | `a × b` |
+| `core.text.concat@1` | `parts`: values | string | The parts converted to text and joined |
+| `core.args.param@1` | `name`: string | any | The run's named param, or `null` |
+| `core.time.now@1` | `clock`: `game` \| `real` (default `game`) | number | Current time in seconds |
+| `core.time.frame@1` | — | number | Current frame |
+
+## Parameter defaults
+
+Parameters without a stated default are required: `core.event.on-command@1` `command`,
+`core.variables.set@1` `name`, `core.variables.get@1` `name` and `core.args.param@1` `name`.
+Other defaults: lists `[]`, numbers `0`, text `""`, bool `false`, `core.debug.log@1` `text` `""`,
+`core.variables.set@1` `value` `null`, `core.control.wait-frames@1` `frames` `1`, enums as listed.

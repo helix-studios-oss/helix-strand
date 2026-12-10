@@ -1,0 +1,24 @@
+{
+  "id": "validation/format",
+  "spec": "0",
+  "title": "The format must be strand.event/0",
+  "event": {
+    "format": "strand.event/1",
+    "id": "case:validation/format",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": []
+  },
+  "expectProblems": [
+    {
+      "path": "format",
+      "code": "invalid-format"
+    }
+  ]
+}

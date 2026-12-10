@@ -40,6 +40,13 @@ cases. The format is defined by [conformance-case-v0.schema.json](../spec/schema
    equal to the event's field; fields it does not list are ignored. An empty `expect` means no
    observed event may occur.
 
+## Validation cases
+
+A case with `expectProblems` checks validation instead of execution: the runner validates `event`
+against the catalog rules of [format §6](../spec/format-v0.md#6-validation), and the case passes when
+the problems found and the expected ones match one to one, in any order, by `path` and `code`. These
+documents may be invalid on purpose, so they are not checked against the event schema.
+
 ## Writing cases
 
 - One behavior per case, named `<area>/<what-it-checks>`.

@@ -1,0 +1,28 @@
+{
+  "id": "validation/triggers",
+  "spec": "0",
+  "title": "Triggers are validated too",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/triggers",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1"
+      },
+      {
+        "type": "core.physics.on-hit@1"
+      }
+    ],
+    "instructions": []
+  },
+  "expectProblems": [
+    {
+      "path": "triggers/0/command",
+      "code": "missing-parameter"
+    },
+    {
+      "path": "triggers/1",
+      "code": "unknown-node"
+    }
+  ]
+}

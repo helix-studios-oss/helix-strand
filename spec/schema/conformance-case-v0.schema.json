@@ -3,18 +3,39 @@
   "$id": "strand/spec/schema/conformance-case-v0.schema.json",
   "title": "Strand conformance case v0",
   "type": "object",
-  "required": ["id", "spec", "title", "event", "steps", "observe", "expect"],
+  "required": [
+    "id",
+    "spec",
+    "title",
+    "event"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$" },
-    "spec": { "const": "0" },
-    "title": { "type": "string" },
-    "description": { "type": "string" },
-    "event": { "$ref": "event-v0.schema.json" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$"
+    },
+    "spec": {
+      "const": "0"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "event": {
+      "type": "object",
+      "description": "The Event document. It must match event-v0.schema.json, except in validation cases (expectProblems), which may hold invalid documents."
+    },
     "vars": {
       "type": "object",
       "properties": {
-        "global": { "type": "object" },
-        "local": { "type": "object" }
+        "global": {
+          "type": "object"
+        },
+        "local": {
+          "type": "object"
+        }
       },
       "additionalProperties": false
     },
@@ -23,32 +44,103 @@
       "items": {
         "oneOf": [
           {
-            "type": "object", "required": ["command"], "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "additionalProperties": false,
             "properties": {
-              "command": { "type": "string" },
-              "target": { "type": "string" },
-              "params": { "type": "object" }
+              "command": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              }
             }
           },
           {
-            "type": "object", "required": ["tick"], "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "tick"
+            ],
+            "additionalProperties": false,
             "properties": {
-              "tick": { "type": "number", "minimum": 0 },
-              "real": { "type": "number", "minimum": 0 },
-              "times": { "type": "integer", "minimum": 1 }
+              "tick": {
+                "type": "number",
+                "minimum": 0
+              },
+              "real": {
+                "type": "number",
+                "minimum": 0
+              },
+              "times": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           },
-          { "type": "object", "required": ["enable"], "properties": { "enable": { "const": true } }, "additionalProperties": false },
-          { "type": "object", "required": ["disable"], "properties": { "disable": { "const": true } }, "additionalProperties": false },
-          { "type": "object", "required": ["stop"], "properties": { "stop": { "const": true } }, "additionalProperties": false },
           {
-            "type": "object", "required": ["set"], "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "enable"
+            ],
+            "properties": {
+              "enable": {
+                "const": true
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "disable"
+            ],
+            "properties": {
+              "disable": {
+                "const": true
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "stop"
+            ],
+            "properties": {
+              "stop": {
+                "const": true
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "set"
+            ],
+            "additionalProperties": false,
             "properties": {
               "set": {
-                "type": "object", "required": ["name", "value"],
+                "type": "object",
+                "required": [
+                  "name",
+                  "value"
+                ],
                 "properties": {
-                  "scope": { "enum": ["global", "local"] },
-                  "name": { "type": "string" },
+                  "scope": {
+                    "enum": [
+                      "global",
+                      "local"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
                   "value": {}
                 }
               }
@@ -59,12 +151,89 @@
     },
     "observe": {
       "type": "array",
-      "items": { "enum": ["run-start", "run-end", "request-dropped", "request-queued", "enter", "exit", "skip", "cancel", "log"] },
+      "items": {
+        "enum": [
+          "run-start",
+          "run-end",
+          "request-dropped",
+          "request-queued",
+          "enter",
+          "exit",
+          "skip",
+          "cancel",
+          "log"
+        ]
+      },
       "minItems": 1
     },
     "expect": {
       "type": "array",
-      "items": { "type": "object", "required": ["ev"] }
+      "items": {
+        "type": "object",
+        "required": [
+          "ev"
+        ]
+      }
+    },
+    "expectProblems": {
+      "description": "Validation case: the document must be rejected with exactly these problems, in any order. Each entry matches a problem whose listed fields are equal.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "code"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "invalid-format",
+              "unknown-node",
+              "unknown-parameter",
+              "missing-parameter",
+              "invalid-value"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "steps",
+        "observe",
+        "expect"
+      ]
+    },
+    {
+      "required": [
+        "expectProblems"
+      ]
+    }
+  ],
+  "if": {
+    "required": [
+      "expectProblems"
+    ]
+  },
+  "then": {
+    "properties": {
+      "event": {
+        "type": "object"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "event": {
+        "$ref": "event-v0.schema.json"
+      }
     }
   }
 }

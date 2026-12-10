@@ -27,6 +27,14 @@ function typeOfValue(v) {
 }
 
 function isSignal(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.signal === 'string'; }
+function isReference(v) {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
+  const keys = Object.keys(v);
+  return keys.length === 1 && (keys[0] === 'asset' || keys[0] === 'object') && typeof v[keys[0]] === 'string';
+}
+
+const CLOCK = { type: 'enum', default: 'game', values: ['game', 'real'] };
+const SCOPE = { type: 'enum', default: 'global', values: ['global', 'local'] };
 
 // ---------------------------------------------------------------------------------------------
 // Catalog
@@ -94,7 +102,7 @@ export const instructions = {
   'core.control.continue@1': conditionalJump('continue'),
   'core.control.stop@1': conditionalJump('stop'),
   'core.control.wait-seconds@1': {
-    params: { seconds: { type: 'number', default: 0 }, clock: { type: 'enum', default: 'game' } },
+    params: { seconds: { type: 'number', default: 0 }, clock: CLOCK },
     enter(ctx, act) {
       act.state.seconds = ctx.param(act, 'seconds');
       act.state.clock = ctx.param(act, 'clock');
@@ -125,14 +133,14 @@ export const instructions = {
     tick(ctx, act) { return ctx.check(act, 'conditions') ? suspend() : done(ok()); },
   },
   'core.variables.set@1': {
-    params: { scope: { type: 'enum', default: 'global' }, name: { type: 'string' }, value: { type: 'any', default: null } },
+    params: { scope: SCOPE, name: { type: 'string' }, value: { type: 'any', default: null } },
     enter(ctx, act) {
       ctx.host.setVar(ctx.param(act, 'scope'), ctx.param(act, 'name'), ctx.param(act, 'value'));
       return done(ok());
     },
   },
   'core.debug.log@1': {
-    params: { text: { type: 'any', default: '' }, level: { type: 'enum', default: 'info' } },
+    params: { text: { type: 'any', default: '' }, level: { type: 'enum', default: 'info', values: ['info', 'warning', 'error'] } },
     enter(ctx, act) {
       ctx.emit({ ev: 'log', text: toText(ctx.param(act, 'text')), level: ctx.param(act, 'level') });
       return done(ok());
@@ -148,7 +156,7 @@ function compare(a, op, b) {
     case 'le': return a <= b;
     case 'gt': return a > b;
     case 'ge': return a >= b;
-    case 'contains': return String(a).includes(String(b));
+    case 'contains': return a.includes(b);
     default: throw new StrandError('invalid-value', `unknown operator ${op}`);
   }
 }
@@ -163,27 +171,27 @@ export const conditions = {
     check: (ctx, n) => (n.node.params?.conditions ?? []).some((c) => ctx.checkOne(c)),
   },
   'core.compare.number@1': {
-    params: { a: { type: 'number', default: 0 }, op: { type: 'enum', default: 'eq' }, b: { type: 'number', default: 0 } },
+    params: { a: { type: 'number', default: 0 }, op: { type: 'enum', default: 'eq', values: ['eq', 'ne', 'lt', 'le', 'gt', 'ge'] }, b: { type: 'number', default: 0 } },
     check: (ctx, n) => compare(ctx.param(n, 'a'), ctx.param(n, 'op'), ctx.param(n, 'b')),
   },
   'core.compare.text@1': {
-    params: { a: { type: 'string', default: '' }, op: { type: 'enum', default: 'eq' }, b: { type: 'string', default: '' } },
+    params: { a: { type: 'string', default: '' }, op: { type: 'enum', default: 'eq', values: ['eq', 'ne', 'contains'] }, b: { type: 'string', default: '' } },
     check: (ctx, n) => compare(ctx.param(n, 'a'), ctx.param(n, 'op'), ctx.param(n, 'b')),
   },
 };
 
 export const signals = {
   'core.variables.get@1': {
-    params: { scope: { type: 'enum', default: 'global' }, name: { type: 'string' } },
+    returns: 'any', params: { scope: SCOPE, name: { type: 'string' } },
     get: (ctx, n) => ctx.host.getVar(ctx.param(n, 'scope'), ctx.param(n, 'name')),
   },
-  'core.math.add@1': { params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') + ctx.param(n, 'b') },
-  'core.math.subtract@1': { params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') - ctx.param(n, 'b') },
-  'core.math.multiply@1': { params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') * ctx.param(n, 'b') },
-  'core.text.concat@1': { params: { parts: { type: 'values', default: [] } }, get: (ctx, n) => ctx.param(n, 'parts').map(toText).join('') },
-  'core.args.param@1': { params: { name: { type: 'string' } }, get: (ctx, n) => { const v = ctx.run.args.params[ctx.param(n, 'name')]; return v === undefined ? null : v; } },
-  'core.time.now@1': { params: { clock: { type: 'enum', default: 'game' } }, get: (ctx, n) => ctx.now(ctx.param(n, 'clock')) },
-  'core.time.frame@1': { params: {}, get: (ctx) => ctx.host.frame },
+  'core.math.add@1': { returns: 'number', params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') + ctx.param(n, 'b') },
+  'core.math.subtract@1': { returns: 'number', params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') - ctx.param(n, 'b') },
+  'core.math.multiply@1': { returns: 'number', params: { a: { type: 'number', default: 0 }, b: { type: 'number', default: 0 } }, get: (ctx, n) => ctx.param(n, 'a') * ctx.param(n, 'b') },
+  'core.text.concat@1': { returns: 'string', params: { parts: { type: 'values', default: [] } }, get: (ctx, n) => ctx.param(n, 'parts').map(toText).join('') },
+  'core.args.param@1': { returns: 'any', params: { name: { type: 'string' } }, get: (ctx, n) => { const v = ctx.run.args.params[ctx.param(n, 'name')]; return v === undefined ? null : v; } },
+  'core.time.now@1': { returns: 'number', params: { clock: CLOCK }, get: (ctx, n) => ctx.now(ctx.param(n, 'clock')) },
+  'core.time.frame@1': { returns: 'number', params: {}, get: (ctx) => ctx.host.frame },
 };
 
 export const triggers = {
@@ -193,35 +201,80 @@ export const triggers = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Validation (catalog level)
+// Validation (catalog level). Problems have a path, a code and a message.
+
+const LITERAL_CHECK = {
+  number: (v) => typeof v === 'number',
+  integer: (v) => typeof v === 'number',
+  string: (v) => typeof v === 'string',
+  bool: (v) => typeof v === 'boolean',
+};
+
+function returnsCompatible(returns, type) {
+  if (returns === 'any' || type === 'any') return true;
+  if (type === 'number' || type === 'integer') return returns === 'number';
+  if (type === 'enum') return returns === 'string';
+  return returns === type;
+}
 
 export function validate(event) {
   const problems = [];
-  if (event.format !== 'strand.event/0') problems.push({ path: 'format', message: 'expected strand.event/0' });
-  const visitValue = (v, path) => {
+  const add = (path, code, message) => problems.push({ path, code, message });
+  if (event.format !== 'strand.event/0') add('format', 'invalid-format', 'expected strand.event/0');
+
+  const checkValue = (v, pdef, path) => {
+    const type = pdef.type;
     if (isSignal(v)) {
-      if (!signals[v.signal]) problems.push({ path, message: `unknown signal ${v.signal}` });
-      for (const [k, pv] of Object.entries(v.params ?? {})) visitValue(pv, `${path}/${k}`);
-    } else if (Array.isArray(v)) {
-      v.forEach((item, i) => visitValue(item, `${path}/${i}`));
+      const sdef = signals[v.signal];
+      if (!sdef) { add(path, 'unknown-node', `unknown signal ${v.signal}`); return; }
+      if (!returnsCompatible(sdef.returns, type)) add(path, 'invalid-value', `${v.signal} returns ${sdef.returns}, expected ${type}`);
+      checkParams(sdef, v.params ?? {}, path);
+      return;
+    }
+    switch (type) {
+      case 'any':
+        if (Array.isArray(v)) { if (!v.every((x) => typeof x === 'number')) add(path, 'invalid-value', 'expected a vector literal'); }
+        else if (v !== null && typeof v === 'object' && !isReference(v)) add(path, 'invalid-value', 'expected a value');
+        return;
+      case 'values':
+        if (!Array.isArray(v)) { add(path, 'invalid-value', 'expected a list of values'); return; }
+        v.forEach((item, i) => checkValue(item, { type: 'any' }, `${path}/${i}`));
+        return;
+      case 'enum':
+        if (!pdef.values.includes(v)) add(path, 'invalid-value', `expected one of ${pdef.values.join(', ')}`);
+        return;
+      default:
+        if (LITERAL_CHECK[type] && !LITERAL_CHECK[type](v)) add(path, 'invalid-value', `expected ${type}`);
     }
   };
+
+  const checkParams = (def, params, path) => {
+    for (const [k, v] of Object.entries(params)) {
+      if (k.startsWith('x-')) continue;
+      const pdef = def.params[k];
+      const p = `${path}/${k}`;
+      if (!pdef) { add(p, 'unknown-parameter', `unknown parameter ${k}`); continue; }
+      if (pdef.type === 'instructions' || pdef.type === 'conditions') {
+        if (Array.isArray(v)) visitList(v, pdef.type, p); else add(p, 'invalid-value', 'expected a list of nodes');
+      } else checkValue(v, pdef, p);
+    }
+    for (const [k, pdef] of Object.entries(def.params)) {
+      if (!(k in params) && pdef.default === undefined) add(`${path}/${k}`, 'missing-parameter', `missing parameter ${k}`);
+    }
+  };
+
   const visitList = (list, kind, path) => {
-    (list ?? []).forEach((node, i) => {
+    const table = kind === 'triggers' ? triggers : kind === 'conditions' ? conditions : instructions;
+    list.forEach((node, i) => {
       const p = `${path}/${i}`;
-      const table = kind === 'triggers' ? triggers : kind === 'conditions' ? conditions : instructions;
       const def = table[node.type];
-      if (!def) { problems.push({ path: p, message: `unknown ${kind.replace(/s$/, '')} ${node.type}` }); return; }
-      for (const [k, v] of Object.entries(node.params ?? {})) {
-        const pdef = def.params[k];
-        if (!pdef) { problems.push({ path: `${p}/${k}`, message: `unknown parameter ${k}` }); continue; }
-        if (pdef.type === 'instructions' || pdef.type === 'conditions') visitList(v, pdef.type, `${p}/${k}`);
-        else visitValue(v, `${p}/${k}`);
-      }
+      if (!def) { add(p, 'unknown-node', `unknown ${kind.replace(/s$/, '')} ${node.type}`); return; }
+      checkParams(def, node.params ?? {}, p);
     });
   };
-  visitList(event.triggers, 'triggers', 'triggers');
-  visitList(event.instructions, 'instructions', 'instructions');
+
+  visitList(event.triggers ?? [], 'triggers', 'triggers');
+  visitList(event.instructions ?? [], 'instructions', 'instructions');
   return problems;
 }
 
@@ -381,7 +434,7 @@ class Run {
     const pdef = def.params[name];
     let raw = node.params && name in node.params ? node.params[name] : pdef?.default;
     if (raw === undefined) throw new StrandError('invalid-value', `missing parameter ${name}`);
-    return this.coerce(this.evalValue(raw, pdef?.type), pdef?.type);
+    return this.coerce(this.evalValue(raw, pdef?.type), pdef);
   }
 
   evalValue(v, type) {
@@ -393,7 +446,10 @@ class Run {
     return v;
   }
 
-  coerce(v, type) {
+  coerce(v, pdef) {
+    const type = pdef?.type;
+    if (type === 'enum' && !pdef.values.includes(v)) throw new StrandError('invalid-value', `expected one of ${pdef.values.join(', ')}`);
+    if (type === 'values' && !Array.isArray(v)) throw new StrandError('invalid-value', 'expected a list of values');
     if (type === 'integer') { if (typeof v !== 'number') throw new StrandError('invalid-value', 'expected integer'); return Math.trunc(v); }
     if (type === 'number' && typeof v !== 'number') throw new StrandError('invalid-value', 'expected number');
     if (type === 'string' && typeof v !== 'string') throw new StrandError('invalid-value', 'expected string');
@@ -518,7 +574,23 @@ class Run {
 // ---------------------------------------------------------------------------------------------
 // Conformance harness
 
+function matches(expected, actual) {
+  return Object.entries(expected).every(([k, v]) => JSON.stringify(actual[k]) === JSON.stringify(v));
+}
+
 export function runCase(c) {
+  if (c.expectProblems) {
+    // Validation case: the document must be rejected with exactly these problems (any order).
+    const problems = validate(c.event);
+    const left = [...problems];
+    const failures = [];
+    for (const exp of c.expectProblems) {
+      const i = left.findIndex((p) => matches(exp, p));
+      if (i < 0) failures.push({ expected: exp, actual: null }); else left.splice(i, 1);
+    }
+    for (const extra of left) failures.push({ expected: null, actual: extra });
+    return { pass: failures.length === 0, failures, observed: problems };
+  }
   const trace = [];
   const host = new Host({ onTrace: (e) => trace.push(e) });
   for (const [scope, vars] of Object.entries(c.vars ?? {})) for (const [k, v] of Object.entries(vars)) host.setVar(scope, k, v);
@@ -538,9 +610,7 @@ export function runCase(c) {
   for (let i = 0; i < n; i++) {
     const exp = c.expect[i]; const act = observed[i];
     if (!exp || !act) { failures.push({ index: i, expected: exp ?? null, actual: act ?? null }); continue; }
-    for (const [k, v] of Object.entries(exp)) {
-      if (JSON.stringify(act[k]) !== JSON.stringify(v)) { failures.push({ index: i, expected: exp, actual: act }); break; }
-    }
+    if (!matches(exp, act)) failures.push({ index: i, expected: exp, actual: act });
   }
   return { pass: failures.length === 0, failures, observed };
 }

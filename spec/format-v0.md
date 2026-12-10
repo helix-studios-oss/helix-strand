@@ -104,6 +104,26 @@ them. Fields starting with `x-` are reserved for tools and are never an error.
 
 ## 6. Validation
 
-A document is valid when it matches the JSON Schema and every `type` and `signal` exists in the
-Host's catalog with compatible parameter types. A Host MUST NOT enable an invalid Event and SHOULD
-report every problem with its path.
+A document is valid when it matches the JSON Schema and passes the catalog checks below. A Host
+MUST NOT load an invalid Event and SHOULD report every problem with its path and code.
+
+| Code | Problem |
+|---|---|
+| `invalid-format` | `format` is not `strand.event/0` |
+| `unknown-node` | A `type` or `signal` is not in the catalog |
+| `unknown-parameter` | A parameter is not defined by the node (parameters starting with `x-` are ignored) |
+| `missing-parameter` | A parameter without a catalog default is missing |
+| `invalid-value` | A value does not fit its parameter (see below) |
+
+A value fits its parameter when:
+
+- **Literals:** `number` and `integer` take a number, `string` a string, `bool` a boolean, an enum
+  one of its listed values. `any` takes a literal, a vector literal (an array of numbers) or an
+  asset or object reference. `values` takes an array whose items fit `any`. `instructions` and
+  `conditions` take an array of Nodes, which are checked in turn.
+- **Signals:** the signal's return type is compatible with the parameter: equal types, `any` on
+  either side, `number` for `integer`, or `string` for an enum. A signal's own parameters are
+  checked like a node's, with paths under the parameter (`instructions/0/text/a`).
+
+Values produced by Signals at run time are checked again when read; a mismatch ends the run with
+error `invalid-value`.
