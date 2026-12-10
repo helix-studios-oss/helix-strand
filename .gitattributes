@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.cs text diff=csharp
+*.json text
+*.md text
+*.svg text

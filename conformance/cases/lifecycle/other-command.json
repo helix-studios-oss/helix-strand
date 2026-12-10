@@ -1,0 +1,34 @@
+{
+  "id": "lifecycle/other-command",
+  "spec": "0",
+  "title": "on-command only fires for its own command",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/other-command",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "hi"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "other"
+    }
+  ],
+  "observe": [
+    "run-start"
+  ],
+  "expect": []
+}

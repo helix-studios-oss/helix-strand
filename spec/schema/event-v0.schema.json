@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/event-v0.schema.json",
+  "title": "Strand Event document v0",
+  "type": "object",
+  "required": ["format", "id", "triggers", "instructions"],
+  "properties": {
+    "format": { "const": "strand.event/0" },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string" },
+    "note": { "type": "string" },
+    "enabled": { "type": "boolean", "default": true },
+    "reentry": { "$ref": "#/$defs/reentry" },
+    "triggers": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "instructions": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+  },
+  "patternProperties": { "^x-": true },
+  "$defs": {
+    "nodeId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+@[0-9]+$"
+    },
+    "reentry": {
+      "type": "object",
+      "required": ["policy"],
+      "properties": {
+        "policy": { "enum": ["ignore", "restart", "queue", "parallel"] },
+        "limit": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/nodeId" },
+        "key": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean", "default": true },
+        "breakpoint": { "type": "boolean", "default": false },
+        "note": { "type": "string" },
+        "negate": { "type": "boolean", "default": false },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        }
+      },
+      "patternProperties": { "^x-": true }
+    },
+    "signal": {
+      "type": "object",
+      "required": ["signal"],
+      "properties": {
+        "signal": { "$ref": "#/$defs/nodeId" },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        }
+      },
+      "patternProperties": { "^x-": true }
+    },
+    "assetRef": {
+      "type": "object",
+      "required": ["asset"],
+      "properties": { "asset": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "objectRef": {
+      "type": "object",
+      "required": ["object"],
+      "properties": { "object": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
+    "value": {
+      "description": "Literal, vector, color, Signal, reference, node list or value list. The node catalog gives the expected type.",
+      "anyOf": [
+        { "type": ["null", "boolean", "number", "string"] },
+        { "$ref": "#/$defs/signal" },
+        { "$ref": "#/$defs/assetRef" },
+        { "$ref": "#/$defs/objectRef" },
+        { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 4 },
+        { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        { "type": "array", "items": { "$ref": "#/$defs/value" } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<p align="center">
+  <img src="branding/strand-logo.svg" alt="Strand by Helix Studios" width="336">
+</p>
+
+<p align="center"><b>Open source visual scripting for games, for every engine.</b></p>
+
+---
+
+Strand lets you build gameplay without writing code, using four simple ideas:
+
+| Concept | What it does | Example: a door |
+|---|---|---|
+| **Event** | Holds the Triggers and the ordered Instructions of one behavior | Opens the door |
+| **Trigger** | Starts the Event when something happens | The player enters the doorway |
+| **Instruction** | One step of the sequence; steps run top to bottom and may wait | Play a sound, animate the door |
+| **Condition** | A true/false check used by control Instructions | Does the player have the key? |
+
+Values come from **Signals** (a constant, a variable, the time, the object that triggered the
+Event, a calculation…), and every run carries **Args** with its **Source** (the Event's owner) and
+**Target** (the other object involved).
+
+## Why Strand
+
+- **One format, many engines.** Events are stored in a neutral, versioned JSON format with a written
+  [specification](spec/) and a [conformance suite](conformance/). Every engine that passes the suite
+  behaves the same.
+- **Engines:** Unity, Godot (.NET) and MonoGame share a C# core; LÖVE (Lua) and Unreal (C++) get
+  native ports. A standalone web editor works for all of them.
+- **Agent-first.** An MCP server lets AI agents search nodes, create and validate Events, simulate
+  runs and scaffold new nodes.
+- **Built to scale.** Stable node IDs (`core.control.if@1`), schema migrations, independent packages
+  and performance budgets.
+
+## Status
+
+Early development. Milestone **M0** is done: the [v0 specification](spec/) and a
+[conformance suite](conformance/) of 64 cases that pass on the
+[reference interpreter](tools/reference-js/). Next is **M1**, the C# core. See the
+[roadmap](docs/ROADMAP.md).
+
+## Repository layout
+
+```
+spec/          format, execution semantics, JSON Schemas, RFCs
+conformance/   test cases with expected traces
+core/dotnet/   C# core (no engine dependencies)
+tools/         CLI, MCP server, reference interpreter
+engines/       unity, godot, monogame, love, unreal adapters
+editor-web/    standalone editor
+modules/       Quest, Inventory, Dialogue, Behavior…
+docs/          documentation
+branding/      logos
+```
+
+## License
+
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
+
+Strand is an independent project by Helix Studios. See [NOTICE](NOTICE).
+Contributions are welcome: please read [CONTRIBUTING](CONTRIBUTING.md) first.

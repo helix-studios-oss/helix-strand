@@ -1,0 +1,71 @@
+{
+  "id": "control/disabled-keeps-prev",
+  "spec": "0",
+  "title": "Skipping keeps the previous result for Else",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/disabled-keeps-prev",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.false@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "then"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "enabled": false,
+        "params": {
+          "text": "disabled"
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "else"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "else"
+    }
+  ]
+}

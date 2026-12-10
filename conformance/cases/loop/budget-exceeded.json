@@ -1,0 +1,77 @@
+{
+  "id": "loop/budget-exceeded",
+  "spec": "0",
+  "title": "An infinite loop without a wait ends with budget-exceeded",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/budget-exceeded",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.while@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "body": [
+            {
+              "type": "core.variables.set@1",
+              "params": {
+                "name": "i",
+                "value": {
+                  "signal": "core.math.add@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "i"
+                      }
+                    },
+                    "b": 1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "never"
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "i": 0
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-end",
+      "status": "error",
+      "run": 1,
+      "reason": "budget-exceeded"
+    }
+  ]
+}

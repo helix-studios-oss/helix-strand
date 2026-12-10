@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/conformance-case-v0.schema.json",
+  "title": "Strand conformance case v0",
+  "type": "object",
+  "required": ["id", "spec", "title", "event", "steps", "observe", "expect"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)*$" },
+    "spec": { "const": "0" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "event": { "$ref": "event-v0.schema.json" },
+    "vars": {
+      "type": "object",
+      "properties": {
+        "global": { "type": "object" },
+        "local": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "required": ["command"], "additionalProperties": false,
+            "properties": {
+              "command": { "type": "string" },
+              "target": { "type": "string" },
+              "params": { "type": "object" }
+            }
+          },
+          {
+            "type": "object", "required": ["tick"], "additionalProperties": false,
+            "properties": {
+              "tick": { "type": "number", "minimum": 0 },
+              "real": { "type": "number", "minimum": 0 },
+              "times": { "type": "integer", "minimum": 1 }
+            }
+          },
+          { "type": "object", "required": ["enable"], "properties": { "enable": { "const": true } }, "additionalProperties": false },
+          { "type": "object", "required": ["disable"], "properties": { "disable": { "const": true } }, "additionalProperties": false },
+          { "type": "object", "required": ["stop"], "properties": { "stop": { "const": true } }, "additionalProperties": false },
+          {
+            "type": "object", "required": ["set"], "additionalProperties": false,
+            "properties": {
+              "set": {
+                "type": "object", "required": ["name", "value"],
+                "properties": {
+                  "scope": { "enum": ["global", "local"] },
+                  "name": { "type": "string" },
+                  "value": {}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "observe": {
+      "type": "array",
+      "items": { "enum": ["run-start", "run-end", "request-dropped", "request-queued", "enter", "exit", "skip", "cancel", "log"] },
+      "minItems": 1
+    },
+    "expect": {
+      "type": "array",
+      "items": { "type": "object", "required": ["ev"] }
+    }
+  }
+}

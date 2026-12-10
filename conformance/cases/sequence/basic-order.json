@@ -1,0 +1,70 @@
+{
+  "id": "sequence/basic-order",
+  "spec": "0",
+  "title": "Instructions run top to bottom",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:sequence/basic-order",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a"
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "b"
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "c"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "run-start",
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "log",
+      "text": "b"
+    },
+    {
+      "ev": "log",
+      "text": "c"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

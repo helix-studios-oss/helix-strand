@@ -1,0 +1,119 @@
+{
+  "id": "values/text-conversion",
+  "spec": "0",
+  "title": "Values convert to text with the spec's rules",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:values/text-conversion",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": 0.5
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": 1e+21
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.math.add@1",
+            "params": {
+              "a": 0.1,
+              "b": 0.2
+            }
+          }
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": true
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": null
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": [
+            1,
+            2.5,
+            0
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": -0.0
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "0.5"
+    },
+    {
+      "ev": "log",
+      "text": "1"
+    },
+    {
+      "ev": "log",
+      "text": "1e+21"
+    },
+    {
+      "ev": "log",
+      "text": "0.30000000000000004"
+    },
+    {
+      "ev": "log",
+      "text": "true"
+    },
+    {
+      "ev": "log",
+      "text": "null"
+    },
+    {
+      "ev": "log",
+      "text": "(1, 2.5, 0)"
+    },
+    {
+      "ev": "log",
+      "text": "0"
+    }
+  ]
+}

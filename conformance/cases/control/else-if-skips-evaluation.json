@@ -1,0 +1,86 @@
+{
+  "id": "control/else-if-skips-evaluation",
+  "spec": "0",
+  "title": "Else If does not evaluate its Conditions when prev.ok is true",
+  "description": "If the Conditions were evaluated, reading the undefined variable would end the run with an error.",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/else-if-skips-evaluation",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "a"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else-if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "missing"
+                  }
+                },
+                "op": "eq",
+                "b": 1
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "b"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "reentry/queue",
+  "spec": "0",
+  "title": "queue runs requests one after another",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:reentry/queue",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "done"
+        }
+      }
+    ],
+    "reentry": {
+      "policy": "queue"
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "command": "go"
+    },
+    {
+      "command": "go"
+    },
+    {
+      "tick": 1,
+      "times": 2
+    }
+  ],
+  "observe": [
+    "run-start",
+    "request-dropped",
+    "request-queued",
+    "log",
+    "run-end",
+    "cancel"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "request-queued"
+    },
+    {
+      "ev": "request-dropped",
+      "reason": "busy"
+    },
+    {
+      "ev": "log",
+      "text": "done",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1,
+      "t": 1
+    },
+    {
+      "ev": "run-start",
+      "run": 2,
+      "t": 1
+    },
+    {
+      "ev": "log",
+      "text": "done",
+      "run": 2,
+      "t": 2
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 2
+    }
+  ]
+}

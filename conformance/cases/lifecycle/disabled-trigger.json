@@ -1,0 +1,35 @@
+{
+  "id": "lifecycle/disabled-trigger",
+  "spec": "0",
+  "title": "Disabled Triggers never fire",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/disabled-trigger",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        },
+        "enabled": false
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "hi"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "run-start"
+  ],
+  "expect": []
+}

@@ -1,0 +1,103 @@
+{
+  "id": "conditions/negate-and-any",
+  "spec": "0",
+  "title": "negate and any combine as expected",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:conditions/negate-and-any",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.any@1",
+              "params": {
+                "conditions": [
+                  {
+                    "type": "core.logic.false@1"
+                  },
+                  {
+                    "type": "core.logic.true@1"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "core.logic.false@1",
+              "negate": true
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "pass"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            },
+            {
+              "type": "core.logic.false@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "no"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "and-false"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "pass"
+    },
+    {
+      "ev": "log",
+      "text": "and-false"
+    }
+  ]
+}

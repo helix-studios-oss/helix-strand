@@ -1,0 +1,53 @@
+{
+  "id": "conditions/negate-ignored-when-disabled",
+  "spec": "0",
+  "title": "negate does not apply to a disabled Condition",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:conditions/negate-ignored-when-disabled",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1",
+              "negate": true,
+              "enabled": false
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "yes"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "yes"
+    }
+  ]
+}

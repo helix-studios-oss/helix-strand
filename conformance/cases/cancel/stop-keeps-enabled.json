@@ -1,0 +1,62 @@
+{
+  "id": "cancel/stop-keeps-enabled",
+  "spec": "0",
+  "title": "Stop cancels runs but the Event stays enabled",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:cancel/stop-keeps-enabled",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "stop": true
+    },
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "cancel",
+    "run-end",
+    "run-start",
+    "request-queued"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "cancel",
+      "path": "instructions/0"
+    },
+    {
+      "ev": "run-end",
+      "status": "canceled",
+      "run": 1,
+      "reason": "stopped"
+    },
+    {
+      "ev": "run-start",
+      "run": 2
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "reentry/sync-run-frees-slot",
+  "spec": "0",
+  "title": "A run that completes synchronously does not block the next request",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:reentry/sync-run-frees-slot",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "run-start",
+    "request-dropped",
+    "request-queued",
+    "log",
+    "run-end",
+    "cancel"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "a",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    },
+    {
+      "ev": "run-start",
+      "run": 2
+    },
+    {
+      "ev": "log",
+      "text": "a",
+      "run": 2
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 2
+    }
+  ]
+}

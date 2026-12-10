@@ -1,0 +1,109 @@
+{
+  "id": "control/restart-counter",
+  "spec": "0",
+  "title": "Restart goes back to the first Instruction",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/restart-counter",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "name": "n",
+          "value": {
+            "signal": "core.math.add@1",
+            "params": {
+              "a": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "name": "n"
+                }
+              },
+              "b": 1
+            }
+          }
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "n=",
+                {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "n"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "core.control.restart@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "n"
+                  }
+                },
+                "op": "lt",
+                "b": 3
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "n": 0
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "n=1"
+    },
+    {
+      "ev": "log",
+      "text": "n=2"
+    },
+    {
+      "ev": "log",
+      "text": "n=3"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

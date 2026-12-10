@@ -1,0 +1,75 @@
+{
+  "id": "wait/while",
+  "spec": "0",
+  "title": "Wait While resumes when its Conditions fail",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:wait/while",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-while@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.is-true@1",
+              "params": {
+                "value": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "busy"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "free"
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "busy": true
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.5
+    },
+    {
+      "set": {
+        "name": "busy",
+        "value": false
+      }
+    },
+    {
+      "tick": 0.5
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "free",
+      "f": 2
+    }
+  ]
+}
