@@ -20,9 +20,10 @@ de la ventana Modules abre la página de la Guía de ese nodo o sección.
 Unity 2022.3 o más nuevo (hecho para Unity 6; probado en Unity 6.7). Funciona con el Input System,
 con el Input Manager clásico o con los dos.
 
-1. **Window > Package Manager > + > Install package from tarball…** y elegí
-   `com.helixstudios.strand-0.3.0-preview.1.tgz` (o **Install package from disk…** y el
-   `package.json` de la carpeta).
+1. **Window > Package Manager > + > Add package from git URL…** y pegá
+   `https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
+   O **Install package from tarball…** con `com.helixstudios.strand-0.3.1-preview.1.tgz`, o
+   **Install package from disk…** y el `package.json` de la carpeta.
 2. Cuando compila aparece el menú **Tools > Strand**.
 
 ## 2. Probar la demo

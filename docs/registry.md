@@ -213,7 +213,9 @@ that version:
 - **No surprises.** No network calls, telemetry or file access outside the project and
   `Application.persistentDataPath` unless the module's purpose is exactly that and its docs say so.
   No native binaries without source.
-- **Documentation.** `docs` points to a guide that says what each node does and when to use it.
+- **Documentation.** `docs` points to a guide that says what each node does and when to use it, and a
+  `strand-guide.json` gives every node a page in the Guide window, with examples
+  ([module-authoring.md §10](module-authoring.md#10-guide-pages)).
 
 ## 9. Built-in modules
 

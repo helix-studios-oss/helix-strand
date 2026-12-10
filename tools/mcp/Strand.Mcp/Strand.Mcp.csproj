@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Strand MCP server: lets AI agents search the node catalog, write, validate and simulate Events. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Strand.Mcp</RootNamespace>
+    <AssemblyName>Strand.Mcp</AssemblyName>
+    <Version>0.1.0</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>strand-mcp</ToolCommandName>
+    <PackageId>HelixStudios.Strand.Mcp</PackageId>
+    <Description>MCP server for Strand: node catalog, guide, Event validation and simulation, scaffolding.</Description>
+    <Authors>Helix Studios and the Strand contributors</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Conformance/Strand.Conformance.csproj" />
+    <InternalsVisibleTo Include="Strand.Mcp.Tests" />
+  </ItemGroup>
+
+  <!-- Knowledge shipped inside the server, so it works without a checkout of the repo. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../../spec/*.md" LogicalName="spec/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../spec/nodes/*.md" LogicalName="spec/nodes/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../spec/schema/event-v0.schema.json" LogicalName="spec/schema/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../engines/unity/catalog/unity.catalog.json" LogicalName="catalog/unity.catalog.json" />
+    <EmbeddedResource Include="../../../engines/unity/com.helixstudios.strand/Modules/**/strand-guide*.json" LogicalName="guide/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../conformance/cases/**/*.json" LogicalName="conformance/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

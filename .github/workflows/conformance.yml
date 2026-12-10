@@ -23,3 +23,15 @@ jobs:
         run: python3 tools/schema-check/check.py
       - name: Run the suite on the reference interpreter
         run: node tools/reference-js/run-conformance.mjs
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Core runtime tests (C# core, conformance suite)
+        run: dotnet test core/dotnet/Strand.sln
+      - name: MCP server tests
+        run: dotnet test tools/mcp/Strand.Mcp.Tests

@@ -23,6 +23,18 @@ documentation, the MCP server and AI agents read this file; they never need the 
 }
 ```
 
+## Top-level fields
+
+| Field | Required | Meaning |
+|---|---|---|
+| `format` | yes | `strand.catalog/0` |
+| `nodes` | yes | The nodes, in any order |
+| `engine` | no | Engine the catalog describes, for example `unity` |
+| `package` | no | Package that produced it, for example `com.helixstudios.strand` |
+| `version` | no | Version of that package |
+
+Readers MUST ignore top-level fields they do not know.
+
 ## Node fields
 
 | Field | Required | Meaning |

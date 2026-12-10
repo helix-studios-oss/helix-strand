@@ -1,0 +1,308 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Xunit;
+
+namespace Strand.Mcp.Tests;
+
+public class McpTests
+{
+    static readonly Knowledge K = new(new ServerOptions { Root = Path.GetTempPath() });
+    static readonly StrandTools Tools = new(K);
+
+    static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "spec"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new DirectoryNotFoundException("repo root");
+    }
+
+    static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
+
+    static JsonObject Result(CallToolResult r)
+    {
+        Assert.False(r.IsError, Text(r));
+        return JsonNode.Parse(Text(r))!.AsObject();
+    }
+
+    static string Text(CallToolResult r) => ((TextContentBlock)r.Content[0]).Text;
+
+    [Fact]
+    public void UnityProjectCatalogAndGuidesAreUsed()
+    {
+        // A fake project: the Editor's exported catalog plus a module guide in Packages.
+        string project = Path.Combine(Path.GetTempPath(), "strand-mcp-project-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "engines/unity/catalog/unity.catalog.json")))!.AsObject();
+            catalog["nodes"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"lights.light.switch@1","kind":"instruction","title":"Switch light","summary":"Switch {target} light {on}",
+                 "params":[{"name":"target","type":"object","required":false,"default":null},{"name":"on","type":"bool","required":false,"default":true}]}
+                """));
+            Directory.CreateDirectory(Path.Combine(project, "Library", "Strand"));
+            File.WriteAllText(Path.Combine(project, "Library", "Strand", "catalog.json"), catalog.ToJsonString());
+            string guideDir = Path.Combine(project, "Packages", "com.example.lights");
+            Directory.CreateDirectory(guideDir);
+            File.Copy(Path.Combine(RepoRoot(), "modules/example-lights/unity/strand-guide.json"), Path.Combine(guideDir, "strand-guide.json"));
+
+            var options = ServerOptions.Parse(["--unity-project", project]);
+            Assert.Equal(Path.GetFullPath(project), options.Root);
+            var tools = new StrandTools(new Knowledge(options));
+            var found = Result(tools.CatalogSearch("switch light"));
+            Assert.Contains("lights.light.switch@1", found.ToJsonString());
+            var described = Result(tools.CatalogDescribe("lights.light.switch@1"));
+            Assert.Contains("Lamps, alarms", described.ToJsonString());
+            var valid = Result(tools.EventValidate(Json("""
+                {"format":"strand.event/0","id":"lamp","name":"Lamp","triggers":[{"type":"core.lifecycle.on-start@1"}],
+                 "instructions":[{"type":"lights.light.switch@1","params":{"on":false}}]}
+                """)));
+            Assert.True(valid["valid"]!.GetValue<bool>(), valid.ToJsonString());
+
+            // Unity rewrites the file after a script reload: the server picks up the new node.
+            Assert.DoesNotContain("lights.light.flicker@1", Result(tools.CatalogSearch("flicker")).ToJsonString());
+            catalog["nodes"]!.AsArray().Add(JsonNode.Parse("""{"id":"lights.light.flicker@1","kind":"instruction","title":"Flicker","params":[]}"""));
+            string file = Path.Combine(project, "Library", "Strand", "catalog.json");
+            File.WriteAllText(file, catalog.ToJsonString());
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(1));
+            Assert.Contains("lights.light.flicker@1", Result(tools.CatalogSearch("flicker")).ToJsonString());
+            Assert.True(Result(tools.EventValidate(Json("""
+                {"format":"strand.event/0","id":"f","name":"F","triggers":[],"instructions":[{"type":"lights.light.flicker@1"}]}
+                """)))["valid"]!.GetValue<bool>());
+        }
+        finally { Directory.Delete(project, true); }
+    }
+
+    [Fact]
+    public void OptionsAreChecked()
+    {
+        Assert.Throws<ArgumentException>(() => ServerOptions.Parse(["--rot", "x"]));
+        Assert.Throws<ArgumentException>(() => ServerOptions.Parse(["--catalog", "nofile"]));
+        Assert.Equal(Path.GetFullPath("a"), ServerOptions.Parse(["--unity-project", "b", "--root", "a"]).Root);
+    }
+
+    const string Door = """
+        {"format":"strand.event/0","id":"open-door","name":"Open the door",
+         "triggers":[{"type":"input.button.on-press@1","params":{"binding":"<Keyboard>/space"}}],
+         "instructions":[
+           {"type":"core.control.if@1","params":{
+             "conditions":[{"type":"core.logic.is-true@1","params":{"value":{"signal":"core.variables.get@1","params":{"name":"hasKey"}}}}],
+             "then":[{"type":"tween.transform.move-by@1","params":{"offset":[0,3,0],"duration":1}},
+                     {"type":"core.debug.log@1","params":{"text":"Door open"}}]}},
+           {"type":"core.control.else@1","params":{"then":[{"type":"unity.ui.show-message@1","params":{"text":"Locked"}}]}}]}
+        """;
+
+    const string Key = """
+        {"format":"strand.event/0","id":"key","name":"Pick up key",
+         "triggers":[{"type":"input.button.on-press@1","params":{"binding":"<Keyboard>/k"}}],
+         "instructions":[{"type":"core.variables.set@1","params":{"name":"hasKey","value":true}},
+                         {"type":"unity.gameobject.set-active@1","params":{"active":false}}]}
+        """;
+
+    [Fact]
+    public void UnitySnapshotHasEveryNodeOfTheGuide()
+    {
+        var unity = K.Engine("unity");
+        Assert.True(unity.Nodes.Count >= 86);
+        foreach (var id in K.Guide("en").Nodes.Keys) Assert.True(unity.ById.ContainsKey(id), id + " has a guide page but is not in the Unity catalog");
+        foreach (var id in K.Engine("core").ById.Keys) Assert.True(unity.ById.ContainsKey(id), id + " is a core node missing from Unity");
+    }
+
+    [Fact]
+    public void SpanishGuideFallsBackToEnglish()
+    {
+        var es = K.Guide("es");
+        Assert.Equal(K.Guide("en").Nodes.Count, es.Nodes.Count);
+        Assert.Equal("es", es.Language);
+    }
+
+    [Fact]
+    public void SearchFindsSoundNodes()
+    {
+        var r = Result(Tools.CatalogSearch("play sound"));
+        Assert.Equal("audio.sound.play@1", r["nodes"]![0]!["id"]!.GetValue<string>());
+        var hidden = Result(Tools.CatalogSearch("move by", module: "unity"));
+        Assert.DoesNotContain(hidden["nodes"]!.AsArray(), n => n!["id"]!.GetValue<string>() == "unity.transform.move-by@1");
+    }
+
+    [Fact]
+    public void DescribeIncludesGuideAndEngines()
+    {
+        var r = Result(Tools.CatalogDescribe("core.control.wait-seconds@1"));
+        Assert.Contains("core", r["engines"]!.AsArray().Select(x => x!.GetValue<string>()));
+        Assert.NotNull(r["guide"]?["examples"]);
+        var missing = Tools.CatalogDescribe("core.control.wait-secs@1");
+        Assert.True(missing.IsError);
+        Assert.Contains("core.control.wait-seconds@1", Text(missing));
+    }
+
+    [Fact]
+    public void ValidatePreviewsAndExplainsSignals()
+    {
+        var ok = Result(Tools.EventValidate(Json(Door)));
+        Assert.True(ok["valid"]!.GetValue<bool>());
+        Assert.Contains("If (hasKey) is true", ok["preview"]!.GetValue<string>());
+        Assert.Contains("Show message Locked", ok["preview"]!.GetValue<string>());
+
+        var wrong = Result(Tools.EventValidate(Json(Door.Replace("{\"signal\":\"core.variables.get@1\"", "{\"type\":\"core.variables.get@1\""))));
+        Assert.False(wrong["valid"]!.GetValue<bool>());
+        Assert.Contains(wrong["advice"]!.AsArray(), a => a!.GetValue<string>().Contains("is a Signal"));
+
+        var unknown = Result(Tools.EventValidate(Json(Door.Replace("tween.transform.move-by@1", "tween.transform.slide@1"))));
+        Assert.Contains(unknown["problems"]!.AsArray(), p => p!["code"]!.GetValue<string>() == "unknown-node");
+
+        var core = Result(Tools.EventValidate(Json(Door), engine: "core"));
+        Assert.False(core["valid"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void DocumentsCanBeGivenAsText()
+    {
+        var r = Result(Tools.EventValidate(Json(JsonSerializer.Serialize(Door))));
+        Assert.True(r["valid"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void SimulatesTheDoorAndTheKey()
+    {
+        var events = $$"""[{"object":"Door","document":{{Door}}},{"object":"Key","document":{{Key}}}]""";
+        var steps = """[{"press":"<Keyboard>/space"},{"release":"<Keyboard>/space"},{"wait":0.5},{"press":"<Keyboard>/k"},{"wait":0.1},{"press":"<Keyboard>/space"},{"wait":1.5}]""";
+        var r = Result(Tools.EventSimulate(events: Json(events), steps: Json(steps), globals: Json("""{"hasKey":false}""")));
+        Assert.True(r["ok"]!.GetValue<bool>());
+        Assert.True(r["variables"]!["global"]!["hasKey"]!.GetValue<bool>());
+        var calls = r["engine_calls"]!.AsArray().Select(c => c!["node"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "unity.ui.show-message@1", "unity.gameobject.set-active@1", "tween.transform.move-by@1" }, calls);
+        var log = r["log"]!.AsArray().Single()!;
+        Assert.Equal("Door open", log["text"]!.GetValue<string>());
+        Assert.Equal(1.6, log["t"]!.GetValue<double>(), 3);   // pressed at 0.6, the tween waits 1 s
+        Assert.Equal(1, r["runs"]!["canceled"]!.GetValue<int>()); // the key hides itself, which stops its own run
+    }
+
+    [Fact]
+    public void SendCommandReachesTheReferencedObject()
+    {
+        var button = """
+            {"format":"strand.event/0","id":"b","name":"Button","triggers":[{"type":"unity.ui.on-click@1"}],
+             "instructions":[{"type":"unity.event.send-command@1","params":{"target":{"object":"#0"},"command":"open"}}]}
+            """;
+        var gate = """
+            {"format":"strand.event/0","id":"g","name":"Gate","triggers":[{"type":"core.event.on-command@1","params":{"command":"open"}}],
+             "instructions":[{"type":"core.variables.set@1","params":{"scope":"local","name":"open","value":true}}]}
+            """;
+        var events = $$"""[{"object":"Button","document":{{button}},"references":["Gate"]},{"object":"Gate","document":{{gate}}}]""";
+        var r = Result(Tools.EventSimulate(events: Json(events), steps: Json("""[{"fire":"unity.ui.on-click@1","object":"Button"}]""")));
+        Assert.True(r["variables"]!["local"]!["Gate"]!["open"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void GuideExamplesAndDemoEventsAreValid()
+    {
+        var bad = new List<string>();
+        foreach (var (id, page) in K.Guide("en").Nodes)
+            foreach (var ex in page["examples"] as JsonArray ?? new JsonArray())
+            {
+                var ev = ex!["event"]!.DeepClone().AsObject();
+                ev["format"] ??= "strand.event/0";
+                ev["id"] ??= "example";
+                var r = Result(Tools.EventValidate(Json(ev.ToJsonString())));
+                if (!r["valid"]!.GetValue<bool>()) bad.Add($"{id} / {ex["title"]}: {r["problems"]}");
+            }
+        foreach (var file in Directory.GetFiles(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data"), "*.json"))
+            foreach (var entry in JsonNode.Parse(File.ReadAllText(file))!["events"]!.AsArray())
+            {
+                var r = Result(Tools.EventValidate(Json(entry!["document"]!.ToJsonString())));
+                if (!r["valid"]!.GetValue<bool>()) bad.Add($"{Path.GetFileName(file)} {entry["object"]}: {r["problems"]}");
+            }
+        Assert.Empty(bad);
+    }
+
+    [Fact]
+    public void TheTriviaDemoRunsInTheSimulator()
+    {
+        // The scene builder (DemoQuiz.cs) adds the hierarchy and local variables; the data file has the Events.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data/quiz.json")))!;
+        var events = demo["events"]!.AsArray();
+        foreach (var e in events)
+        {
+            string obj = e!["object"]!.GetValue<string>();
+            if (obj.StartsWith("Question ") && int.TryParse(obj[9..], out int q)) { e["parent"] = "Questions"; e["locals"] = new JsonObject { ["id"] = q, ["asked"] = false }; }
+            if (obj.StartsWith("Answer ") && int.TryParse(obj[7..], out int a)) { e["parent"] = "Answers"; e["locals"] = new JsonObject { ["id"] = a }; }
+        }
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json("""[{"wait":1},{"press":"<Keyboard>/1"},{"wait":3}]""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
+        Assert.Equal(1, r["variables"]!["global"]!["round"]!.GetValue<int>() >= 1 ? 1 : 0);
+        Assert.Contains(r["engine_calls"]!.AsArray(), c => c!["node"]?.GetValue<string>() == "unity.ui.set-text@1");
+    }
+
+    [Fact]
+    public void WritesOnlyInsideTheRoot()
+    {
+        var root = Directory.CreateTempSubdirectory("strand-mcp").FullName;
+        var tools = new StrandTools(new Knowledge(new ServerOptions { Root = root }));
+        var written = Result(tools.EventWrite("events/door.strand.json", Json(Door)));
+        Assert.True(written["written"]!.GetValue<bool>());
+        Assert.True(File.Exists(Path.Combine(root, "events", "door.strand.json")));
+        Assert.True(tools.EventWrite("events/door.strand.json", Json(Door)).IsError);            // exists
+        Assert.True(tools.EventWrite("../outside.json", Json(Door)).IsError);                     // outside the root
+        Assert.True(tools.EventWrite("events/door.txt", Json(Door)).IsError);                     // not .json
+        var read = Result(tools.EventRead("events/door.strand.json"));
+        Assert.True(read["valid"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void ConformanceSuitePasses()
+    {
+        var r = Result(Tools.ConformanceRun());
+        Assert.Equal(0, r["failed"]!.GetValue<int>());
+        Assert.True(r["passed"]!.GetValue<int>() >= 79);
+    }
+
+    [Theory]
+    [InlineData("instruction", null)]
+    [InlineData("condition", null)]
+    [InlineData("signal", "number")]
+    [InlineData("trigger", null)]
+    public void CoreScaffoldsCompile(string kind, string? returns)
+    {
+        var ps = Json("""[{"name":"amount","type":"number","default":2},{"name":"mode","type":"enum","values":["wait","continue"],"default":"wait"},{"name":"tint","type":"color"},{"name":"value","type":"any","default":null},{"name":"offset","type":"vector3","default":[0,1,0]}]""");
+        var r = Result(Tools.NodeScaffold("game.test.thing@1", kind, "Thing", ps, "Does a thing.", "Thing {amount}", "box", returns, "core"));
+        string code = r["usings"]!.GetValue<string>() + "\nnamespace T { static class Nodes { static void Add(NodeCatalog catalog, Host host, object source, object target) {\n"
+            + string.Join('\n', r["code"]!.GetValue<string>().Split('\n').TakeWhile(l => !l.StartsWith("sealed class")))
+            + "\n} }\n" + string.Join('\n', r["code"]!.GetValue<string>().Split('\n').SkipWhile(l => !l.StartsWith("sealed class"))) + "\n}";
+        var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Append(typeof(Strand.Runtime.Host).Assembly.Location).Distinct();
+        var refs = paths.Select(p => MetadataReference.CreateFromFile(p));
+        var compilation = CSharpCompilation.Create("scaffold", new[] { CSharpSyntaxTree.ParseText(code) }, refs, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()).ToList();
+        Assert.True(errors.Count == 0, string.Join('\n', errors) + "\n" + code);
+    }
+
+    [Fact]
+    public void ModuleScaffoldHasEveryFile()
+    {
+        var r = Result(Tools.ModuleScaffold("inventory", "Inventory", "com.mystudio.strand.inventory", "Items and bags."));
+        var files = r["files"]!.AsObject().Select(f => f.Key).ToList();
+        Assert.Contains("package.json", files);
+        Assert.Contains("strand-module.json", files);
+        Assert.Contains("Runtime/Mystudio.Strand.Inventory.asmdef", files);
+        Assert.Contains("Runtime/InventoryModule.cs", files);
+        Assert.True(Tools.ModuleScaffold("Bad Id", "x", "com.x.y").IsError);
+    }
+
+    [Fact]
+    public async Task ServesToolsOverStdio()
+    {
+        var server = typeof(Knowledge).Assembly.Location;
+        await using var client = await McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+        {
+            Name = "strand", Command = "dotnet", Arguments = [server, "--root", Path.GetTempPath()],
+        }));
+        Assert.Contains("Strand builds game behavior", client.ServerInstructions);
+        var tools = (await client.ListToolsAsync()).Select(t => t.Name).ToList();
+        foreach (var name in new[] { "catalog_overview", "catalog_search", "catalog_describe", "guide_read", "guide_search", "spec_read", "event_validate", "event_simulate", "event_read", "event_write", "conformance_run", "node_scaffold", "module_scaffold" })
+            Assert.Contains(name, tools);
+        var result = await client.CallToolAsync("event_validate", new Dictionary<string, object?> { ["document"] = JsonNode.Parse(Door) });
+        Assert.Contains("\"valid\": true", ((TextContentBlock)result.Content[0]).Text);
+    }
+}

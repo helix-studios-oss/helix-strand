@@ -1,4 +1,5 @@
-"""Validates the JSON Schemas, every conformance case, module manifest, registry index and guide file.
+"""Validates the JSON Schemas, every conformance case, module manifest, registry index, guide file,
+demo data file and catalog snapshot.
 
 Usage: python3 tools/schema-check/check.py   (requires: pip install jsonschema)
 """
@@ -98,7 +99,21 @@ def main():
             for where, message in errors[:5]:
                 print("   ", where, message[:200])
     print(f"{len(demos) - bad_demos} demo data files valid, {bad_demos} invalid")
-    return 1 if invalid or bad or bad_guides or bad_demos else 0
+
+    # Catalog snapshots (strand.catalog/0), such as the Unity catalog the MCP server ships with.
+    catalog_schema = load(os.path.join(ROOT, "spec/schema/catalog-v0.schema.json"))
+    Draft202012Validator.check_schema(catalog_schema)
+    catalogs = sorted(glob.glob(os.path.join(ROOT, "**/*.catalog.json"), recursive=True))
+    bad_catalogs = 0
+    for path in catalogs:
+        errors = list(Draft202012Validator(catalog_schema).iter_errors(load(path)))
+        if errors:
+            bad_catalogs += 1
+            print("INVALID", os.path.relpath(path, ROOT))
+            for e in errors[:5]:
+                print("   ", "/".join(map(str, e.absolute_path)) or "(root)", e.message[:200])
+    print(f"{len(catalogs) - bad_catalogs} catalogs valid, {bad_catalogs} invalid")
+    return 1 if invalid or bad or bad_guides or bad_demos or bad_catalogs else 0
 
 
 def guide_examples(data):

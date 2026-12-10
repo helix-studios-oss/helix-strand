@@ -45,8 +45,35 @@ Early development. Done so far:
 - **Modules:** Tween, Audio, Input and Save & Load ship with the Unity package. Modules have a
   manifest and a [registry](docs/registry.md); see [writing a module](docs/module-authoring.md) and
   the [example module](modules/example-lights/unity/).
+- **Guide and demos:** an interactive Guide window in Unity (every node with examples, lessons,
+  a glossary, English and Spanish) and three demos: Basics, Trivia Rush and Nebula Run.
+- **M3:** the [MCP server](tools/mcp/): agents search the catalog, read the guide, write,
+  validate and simulate Events, and scaffold nodes and modules.
 
 See the [roadmap](docs/ROADMAP.md).
+
+## Install in Unity
+
+Unity 2022.3 or later (built for Unity 6). In **Window > Package Manager**, click **+ > Add package from git URL…** and paste:
+
+```
+https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand
+```
+
+Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The
+[Quick Start](engines/unity/com.helixstudios.strand/Documentation~/tutorial.md) shows the other
+ways to install (a `.tgz` or a folder on disk).
+
+## Use it with AI agents
+
+The [Strand MCP server](tools/mcp/) connects Claude Code, Claude Desktop and other MCP clients to
+your project:
+
+```
+dotnet pack tools/mcp/Strand.Mcp -c Release -o artifacts
+dotnet tool install --global HelixStudios.Strand.Mcp --add-source artifacts
+claude mcp add strand -- strand-mcp --unity-project /path/to/your/game
+```
 
 ## Repository layout
 

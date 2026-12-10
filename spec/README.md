@@ -13,6 +13,8 @@ The specification is the source of truth for Strand. Engine adapters and ports i
 | [schema/conformance-case-v0.schema.json](schema/conformance-case-v0.schema.json) | JSON Schema of a conformance case |
 | [schema/module-v0.schema.json](schema/module-v0.schema.json) | JSON Schema of a module manifest (`strand-module.json`), see [docs/registry.md](../docs/registry.md) |
 | [schema/registry-v0.schema.json](schema/registry-v0.schema.json) | JSON Schema of a module registry index |
+| [schema/catalog-v0.schema.json](schema/catalog-v0.schema.json) | JSON Schema of a node catalog (`strand.catalog/0`) |
+| [schema/guide-v0.schema.json](schema/guide-v0.schema.json) | JSON Schema of a guide file (`strand-guide.json`) |
 | [rfcs/](rfcs/) | Proposals for changes |
 
 ## Status

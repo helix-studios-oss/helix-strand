@@ -11,6 +11,8 @@ Godot .NET and MonoGame can all use it.
 | `src/Strand.Cli` | `strand conformance`, `strand validate`, `strand catalog`, `strand run` |
 | `tests/Strand.Core.Tests` | xUnit tests, including every conformance case |
 
+The library targets .NET Standard 2.1; the CLI and the tests need the .NET 10 SDK.
+
 ```
 dotnet test core/dotnet/Strand.sln
 dotnet run --project core/dotnet/src/Strand.Cli -- conformance
