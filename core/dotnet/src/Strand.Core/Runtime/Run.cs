@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using Strand.Catalog;
+using Strand.Diagnostics;
+using Strand.Values;
+
+namespace Strand.Runtime
+{
+    /// <summary>
+    /// One execution of an Event's instruction list: a stack of lists, each with a program counter
+    /// and the previous result (execution §5). Driven by the Host; never uses threads or engine async.
+    /// </summary>
+    public sealed class Run
+    {
+        /// <summary>Node steps allowed in one synchronous stretch (execution §10).</summary>
+        public const int Budget = 10000;
+
+        enum Flow { Continue, Yield }
+
+        sealed class Frame
+        {
+            public CompiledNode[] List = null!;
+            public int Pc;
+            public Result Prev;
+            public Instruction? Current;
+            public CompiledNode? CurrentNode;
+            public Frame? Parent;
+            public string? ParamName;
+            string? path;
+            public readonly InstructionContext Ctx = new InstructionContext();
+
+            public void Reset(CompiledNode[] list, Frame? parent, string? paramName)
+            {
+                List = list;
+                Pc = 0;
+                Prev = Result.Success;
+                Current = null;
+                CurrentNode = null;
+                Parent = parent;
+                ParamName = paramName;
+                path = null;
+            }
+
+            public string Path => path ??= Parent == null ? "instructions" : Parent.CurrentPath + "/" + ParamName;
+            public string CurrentPath => Path + "/" + Pc.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            public InstructionContext Bind(Run run)
+            {
+                Ctx.Bind(run, CurrentNode!);
+                Ctx.Prev = Prev;
+                return Ctx;
+            }
+        }
+
+        readonly List<Frame> stack = new List<Frame>();
+        readonly List<Frame> framePool = new List<Frame>();
+        readonly List<NodeContext> evalPool = new List<NodeContext>();
+        int evalDepth;
+        int budget;
+
+        internal Run(EventInstance ev, int id, RunArgs args, long seq)
+        {
+            Event = ev;
+            Host = ev.Host;
+            Id = id;
+            Args = args;
+            Seq = seq;
+            PushFrame(ev.Compiled.InstructionArray, null, null);
+        }
+
+        public EventInstance Event { get; }
+        public Host Host { get; }
+        /// <summary>The run number within its Event: 1, 2, 3…</summary>
+        public int Id { get; }
+        public RunArgs Args { get; }
+        public bool IsActive { get; private set; } = true;
+        public RunStatus? Status { get; private set; }
+        public string? Reason { get; private set; }
+
+        internal long Seq { get; }
+        internal long SuspendedFrame = long.MaxValue;
+
+        Frame Top => stack[stack.Count - 1];
+
+        void PushFrame(CompiledNode[] list, Frame? parent, string? paramName)
+        {
+            Frame frame;
+            if (framePool.Count > 0)
+            {
+                frame = framePool[framePool.Count - 1];
+                framePool.RemoveAt(framePool.Count - 1);
+            }
+            else frame = new Frame();
+            frame.Reset(list, parent, paramName);
+            stack.Add(frame);
+        }
+
+        void StepBudget()
+        {
+            if (--budget < 0) throw new StrandException(ErrorCodes.BudgetExceeded);
+        }
+
+        internal void Drive(bool resume)
+        {
+            budget = Budget;
+            try
+            {
+                if (resume)
+                {
+                    var frame = Top;
+                    SuspendedFrame = long.MaxValue;
+                    var step = frame.Current!.Tick(frame.Bind(this));
+                    if (Handle(frame, step) == Flow.Yield) return;
+                }
+                while (IsActive)
+                {
+                    var frame = Top;
+                    if (frame.Current != null) return; // suspended
+                    if (frame.Pc < 0 || frame.Pc >= frame.List.Length)
+                    {
+                        PopFrame(ListOutcome.Done);
+                        continue;
+                    }
+                    var node = frame.List[frame.Pc];
+                    if (!node.Enabled)
+                    {
+                        if (Host.Tracing) Emit(TraceKind.Skip, frame.CurrentPath);
+                        frame.Prev = new Result(frame.Prev.Ok, Jump.Next);
+                        frame.Pc++;
+                        continue;
+                    }
+                    StepBudget();
+                    frame.CurrentNode = node;
+                    frame.Current = node.Descriptor.CreateInstruction!();
+                    if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.Enter, Event) { Run = Id, Path = frame.CurrentPath, Type = node.Descriptor.Id });
+                    var step = frame.Current.Enter(frame.Bind(this));
+                    if (Handle(frame, step) == Flow.Yield) return;
+                }
+            }
+            catch (StrandException e)
+            {
+                End(RunStatus.Error, e.Code);
+            }
+            catch (Exception e)
+            {
+                Host.ReportException(this, e);
+                End(RunStatus.Error, ErrorCodes.Exception);
+            }
+            finally
+            {
+                evalDepth = 0;
+            }
+        }
+
+        Flow Handle(Frame frame, Step step)
+        {
+            if (!IsActive) return Flow.Yield;
+            if (step.IsRunning)
+            {
+                SuspendedFrame = Host.Frame;
+                return Flow.Yield;
+            }
+            if (step.IsPush)
+            {
+                var owner = frame.CurrentNode!;
+                int index = owner.Descriptor.IndexOf(step.List!);
+                if (index < 0 || owner.Descriptor.Params[index].Type != ParamType.Instructions)
+                    throw new InvalidOperationException($"{owner.Descriptor.Id} pushed '{step.List}', which is not an instructions parameter");
+                PushFrame(owner.Param(index).Nodes, frame, step.List);
+                return Flow.Continue;
+            }
+
+            var result = step.Result;
+            if (Host.Tracing)
+                Host.Emit(new TraceEvent(TraceKind.Exit, Event) { Run = Id, Path = frame.CurrentPath, Ok = result.Ok, Jump = Names.Of(result.Jump) });
+            frame.Current = null;
+            frame.CurrentNode = null;
+            frame.Prev = result;
+            switch (result.Jump)
+            {
+                case Jump.Next: frame.Pc++; return Flow.Continue;
+                case Jump.Restart: frame.Pc = 0; frame.Prev = Result.Success; return Flow.Continue;
+                case Jump.Exit: return PopFrame(ListOutcome.Done);
+                case Jump.Break: return PopFrame(ListOutcome.Break);
+                case Jump.Continue: return PopFrame(ListOutcome.Continue);
+                default: return PopFrame(ListOutcome.Stop);
+            }
+        }
+
+        Flow PopFrame(ListOutcome outcome)
+        {
+            var frame = Top;
+            stack.RemoveAt(stack.Count - 1);
+            framePool.Add(frame);
+            if (stack.Count == 0)
+            {
+                End(outcome == ListOutcome.Stop ? RunStatus.Stopped : RunStatus.Completed, null);
+                return Flow.Yield;
+            }
+            var parent = Top;
+            StepBudget();
+            var step = parent.Current!.ChildEnded(parent.Bind(this), outcome);
+            return Handle(parent, step);
+        }
+
+        /// <summary>Cancels the run (execution §9): active nodes from the innermost outward.</summary>
+        public void Cancel(string reason)
+        {
+            if (!IsActive) return;
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                var frame = stack[i];
+                if (frame.Current == null) continue;
+                try { frame.Current.Cancel(frame.Bind(this)); }
+                catch (Exception e) { Host.ReportException(this, e); }
+                if (Host.Tracing) Emit(TraceKind.Cancel, frame.CurrentPath);
+            }
+            End(RunStatus.Canceled, reason);
+        }
+
+        void End(RunStatus status, string? reason)
+        {
+            if (!IsActive) return;
+            IsActive = false;
+            Status = status;
+            Reason = reason;
+            if (Host.Tracing) Host.Emit(new TraceEvent(TraceKind.RunEnd, Event) { Run = Id, Status = StatusName(status), Reason = reason });
+            stack.Clear();
+            Event.OnRunEnded(this);
+        }
+
+        void Emit(TraceKind kind, string path) => Host.Emit(new TraceEvent(kind, Event) { Run = Id, Path = path });
+
+        // ---- evaluation of Signals and Conditions
+
+        internal Value Evaluate(ParamValue pv)
+        {
+            switch (pv.Kind)
+            {
+                case ParamValue.ParamKind.Literal: return pv.Literal;
+                case ParamValue.ParamKind.Signal:
+                {
+                    var ctx = Rent(pv.Signal!);
+                    try { return pv.Signal!.Descriptor.Signal!.Get(ctx); }
+                    finally { evalDepth--; }
+                }
+                case ParamValue.ParamKind.List:
+                {
+                    var items = new Value[pv.Items.Length];
+                    for (int i = 0; i < items.Length; i++) items[i] = Evaluate(pv.Items[i]);
+                    return Value.FromList(items);
+                }
+                default: throw new InvalidOperationException("A node list is not a value");
+            }
+        }
+
+        internal bool CheckAll(CompiledNode[] conditions)
+        {
+            foreach (var c in conditions) if (!CheckOne(c)) return false;
+            return true;
+        }
+
+        internal bool CheckOne(CompiledNode condition)
+        {
+            if (!condition.Enabled) return true;
+            var ctx = Rent(condition);
+            bool result;
+            try { result = condition.Descriptor.Condition!.Check(ctx); }
+            finally { evalDepth--; }
+            return condition.Data.Negate ? !result : result;
+        }
+
+        NodeContext Rent(CompiledNode node)
+        {
+            if (evalDepth == evalPool.Count) evalPool.Add(new NodeContext());
+            var ctx = evalPool[evalDepth++];
+            ctx.Bind(this, node);
+            return ctx;
+        }
+
+        public static string StatusName(RunStatus status) => status switch
+        {
+            RunStatus.Completed => "completed",
+            RunStatus.Stopped => "stopped",
+            RunStatus.Canceled => "canceled",
+            _ => "error",
+        };
+    }
+}

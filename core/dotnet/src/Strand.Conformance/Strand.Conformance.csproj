@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs conformance cases against Strand.Core. netstandard2.1 so engines can run the suite in-engine. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Conformance</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Strand.Core/Strand.Core.csproj" />
+  </ItemGroup>
+</Project>
