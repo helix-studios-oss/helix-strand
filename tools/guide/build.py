@@ -19,6 +19,13 @@ files = {
 for t in TOPICS + RECIPES:
     files[MOVE.get(t["id"], "Core")]["topics"].append(t)
 
+# Every node gets at least one example: the ones written with the entry, or one from node_examples.py.
+from node_examples import EXAMPLES
+for f in files.values():
+    for node_id, entry in f.get("nodes", {}).items():
+        if not entry.get("examples") and node_id in EXAMPLES:
+            entry["examples"] = [EXAMPLES[node_id]]
+
 # ---- validation
 ids = set()
 for path in ["Runtime/Unity/UnityNodes.cs", "Modules/Tween/Runtime/TweenNodes.cs", "Modules/Audio/Runtime/AudioNodes.cs",

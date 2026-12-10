@@ -17,6 +17,65 @@
         "tween.transform.move-by@1",
         "unity.transform.keep-moving@1",
         "term:ease"
+      ],
+      "examples": [
+        {
+          "title": "Un ascensor",
+          "context": "Sube a un piso y vuelve a bajar, para siempre.",
+          "event": {
+            "name": "Ascensor",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.move-to@1",
+                      "params": {
+                        "position": [
+                          0,
+                          6,
+                          0
+                        ],
+                        "duration": 3,
+                        "ease": "in-out-sine"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-to@1",
+                      "params": {
+                        "position": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "duration": 3,
+                        "ease": "in-out-sine"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.transform.move-by@1": {
@@ -89,6 +148,37 @@
       ],
       "related": [
         "tween.transform.rotate-by@1"
+      ],
+      "examples": [
+        {
+          "title": "Una palanca",
+          "context": "Se inclina para un lado cuando la usás.",
+          "event": {
+            "name": "Tirar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.rotate-to@1",
+                "params": {
+                  "angles": [
+                    0,
+                    0,
+                    -45
+                  ],
+                  "duration": 0.4,
+                  "ease": "out-back"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.transform.rotate-by@1": {
@@ -99,6 +189,41 @@
       "related": [
         "tween.transform.rotate-to@1",
         "core.lifecycle.on-start@1"
+      ],
+      "examples": [
+        {
+          "title": "Una moneda que gira",
+          "context": "Gira todo el tiempo.",
+          "event": {
+            "name": "Girar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.rotate-by@1",
+                      "params": {
+                        "angles": [
+                          0,
+                          360,
+                          0
+                        ],
+                        "duration": 2,
+                        "ease": "linear"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.transform.scale-to@1": {
@@ -108,6 +233,45 @@
       ],
       "related": [
         "tween.renderer.fade@1"
+      ],
+      "examples": [
+        {
+          "title": "Aparecer con rebote",
+          "context": "Un objeto o un panel que aparece con un rebote.",
+          "event": {
+            "name": "Aparecer",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "duration": 0
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "duration": 0.5,
+                  "ease": "out-back"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.renderer.color-to@1": {
@@ -121,6 +285,36 @@
       "related": [
         "unity.renderer.set-color@1",
         "tween.renderer.fade@1"
+      ],
+      "examples": [
+        {
+          "title": "Ponerse rojo al recibir daño",
+          "context": "En un enemigo o en el jugador.",
+          "event": {
+            "name": "Destello de daño",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.renderer.color-to@1",
+                "params": {
+                  "color": "#FF3B3B",
+                  "duration": 0.1
+                }
+              },
+              {
+                "type": "tween.renderer.color-to@1",
+                "params": {
+                  "color": "#FFFFFF",
+                  "duration": 0.3
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.renderer.fade@1": {
@@ -133,6 +327,38 @@
       ],
       "related": [
         "tween.renderer.color-to@1"
+      ],
+      "examples": [
+        {
+          "title": "Desvanecerse y desaparecer",
+          "context": "Un fantasma o un mensaje que se desvanece.",
+          "event": {
+            "name": "Desvanecerse",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "vanish"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.renderer.fade@1",
+                "params": {
+                  "alpha": 0,
+                  "duration": 1
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.control.stop@1": {
@@ -142,6 +368,35 @@
       ],
       "related": [
         "tween.control.is-tweening@1"
+      ],
+      "examples": [
+        {
+          "title": "Congelarse en el lugar",
+          "context": "Frena una patrulla en el momento en que el jugador la congela.",
+          "event": {
+            "name": "Congelar",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "freeze"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.control.stop@1"
+              },
+              {
+                "type": "tween.renderer.color-to@1",
+                "params": {
+                  "color": "#7DD3FC",
+                  "duration": 0.2
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "tween.control.is-tweening@1": {
@@ -151,6 +406,46 @@
       ],
       "related": [
         "core.control.wait-while@1"
+      ],
+      "examples": [
+        {
+          "title": "No interrumpir un movimiento",
+          "context": "Una puerta que ignora la tecla mientras todavía se mueve.",
+          "event": {
+            "name": "Mover puerta",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "tween.control.is-tweening@1"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    3,
+                    0
+                  ],
+                  "duration": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   }

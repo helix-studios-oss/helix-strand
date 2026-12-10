@@ -16,6 +16,34 @@
       "related": [
         "audio.music.play@1",
         "audio.channel.set-volume@1"
+      ],
+      "examples": [
+        {
+          "title": "Un sonido al juntar",
+          "context": "Elegí el clip en la tarjeta.",
+          "event": {
+            "name": "Juntar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1",
+                "params": {
+                  "volume": 0.8
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.play@1": {
@@ -26,6 +54,28 @@
       "related": [
         "audio.music.stop@1",
         "audio.music.is-playing@1"
+      ],
+      "examples": [
+        {
+          "title": "Música del nivel",
+          "context": "En un objeto Game: arranca la música con un fade.",
+          "event": {
+            "name": "Música",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.music.play@1",
+                "params": {
+                  "fade": 1.5
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.stop@1": {
@@ -35,6 +85,31 @@
       ],
       "related": [
         "audio.music.play@1"
+      ],
+      "examples": [
+        {
+          "title": "Silencio al final",
+          "context": "Baja la música cuando termina el nivel.",
+          "event": {
+            "name": "Fin de la música",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "level-end"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.music.stop@1",
+                "params": {
+                  "fade": 2
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.channel.set-volume@1": {
@@ -44,6 +119,32 @@
       ],
       "related": [
         "topic:recipe-options-volume"
+      ],
+      "examples": [
+        {
+          "title": "Silenciar efectos",
+          "context": "Una tecla de opciones que apaga los efectos.",
+          "event": {
+            "name": "Silenciar sfx",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/m"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.channel.set-volume@1",
+                "params": {
+                  "channel": "sfx",
+                  "volume": 0
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.channel.stop@1": {
@@ -53,6 +154,32 @@
       ],
       "related": [
         "audio.channel.set-volume@1"
+      ],
+      "examples": [
+        {
+          "title": "Cortar el ambiente",
+          "context": "Al salir de una cueva: corta el sonido de goteo.",
+          "event": {
+            "name": "Salir de la cueva",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-exit@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.channel.stop@1",
+                "params": {
+                  "channel": "ambient",
+                  "fade": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.is-playing@1": {
@@ -62,6 +189,38 @@
       ],
       "related": [
         "audio.music.play@1"
+      ],
+      "examples": [
+        {
+          "title": "Arrancar la música una vez",
+          "context": "No reinicia la canción si ya está sonando.",
+          "event": {
+            "name": "Música si no suena",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "audio.music.is-playing@1",
+                      "negate": true
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "audio.music.play@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   }

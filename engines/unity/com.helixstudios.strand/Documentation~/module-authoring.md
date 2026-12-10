@@ -331,8 +331,10 @@ picker opens it. Your module adds its pages with a `strand-guide.json` file next
   checked steps. The Core module's `strand-guide.json` uses all of them; copy its shape.
 - Translations go in `strand-guide.<language>.json` (Strand ships `es`) with the same keys; missing
   pages fall back to English.
-- `tools/schema-check/check.py` validates guide files and their example Events, and Strand's test
-  `EveryNodeHasAGuidePage` checks that every installed node has a page.
+- **Tools > Strand > Help > Check Guide Pages and Demos** checks, inside Unity, that every installed
+  node has a page in every language and that every example Event is valid. Outside Unity,
+  `tools/schema-check/check.py` validates the files' structure, and Strand's tests
+  `EveryNodeHasAGuidePage` and `GuideExamplesAreValid` run the same checks.
 
 ## 11. Tests
 

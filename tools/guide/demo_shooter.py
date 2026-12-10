@@ -76,6 +76,7 @@ for name, speed, color, every, zigzag in ENEMIES:
     r = Refs()
     E.append(entry(name, r, ev("Get hit", [on_enter()], [
         exit_if(cmp(var("hp", "local"), "le", 0)),
+        exit_if(istrue(var("gameOver"))),
         iff([contains("Laser")], [
             n("unity.gameobject.destroy@1", target=TARGET),
             setv("hp", sub(var("hp", "local"), 1), "local"),

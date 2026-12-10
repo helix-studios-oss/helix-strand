@@ -16,7 +16,8 @@ namespace Strand.Unity.Editing
     /// <summary>
     /// Renders the small text format of guide files. A block is one string:
     /// <c>## Heading</c>, <c>- bullet</c>, <c>&gt; tip</c> or a paragraph. Inline: <c>**bold**</c>,
-    /// <c>`code`</c> and links to other pages: <c>[[node:core.control.if@1]]</c>,
+    /// <c>*italic*</c>, <c>`code`</c> and links to other pages: <c>[[node:core.control.if@1]]</c> (or just
+    /// <c>[[core.control.if@1]]</c>),
     /// <c>[[topic:reentry|label]]</c>, <c>[[term:signal]]</c>, <c>[[lesson:first-event]]</c>.
     /// </summary>
     internal static class GuideText
@@ -24,7 +25,7 @@ namespace Strand.Unity.Editing
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static readonly Regex Token = new Regex(@"\[\[([a-z]+):([^\]|]+)(?:\|([^\]]+))?\]\]|\*\*(.+?)\*\*|`([^`]+)`", RegexOptions.CultureInvariant);
+        static readonly Regex Token = new Regex(@"\[\[(?:([a-z]+):)?([^\]|]+)(?:\|([^\]]+))?\]\]|\*\*(.+?)\*\*|`([^`]+)`|(?<![*\w])\*([^*\s][^*]*?)\*(?![*\w])", RegexOptions.CultureInvariant);
 
         public static VisualElement Blocks(IEnumerable<string> blocks, Action<string> open)
         {
@@ -70,6 +71,7 @@ namespace Strand.Unity.Editing
 
         public static VisualElement Tip(string text, Action<string> open)
         {
+            if (text.StartsWith("> ", StringComparison.Ordinal)) text = text.Substring(2);
             var box = new VisualElement();
             box.style.flexDirection = FlexDirection.Row;
             box.style.alignItems = Align.FlexStart;
@@ -133,7 +135,7 @@ namespace Strand.Unity.Editing
             {
                 sb.Append(Plain(text.Substring(at, m.Index - at)));
                 at = m.Index + m.Length;
-                if (m.Groups[1].Success)
+                if (m.Groups[2].Success)
                 {
                     string page = PageOf(m.Groups[1].Value, m.Groups[2].Value.Trim());
                     string label = m.Groups[3].Success ? m.Groups[3].Value : Title(page);
@@ -150,6 +152,7 @@ namespace Strand.Unity.Editing
                     }
                 }
                 else if (m.Groups[4].Success) sb.Append("<b>").Append(Plain(m.Groups[4].Value)).Append("</b>");
+                else if (m.Groups[6].Success) sb.Append("<i>").Append(Plain(m.Groups[6].Value)).Append("</i>");
                 else sb.Append($"<color={S.ValueHex}>").Append(S.Escape(m.Groups[5].Value)).Append("</color>");
             }
             sb.Append(Plain(text.Substring(at)));
@@ -158,11 +161,15 @@ namespace Strand.Unity.Editing
 
         /// <summary>Removes the inline syntax, for search and tooltips.</summary>
         public static string Strip(string text) => Token.Replace(text, m =>
-            m.Groups[1].Success ? (m.Groups[3].Success ? m.Groups[3].Value : Title(PageOf(m.Groups[1].Value, m.Groups[2].Value.Trim())))
-            : m.Groups[4].Success ? m.Groups[4].Value : m.Groups[5].Value);
+            m.Groups[2].Success ? (m.Groups[3].Success ? m.Groups[3].Value : Title(PageOf(m.Groups[1].Value, m.Groups[2].Value.Trim())))
+            : m.Groups[4].Success ? m.Groups[4].Value : m.Groups[6].Success ? m.Groups[6].Value : m.Groups[5].Value);
 
-        /// <summary>[[page:glossary]] names a page directly; the other kinds prefix the id.</summary>
-        static string PageOf(string kind, string id) => kind == "page" ? id : kind + ":" + id;
+        /// <summary>
+        /// [[page:glossary]] names a page directly; the other kinds prefix the id. Without a kind, a node id
+        /// ([[core.control.if@1]]) links to the node and anything else names a page.
+        /// </summary>
+        static string PageOf(string kind, string id) =>
+            kind == "page" ? id : kind.Length > 0 ? kind + ":" + id : id.IndexOf('@') >= 0 ? "node:" + id : id;
 
         static string LinkHex => S.Dark ? "#A78BFA" : "#5B3FB0";
 

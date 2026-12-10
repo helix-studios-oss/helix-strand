@@ -400,6 +400,24 @@
             }
           },
           {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
             "type": "core.control.if@1",
             "params": {
               "conditions": [
@@ -842,6 +860,24 @@
             }
           },
           {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
             "type": "core.control.if@1",
             "params": {
               "conditions": [
@@ -1204,6 +1240,24 @@
                     },
                     "op": "le",
                     "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
                   }
                 }
               ]

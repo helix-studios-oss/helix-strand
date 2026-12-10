@@ -509,7 +509,7 @@ namespace Strand.Unity.Editing
                 {
                     var u = use;
                     var row = ListRow("gamepad-2", S.BrandLight, $"{u.Demo.Title}: {u.Object}", T($"Event \"{u.Event}\". Opens the demo and selects the object.",
-                        $"Event \"{u.Event}\". Abre la demo y selecciona el objeto."), "");
+                        $"Event \"{u.Event}\". Abrí la demo y seleccioná el objeto."), "");
                     row.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) StrandDemos.Open(u.Demo, u.Object); });
                     view.Add(row);
                 }
@@ -575,6 +575,8 @@ namespace Strand.Unity.Editing
             filter.style.marginLeft = 0;
             filter.style.marginRight = 0;
             filter.style.marginBottom = 10;
+            filter.style.height = 22;
+            filter.style.flexShrink = 0;
             view.Add(filter);
 
             var terms = new List<GuideTerm>(book.Terms.Values);
@@ -671,15 +673,13 @@ namespace Strand.Unity.Editing
             progressRow.Add(S.IconButton("rotate-ccw", T("Start the lesson again", "Empezar la lección de nuevo"), () => { GuideLessons.Reset(lesson); Render(true); }, 16));
             view.Add(progressRow);
 
-            int current = -1;
-            for (int i = 0; i < lesson.Steps.Count; i++)
-                if (!GuideLessons.IsDone(lesson, i)) { current = i; break; }
+            int current = done < lesson.Steps.Count ? done : -1;
 
             for (int i = 0; i < lesson.Steps.Count; i++)
             {
                 int index = i;
                 var step = lesson.Steps[i];
-                bool isDone = GuideLessons.IsDone(lesson, i);
+                bool isDone = i < done;
                 var card = S.Row();
                 card.style.alignItems = Align.FlexStart;
                 S.Padding(card.style, 10, 9);

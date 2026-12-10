@@ -68,6 +68,34 @@
       ],
       "related": [
         "unity.physics.on-trigger-enter@1"
+      ],
+      "examples": [
+        {
+          "title": "Ocultar la pista al salir",
+          "context": "El par de Mostrar una pista al acercarse.",
+          "event": {
+            "name": "Ocultar pista",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-exit@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "target": {
+                    "object": "Hint"
+                  },
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.physics.on-collision-enter@1": {
@@ -81,6 +109,28 @@
       "related": [
         "unity.physics.on-trigger-enter@1",
         "topic:physics"
+      ],
+      "examples": [
+        {
+          "title": "Romperse al chocar",
+          "context": "Una caja con collider sólido y Rigidbody.",
+          "event": {
+            "name": "Romper",
+            "triggers": [
+              {
+                "type": "unity.physics.on-collision-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.spawn@1"
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.ui.on-click@1": {
@@ -146,6 +196,34 @@
       "related": [
         "unity.gameobject.destroy@1",
         "unity.gameobject.is-active@1"
+      ],
+      "examples": [
+        {
+          "title": "Mostrar una pista al acercarse",
+          "context": "En una zona trigger: muestra el objeto Hint.",
+          "event": {
+            "name": "Mostrar pista",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "target": {
+                    "object": "Hint"
+                  },
+                  "active": true
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.renderer.set-color@1": {
@@ -158,6 +236,67 @@
       ],
       "related": [
         "tween.renderer.color-to@1"
+      ],
+      "examples": [
+        {
+          "title": "La luz de un interruptor",
+          "context": "Verde cuando `power` está activado, rojo cuando no.",
+          "event": {
+            "name": "Mostrar energía",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "power"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "power"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.renderer.set-color@1",
+                      "params": {
+                        "color": "#22C55E"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.renderer.set-color@1",
+                      "params": {
+                        "color": "#EF4444"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.ui.show-message@1": {
@@ -171,6 +310,29 @@
       "related": [
         "unity.ui.set-text@1",
         "core.debug.log@1"
+      ],
+      "examples": [
+        {
+          "title": "Un mensaje de bienvenida",
+          "context": "Muestra los controles cuando arranca el nivel.",
+          "event": {
+            "name": "Bienvenida",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Flechas para moverte, Espacio para saltar",
+                  "seconds": 4
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.ui.set-text@1": {
@@ -187,6 +349,47 @@
       "related": [
         "core.text.concat@1",
         "core.variables.on-change@1"
+      ],
+      "examples": [
+        {
+          "title": "Un texto de monedas",
+          "context": "En un Text de UI o un TextMeshPro.",
+          "event": {
+            "name": "Mostrar monedas",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "coins"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Monedas ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "coins"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.event.send-command@1": {
@@ -204,6 +407,34 @@
       "related": [
         "core.event.on-command@1",
         "topic:commands"
+      ],
+      "examples": [
+        {
+          "title": "Un botón abre una puerta",
+          "context": "En el botón: le dice al objeto Door que abra.",
+          "event": {
+            "name": "Apretar botón",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.event.send-command@1",
+                "params": {
+                  "target": {
+                    "object": "Door"
+                  },
+                  "command": "open"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.gameobject.destroy@1": {
@@ -220,6 +451,28 @@
       "related": [
         "unity.gameobject.set-active@1",
         "unity.gameobject.spawn@1"
+      ],
+      "examples": [
+        {
+          "title": "Una bala que desaparece",
+          "context": "Se borra sola a los 2 segundos.",
+          "event": {
+            "name": "Duración",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 2
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.gameobject.spawn@1": {
@@ -237,6 +490,35 @@
         "unity.gameobject.destroy@1",
         "unity.random.number@1",
         "topic:recipe-spawner"
+      ],
+      "examples": [
+        {
+          "title": "Disparar una bala",
+          "context": "Elegí el prefab de la bala; el Event del propio prefab la mueve.",
+          "event": {
+            "name": "Disparar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.spawn@1",
+                "params": {
+                  "offset": [
+                    0,
+                    0.8,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.scene.load@1": {
@@ -252,6 +534,31 @@
       ],
       "related": [
         "unity.scene.reload@1"
+      ],
+      "examples": [
+        {
+          "title": "Siguiente nivel",
+          "context": "En la meta: carga una escena por nombre (agregala al Build Profile).",
+          "event": {
+            "name": "Siguiente nivel",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.scene.load@1",
+                "params": {
+                  "scene": "Level 2"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.scene.reload@1": {
@@ -268,6 +575,28 @@
       "related": [
         "unity.scene.load@1",
         "unity.ui.on-click@1"
+      ],
+      "examples": [
+        {
+          "title": "Reintentar",
+          "context": "R reinicia el nivel.",
+          "event": {
+            "name": "Reintentar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/r"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.scene.reload@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.transform.keep-moving@1": {
@@ -328,6 +657,61 @@
       ],
       "related": [
         "unity.gameobject.set-active@1"
+      ],
+      "examples": [
+        {
+          "title": "Ver si una puerta está",
+          "context": "Dice si el objeto Shield sigue activo.",
+          "event": {
+            "name": "Ver escudo",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/q"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "unity.gameobject.is-active@1",
+                      "params": {
+                        "target": {
+                          "object": "Shield"
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Escudo activo"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Sin escudo"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.gameobject.has-tag@1": {
@@ -338,6 +722,46 @@
       "related": [
         "unity.physics.on-trigger-enter@1",
         "term:tag"
+      ],
+      "examples": [
+        {
+          "title": "Solo el jugador",
+          "context": "Una zona que reacciona solo a objetos con el tag Player.",
+          "event": {
+            "name": "Tocar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "unity.gameobject.has-tag@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        },
+                        "tag": "Player"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "¡Hola!"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.random.chance@1": {
@@ -400,6 +824,44 @@
       "related": [
         "unity.random.chance@1",
         "unity.math.vector@1"
+      ],
+      "examples": [
+        {
+          "title": "Una espera al azar",
+          "context": "Un enemigo que dispara a destiempo.",
+          "event": {
+            "name": "Disparar a veces",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": {
+                          "signal": "unity.random.number@1",
+                          "params": {
+                            "min": 1,
+                            "max": 3
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "unity.gameobject.spawn@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.math.vector@1": {
@@ -410,6 +872,54 @@
       "related": [
         "unity.random.number@1",
         "unity.gameobject.spawn@1"
+      ],
+      "examples": [
+        {
+          "title": "Crear en una x al azar",
+          "context": "Un generador a lo ancho de la pantalla.",
+          "event": {
+            "name": "Crear",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "unity.gameobject.spawn@1",
+                      "params": {
+                        "offset": {
+                          "signal": "unity.math.vector@1",
+                          "params": {
+                            "x": {
+                              "signal": "unity.random.number@1",
+                              "params": {
+                                "min": -8,
+                                "max": 8
+                              }
+                            },
+                            "y": 0,
+                            "z": 0
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.transform.position@1": {
@@ -419,6 +929,40 @@
       ],
       "related": [
         "tween.transform.move-to@1"
+      ],
+      "examples": [
+        {
+          "title": "Ir hacia el jugador",
+          "context": "Un ayudante que vuela hasta donde está el jugador.",
+          "event": {
+            "name": "Vení",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/h"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-to@1",
+                "params": {
+                  "position": {
+                    "signal": "unity.transform.position@1",
+                    "params": {
+                      "target": {
+                        "object": "Player"
+                      }
+                    }
+                  },
+                  "duration": 1,
+                  "ease": "out-quad"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.gameobject.name@1": {
@@ -428,6 +972,44 @@
       ],
       "related": [
         "core.compare.text@1"
+      ],
+      "examples": [
+        {
+          "title": "Decir quién tocó",
+          "context": "El nombre del otro objeto, desde el trigger.",
+          "event": {
+            "name": "Quién",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Lo tocó ",
+                        {
+                          "signal": "unity.gameobject.name@1",
+                          "params": {
+                            "target": {
+                              "object": "target"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "seconds": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "unity.input.on-key-down@1": {

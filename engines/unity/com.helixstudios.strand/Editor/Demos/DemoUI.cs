@@ -11,8 +11,7 @@ namespace Strand.Unity.Editing
     /// <summary>Small uGUI builders for the demo scenes: a 1280×720 canvas, panels, texts and buttons.</summary>
     internal static class DemoUI
     {
-        static Font? font;
-        static Font Font => font != null ? font : font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        static Font Font => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         public static Sprite? Rounded => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         public static Sprite? Circle => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");

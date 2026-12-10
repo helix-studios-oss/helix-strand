@@ -13,6 +13,38 @@
       "related": [
         "save.game.load@1",
         "topic:save-games"
+      ],
+      "examples": [
+        {
+          "title": "Save at a checkpoint",
+          "context": "On a flag the player touches.",
+          "event": {
+            "name": "Checkpoint",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "save.game.save@1",
+                "params": {
+                  "slot": 1
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Saved",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "save.game.load@1": {
@@ -24,6 +56,45 @@
         "save.game.exists@1",
         "core.control.else@1",
         "save.game.on-load@1"
+      ],
+      "examples": [
+        {
+          "title": "Continue",
+          "context": "A key that loads slot 1, with a message when there is no save.",
+          "event": {
+            "name": "Load",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/f9"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "save.game.load@1",
+                "params": {
+                  "slot": 1
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "No save yet",
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "save.game.delete@1": {
@@ -33,6 +104,34 @@
       ],
       "related": [
         "save.game.exists@1"
+      ],
+      "examples": [
+        {
+          "title": "New game",
+          "context": "Erases slot 1 and reloads the scene.",
+          "event": {
+            "name": "New game",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "new-game"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "save.game.delete@1",
+                "params": {
+                  "slot": 1
+                }
+              },
+              {
+                "type": "unity.scene.reload@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "save.game.exists@1": {
@@ -42,6 +141,49 @@
       ],
       "related": [
         "save.game.load@1"
+      ],
+      "examples": [
+        {
+          "title": "Show Continue only with a save",
+          "context": "On a menu button.",
+          "event": {
+            "name": "Continue button",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              },
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "save.game.exists@1",
+                      "params": {
+                        "slot": 1
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.gameobject.set-active@1",
+                      "params": {
+                        "active": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "save.game.on-load@1": {
@@ -51,6 +193,29 @@
       ],
       "related": [
         "save.game.load@1"
+      ],
+      "examples": [
+        {
+          "title": "Welcome back",
+          "context": "Shows a message after a save is loaded.",
+          "event": {
+            "name": "Loaded",
+            "triggers": [
+              {
+                "type": "save.game.on-load@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Welcome back!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   },

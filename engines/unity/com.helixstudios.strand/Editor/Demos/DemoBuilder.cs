@@ -58,7 +58,6 @@ namespace Strand.Unity.Editing
             if (emission > 0f && material.HasProperty("_EmissionColor"))
             {
                 material.EnableKeyword("_EMISSION");
-                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 material.SetColor("_EmissionColor", color * emission);
             }
             EditorUtility.SetDirty(material);

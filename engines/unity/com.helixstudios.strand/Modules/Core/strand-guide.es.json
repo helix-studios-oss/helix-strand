@@ -68,6 +68,36 @@
       "related": [
         "core.variables.on-change@1",
         "unity.transform.keep-moving@1"
+      ],
+      "examples": [
+        {
+          "title": "Una flecha sobre el jugador",
+          "context": "En un marcador que tiene que quedar sobre el jugador en cada frame.",
+          "event": {
+            "name": "Seguir al jugador",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-tick@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-to@1",
+                "params": {
+                  "position": {
+                    "signal": "unity.transform.position@1",
+                    "params": {
+                      "target": {
+                        "object": "Player"
+                      }
+                    }
+                  },
+                  "duration": 0
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.event.on-command@1": {
@@ -283,6 +313,94 @@
       "related": [
         "core.control.if@1",
         "core.control.else@1"
+      ],
+      "examples": [
+        {
+          "title": "Una medalla según el puntaje",
+          "context": "Oro, plata o bronce al terminar un nivel.",
+          "event": {
+            "name": "Dar una medalla",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "level-end"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "score"
+                          }
+                        },
+                        "op": "ge",
+                        "b": 1000
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "¡Oro!"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else-if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "score"
+                          }
+                        },
+                        "op": "ge",
+                        "b": 500
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "¡Plata!"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Bronce"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.else@1": {
@@ -296,6 +414,70 @@
       "related": [
         "core.control.if@1",
         "save.game.load@1"
+      ],
+      "examples": [
+        {
+          "title": "Una puerta cerrada",
+          "context": "En la puerta: abre con la llave, si no avisa que está cerrada.",
+          "event": {
+            "name": "Abrir la puerta",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hasKey"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          3,
+                          0
+                        ],
+                        "duration": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Está cerrada.",
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.while@1": {
@@ -434,6 +616,53 @@
         "core.control.wait-until@1",
         "core.control.wait-frames@1",
         "topic:waiting"
+      ],
+      "examples": [
+        {
+          "title": "Una luz que titila",
+          "context": "En una lámpara: prende, espera, apaga, espera, para siempre.",
+          "event": {
+            "name": "Titilar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "unity.renderer.set-color@1",
+                      "params": {
+                        "color": "#FFD54A"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 0.5
+                      }
+                    },
+                    {
+                      "type": "unity.renderer.set-color@1",
+                      "params": {
+                        "color": "#333333"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 0.5
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.wait-frames@1": {
@@ -448,6 +677,47 @@
       "related": [
         "core.control.wait-seconds@1",
         "core.control.while@1"
+      ],
+      "examples": [
+        {
+          "title": "Dejar que los demás arranquen primero",
+          "context": "Lee un valor que otro objeto pone en su propio On start.",
+          "event": {
+            "name": "Mostrar el nivel",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-frames@1",
+                "params": {
+                  "frames": 1
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Nivel ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "level"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.wait-until@1": {
@@ -461,6 +731,53 @@
       "related": [
         "core.control.wait-while@1",
         "core.variables.on-change@1"
+      ],
+      "examples": [
+        {
+          "title": "Abrir cuando están todas las monedas",
+          "context": "En una reja: espera 10 monedas y después abre una vez.",
+          "event": {
+            "name": "Abrir con 10 monedas",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-until@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "coins"
+                          }
+                        },
+                        "op": "ge",
+                        "b": 10
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    4,
+                    0
+                  ],
+                  "duration": 1.5
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.wait-while@1": {
@@ -471,6 +788,56 @@
       "related": [
         "core.control.wait-until@1",
         "tween.control.is-tweening@1"
+      ],
+      "examples": [
+        {
+          "title": "Pausar con el menú",
+          "context": "Un generador que espera mientras el menú de pausa está abierto.",
+          "event": {
+            "name": "Crear",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.wait-while@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.logic.is-true@1",
+                            "params": {
+                              "value": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "paused"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "unity.gameobject.spawn@1"
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.exit@1": {
@@ -559,6 +926,57 @@
       "related": [
         "core.control.exit@1",
         "core.control.while@1"
+      ],
+      "examples": [
+        {
+          "title": "Reintentar un salto",
+          "context": "Si el jugador se cae durante la secuencia, vuelve a empezar desde arriba.",
+          "event": {
+            "name": "Secuencia de plataformas",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    4,
+                    0,
+                    0
+                  ],
+                  "duration": 2
+                }
+              },
+              {
+                "type": "core.control.restart@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "fell"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "¡Llegaste!"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.break@1": {
@@ -569,6 +987,55 @@
       "related": [
         "core.control.continue@1",
         "core.control.while@1"
+      ],
+      "examples": [
+        {
+          "title": "Buscar hasta encontrar",
+          "context": "Prueba hasta 10 veces y deja de probar apenas funciona.",
+          "event": {
+            "name": "Intentar encontrar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 10,
+                  "body": [
+                    {
+                      "type": "core.control.break@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "unity.random.chance@1",
+                            "params": {
+                              "percent": 30
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 0.5
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Terminó la búsqueda"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.continue@1": {
@@ -579,6 +1046,87 @@
       "related": [
         "core.control.break@1",
         "core.control.repeat@1"
+      ],
+      "examples": [
+        {
+          "title": "Saltear un paso",
+          "context": "Un tambor que suena cada segundo pero saltea uno de cada tres.",
+          "event": {
+            "name": "Tambor",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "scope": "local",
+                  "name": "beat",
+                  "value": 0
+                }
+              },
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.variables.set@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "beat",
+                        "value": {
+                          "signal": "core.math.add@1",
+                          "params": {
+                            "a": {
+                              "signal": "core.variables.get@1",
+                              "params": {
+                                "name": "beat",
+                                "scope": "local"
+                              }
+                            },
+                            "b": 1
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    },
+                    {
+                      "type": "core.control.continue@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.compare.number@1",
+                            "params": {
+                              "a": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "beat",
+                                  "scope": "local"
+                                }
+                              },
+                              "op": "eq",
+                              "b": 3
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "audio.sound.play@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.control.stop@1": {
@@ -591,6 +1139,56 @@
       ],
       "related": [
         "core.control.exit@1"
+      ],
+      "examples": [
+        {
+          "title": "Frenar cuando termina el juego",
+          "context": "Dentro de cualquier Event largo: nada de abajo corre cuando terminó el juego.",
+          "event": {
+            "name": "Crear enemigos",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.stop@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.logic.is-true@1",
+                            "params": {
+                              "value": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "gameOver"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "unity.gameobject.spawn@1"
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.variables.set@1": {
@@ -659,6 +1257,43 @@
       ],
       "related": [
         "unity.ui.show-message@1"
+      ],
+      "examples": [
+        {
+          "title": "Seguir qué pasa",
+          "context": "Mientras armás: escribir en la Console cada vez que golpean al jugador.",
+          "event": {
+            "name": "Registrar golpes",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Golpeado por ",
+                        {
+                          "signal": "unity.gameobject.name@1",
+                          "params": {
+                            "target": {
+                              "object": "target"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.logic.true@1": {
@@ -668,6 +1303,43 @@
       ],
       "related": [
         "core.logic.false@1"
+      ],
+      "examples": [
+        {
+          "title": "Apagar un chequeo para probar",
+          "context": "Cambiar una Condition por Always true mientras probás un nivel.",
+          "event": {
+            "name": "Abrir (prueba)",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.true@1"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Abierta"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.logic.false@1": {
@@ -677,6 +1349,40 @@
       ],
       "related": [
         "core.logic.true@1"
+      ],
+      "examples": [
+        {
+          "title": "Desactivar una rama",
+          "context": "Deja un bloque en el Event sin que corra.",
+          "event": {
+            "name": "Rama de prueba",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.false@1"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "core.debug.log@1",
+                      "params": {
+                        "text": "Nunca corre"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.logic.all@1": {
@@ -689,6 +1395,92 @@
       ],
       "related": [
         "core.logic.any@1"
+      ],
+      "examples": [
+        {
+          "title": "Las dos llaves",
+          "context": "Dentro de un Any: abre con las dos llaves, o con la llave maestra.",
+          "event": {
+            "name": "Abrir",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.any@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.logic.all@1",
+                            "params": {
+                              "conditions": [
+                                {
+                                  "type": "core.logic.is-true@1",
+                                  "params": {
+                                    "value": {
+                                      "signal": "core.variables.get@1",
+                                      "params": {
+                                        "name": "redKey"
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "core.logic.is-true@1",
+                                  "params": {
+                                    "value": {
+                                      "signal": "core.variables.get@1",
+                                      "params": {
+                                        "name": "blueKey"
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "core.logic.is-true@1",
+                            "params": {
+                              "value": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "masterKey"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          3,
+                          0
+                        ],
+                        "duration": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.logic.any@1": {
@@ -699,6 +1491,66 @@
       "related": [
         "core.logic.all@1",
         "topic:conditions"
+      ],
+      "examples": [
+        {
+          "title": "Saltar con cualquier botón",
+          "context": "Sigue mientras Espacio o la A del joystick están apretados.",
+          "event": {
+            "name": "Flotar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.wait-until@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.logic.any@1",
+                            "params": {
+                              "conditions": [
+                                {
+                                  "type": "input.button.is-held@1",
+                                  "params": {
+                                    "binding": "<Keyboard>/space"
+                                  }
+                                },
+                                {
+                                  "type": "input.button.is-held@1",
+                                  "params": {
+                                    "binding": "<Gamepad>/buttonSouth"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          0.5,
+                          0
+                        ],
+                        "duration": 0.2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.logic.is-true@1": {
@@ -715,6 +1567,69 @@
       "related": [
         "core.variables.get@1",
         "core.compare.number@1"
+      ],
+      "examples": [
+        {
+          "title": "Solo con la palanca activada",
+          "context": "Una plataforma que se mueve solo si `power` está activado.",
+          "event": {
+            "name": "Moverse con energía",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.wait-until@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "core.logic.is-true@1",
+                            "params": {
+                              "value": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "power"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          3,
+                          0,
+                          0
+                        ],
+                        "duration": 2
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          -3,
+                          0,
+                          0
+                        ],
+                        "duration": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.compare.number@1": {
@@ -728,6 +1643,54 @@
       "related": [
         "core.compare.text@1",
         "core.variables.get@1"
+      ],
+      "examples": [
+        {
+          "title": "Aviso de vida baja",
+          "context": "Cuando la vida baja de 25.",
+          "event": {
+            "name": "Avisar",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "health"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.args.param@1",
+                          "params": {
+                            "name": "value"
+                          }
+                        },
+                        "op": "lt",
+                        "b": 25
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "¡Poca vida!",
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.compare.text@1": {
@@ -739,6 +1702,48 @@
       "related": [
         "core.compare.number@1",
         "unity.gameobject.name@1"
+      ],
+      "examples": [
+        {
+          "title": "Solo las balas lastiman",
+          "context": "En un enemigo: reacciona solo a objetos cuyo nombre contiene Bullet.",
+          "event": {
+            "name": "Recibir golpe",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.text@1",
+                      "params": {
+                        "a": {
+                          "signal": "unity.gameobject.name@1",
+                          "params": {
+                            "target": {
+                              "object": "target"
+                            }
+                          }
+                        },
+                        "op": "contains",
+                        "b": "Bullet"
+                      },
+                      "negate": true
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "core.variables.get@1": {
@@ -752,6 +1757,45 @@
       "related": [
         "core.variables.set@1",
         "topic:variables"
+      ],
+      "examples": [
+        {
+          "title": "Leer una variable",
+          "context": "Muestra las monedas actuales al apretar C.",
+          "event": {
+            "name": "Mostrar monedas",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/c"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Monedas: ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "coins"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "seconds": 1.5
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.math.add@1": {
@@ -762,6 +1806,46 @@
       "related": [
         "core.math.subtract@1",
         "core.variables.set@1"
+      ],
+      "examples": [
+        {
+          "title": "Sumar puntos",
+          "context": "Una moneda suma 10 al puntaje cuando la tocan.",
+          "event": {
+            "name": "Juntar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "score",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "score"
+                        }
+                      },
+                      "b": 10
+                    }
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "core.math.subtract@1": {
@@ -771,6 +1855,43 @@
       ],
       "related": [
         "core.math.add@1"
+      ],
+      "examples": [
+        {
+          "title": "Perder una vida",
+          "context": "En unos pinches: saca una vida.",
+          "event": {
+            "name": "Lastimar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "lives",
+                  "value": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "lives"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.math.multiply@1": {
@@ -780,6 +1901,54 @@
       ],
       "related": [
         "core.math.add@1"
+      ],
+      "examples": [
+        {
+          "title": "Bonus por tiempo",
+          "context": "Al final: 50 puntos por cada segundo que quedó.",
+          "event": {
+            "name": "Bonus de tiempo",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "level-end"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "score",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "score"
+                        }
+                      },
+                      "b": {
+                        "signal": "core.math.multiply@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "timeLeft"
+                            }
+                          },
+                          "b": 50
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.text.concat@1": {
@@ -790,6 +1959,47 @@
       "related": [
         "unity.ui.set-text@1",
         "core.variables.get@1"
+      ],
+      "examples": [
+        {
+          "title": "Un texto de puntaje",
+          "context": "Junta una palabra y un número para el HUD.",
+          "event": {
+            "name": "Mostrar puntaje",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "score"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Puntaje: ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "score"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.args.param@1": {
@@ -800,6 +2010,45 @@
       "related": [
         "core.variables.on-change@1",
         "term:args"
+      ],
+      "examples": [
+        {
+          "title": "Decir qué cambió",
+          "context": "Con On variable change, `value` es el valor nuevo.",
+          "event": {
+            "name": "Mensaje de monedas",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "coins"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Monedas: ",
+                        {
+                          "signal": "core.args.param@1",
+                          "params": {
+                            "name": "value"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "seconds": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.time.now@1": {
@@ -810,6 +2059,34 @@
       "related": [
         "core.time.frame@1",
         "core.math.subtract@1"
+      ],
+      "examples": [
+        {
+          "title": "Recordar cuándo arrancó",
+          "context": "Guarda el momento de inicio para medir una vuelta después.",
+          "event": {
+            "name": "Arrancar la vuelta",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "lapStart",
+                  "value": {
+                    "signal": "core.time.now@1"
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "core.time.frame@1": {
@@ -819,6 +2096,38 @@
       ],
       "related": [
         "core.time.now@1"
+      ],
+      "examples": [
+        {
+          "title": "Ver el frame",
+          "context": "Escribe el número de frame cuando arranca el nivel.",
+          "event": {
+            "name": "Registrar frame",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Frame ",
+                        {
+                          "signal": "core.time.frame@1"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   },

@@ -16,6 +16,34 @@
       "related": [
         "audio.music.play@1",
         "audio.channel.set-volume@1"
+      ],
+      "examples": [
+        {
+          "title": "A pickup sound",
+          "context": "Choose the clip in the card.",
+          "event": {
+            "name": "Collect",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1",
+                "params": {
+                  "volume": 0.8
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.play@1": {
@@ -26,6 +54,28 @@
       "related": [
         "audio.music.stop@1",
         "audio.music.is-playing@1"
+      ],
+      "examples": [
+        {
+          "title": "Level music",
+          "context": "On a Game object: starts the music with a fade.",
+          "event": {
+            "name": "Music",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.music.play@1",
+                "params": {
+                  "fade": 1.5
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.stop@1": {
@@ -35,6 +85,31 @@
       ],
       "related": [
         "audio.music.play@1"
+      ],
+      "examples": [
+        {
+          "title": "Silence at the end",
+          "context": "Fades the music out when the level ends.",
+          "event": {
+            "name": "End music",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "level-end"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.music.stop@1",
+                "params": {
+                  "fade": 2
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.channel.set-volume@1": {
@@ -44,6 +119,32 @@
       ],
       "related": [
         "topic:recipe-options-volume"
+      ],
+      "examples": [
+        {
+          "title": "Mute effects",
+          "context": "An options key that turns the effects off.",
+          "event": {
+            "name": "Mute sfx",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/m"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.channel.set-volume@1",
+                "params": {
+                  "channel": "sfx",
+                  "volume": 0
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.channel.stop@1": {
@@ -53,6 +154,32 @@
       ],
       "related": [
         "audio.channel.set-volume@1"
+      ],
+      "examples": [
+        {
+          "title": "Stop ambience",
+          "context": "Leaving a cave: stops the dripping sounds.",
+          "event": {
+            "name": "Leave cave",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-exit@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.channel.stop@1",
+                "params": {
+                  "channel": "ambient",
+                  "fade": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "audio.music.is-playing@1": {
@@ -62,6 +189,38 @@
       ],
       "related": [
         "audio.music.play@1"
+      ],
+      "examples": [
+        {
+          "title": "Start music once",
+          "context": "Doesn't restart the song if it's already playing.",
+          "event": {
+            "name": "Music if silent",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "audio.music.is-playing@1",
+                      "negate": true
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "audio.music.play@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   }

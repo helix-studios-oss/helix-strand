@@ -20,7 +20,11 @@ namespace Strand.Unity.Editing
     {
         static string Key(GuideLesson lesson, int step) => "Strand.Guide.Done." + lesson.Id + "." + step;
 
-        public static bool IsDone(GuideLesson lesson, int step)
+        /// <summary>Steps happen in order: a step counts once it is done and every step before it is done too.</summary>
+        public static bool IsDone(GuideLesson lesson, int step) => step < Progress(lesson);
+
+        /// <summary>Marked done, or its check passes now (then it stays done for this Editor session).</summary>
+        static bool StepDone(GuideLesson lesson, int step)
         {
             if (SessionState.GetBool(Key(lesson, step), false)) return true;
             var s = lesson.Steps[step];
@@ -36,10 +40,11 @@ namespace Strand.Unity.Editing
             for (int i = 0; i < lesson.Steps.Count; i++) SessionState.EraseBool(Key(lesson, i));
         }
 
+        /// <summary>How many steps are done, counted from the first one.</summary>
         public static int Progress(GuideLesson lesson)
         {
             int done = 0;
-            for (int i = 0; i < lesson.Steps.Count; i++) if (IsDone(lesson, i)) done++;
+            while (done < lesson.Steps.Count && StepDone(lesson, done)) done++;
             return done;
         }
 

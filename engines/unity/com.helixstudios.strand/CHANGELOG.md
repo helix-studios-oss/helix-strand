@@ -7,8 +7,11 @@ An interactive Guide inside Unity and two new demo games.
 ### Guide window (Tools > Strand > Guide)
 - A page for every node (86): what it is for, when to use it, when not to, how it reads in the
   Inspector, its settings, examples and tips, and which demo objects use it.
-- Examples show as Inspector sentences; **Add to the selected object** adds them as a Strand Event,
-  **Copy JSON** copies the document.
+- Every node page has at least one example Event in context (deprecated nodes point to their
+  replacement). Examples show as Inspector sentences; **Add to the selected object** adds them as a
+  Strand Event, **Copy JSON** copies the document.
+- Tools > Strand > Help > Check Guide Pages and Demos validates guide pages and examples, for module
+  authors too.
 - 17 concepts, 12 recipes, a glossary of 35 terms (Tools > Strand > Glossary) and 4 lessons whose
   steps check themselves (select an object, add an Event, press Play…).
 - English and Spanish, switchable in the toolbar. Back, forward, home and search.

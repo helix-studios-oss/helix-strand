@@ -17,6 +17,49 @@
         "input.button.on-release@1",
         "input.button.is-held@1",
         "term:binding"
+      ],
+      "examples": [
+        {
+          "title": "Saltar con Espacio",
+          "context": "En el jugador: un salto que sube y baja.",
+          "event": {
+            "name": "Saltar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space|<Gamepad>/buttonSouth"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    1.5,
+                    0
+                  ],
+                  "duration": 0.3,
+                  "ease": "out-quad"
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    -1.5,
+                    0
+                  ],
+                  "duration": 0.3,
+                  "ease": "in-quad"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "input.button.on-release@1": {
@@ -26,6 +69,35 @@
       ],
       "related": [
         "input.button.on-press@1"
+      ],
+      "examples": [
+        {
+          "title": "Cargar y soltar",
+          "context": "Un arco: mantené para cargar, soltá para disparar.",
+          "event": {
+            "name": "Disparar",
+            "triggers": [
+              {
+                "type": "input.button.on-release@1",
+                "params": {
+                  "binding": "<Mouse>/leftButton"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.spawn@1",
+                "params": {
+                  "offset": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "input.button.is-held@1": {
@@ -36,6 +108,69 @@
       "related": [
         "core.control.while@1",
         "input.button.on-press@1"
+      ],
+      "examples": [
+        {
+          "title": "Correr mientras se mantiene Shift",
+          "context": "Un paso más rápido mientras la tecla está apretada.",
+          "event": {
+            "name": "Paso",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/d"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "input.button.is-held@1",
+                      "params": {
+                        "binding": "<Keyboard>/leftShift"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          2,
+                          0,
+                          0
+                        ],
+                        "duration": 0.2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          1,
+                          0,
+                          0
+                        ],
+                        "duration": 0.2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "input.axis.vector@1": {
@@ -48,6 +183,44 @@
       ],
       "related": [
         "input.move.with-input@1"
+      ],
+      "examples": [
+        {
+          "title": "Leer el stick",
+          "context": "Mientras probás los controles: escribe la dirección de WASD, las flechas o el stick izquierdo.",
+          "event": {
+            "name": "Registrar dirección",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/tab"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Dirección ",
+                        {
+                          "signal": "input.axis.vector@1",
+                          "params": {
+                            "binding": "wasd|arrows|<Gamepad>/leftStick"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "input.move.with-input@1": {
@@ -96,6 +269,41 @@
       ],
       "related": [
         "input.axis.vector@1"
+      ],
+      "examples": [
+        {
+          "title": "Mostrar dónde hiciste click",
+          "context": "Escribe la posición del mouse en cada click.",
+          "event": {
+            "name": "Posición del click",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Mouse>/leftButton"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Pointer ",
+                        {
+                          "signal": "input.pointer.position@1"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   }
