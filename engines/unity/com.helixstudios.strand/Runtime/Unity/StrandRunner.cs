@@ -83,6 +83,9 @@ namespace Strand.Unity
             }
         }
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly List<TriggerSlot> NoTriggers = new List<TriggerSlot>();
 
         /// <summary>

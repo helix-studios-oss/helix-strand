@@ -39,6 +39,8 @@ namespace Strand.Unity.Editing
         JObject? doc;
         string lastJson = "";
         TextField? jsonView;
+        IVisualElementScheduledItem? poll;
+        bool disabled;
         readonly Dictionary<string, VisualElement> cardHeaders = new Dictionary<string, VisualElement>();
         readonly Dictionary<string, VisualElement> cards = new Dictionary<string, VisualElement>();
         readonly List<Action> refreshers = new List<Action>();
@@ -61,15 +63,29 @@ namespace Strand.Unity.Editing
             content = new VisualElement();
             root.Add(content);
             Rebuild();
-            root.schedule.Execute(Poll).Every(200);
+            poll = root.schedule.Execute(Poll).Every(200);
             return root;
+        }
+
+        void OnEnable()
+        {
+            disabled = false;
+            poll?.Resume();
+        }
+
+        void OnDisable()
+        {
+            // The Inspector can tear an editor down before it detaches the editor's UI, so stop polling
+            // here: a destroyed editor's serializedObject throws.
+            disabled = true;
+            poll?.Pause();
         }
 
         // ------------------------------------------------------------------ document sync
 
         void Poll()
         {
-            if (target == null || content == null) return;
+            if (disabled || this == null || target == null || content == null) return;
             serializedObject.Update();
             if (documentProp.stringValue != lastJson)
             {

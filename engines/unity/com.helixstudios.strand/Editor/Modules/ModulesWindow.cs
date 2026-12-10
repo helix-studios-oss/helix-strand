@@ -39,9 +39,16 @@ namespace Strand.Unity.Editing
         [MenuItem("Tools/Strand/Modules", false, 2)]
         public static void Open()
         {
+            bool first = !HasOpenInstances<ModulesWindow>();
             var window = GetWindow<ModulesWindow>();
             window.titleContent = new GUIContent("Strand Modules", StrandIcons.Get("blocks"));
             window.minSize = new Vector2(420, 360);
+            if (first && !window.docked)
+            {
+                // Unity opens new windows quite small; give the cards room for two lines of text.
+                var at = window.position;
+                window.position = new Rect(at.x, at.y, Mathf.Max(at.width, 600), Mathf.Max(at.height, 720));
+            }
         }
 
         public static void OpenRegistry()
@@ -60,6 +67,7 @@ namespace Strand.Unity.Editing
             var top = S.Row();
             S.Padding(top.style, 12, 10);
             top.style.backgroundColor = S.Card;
+            top.style.flexShrink = 0; // a long Registry list must not squeeze the header
             top.Add(StrandIcons.Image("strand-mark", Color.white, 30));
             var titles = new VisualElement();
             titles.style.marginLeft = 10;
@@ -75,12 +83,14 @@ namespace Strand.Unity.Editing
 
             var search = new ToolbarSearchField();
             search.style.width = StyleKeyword.Auto;
+            search.style.flexShrink = 0;
             S.Margin(search.style, 12, 8);
             search.RegisterValueChangedCallback(e => { query = e.newValue.Trim().ToLowerInvariant(); Draw(); });
             root.Add(search);
 
             var scroll = new ScrollView();
             scroll.style.flexGrow = 1;
+            scroll.style.flexBasis = 0;
             body = new VisualElement();
             S.Padding(body.style, 12, 2);
             scroll.Add(body);

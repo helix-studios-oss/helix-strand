@@ -10,8 +10,17 @@ namespace Strand.Modules.Audio
     /// <summary>The <c>audio</c> module: sounds and music by channel, with volumes and fades.</summary>
     public sealed class AudioModule : IStrandNodeProvider
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] SoundChannels = { "sfx", "ambient", "voice", "ui" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] AllChannels = { "master", "sfx", "ambient", "voice", "music", "ui" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] StopChannels = { "all", "sfx", "ambient", "voice", "music", "ui" };
 
         public void AddNodes(NodeCatalog catalog)

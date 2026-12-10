@@ -34,6 +34,12 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Capture Hierarchy", priority = 5)]
         static void CaptureHierarchy() => Capture("UnityEditor.SceneHierarchyWindow", "hierarchy");
 
+        [MenuItem(Menu + "Capture Modules Window", priority = 6)]
+        static void CaptureModules() => Capture("Strand.Unity.Editing.ModulesWindow", "modules");
+
+        [MenuItem(Menu + "Capture Node Picker", priority = 7)]
+        static void CapturePicker() => Capture("Strand.Unity.Editing.NodePicker", "picker");
+
         [MenuItem(Menu + "Capture Focused Window in 3 s", priority = 10)]
         static void CaptureFocusedLater()
         {
@@ -68,7 +74,7 @@ namespace HelixStudios.Strand.DevTools
 
         static void Capture(string typeName, string label)
         {
-            var type = typeof(EditorWindow).Assembly.GetType(typeName);
+            var type = FindType(typeName);
             var window = Resources.FindObjectsOfTypeAll<EditorWindow>()
                 .Where(w => w != null && w.GetType() == type && HostView(w) != null && w.position.width >= 1f)
                 .OrderByDescending(w => w.hasFocus)
@@ -102,6 +108,16 @@ namespace HelixStudios.Strand.DevTools
             {
                 Debug.LogError("[Strand Dev] Capture failed: " + e);
             }
+        }
+
+        internal static Type? FindType(string fullName)
+        {
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var t = assembly.GetType(fullName);
+                if (t != null) return t;
+            }
+            return null;
         }
 
         static object? HostView(EditorWindow window) =>

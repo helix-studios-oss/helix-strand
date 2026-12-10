@@ -28,6 +28,12 @@ A redesign of the editor around icons, sentences and modules.
 - New Quick Start, module guides, the Module Registry (English and Spanish) and Writing Modules.
 - Demo scene: save and load (F5/F9), sounds, a floating key and a lamp that reacts to `hasKey`.
 
+### Checked in Unity 6.7 (6000.7.0f1)
+- Every MonoBehaviour and ScriptableObject now has its own file (Global Variables, Local Variables, Save State); a test keeps it that way, since Unity can't find a component whose file has another name.
+- More static fields carry `NoAutoStaticsCleanup`, so the 6.7 statics analyzer stays quiet.
+- No more NullReferenceException in the Console when the selection changes away from a Strand Event or a Variables asset.
+- The Modules window opens at a size that fits its cards, and a long Registry list no longer squeezes the header. Same fix for the node picker.
+
 ## [0.1.0-preview.2] - 2026-12-10
 
 Fixes found by running the MVP in Unity 6.7 (6000.7.0f1) with Fast Enter Play Mode.

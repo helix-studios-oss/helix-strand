@@ -12,8 +12,17 @@ namespace Strand.Modules.Tween
     /// <summary>The <c>tween</c> module: animate position, rotation, scale, color and alpha with easing.</summary>
     public sealed class TweenModule : IStrandNodeProvider
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] Modes = { "wait", "continue" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] Clocks = { "game", "real" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] Spaces = { "world", "local" };
 
         public void AddNodes(NodeCatalog catalog)

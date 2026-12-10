@@ -12,6 +12,9 @@ namespace Strand.Modules.Audio
     /// </summary>
     public static class StrandAudio
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string[] Channels = { "sfx", "ambient", "voice", "music", "ui" };
         public const string Master = "master";
 

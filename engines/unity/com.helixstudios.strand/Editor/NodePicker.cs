@@ -51,18 +51,21 @@ namespace Strand.Unity.Editing
             label.style.marginLeft = 6;
             title.Add(label);
             title.style.marginBottom = 5;
+            title.style.flexShrink = 0;
             root.Add(title);
 
             search = new ToolbarSearchField();
             search.style.width = StyleKeyword.Auto;
             search.style.marginLeft = 0;
             search.style.marginRight = 0;
+            search.style.flexShrink = 0;
             search.RegisterValueChangedCallback(_ => Refresh());
             search.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
             root.Add(search);
 
             list = new ScrollView();
             list.style.flexGrow = 1;
+            list.style.flexBasis = 0;
             list.style.marginTop = 4;
             root.Add(list);
             Refresh();

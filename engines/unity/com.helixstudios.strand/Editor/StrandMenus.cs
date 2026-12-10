@@ -285,6 +285,9 @@ namespace Strand.Unity.Editing
     {
         static string J(string singleQuoted) => singleQuoted.Replace('\'', '"');
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string Welcome = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-welcome',
@@ -297,6 +300,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string Save = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-save',
@@ -310,6 +316,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string Load = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-load',
@@ -332,6 +341,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string Spin = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-spin',
@@ -351,6 +363,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string Float = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-float',
@@ -370,6 +385,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string PickUp = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-pick-up',
@@ -385,6 +403,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string LampColor = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-lamp',
@@ -417,6 +438,9 @@ namespace Strand.Unity.Editing
 }
 ");
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string OpenDoor = J(@"{
   'format': 'strand.event/0',
   'id': 'demo-open-door',

@@ -72,6 +72,25 @@ namespace Strand.Unity.Tests
         }
 
         [Test]
+        public void ComponentsAndAssetsHaveTheirOwnScriptFile()
+        {
+            // Unity can only serialize a MonoBehaviour or ScriptableObject whose file has the class's name.
+            var scripts = new System.Collections.Generic.HashSet<System.Type>();
+            foreach (var script in UnityEditor.MonoImporter.GetAllRuntimeMonoScripts())
+            {
+                var type = script.GetClass();
+                if (type != null) scripts.Add(type);
+            }
+            foreach (var type in UnityEditor.TypeCache.GetTypesDerivedFrom<UnityEngine.Object>())
+            {
+                if (type.Namespace == null || !type.Namespace.StartsWith("Strand", System.StringComparison.Ordinal) || type.IsAbstract) continue;
+                if (!typeof(UnityEngine.MonoBehaviour).IsAssignableFrom(type) && !typeof(UnityEngine.ScriptableObject).IsAssignableFrom(type)) continue;
+                if (typeof(UnityEditor.Editor).IsAssignableFrom(type) || typeof(UnityEditor.EditorWindow).IsAssignableFrom(type)) continue;
+                Assert.IsTrue(scripts.Contains(type), type.FullName + " must be in a file named " + type.Name + ".cs");
+            }
+        }
+
+        [Test]
         public void EmptyDocumentIsValid()
         {
             Assert.IsEmpty(Validator.Validate(EventDocument.Parse(StrandEvent.EmptyDocument), StrandCatalog.Current));

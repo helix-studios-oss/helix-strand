@@ -14,7 +14,13 @@ namespace Strand.Unity.Editing
     /// <summary>Shared UI of the Local Variables and Global Variables Inspectors: typed rows plus live values in Play mode.</summary>
     internal static class VariablesUI
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] TypeIcons = { "hash", "type", "toggle-right", "move", "move-3d" };
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] TypeColors = { "#38BDF8", "#FCD34D", "#4ADE80", "#F472B6", "#C084FC" };
 
         public static VisualElement Header(string badgeIcon, string badgeColor, string title, string text)
@@ -116,7 +122,16 @@ namespace Strand.Unity.Editing
             name.style.flexGrow = 1;
             name.style.flexShrink = 1;
             name.style.unityFontStyleAndWeight = FontStyle.Bold;
-            name.RegisterValueChangedCallback(_ => EditorApplication.delayCall += () => rebuild());
+            string boundName = nameProp.stringValue;
+            name.RegisterValueChangedCallback(e =>
+            {
+                // Binding also sends a change when it first fills the field: only a real rename rebuilds.
+                if (e.newValue == boundName) return;
+                boundName = e.newValue;
+                // Rebuild later (not inside the field's own event), and not at all once the Inspector has
+                // moved on to something else: its SerializedObject is gone by then.
+                EditorApplication.delayCall += () => { if (name.panel != null) rebuild(); };
+            });
             top.Add(name);
             var typeNames = new List<string> { "Number", "Text", "Bool", "Vector2", "Vector3" };
             var typeField = new DropdownField(typeNames, type) { tooltip = "The variable's type. Events can't assign a value of another type." };

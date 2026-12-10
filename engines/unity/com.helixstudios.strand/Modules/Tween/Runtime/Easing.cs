@@ -13,9 +13,15 @@ namespace Strand.Modules.Tween
     {
         public const string Default = "out-cubic";
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly string[] Families = { "sine", "quad", "cubic", "quart", "expo", "back", "elastic", "bounce" };
 
         /// <summary>Every ease name, in menu order.</summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public static readonly string[] Names = BuildNames();
 
         static string[] BuildNames()

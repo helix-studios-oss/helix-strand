@@ -62,6 +62,9 @@ namespace Strand.Unity.Editing
             _ => "Signal",
         };
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly Dictionary<string, string> CoreCategoryColors = new Dictionary<string, string>
         {
             ["lifecycle"] = "#F5B040", ["event"] = "#F5B040", ["control"] = "#A78BFA", ["variables"] = "#60A5FA",
