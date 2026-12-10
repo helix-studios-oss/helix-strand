@@ -38,10 +38,49 @@ namespace Strand.Unity.Tests
         [Test]
         public void DemoDocumentsAreValid()
         {
-            foreach (var json in new[] { StrandDemoDocuments.Welcome, StrandDemoDocuments.Save, StrandDemoDocuments.Load, StrandDemoDocuments.Spin, StrandDemoDocuments.Float, StrandDemoDocuments.PickUp, StrandDemoDocuments.LampColor, StrandDemoDocuments.OpenDoor })
+            foreach (var demo in StrandDemos.All)
+                foreach (var (obj, json) in demo.Events)
+                {
+                    var problems = Validator.Validate(EventDocument.Parse(json), StrandCatalog.Current);
+                    Assert.IsEmpty(problems, demo.Id + " / " + obj + ":\n" + string.Join("\n", problems));
+                }
+        }
+
+        [Test]
+        public void EveryNodeHasAGuidePage()
+        {
+            foreach (var language in new[] { "en", "es" })
             {
-                var problems = Validator.Validate(EventDocument.Parse(json), StrandCatalog.Current);
-                Assert.IsEmpty(problems, string.Join("\n", problems));
+                var book = GuideLibrary.Get(language);
+                Assert.IsEmpty(book.Problems, string.Join("\n", book.Problems));
+                foreach (var node in StrandCatalog.Current.All)
+                {
+                    var page = book.Node(node.Id);
+                    Assert.IsNotNull(page, $"{node.Id} has no guide entry ({language})");
+                    Assert.IsNotEmpty(page!.Use, $"{node.Id} says nowhere when to use it ({language})");
+                }
+            }
+        }
+
+        [Test]
+        public void GuideExamplesAreValid()
+        {
+            foreach (var language in new[] { "en", "es" })
+            {
+                var book = GuideLibrary.Get(language);
+                var examples = new List<(string Where, GuideExample Example)>();
+                foreach (var node in book.Nodes.Values) foreach (var e in node.Examples) examples.Add((node.Id, e));
+                foreach (var topic in book.Topics.Values) foreach (var e in topic.Examples) examples.Add(("topic:" + topic.Id, e));
+                foreach (var (where, example) in examples)
+                {
+                    if (example.Event == null) continue;
+                    var doc = new JObject();
+                    doc.Set("format", "strand.event/0");
+                    doc.Set("id", "guide-example");
+                    foreach (var key in example.Event.Keys) doc.Set(key, example.Event.Get(key));
+                    var problems = Validator.Validate(EventDocument.Parse(JsonModel.Write(doc)), StrandCatalog.Current);
+                    Assert.IsEmpty(problems, $"{where} \"{example.Title}\" ({language}):\n" + string.Join("\n", problems));
+                }
             }
         }
 

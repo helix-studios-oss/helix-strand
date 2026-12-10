@@ -18,6 +18,8 @@ namespace Strand.Unity
         public const string OnTriggerEnter = "unity.physics.on-trigger-enter@1";
         public const string OnTriggerExit = "unity.physics.on-trigger-exit@1";
         public const string OnCollisionEnter = "unity.physics.on-collision-enter@1";
+        public const string OnClick = "unity.ui.on-click@1";
+        public const string KeepMovingId = "unity.transform.keep-moving@1";
 
         public static NodeCatalog AddTo(NodeCatalog catalog)
         {
@@ -30,6 +32,8 @@ namespace Strand.Unity
                 .WithDescription("Fires when a collider leaves this object's trigger collider. The other object becomes the run's Target."));
             catalog.Add(NodeDescriptor.Trigger(OnCollisionEnter, "On collision", String("tag"))
                 .WithDescription("Fires when this object's (non-trigger) collider hits another one. Needs a Rigidbody on one of them. The other object becomes the run's Target."));
+            catalog.Add(NodeDescriptor.Trigger(OnClick, "On click")
+                .WithDescription("Fires when the UI Button on this object is clicked (uGUI)."));
 
             // Instructions
             catalog.Add(NodeDescriptor.Instruction("unity.transform.move-by@1", "Move by", () => new MoveBy(),
@@ -43,7 +47,7 @@ namespace Strand.Unity
                 .WithDescription("Activates or deactivates an object."));
             catalog.Add(NodeDescriptor.Instruction("unity.renderer.set-color@1", "Set color", () => SetColor.Shared,
                     Object("target"), Color("color", "#FFFFFF"))
-                .WithDescription("Changes the color of an object's Renderer or SpriteRenderer."));
+                .WithDescription("Changes the color of an object's Renderer, SpriteRenderer or UI Graphic (Image, Text)."));
             catalog.Add(NodeDescriptor.Instruction("unity.ui.show-message@1", "Show message", () => ShowMessage.Shared,
                     Any("text", Json.JsonValue.FromString("")), Number("seconds", 3))
                 .WithDescription("Shows a message at the bottom of the screen."));
@@ -51,7 +55,8 @@ namespace Strand.Unity
                     Object("target"), Any("text", Json.JsonValue.FromString("")))
                 .WithDescription("Changes the text of a UI Text, TextMeshPro or Text Mesh on the target. Use it for scores, timers and labels."));
             catalog.Add(NodeDescriptor.Instruction("unity.event.send-command@1", "Send command", () => SendCommand.Shared,
-                    Object("target"), String("command", null).WithHint("command-name"))
+                    Object("target"), String("command", null).WithHint("command-name"),
+                    Bool("children").WithDescription("Also send it to the target's active children, for example to every answer button of a panel."))
                 .WithDescription("Runs the On command Triggers with this name on every Strand Event of the target. This Event's object becomes their Target."));
             catalog.Add(NodeDescriptor.Instruction("unity.gameobject.destroy@1", "Destroy", () => Destroy.Shared,
                     Object("target"), Number("delay", 0))
@@ -62,6 +67,11 @@ namespace Strand.Unity
             catalog.Add(NodeDescriptor.Instruction("unity.scene.load@1", "Load scene", () => LoadScene.Shared,
                     String("scene", null))
                 .WithDescription("Loads a scene by name. The scene must be in the Build Profile's scene list."));
+            catalog.Add(NodeDescriptor.Instruction("unity.scene.reload@1", "Reload scene", () => ReloadScene.Shared)
+                .WithDescription("Loads the current scene again, for a Play again button. Variables keep their values: reset them in an On start Event."));
+            catalog.Add(NodeDescriptor.Instruction(KeepMovingId, "Keep moving", () => new KeepMoving(),
+                    Object("target"), Vector3("velocity", 0, 1, 0), Enum("space", "world", "world", "self"))
+                .WithDescription("Moves an object every frame at a velocity in units per second, until the run ends. Bullets, falling enemies, conveyor belts. The velocity is read every frame, so it can come from a Signal."));
 
             // Conditions
             catalog.Add(NodeDescriptor.ForCondition("unity.input.is-key-held@1", "Is key held",
@@ -70,6 +80,9 @@ namespace Strand.Unity
                 c => Targets.GameObject(c, "target").activeInHierarchy, Object("target")));
             catalog.Add(NodeDescriptor.ForCondition("unity.gameobject.has-tag@1", "Has tag",
                 c => Targets.GameObject(c, "target").tag == c.Text("tag"), Object("target"), String("tag", "Player")));
+            catalog.Add(NodeDescriptor.ForCondition("unity.random.chance@1", "Chance",
+                    c => UnityEngine.Random.value * 100f < c.Number("percent"), Number("percent", 50))
+                .WithDescription("True this percent of the times it is checked: drops, critical hits, random events."));
 
             // Signals
             catalog.Add(NodeDescriptor.ForSignal("unity.transform.position@1", "Position", ParamType.Vector3, c =>
@@ -79,6 +92,17 @@ namespace Strand.Unity
             }, Object("target")));
             catalog.Add(NodeDescriptor.ForSignal("unity.gameobject.name@1", "Name", ParamType.String,
                 c => Value.FromText(Targets.GameObject(c, "target").name), Object("target")));
+            catalog.Add(NodeDescriptor.ForSignal("unity.random.number@1", "Random number", ParamType.Number, c =>
+                {
+                    double min = c.Number("min"), max = c.Number("max");
+                    if (max < min) (min, max) = (max, min);
+                    if (c.Bool("whole")) return Value.FromNumber(UnityEngine.Random.Range((int)System.Math.Ceiling(min), (int)System.Math.Floor(max) + 1));
+                    return Value.FromNumber(min + (max - min) * UnityEngine.Random.value);
+                }, Number("min", 0), Number("max", 1), Bool("whole").WithDescription("Only whole numbers, both ends included (1 to 6 rolls a die)."))
+                .WithDescription("A new random number each time it is read."));
+            catalog.Add(NodeDescriptor.ForSignal("unity.math.vector@1", "Vector", ParamType.Vector3,
+                    c => Value.FromVector(c.Number("x"), c.Number("y"), c.Number("z")), Number("x"), Number("y"), Number("z"))
+                .WithDescription("Builds a position or direction from three numbers, so each one can come from a Signal (a random x, a variable…)."));
             Present(catalog);
             return catalog;
         }
@@ -101,10 +125,16 @@ namespace Strand.Unity
             P("unity.renderer.set-color@1", "palette", "Set color of {target} to {color}");
             P("unity.ui.show-message@1", "message-square", "Show message {text}[ for {seconds} s]");
             P("unity.ui.set-text@1", "text-cursor-input", "Set text of {target} to {text}");
-            P("unity.event.send-command@1", "send", "Send {command} to {target}");
+            P("unity.event.send-command@1", "send", "Send {command} to {target}[ and children: {children}]");
             P("unity.gameobject.destroy@1", "trash-2", "Destroy {target}[ after {delay} s]");
             P("unity.gameobject.spawn@1", "copy-plus", "Spawn {prefab} at {at}[ + {offset}]");
             P("unity.scene.load@1", "clapperboard", "Load scene {scene}");
+            P("unity.scene.reload@1", "refresh-cw", "Reload this scene");
+            P(KeepMovingId, "move-right", "Keep moving {target} at {velocity} per second[ ({space} space)]");
+            P(OnClick, "mouse-pointer-click", "On click");
+            P("unity.random.chance@1", "dices", "{percent}% chance");
+            P("unity.random.number@1", "dices", "Random {min} to {max}[ whole: {whole}]");
+            P("unity.math.vector@1", "move-3d", "({x}, {y}, {z})");
             P("unity.input.is-key-held@1", "keyboard", "Key {key} is held", "Use input.button.is-held@1 (Input module).");
             P("unity.gameobject.is-active@1", "eye", "{target} is active");
             P("unity.gameobject.has-tag@1", "tag", "{target} has tag {tag}");
@@ -218,13 +248,16 @@ namespace Strand.Unity
                 ColorText.TryParse(ctx.Color("color"), out var r, out var g, out var b, out var a);
                 var color = new UnityEngine.Color((float)r, (float)g, (float)b, (float)a);
                 if (go.TryGetComponent<SpriteRenderer>(out var sprite)) sprite.color = color;
+#if STRAND_UGUI
+                else if (go.TryGetComponent<UnityEngine.UI.Graphic>(out var graphic)) graphic.color = color;
+#endif
                 else if (go.TryGetComponent<Renderer>(out var renderer))
                 {
                     var material = renderer.material;
                     if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
                     if (material.HasProperty("_Color")) material.SetColor("_Color", color);
                 }
-                else throw new StrandException(ErrorCodes.InvalidValue, $"{go.name} has no Renderer");
+                else throw new StrandException(ErrorCodes.InvalidValue, $"Set color: {go.name} has no Renderer, SpriteRenderer or UI Graphic");
                 return Step.Next;
             }
         }
@@ -281,7 +314,8 @@ namespace Strand.Unity
             var go = Targets.GameObject(ctx, "target");
             string command = ctx.Text("command");
             var sender = ctx.Event.Owner is StrandEvent owner ? owner.gameObject : null;
-            foreach (var ev in go.GetComponents<StrandEvent>()) ev.SendCommand(command, sender);
+            var events = ctx.Bool("children") ? go.GetComponentsInChildren<StrandEvent>() : go.GetComponents<StrandEvent>();
+            foreach (var ev in events) ev.SendCommand(command, sender);
             return Step.Next;
         }
     }
@@ -329,6 +363,57 @@ namespace Strand.Unity
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene(ctx.Text("scene"));
             return Step.Next;
+        }
+    }
+
+    sealed class ReloadScene : Instruction
+    {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        public static readonly ReloadScene Shared = new ReloadScene();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+            // In the Editor a scene that is not in the build list can still be reloaded.
+            if (scene.buildIndex < 0)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
+                    new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+                return Step.Next;
+            }
+#endif
+            if (scene.buildIndex < 0) throw new StrandException(ErrorCodes.InvalidValue, "Reload scene: add this scene to the Build Profile's scene list");
+            UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
+            return Step.Next;
+        }
+    }
+
+    sealed class KeepMoving : Instruction
+    {
+        Transform? transform;
+        double last;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            transform = Targets.GameObject(ctx, "target").transform;
+            last = ctx.Now("game");
+            return Step.Running;
+        }
+
+        protected override Step Tick(InstructionContext ctx)
+        {
+            if (transform == null) return Step.Next; // destroyed meanwhile
+            double now = ctx.Now("game");
+            float dt = (float)(now - last);
+            last = now;
+            var v = ctx.Vector("velocity");
+            var step = new Vector3((float)v[0], (float)v[1], (float)v[2]) * dt;
+            if (ctx.Enum("space") == "self") transform.Translate(step, Space.Self);
+            else transform.position += step;
+            return Step.Running;
         }
     }
 

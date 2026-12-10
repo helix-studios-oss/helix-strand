@@ -13,6 +13,7 @@ namespace Strand.Modules.Input
     /// <item><c>&lt;Keyboard&gt;/space</c>, <c>&lt;Mouse&gt;/leftButton</c>, <c>&lt;Gamepad&gt;/buttonSouth</c>: Input System control paths.</item>
     /// <item><c>action:Player/Jump</c>: an action of the project-wide Input Actions (Input System 1.8 or newer).</item>
     /// <item><c>wasd</c>, <c>arrows</c>: keyboard directions, for the vector Signal.</item>
+    /// <item>Several bindings separated by <c>|</c>: any of them (buttons) or their sum (directions).</item>
     /// </list>
     /// Without the Input System package, keyboard, mouse and gamepad buttons use the legacy Input Manager.
     /// </summary>
@@ -20,11 +21,27 @@ namespace Strand.Modules.Input
     {
         public const string ActionPrefix = "action:";
 
+        /// <summary>
+        /// Controls held down by code, such as <c>&lt;Keyboard&gt;/space</c>: Play Mode tests, tutorials and
+        /// replays add a path to press it and remove it to release it. Cleared when Play mode starts.
+        /// </summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        public static readonly HashSet<string> Simulated = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+
         /// <summary>True while the binding is held down.</summary>
         public static bool IsHeld(string binding)
         {
             if (string.IsNullOrEmpty(binding)) return false;
+            if (binding.IndexOf('|') >= 0)
+            {
+                foreach (var part in binding.Split('|'))
+                    if (IsHeld(part.Trim())) return true;
+                return false;
+            }
             if (binding == "wasd" || binding == "arrows") return Vector(binding).sqrMagnitude > 0.01f;
+            if (Simulated.Count > 0 && Simulated.Contains(binding)) return true;
 #if STRAND_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
             if (binding.StartsWith(ActionPrefix))
             {
@@ -47,6 +64,14 @@ namespace Strand.Modules.Input
         /// <summary>A direction or stick as a vector, each axis from -1 to 1.</summary>
         public static Vector2 Vector(string binding)
         {
+            if (string.IsNullOrEmpty(binding)) return Vector2.zero;
+            if (binding.IndexOf('|') >= 0)
+            {
+                // Several bindings ("wasd|arrows|<Gamepad>/leftStick"): add them, at most length 1.
+                var sum = Vector2.zero;
+                foreach (var part in binding.Split('|')) sum += Vector(part.Trim());
+                return Vector2.ClampMagnitude(sum, 1f);
+            }
             if (binding == "wasd") return Keys("w", "s", "a", "d");
             if (binding == "arrows") return Keys("upArrow", "downArrow", "leftArrow", "rightArrow");
 #if STRAND_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM

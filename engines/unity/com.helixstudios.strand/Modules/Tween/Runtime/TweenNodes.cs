@@ -30,7 +30,7 @@ namespace Strand.Modules.Tween
             Add(catalog, "tween.transform.move-to@1", "Move to", "move", "Move {target} to {position} in {duration} s",
                 "Moves an object to a position.", () => new MoveTo(absolute: true), Vector3("position"), Enum("space", "world", Spaces));
             Add(catalog, "tween.transform.move-by@1", "Move by", "move-3d", "Move {target} by {offset} in {duration} s",
-                "Moves an object by an offset from where it is.", () => new MoveTo(absolute: false), Vector3("offset", 0, 1, 0), Enum("space", "world", Spaces));
+                "Moves an object by an offset from where it is. It adds to other movement, so a zigzag and a fall can run together.", () => new MoveTo(absolute: false), Vector3("offset", 0, 1, 0), Enum("space", "world", Spaces));
             Add(catalog, "tween.transform.rotate-to@1", "Rotate to", "rotate-3d", "Rotate {target} to {angles} in {duration} s",
                 "Rotates an object to Euler angles.", () => new RotateTo(absolute: true), Vector3("angles"), Enum("space", "world", Spaces));
             Add(catalog, "tween.transform.rotate-by@1", "Rotate by", "rotate-cw", "Rotate {target} by {angles} in {duration} s",
@@ -102,8 +102,21 @@ namespace Strand.Modules.Tween
         {
             var t = target.transform;
             bool local = ctx.Enum("space") == "local";
+            if (!absolute)
+            {
+                // Move by adds its offset bit by bit, so it combines with other movement on the same
+                // object (Keep moving, Move with input, physics) instead of overriding it.
+                var offset = TweenModule.V3(ctx.Vector("offset"));
+                float applied = 0;
+                return StrandTweens.Start(t, "move-by", duration, ease, realTime, k =>
+                {
+                    var step = offset * (k - applied);
+                    applied = k;
+                    if (local) t.localPosition += step; else t.position += step;
+                });
+            }
             Vector3 from = local ? t.localPosition : t.position;
-            Vector3 to = absolute ? TweenModule.V3(ctx.Vector("position")) : from + TweenModule.V3(ctx.Vector("offset"));
+            Vector3 to = TweenModule.V3(ctx.Vector("position"));
             return StrandTweens.Start(t, "position", duration, ease, realTime, k =>
             {
                 var p = UnityEngine.Vector3.LerpUnclamped(from, to, k);

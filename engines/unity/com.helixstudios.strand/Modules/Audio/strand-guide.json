@@ -1,0 +1,68 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "audio.sound.play@1": {
+      "summary": "Plays a sound on a channel, in 2D or from an object in 3D.",
+      "use": [
+        "Effects: shots, hits, pickups, clicks, right and wrong answers."
+      ],
+      "avoid": [
+        "Background music: Play music handles fades and loops."
+      ],
+      "tips": [
+        "> Small pitch changes (0.9 to 1.1) keep repeated sounds from feeling robotic."
+      ],
+      "related": [
+        "audio.music.play@1",
+        "audio.channel.set-volume@1"
+      ]
+    },
+    "audio.music.play@1": {
+      "summary": "Plays music with a fade; new music replaces the old one.",
+      "use": [
+        "Level music, a boss theme, the menu song."
+      ],
+      "related": [
+        "audio.music.stop@1",
+        "audio.music.is-playing@1"
+      ]
+    },
+    "audio.music.stop@1": {
+      "summary": "Stops the music with a fade.",
+      "use": [
+        "Game over, cutscenes, silence before a boss."
+      ],
+      "related": [
+        "audio.music.play@1"
+      ]
+    },
+    "audio.channel.set-volume@1": {
+      "summary": "Sets the volume of a channel, or master for all.",
+      "use": [
+        "Options menus, ducking music during dialogue."
+      ],
+      "related": [
+        "topic:recipe-options-volume"
+      ]
+    },
+    "audio.channel.stop@1": {
+      "summary": "Stops the sounds of a channel, with an optional fade.",
+      "use": [
+        "Pause menus, scene changes, cutting voices."
+      ],
+      "related": [
+        "audio.channel.set-volume@1"
+      ]
+    },
+    "audio.music.is-playing@1": {
+      "summary": "True when music (or that clip) is playing.",
+      "use": [
+        "Start exploration music only if nothing plays."
+      ],
+      "related": [
+        "audio.music.play@1"
+      ]
+    }
+  }
+}

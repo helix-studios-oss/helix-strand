@@ -1,0 +1,68 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "audio.sound.play@1": {
+      "summary": "Reproduce un sonido en un canal, en 2D o desde un objeto en 3D.",
+      "use": [
+        "Efectos: disparos, golpes, objetos, clicks, respuestas correctas e incorrectas."
+      ],
+      "avoid": [
+        "Música de fondo: Play music maneja fundidos y loops."
+      ],
+      "tips": [
+        "> Cambios chicos de pitch (0,9 a 1,1) hacen que un sonido repetido no suene robótico."
+      ],
+      "related": [
+        "audio.music.play@1",
+        "audio.channel.set-volume@1"
+      ]
+    },
+    "audio.music.play@1": {
+      "summary": "Reproduce música con un fundido; la nueva reemplaza a la anterior.",
+      "use": [
+        "La música del nivel, el tema del jefe, la canción del menú."
+      ],
+      "related": [
+        "audio.music.stop@1",
+        "audio.music.is-playing@1"
+      ]
+    },
+    "audio.music.stop@1": {
+      "summary": "Corta la música con un fundido.",
+      "use": [
+        "Game over, escenas, silencio antes de un jefe."
+      ],
+      "related": [
+        "audio.music.play@1"
+      ]
+    },
+    "audio.channel.set-volume@1": {
+      "summary": "Pone el volumen de un canal, o master para todos.",
+      "use": [
+        "Menús de opciones, bajar la música durante un diálogo."
+      ],
+      "related": [
+        "topic:recipe-options-volume"
+      ]
+    },
+    "audio.channel.stop@1": {
+      "summary": "Corta los sonidos de un canal, con un fundido opcional.",
+      "use": [
+        "Menús de pausa, cambios de escena, cortar voces."
+      ],
+      "related": [
+        "audio.channel.set-volume@1"
+      ]
+    },
+    "audio.music.is-playing@1": {
+      "summary": "Verdadera cuando suena música (o ese clip).",
+      "use": [
+        "Arrancar la música de exploración solo si no suena nada."
+      ],
+      "related": [
+        "audio.music.play@1"
+      ]
+    }
+  }
+}

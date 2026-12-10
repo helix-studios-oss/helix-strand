@@ -3,7 +3,8 @@
     "rootNamespace": "Strand.Unity",
     "references": [
         "HelixStudios.Strand.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -17,6 +18,11 @@
             "name": "com.unity.inputsystem",
             "expression": "1.0.0",
             "define": "STRAND_INPUT_SYSTEM"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
         }
     ],
     "noEngineReferences": false

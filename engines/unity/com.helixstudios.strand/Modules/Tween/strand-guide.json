@@ -1,0 +1,157 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "tween.transform.move-to@1": {
+      "summary": "Moves an object to a position over a duration, with a curve.",
+      "use": [
+        "Doors, elevators, cameras, menus that slide in: things that go to a known spot."
+      ],
+      "avoid": [
+        "Moving relative to where it is: Move by. Moving forever: Keep moving."
+      ],
+      "tips": [
+        "> *without waiting* lets the next steps run while it moves."
+      ],
+      "related": [
+        "tween.transform.move-by@1",
+        "unity.transform.keep-moving@1",
+        "term:ease"
+      ]
+    },
+    "tween.transform.move-by@1": {
+      "summary": "Moves an object by an offset from where it is. It adds to other movement, so several can run together.",
+      "use": [
+        "Jumps, bobbing, a door that opens up, a zigzag on top of a fall."
+      ],
+      "avoid": [
+        "Reaching an exact spot: Move to."
+      ],
+      "related": [
+        "tween.transform.move-to@1",
+        "unity.transform.keep-moving@1"
+      ],
+      "examples": [
+        {
+          "title": "Float",
+          "context": "Bobs up and down forever.",
+          "event": {
+            "name": "Float",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          0.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          -0.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tween.transform.rotate-to@1": {
+      "summary": "Rotates an object to Euler angles.",
+      "use": [
+        "Levers, a compass needle, turning to face a direction."
+      ],
+      "avoid": [
+        "Spinning: Rotate by."
+      ],
+      "related": [
+        "tween.transform.rotate-by@1"
+      ]
+    },
+    "tween.transform.rotate-by@1": {
+      "summary": "Rotates an object by Euler angles; several full turns work.",
+      "use": [
+        "Spinning coins, wheels, a flip, a shake."
+      ],
+      "related": [
+        "tween.transform.rotate-to@1",
+        "core.lifecycle.on-start@1"
+      ]
+    },
+    "tween.transform.scale-to@1": {
+      "summary": "Changes an object's scale over time.",
+      "use": [
+        "Pop-in and pop-out, a heartbeat, a squash when landing, a button that grows on hover."
+      ],
+      "related": [
+        "tween.renderer.fade@1"
+      ]
+    },
+    "tween.renderer.color-to@1": {
+      "summary": "Tints a Renderer, SpriteRenderer or UI Graphic over time.",
+      "use": [
+        "Hit flashes, a lamp that turns green, right and wrong answers."
+      ],
+      "avoid": [
+        "An instant change: Set color."
+      ],
+      "related": [
+        "unity.renderer.set-color@1",
+        "tween.renderer.fade@1"
+      ]
+    },
+    "tween.renderer.fade@1": {
+      "summary": "Changes opacity: a CanvasGroup, a UI Graphic, a SpriteRenderer or a Renderer.",
+      "use": [
+        "Fade panels in and out, blink while invulnerable, ghosts."
+      ],
+      "tips": [
+        "> 3D materials need a transparent surface to fade."
+      ],
+      "related": [
+        "tween.renderer.color-to@1"
+      ]
+    },
+    "tween.control.stop@1": {
+      "summary": "Stops every tween of an object where it is.",
+      "use": [
+        "Before starting a different animation on the same object; freeze on game over."
+      ],
+      "related": [
+        "tween.control.is-tweening@1"
+      ]
+    },
+    "tween.control.is-tweening@1": {
+      "summary": "True while a tween animates the object.",
+      "use": [
+        "Don't start another animation on top; wait while it moves."
+      ],
+      "related": [
+        "core.control.wait-while@1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "save.game.save@1": {
+      "summary": "Writes global variables and every Save State object to a slot.",
+      "use": [
+        "Checkpoints, a Save button, autosave when a level ends, a best score."
+      ],
+      "avoid": [
+        "Saving every frame: save at moments that matter."
+      ],
+      "related": [
+        "save.game.load@1",
+        "topic:save-games"
+      ]
+    },
+    "save.game.load@1": {
+      "summary": "Restores a slot. Finishes with ok = false when there is no save, so an Else right below can handle it.",
+      "use": [
+        "Continue buttons, load at start to restore settings and best scores."
+      ],
+      "related": [
+        "save.game.exists@1",
+        "core.control.else@1",
+        "save.game.on-load@1"
+      ]
+    },
+    "save.game.delete@1": {
+      "summary": "Deletes the save file of a slot.",
+      "use": [
+        "New game, reset progress from an options menu."
+      ],
+      "related": [
+        "save.game.exists@1"
+      ]
+    },
+    "save.game.exists@1": {
+      "summary": "True when the slot has a save file.",
+      "use": [
+        "Show or hide Continue."
+      ],
+      "related": [
+        "save.game.load@1"
+      ]
+    },
+    "save.game.on-load@1": {
+      "summary": "Fires after Load game restores a save.",
+      "use": [
+        "Refresh the HUD, restart the right music, show \"Game loaded\"."
+      ],
+      "related": [
+        "save.game.load@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "save-games",
+      "title": "Saving the game",
+      "icon": "save",
+      "group": "concepts",
+      "order": 14,
+      "summary": "Save game writes global variables and every object with a **Save State** to a slot; Load game puts them back.",
+      "body": [
+        "- Add **Save State** to objects whose position, active state or local variables should be saved.",
+        "- [[node:save.game.save@1]] at checkpoints or from a menu; [[node:save.game.load@1]] with an Else right below for \"no save yet\".",
+        "- [[node:save.game.exists@1]] shows or hides a Continue button; [[node:save.game.on-load@1]] refreshes the HUD after loading.",
+        "> Hide with *Set active* instead of destroying things that a load should bring back."
+      ],
+      "related": [
+        "module:save",
+        "node:save.game.save@1",
+        "topic:recipe-checkpoint"
+      ]
+    }
+  ]
+}

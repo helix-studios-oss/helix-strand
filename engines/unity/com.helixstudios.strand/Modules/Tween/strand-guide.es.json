@@ -1,0 +1,157 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "tween.transform.move-to@1": {
+      "summary": "Mueve un objeto a una posición en un tiempo, con una curva.",
+      "use": [
+        "Puertas, ascensores, cámaras, menús que entran deslizándose: cosas que van a un lugar conocido."
+      ],
+      "avoid": [
+        "Moverse relativo a donde está: Move by. Moverse para siempre: Keep moving."
+      ],
+      "tips": [
+        "> *without waiting* deja que los pasos siguientes corran mientras se mueve."
+      ],
+      "related": [
+        "tween.transform.move-by@1",
+        "unity.transform.keep-moving@1",
+        "term:ease"
+      ]
+    },
+    "tween.transform.move-by@1": {
+      "summary": "Mueve un objeto un desplazamiento desde donde está. Se suma a otros movimientos, así varios pueden correr juntos.",
+      "use": [
+        "Saltos, flotar, una puerta que sube, un zigzag encima de una caída."
+      ],
+      "avoid": [
+        "Llegar a un punto exacto: Move to."
+      ],
+      "related": [
+        "tween.transform.move-to@1",
+        "unity.transform.keep-moving@1"
+      ],
+      "examples": [
+        {
+          "title": "Flotar",
+          "context": "Sube y baja para siempre.",
+          "event": {
+            "name": "Flotar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          0.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          -0.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tween.transform.rotate-to@1": {
+      "summary": "Rota un objeto a ciertos ángulos.",
+      "use": [
+        "Palancas, la aguja de una brújula, girar para mirar hacia un lado."
+      ],
+      "avoid": [
+        "Girar sin parar: Rotate by."
+      ],
+      "related": [
+        "tween.transform.rotate-by@1"
+      ]
+    },
+    "tween.transform.rotate-by@1": {
+      "summary": "Rota un objeto ciertos ángulos; varias vueltas completas funcionan.",
+      "use": [
+        "Monedas que giran, ruedas, una vuelta carnero, una sacudida."
+      ],
+      "related": [
+        "tween.transform.rotate-to@1",
+        "core.lifecycle.on-start@1"
+      ]
+    },
+    "tween.transform.scale-to@1": {
+      "summary": "Cambia la escala de un objeto en el tiempo.",
+      "use": [
+        "Aparecer y desaparecer, un latido, aplastarse al caer, un botón que crece."
+      ],
+      "related": [
+        "tween.renderer.fade@1"
+      ]
+    },
+    "tween.renderer.color-to@1": {
+      "summary": "Tiñe un Renderer, SpriteRenderer o Graphic de UI en el tiempo.",
+      "use": [
+        "Destellos al recibir un golpe, una lámpara que se pone verde, respuestas correctas e incorrectas."
+      ],
+      "avoid": [
+        "Un cambio instantáneo: Set color."
+      ],
+      "related": [
+        "unity.renderer.set-color@1",
+        "tween.renderer.fade@1"
+      ]
+    },
+    "tween.renderer.fade@1": {
+      "summary": "Cambia la opacidad: un CanvasGroup, un Graphic de UI, un SpriteRenderer o un Renderer.",
+      "use": [
+        "Hacer aparecer y desaparecer paneles, titilar mientras sos invulnerable, fantasmas."
+      ],
+      "tips": [
+        "> Los materiales 3D necesitan superficie transparente para desvanecerse."
+      ],
+      "related": [
+        "tween.renderer.color-to@1"
+      ]
+    },
+    "tween.control.stop@1": {
+      "summary": "Frena todos los tweens de un objeto donde estén.",
+      "use": [
+        "Antes de arrancar otra animación en el mismo objeto; congelar todo en el game over."
+      ],
+      "related": [
+        "tween.control.is-tweening@1"
+      ]
+    },
+    "tween.control.is-tweening@1": {
+      "summary": "Verdadera mientras un tween anima el objeto.",
+      "use": [
+        "No empezar otra animación encima; esperar mientras se mueve."
+      ],
+      "related": [
+        "core.control.wait-while@1"
+      ]
+    }
+  }
+}

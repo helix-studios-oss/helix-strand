@@ -40,6 +40,9 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Capture Node Picker", priority = 7)]
         static void CapturePicker() => Capture("Strand.Unity.Editing.NodePicker", "picker");
 
+        [MenuItem(Menu + "Capture Guide Window", priority = 8)]
+        static void CaptureGuide() => Capture("Strand.Unity.Editing.StrandGuideWindow", "guide");
+
         [MenuItem(Menu + "Capture Focused Window in 3 s", priority = 10)]
         static void CaptureFocusedLater()
         {

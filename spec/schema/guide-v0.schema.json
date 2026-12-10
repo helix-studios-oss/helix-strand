@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/guide-v0.schema.json",
+  "title": "Strand guide file v0 (strand-guide.json, strand-guide.<language>.json)",
+  "description": "Pages that a module adds to the editor's interactive guide: what each node is for, when to use it and when not, examples that can be added with one click, concept pages, recipes, glossary terms and lessons. strand-guide.json is English; strand-guide.<language>.json translates it (same ids, translated text). Text fields use a small inline syntax: **bold**, `code` and links [[node:<id>]], [[topic:<id>]], [[term:<id>]], [[lesson:<id>]], [[module:<id>]], [[page:glossary]], with an optional |label. A text block that starts with '## ' is a heading, '- ' a bullet and '> ' a tip.",
+  "type": "object",
+  "required": ["format"],
+  "properties": {
+    "format": { "const": "strand.guide/0" },
+    "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "nodes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/nodeId" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "summary": { "type": "string", "description": "What the node does, in this file's language." },
+          "use": { "$ref": "#/$defs/texts", "description": "Situations where the node is the right choice." },
+          "avoid": { "$ref": "#/$defs/texts", "description": "Situations where another node fits better, naming it." },
+          "tips": { "$ref": "#/$defs/texts" },
+          "related": { "$ref": "#/$defs/pages" },
+          "examples": { "$ref": "#/$defs/examples" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "title": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/icon" },
+          "group": { "enum": ["concepts", "recipes"] },
+          "order": { "type": "integer" },
+          "summary": { "type": "string" },
+          "body": { "$ref": "#/$defs/texts" },
+          "examples": { "$ref": "#/$defs/examples" },
+          "related": { "$ref": "#/$defs/pages" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "term", "definition"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "term": { "type": "string", "minLength": 1 },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "definition": { "type": "string", "minLength": 1 },
+          "more": { "$ref": "#/$defs/page" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "steps"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "title": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string" },
+          "icon": { "$ref": "#/$defs/icon" },
+          "order": { "type": "integer" },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "properties": {
+                "text": { "type": "string", "minLength": 1 },
+                "check": {
+                  "type": "string",
+                  "description": "Polled by the editor; the step ticks itself when it passes. 'manual' shows a Done button.",
+                  "pattern": "^(manual|playing|asset:globals|window:modules|selection:gameobject|selection:component:[A-Za-z]+|selection:node:.+|scene:node:.+|globals:var:.+)$"
+                },
+                "action": {
+                  "type": "string",
+                  "description": "A button that does the step for the user.",
+                  "pattern": "^(create-object|add-strand-event|create-globals|open-modules|play|stop|open-demo:[a-z0-9-]+|open:.+)$"
+                },
+                "actionLabel": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "nodeId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+@[0-9]+$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "icon": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A Lucide icon name." },
+    "texts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "page": {
+      "type": "string",
+      "description": "A guide page: node:<id> (or a bare node id), topic:<id>, term:<id>, lesson:<id>, module:<id>, demo:<id>, nodes:<kind>, glossary, demos.",
+      "pattern": "^((node|topic|term|lesson|module|demo|nodes):.+|[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+@[0-9]+|glossary|demos|home)$"
+    },
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/page" } },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "context": { "type": "string", "description": "When and where this example fits." },
+          "event": {
+            "type": "object",
+            "description": "A Strand Event document without format and id (the editor adds them). Same fields as strand.event/0.",
+            "required": ["triggers", "instructions"],
+            "properties": {
+              "name": { "type": "string" },
+              "reentry": { "type": "object" },
+              "triggers": { "type": "array" },
+              "instructions": { "type": "array" }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

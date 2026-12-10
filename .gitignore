@@ -30,3 +30,7 @@ bin/
 dist/
 node_modules/
 obj/
+
+# Python
+__pycache__/
+*.pyc

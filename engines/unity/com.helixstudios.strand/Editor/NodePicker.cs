@@ -211,6 +211,21 @@ namespace Strand.Unity.Editing
                 text.Add(description);
             }
             row.Add(text);
+            var help = StrandIcons.Image("circle-help", S.Muted, 15);
+            help.pickingMode = PickingMode.Position;
+            help.tooltip = "When to use it, with examples: open its page in the Guide.";
+            help.style.marginLeft = 6;
+            help.style.marginTop = 1;
+            help.RegisterCallback<MouseDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                e.StopPropagation();
+                Close();
+                StrandGuide.OpenNode(d.Id);
+            });
+            help.RegisterCallback<MouseEnterEvent>(_ => help.tintColor = S.BrandLight);
+            help.RegisterCallback<MouseLeaveEvent>(_ => help.tintColor = S.Muted);
+            row.Add(help);
             row.RegisterCallback<MouseEnterEvent>(_ => Select(index));
             row.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) Pick(d); });
             rows.Add(row);

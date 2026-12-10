@@ -12,7 +12,8 @@ without code, with five ideas:
 | **Signal** (ƒ) | A value computed while running | The value of the `hasKey` variable |
 
 This page gets you going in 10 minutes. To learn **what to use and when**, with recipes, open the
-**Guide** (**Tools > Strand > Guide: When to Use What (English)**).
+**Guide** inside Unity (**Tools > Strand > Guide**). Every **?** in the Inspector, the node picker and the
+Modules window opens the Guide page of that node or section.
 
 ## 1. Install
 
@@ -20,13 +21,14 @@ Unity 2022.3 or newer (built for Unity 6; tested on Unity 6.7). Works with the I
 package, the legacy Input Manager, or both.
 
 1. **Window > Package Manager > + > Install package from tarball…** and pick
-   `com.helixstudios.strand-0.2.0-preview.1.tgz` (or **Install package from disk…** and the
+   `com.helixstudios.strand-0.3.0-preview.1.tgz` (or **Install package from disk…** and the
    folder's `package.json`).
 2. When it compiles, the **Tools > Strand** menu appears.
 
 ## 2. Try the demo
 
-1. **Tools > Strand > Create Basic Demo Scene** creates `Assets/Strand Demo/Strand Basic Demo.unity`.
+1. **Tools > Strand > Demos > Basics: Door and Key** creates and opens
+   `Assets/Strand Demos/Basics/Strand Basics.unity`.
 2. Press **Play** and try:
    - **Space** without the key: the door is locked (sound and message).
    - **K**: you pick up the key. The lamp turns from red to green **on its own**, because it reacts
@@ -72,6 +74,10 @@ change** `jumps` → *Show message* with **ƒ Join text** (`Jumps: ` + **ƒ Run 
 
 - **Tools > Strand > Modules**: installed modules (Core, Unity, Tween, Audio, Input, Save) and the
   Registry with upcoming ones.
+- **Tools > Strand > Guide**: every node with what it is for, when to use it and examples you can add
+  with one click; concepts, recipes, a glossary and step-by-step lessons, in English and Spanish.
+- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer) and
+  Advanced (Nebula Run, a vertical space shooter).
 - **Tools > Strand > Help**: how the Module Registry works and how to write your own module.
 
 ## 6. Run the tests in Unity (optional)

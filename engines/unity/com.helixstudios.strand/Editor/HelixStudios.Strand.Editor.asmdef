@@ -3,7 +3,8 @@
     "rootNamespace": "Strand.Unity.Editing",
     "references": [
         "HelixStudios.Strand.Core",
-        "HelixStudios.Strand.Unity"
+        "HelixStudios.Strand.Unity",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"
@@ -14,6 +15,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        }
+    ],
     "noEngineReferences": false
 }

@@ -193,6 +193,7 @@ namespace Strand.Unity.Editing
             statusChip = S.Chip("", S.Running);
             statusChip.style.marginLeft = 6;
             top.Add(statusChip);
+            top.Add(S.IconButton("graduation-cap", "Strand Guide: what each piece does, with examples (Tools > Strand > Guide).", () => StrandGuide.OpenPage("topic:events"), 18));
             box.Add(top);
 
             var reentry = doc.Get("reentry") as JObject;
@@ -218,6 +219,7 @@ namespace Strand.Unity.Editing
             limitField.value = reentry?.Get("limit") is double l ? (int)l : (policy == "parallel" ? 4 : 1);
             limitField.style.display = policy == "queue" || policy == "parallel" ? DisplayStyle.Flex : DisplayStyle.None;
             policyRow.Add(limitField);
+            policyRow.Add(StrandGuide.HelpButton("topic:reentry", "When to use each option: open the Guide.", 16));
             policyField.RegisterValueChangedCallback(e =>
             {
                 string p = Policies[Math.Max(0, PolicyLabels.IndexOf(e.newValue))];
@@ -259,10 +261,7 @@ namespace Strand.Unity.Editing
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             header.Add(spacer);
-            var info = StrandIcons.Image("circle-help", S.Muted, 13);
-            info.pickingMode = PickingMode.Position;
-            info.tooltip = help;
-            header.Add(info);
+            header.Add(StrandGuide.HelpButton("topic:" + key, help + "\n\nClick to open the Guide.", 16));
             section.Add(header);
             section.Add(NodeList(doc, () => doc!, key, kind, key, 0));
             return section;
@@ -424,6 +423,9 @@ namespace Strand.Unity.Editing
             sentence.pickingMode = PickingMode.Ignore;
             header.Add(sentence);
             if (!enabled) header.Add(S.Chip("OFF", S.Muted));
+            var help = S.IconButton("circle-help", "What is it for? Open its page in the Guide.", () => StrandGuide.OpenNode(type));
+            help.style.display = known ? DisplayStyle.Flex : DisplayStyle.None;
+            header.Add(help);
             Button? menuButton = null;
             menuButton = S.IconButton("ellipsis-vertical", "Move, duplicate, copy, disable…", () => ShowCardMenu(menuButton!, list, index, kind));
             header.Add(menuButton);
@@ -465,7 +467,7 @@ namespace Strand.Unity.Editing
             header.RegisterCallback<MouseDownEvent>(e =>
             {
                 if (e.button != 0 || !hasSettings) return;
-                if (menuButton.worldBound.Contains(e.mousePosition) || remove.worldBound.Contains(e.mousePosition)) return;
+                if (menuButton.worldBound.Contains(e.mousePosition) || remove.worldBound.Contains(e.mousePosition) || help.worldBound.Contains(e.mousePosition)) return;
                 bool show = body.style.display == DisplayStyle.None;
                 body.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 chevron.image = StrandIcons.Get(show ? "chevron-down" : "chevron-right");
@@ -755,22 +757,36 @@ namespace Strand.Unity.Editing
                 box.Add(objectField);
                 return box;
             }
-            var modes = new List<string> { "Self", "Target", "Object…" };
-            int mode = path == null || path == Targets.Self ? 0 : path == Targets.Target ? 1 : 2;
+            var modes = new List<string> { "Self", "Target", "Object…", "By name" };
+            bool byReference = path != null && path.StartsWith("#", StringComparison.Ordinal);
+            int mode = path == null || path == Targets.Self ? 0 : path == Targets.Target ? 1 : byReference ? 2 : 3;
             var dropdown = new DropdownField(modes, mode)
             {
-                tooltip = "Self: this Event's object. Target: the other object of the Trigger (what entered the trigger, what was hit…). Object…: pick one in the scene.",
+                tooltip = "Self: this Event's object. Target: the other object of the Trigger (what entered the trigger, what was hit…). " +
+                          "Object…: pick one in the scene. By name: the active object with this name or path when it runs (\"HUD/Score\"), handy in prefabs.",
             };
             dropdown.style.width = 82;
             dropdown.style.flexShrink = 0;
             box.Add(dropdown);
             objectField.style.display = mode == 2 ? DisplayStyle.Flex : DisplayStyle.None;
             box.Add(objectField);
+            var nameField = new TextField { isDelayed = true, value = mode == 3 ? path : "", tooltip = "The name or path of an active object, found when the Instruction runs." };
+            nameField.style.flexGrow = 1;
+            nameField.style.flexShrink = 1;
+            nameField.style.display = mode == 3 ? DisplayStyle.Flex : DisplayStyle.None;
+            nameField.RegisterValueChangedCallback(e =>
+            {
+                string text = e.newValue.Trim();
+                set(text.Length == 0 ? null : Reference(key, text));
+                Commit(false);
+            });
+            box.Add(nameField);
             dropdown.RegisterValueChangedCallback(e =>
             {
                 int m = modes.IndexOf(e.newValue);
                 objectField.style.display = m == 2 ? DisplayStyle.Flex : DisplayStyle.None;
-                if (m == 2) return; // set when an object is chosen
+                nameField.style.display = m == 3 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (m >= 2) return; // set when an object is chosen or a name typed
                 set(m == 1 ? Reference(key, Targets.Target) : null);
                 Commit(false);
             });

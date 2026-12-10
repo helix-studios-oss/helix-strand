@@ -1,7 +1,7 @@
 # Writing a Strand module (Unity)
 
 This guide builds a module from an empty folder to a package in the [Module Registry](registry.md).
-The complete example is in `modules/example-lights/unity` (in the Strand repository): a
+The complete example, guide pages included, is in `modules/example-lights/unity` (in the Strand repository): a
 **Lights** module with one node of each kind and a custom Inspector field. It compiles as is.
 
 You need to know C# and Unity packages. You do not need to know how the Strand interpreter works:
@@ -13,6 +13,8 @@ a module only describes nodes and implements small classes.
 com.example.strand.lights/
 ├── package.json                  Unity package (UPM)
 ├── strand-module.json            Strand manifest (registry.md §3)
+├── strand-guide.json             Guide pages for your nodes (§10), optional
+├── strand-guide.es.json          Translations, optional
 ├── README.md                     The module's guide ("docs" in the manifest)
 ├── LICENSE
 ├── Runtime/
@@ -32,7 +34,7 @@ com.example.strand.lights/
   "version": "1.0.0",
   "displayName": "Strand Lights (example module)",
   "unity": "2022.3",
-  "dependencies": { "com.helixstudios.strand": "0.2.0-preview.1" }
+  "dependencies": { "com.helixstudios.strand": "0.3.0-preview.1" }
 }
 ```
 
@@ -285,7 +287,54 @@ That writes white 64 px PNGs to `Editor/StrandIcons/`; Strand finds any `StrandI
 folder and tints the icons with the node's color. You can draw your own icons the same way: white
 glyph, transparent background, 64×64, named like the `WithIcon` value.
 
-## 10. Tests
+## 10. Guide pages
+
+The **Guide** window (Tools > Strand > Guide) has a page for every node: what it is for, when to use
+it, when not to, examples and tips. The **?** on each card in the Inspector and each row of the node
+picker opens it. Your module adds its pages with a `strand-guide.json` file next to
+`strand-module.json` (format `strand.guide/0`, schema `spec/schema/guide-v0.schema.json`):
+
+```json
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "lights.light.switch@1": {
+      "summary": "Turns a Light on or off.",
+      "use": ["Lamps, alarms, a flashlight the player toggles."],
+      "avoid": ["A light that blinks for a moment: [[lights.light.flicker@1|Flicker]]."],
+      "examples": [
+        {
+          "title": "A lamp that turns on when the player arrives",
+          "context": "On the lamp, with a trigger collider around it.",
+          "event": {
+            "name": "Turn on near the player",
+            "triggers": [ { "type": "unity.physics.on-trigger-enter@1", "params": { "tag": "Player" } } ],
+            "instructions": [ { "type": "lights.light.switch@1", "params": { "state": "on" } } ]
+          }
+        }
+      ],
+      "tips": ["**Bold**, `code` and links like [[core.control.if@1]] or [[term:self|Self]] work here."],
+      "related": ["lights.light.flicker@1", "topic:events"]
+    }
+  }
+}
+```
+
+- **summary** is one sentence; **use** and **avoid** are short bullets. Each example's `event` is a
+  normal Event without `format` and `id`: the Guide shows it as Inspector sentences, and
+  **Add to the selected object** adds it as a Strand Event.
+- Text accepts `**bold**`, `` `code` ``, `## headings`, `- bullets`, `> tips` and links:
+  `[[node-id]]`, `[[topic:id]]`, `[[term:id]]`, `[[lesson:id]]`, `[[module:id]]`, with an optional
+  `|label`.
+- A module can also add **topics** (concepts or recipes), **glossary** terms and **lessons** with
+  checked steps. The Core module's `strand-guide.json` uses all of them; copy its shape.
+- Translations go in `strand-guide.<language>.json` (Strand ships `es`) with the same keys; missing
+  pages fall back to English.
+- `tools/schema-check/check.py` validates guide files and their example Events, and Strand's test
+  `EveryNodeHasAGuidePage` checks that every installed node has a page.
+
+## 11. Tests
 
 - Put Edit Mode tests in a `Tests/Editor` assembly that references `UnityEngine.TestRunner`,
   `UnityEditor.TestRunner` and `nunit.framework.dll`.
@@ -293,9 +342,10 @@ glyph, transparent background, 64×64, named like the `WithIcon` value.
 - Validate sample documents: `Validator.Validate(EventDocument.Parse(json), StrandCatalog.Current)`
   must return no problems.
 - Play Mode tests can load an Event with `StrandEvent` and wait frames.
-- Strand's own test `EveryNodeHasAnIconAndSummary` covers every installed module.
+- Strand's own tests `EveryNodeHasAnIconAndSummary` and `EveryNodeHasAGuidePage` cover every
+  installed module.
 
-## 11. Publish
+## 12. Publish
 
 Release with a Git tag and add your entry to the registry: [registry.md §7](registry.md#7-publishing-a-module).
 Before that, run through the checklist in [registry.md §8](registry.md#8-rules-for-listed-modules):

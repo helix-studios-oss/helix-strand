@@ -1,41 +1,86 @@
 #nullable enable
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace HelixStudios.Strand.DevTools
 {
     /// <summary>
-    /// Temporary helper to drive the Strand demo from the menu bar (selection, expanding cards, opening
-    /// windows, and firing "On press" Triggers as if the key had been pressed).
+    /// Maintainer helper to drive the Strand demos from the menu bar: open demos, select objects, expand
+    /// cards, open windows, press keys (through the Input module's simulated controls), click UI buttons
+    /// and open Guide pages.
     /// </summary>
     static class DemoDriver
     {
         const string Menu = "Tools/Strand Dev/";
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
+        // ---------------------------------------------------------------- demos
+
+        [MenuItem(Menu + "Demos/Open Basics", priority = 25)] static void OpenBasics() => OpenDemo("basics", false);
+        [MenuItem(Menu + "Demos/Open Trivia", priority = 26)] static void OpenQuiz() => OpenDemo("quiz", false);
+        [MenuItem(Menu + "Demos/Open Shooter", priority = 27)] static void OpenShooter() => OpenDemo("shooter", false);
+        [MenuItem(Menu + "Demos/Rebuild Basics", priority = 40)] static void RebuildBasics() => OpenDemo("basics", true);
+        [MenuItem(Menu + "Demos/Rebuild Trivia", priority = 41)] static void RebuildQuiz() => OpenDemo("quiz", true);
+        [MenuItem(Menu + "Demos/Rebuild Shooter", priority = 42)] static void RebuildShooter() => OpenDemo("shooter", true);
+
+        static void OpenDemo(string id, bool rebuild)
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Stop Play mode first."); return; }
+            // Save a modified demo scene without asking; never touch other scenes.
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene.isDirty)
+            {
+                if (scene.path.StartsWith("Assets/Strand Demo", StringComparison.Ordinal)) EditorSceneManager.SaveScene(scene);
+                else { Debug.LogWarning("[Strand Dev] The open scene has unsaved changes and is not a demo: save it first."); return; }
+            }
+            var demos = WindowCapture.FindType("Strand.Unity.Editing.StrandDemos");
+            var demo = demos?.GetMethod("Find", Any)?.Invoke(null, new object[] { id });
+            if (demo == null) { Debug.LogWarning("[Strand Dev] Demo not found: " + id); return; }
+            if (rebuild) demos!.GetMethod("Create", Any)!.Invoke(null, new[] { demo });
+            else demos!.GetMethod("Open", Any)!.Invoke(null, new[] { demo, null });
+            ActiveEditorTracker.sharedTracker.ForceRebuild();
+            Debug.Log($"[Strand Dev] {(rebuild ? "Rebuilt" : "Opened")} demo {id}: {UnityEngine.SceneManagement.SceneManager.GetActiveScene().path}");
+        }
+
+        // ---------------------------------------------------------------- selection
+
         [MenuItem(Menu + "Select/Door", priority = 30)] static void SelectDoor() => Select("Door");
         [MenuItem(Menu + "Select/Key", priority = 31)] static void SelectKey() => Select("Key");
         [MenuItem(Menu + "Select/Lamp", priority = 32)] static void SelectLamp() => Select("Lamp");
         [MenuItem(Menu + "Select/Game", priority = 33)] static void SelectGame() => Select("Game");
+        [MenuItem(Menu + "Select/Timer", priority = 45)] static void SelectTimer() => Select("Timer");
+        [MenuItem(Menu + "Select/Answer 1", priority = 46)] static void SelectAnswer() => Select("Answer 1");
+        [MenuItem(Menu + "Select/Question 1", priority = 47)] static void SelectQuestion() => Select("Question 1");
+        [MenuItem(Menu + "Select/Ship", priority = 60)] static void SelectShip() => Select("Ship");
+        [MenuItem(Menu + "Select/Spawner", priority = 61)] static void SelectSpawner() => Select("Spawner");
+        [MenuItem(Menu + "Select/Score Label", priority = 62)] static void SelectScore() => Select("Score Label");
+        [MenuItem(Menu + "Select/Prefab Enemy Drone", priority = 63)] static void SelectDrone() => SelectAsset("Assets/Strand Demos/Advanced/Prefabs/Enemy Drone.prefab");
+        [MenuItem(Menu + "Select/Prefab Power Up", priority = 64)] static void SelectPowerUp() => SelectAsset("Assets/Strand Demos/Advanced/Prefabs/Power Up.prefab");
+        [MenuItem(Menu + "Select/Basics Globals", priority = 80)] static void SelectBasicsGlobals() => SelectAsset("Assets/Strand Demos/Basics/Resources/Basics Globals.asset");
+        [MenuItem(Menu + "Select/Trivia Globals", priority = 81)] static void SelectTriviaGlobals() => SelectAsset("Assets/Strand Demos/Intermediate/Resources/Trivia Globals.asset");
+        [MenuItem(Menu + "Select/Shooter Globals", priority = 82)] static void SelectShooterGlobals() => SelectAsset("Assets/Strand Demos/Advanced/Resources/Shooter Globals.asset");
 
-        [MenuItem(Menu + "Select/Demo Globals", priority = 34)]
-        static void SelectGlobals()
+        static void SelectAsset(string path)
         {
-            var asset = AssetDatabase.LoadMainAssetAtPath("Assets/Strand Demo/Resources/Strand Demo Globals.asset");
+            var asset = AssetDatabase.LoadMainAssetAtPath(path);
             Selection.activeObject = asset;
             ActiveEditorTracker.sharedTracker.ForceRebuild();
             RepaintInspectors();
-            Debug.Log("[Strand Dev] Selected " + (asset != null ? asset.name : "nothing (asset not found)"));
+            Debug.Log("[Strand Dev] Selected " + (asset != null ? asset.name : "nothing (" + path + " not found)"));
         }
+
+        static GameObject? Find(string name) => Resources.FindObjectsOfTypeAll<GameObject>()
+            .FirstOrDefault(g => g.name == name && !EditorUtility.IsPersistent(g) && g.scene.IsValid());
 
         static void Select(string name)
         {
-            var go = Resources.FindObjectsOfTypeAll<GameObject>()
-                .FirstOrDefault(g => g.name == name && !EditorUtility.IsPersistent(g) && g.scene.IsValid());
+            var go = Find(name);
             Selection.activeGameObject = go;
             ActiveEditorTracker.sharedTracker.ForceRebuild();
             RepaintInspectors();
@@ -50,7 +95,7 @@ namespace HelixStudios.Strand.DevTools
                 if (w is EditorWindow window) window.Repaint();
         }
 
-        [MenuItem(Menu + "Fold Other Components", priority = 39)]
+        [MenuItem(Menu + "Fold Other Components", priority = 99)]
         static void FoldOthers()
         {
             var go = Selection.activeGameObject;
@@ -65,17 +110,17 @@ namespace HelixStudios.Strand.DevTools
             Debug.Log("[Strand Dev] Folded non-Strand components of " + go.name);
         }
 
-        [MenuItem(Menu + "Expand All Cards", priority = 40)]
+        [MenuItem(Menu + "Expand All Cards", priority = 100)]
         static void ExpandAll() => SetAllCards(true);
 
-        [MenuItem(Menu + "Collapse All Cards", priority = 41)]
+        [MenuItem(Menu + "Collapse All Cards", priority = 101)]
         static void CollapseAll() => SetAllCards(false);
 
         static void SetAllCards(bool expanded)
         {
             var editorType = WindowCapture.FindType("Strand.Unity.Editing.StrandEventEditor");
             if (editorType == null) { Debug.LogWarning("[Strand Dev] StrandEventEditor not found"); return; }
-            var set = (System.Collections.Generic.HashSet<string>?)editorType.GetField("Expanded", Any)?.GetValue(null);
+            var set = (HashSet<string>?)editorType.GetField("Expanded", Any)?.GetValue(null);
             var setExpanded = editorType.GetMethod("SetExpanded", Any);
             var rebuild = editorType.GetMethod("Rebuild", Any);
             int count = 0;
@@ -91,25 +136,15 @@ namespace HelixStudios.Strand.DevTools
             Debug.Log($"[Strand Dev] {(expanded ? "Expanded" : "Collapsed")} cards in {count} Strand Event editors ({set?.Count ?? 0} open)");
         }
 
-        [MenuItem(Menu + "Open Modules: Installed", priority = 50)]
+        // ---------------------------------------------------------------- windows
+
+        [MenuItem(Menu + "Open Modules: Installed", priority = 110)]
         static void OpenModules() => WindowCapture.FindType("Strand.Unity.Editing.ModulesWindow")?.GetMethod("Open", Any)?.Invoke(null, null);
 
-        [MenuItem(Menu + "Open Modules: Registry", priority = 51)]
+        [MenuItem(Menu + "Open Modules: Registry", priority = 111)]
         static void OpenRegistry() => WindowCapture.FindType("Strand.Unity.Editing.ModulesWindow")?.GetMethod("OpenRegistry", Any)?.Invoke(null, null);
 
-        [MenuItem(Menu + "Close Strand Windows", priority = 53)]
-        static void CloseWindows()
-        {
-            foreach (var name in new[] { "Strand.Unity.Editing.ModulesWindow", "Strand.Unity.Editing.NodePicker" })
-            {
-                var type = WindowCapture.FindType(name);
-                if (type == null) continue;
-                foreach (var w in Resources.FindObjectsOfTypeAll(type))
-                    if (w is EditorWindow window) window.Close();
-            }
-        }
-
-        [MenuItem(Menu + "Open Node Picker (Instructions)", priority = 52)]
+        [MenuItem(Menu + "Open Node Picker (Instructions)", priority = 112)]
         static void OpenPicker()
         {
             var type = WindowCapture.FindType("Strand.Unity.Editing.NodePicker");
@@ -122,11 +157,81 @@ namespace HelixStudios.Strand.DevTools
             picker.ShowUtility();
         }
 
+        [MenuItem(Menu + "Close Strand Windows", priority = 113)]
+        static void CloseWindows()
+        {
+            foreach (var name in new[] { "Strand.Unity.Editing.ModulesWindow", "Strand.Unity.Editing.NodePicker", "Strand.Unity.Editing.StrandGuideWindow" })
+            {
+                var type = WindowCapture.FindType(name);
+                if (type == null) continue;
+                foreach (var w in Resources.FindObjectsOfTypeAll(type))
+                    if (w is EditorWindow window) window.Close();
+            }
+        }
+
+        // ---------------------------------------------------------------- guide
+
+        [MenuItem(Menu + "Guide/Home", priority = 1)] static void GuideHome() => Guide("home");
+        [MenuItem(Menu + "Guide/Glossary", priority = 2)] static void GuideGlossary() => Guide("glossary");
+        [MenuItem(Menu + "Guide/Term: Target", priority = 3)] static void GuideTerm() => Guide("term:target");
+        [MenuItem(Menu + "Guide/Node: On press", priority = 4)] static void GuideOnPress() => Guide("node:input.button.on-press@1");
+        [MenuItem(Menu + "Guide/Node: Spawn", priority = 5)] static void GuideSpawn() => Guide("node:unity.gameobject.spawn@1");
+        [MenuItem(Menu + "Guide/Node: Wait until", priority = 6)] static void GuideWaitUntil() => Guide("node:core.control.wait-until@1");
+        [MenuItem(Menu + "Guide/Topic: Events", priority = 7)] static void GuideEvents() => Guide("topic:events");
+        [MenuItem(Menu + "Guide/Topic: Reentry", priority = 8)] static void GuideReentry() => Guide("topic:reentry");
+        [MenuItem(Menu + "Guide/Recipe: Door and key", priority = 9)] static void GuideRecipe() => Guide("topic:recipe-door-key");
+        [MenuItem(Menu + "Guide/Lesson: First Event", priority = 10)] static void GuideLesson() => Guide("lesson:first-event");
+        [MenuItem(Menu + "Guide/Demos", priority = 11)] static void GuideDemos() => Guide("demos");
+        [MenuItem(Menu + "Guide/Instructions", priority = 12)] static void GuideInstructions() => Guide("nodes:instruction");
+        [MenuItem(Menu + "Guide/Module: Tween", priority = 13)] static void GuideTween() => Guide("module:tween");
+        [MenuItem(Menu + "Guide/Search: color", priority = 14)] static void GuideSearch() => Guide("search:color");
+        [MenuItem(Menu + "Guide/Language: Español", priority = 30)] static void GuideEs() => GuideLanguage("es");
+        [MenuItem(Menu + "Guide/Language: English", priority = 31)] static void GuideEn() => GuideLanguage("en");
+        [MenuItem(Menu + "Guide/Scroll Down", priority = 40)] static void GuideScrollDown() => GuideScroll(500);
+        [MenuItem(Menu + "Guide/Scroll Top", priority = 41)] static void GuideScrollTop() => GuideScroll(-100000);
+
+        static void Guide(string page)
+        {
+            var guide = WindowCapture.FindType("Strand.Unity.Editing.StrandGuide");
+            var open = guide?.GetMethod("OpenPage", Any);
+            if (open == null) { Debug.LogWarning("[Strand Dev] StrandGuide not found"); return; }
+            open.Invoke(null, new object[] { page });
+            Debug.Log("[Strand Dev] Guide page " + page);
+        }
+
+        static void GuideLanguage(string language)
+        {
+            EditorPrefs.SetString("Strand.Guide.Language", language);
+            WindowCapture.FindType("Strand.Unity.Editing.StrandGuideWindow")?.GetMethod("RefreshOpen", Any)?.Invoke(null, null);
+            Debug.Log("[Strand Dev] Guide language " + language);
+        }
+
+        static void GuideScroll(float delta)
+        {
+            var type = WindowCapture.FindType("Strand.Unity.Editing.StrandGuideWindow");
+            if (type == null) return;
+            foreach (var w in Resources.FindObjectsOfTypeAll(type))
+            {
+                if (!(w is EditorWindow window)) continue;
+                var views = new List<UnityEngine.UIElements.ScrollView>();
+                UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(window.rootVisualElement).ForEach(views.Add);
+                // The page is the tallest scroll view (the left navigation is the other one).
+                var page = views.OrderByDescending(v => v.contentContainer.layout.height).FirstOrDefault();
+                if (page == null) continue;
+                var offset = page.scrollOffset;
+                offset.y = Mathf.Max(0, offset.y + delta);
+                page.scrollOffset = offset;
+                window.Repaint();
+            }
+        }
+
+        // ---------------------------------------------------------------- play
+
         /// <summary>
         /// Enters Play mode and keeps the game running while the Editor is in the background (only for
         /// this Play session: the project's Run In Background setting is checked and left as it was).
         /// </summary>
-        [MenuItem(Menu + "Play", priority = 56)]
+        [MenuItem(Menu + "Play", priority = 120)]
         static void Play()
         {
             SessionState.SetBool("StrandDev.KeepRunning", true);
@@ -134,11 +239,17 @@ namespace HelixStudios.Strand.DevTools
             EditorApplication.EnterPlaymode();
         }
 
-        [MenuItem(Menu + "Stop", priority = 57)] static void Stop() => EditorApplication.ExitPlaymode();
+        [MenuItem(Menu + "Stop", priority = 121)]
+        static void Stop()
+        {
+            ReleaseAll();
+            EditorApplication.ExitPlaymode();
+        }
 
         [InitializeOnLoadMethod]
         static void WatchPlayMode() => EditorApplication.playModeStateChanged += state =>
         {
+            if (state == PlayModeStateChange.ExitingPlayMode) ReleaseAll();
             if (!SessionState.GetBool("StrandDev.KeepRunning", false)) return;
             if (state == PlayModeStateChange.EnteredPlayMode)
             {
@@ -154,36 +265,40 @@ namespace HelixStudios.Strand.DevTools
             }
         };
 
-        /// <summary>Logs what the demo looks like right now: door height, key, lamp color and hasKey.</summary>
-        [MenuItem(Menu + "Log Demo State", priority = 58)]
+        /// <summary>Logs the demo globals, a few objects and how many spawned copies exist.</summary>
+        [MenuItem(Menu + "Log Demo State", priority = 122)]
         static void LogState()
         {
-            GameObject? Find(string name) => Resources.FindObjectsOfTypeAll<GameObject>()
-                .FirstOrDefault(g => g.name == name && !EditorUtility.IsPersistent(g) && g.scene.IsValid());
+            var sb = new System.Text.StringBuilder($"[Strand Dev] State: frame={Time.frameCount} t={Time.unscaledTime:0.0} playing={Application.isPlaying}");
             var door = Find("Door");
+            if (door != null) sb.Append($" doorY={door.transform.position.y:0.00}");
             var key = Find("Key");
-            var lamp = Find("Lamp");
-            string lampColor = "?";
-            if (lamp != null && lamp.TryGetComponent<Renderer>(out var r))
-            {
-                var m = Application.isPlaying ? r.material : r.sharedMaterial;
-                if (m != null) lampColor = "#" + ColorUtility.ToHtmlStringRGB(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color);
-            }
-            string hasKey = "?";
+            if (key != null) sb.Append(" key=").Append(key.activeSelf ? "visible" : "hidden");
+            var ship = Find("Ship");
+            if (ship != null) sb.Append($" ship=({ship.transform.position.x:0.0},{ship.transform.position.y:0.0})");
+            var results = Find("Results");
+            if (results != null) sb.Append(" results=").Append(results.activeSelf ? "shown" : "hidden");
+            var over = Find("Game Over");
+            if (over != null) sb.Append(" gameOverPanel=").Append(over.activeSelf ? "shown" : "hidden");
+            var clones = Resources.FindObjectsOfTypeAll<GameObject>().Where(g => g.scene.IsValid() && g.name.EndsWith("(Clone)", StringComparison.Ordinal))
+                .GroupBy(g => g.name.Replace("(Clone)", "")).Select(g => g.Key + "×" + g.Count()).ToList();
+            if (clones.Count > 0) sb.Append(" spawned=[").Append(string.Join(", ", clones)).Append(']');
             var globals = WindowCapture.FindType("Strand.Unity.StrandGlobalVariables");
             var tryGet = globals?.GetMethod("TryGet", BindingFlags.Public | BindingFlags.Static);
             if (tryGet != null && Application.isPlaying)
             {
-                var a = new object?[] { "hasKey", null };
-                try { hasKey = (bool)tryGet.Invoke(null, a) ? a[1]?.ToString() ?? "null" : "unset"; }
-                catch (Exception e) { hasKey = "error: " + (e.InnerException?.Message ?? e.Message); }
+                foreach (var name in new[] { "hasKey", "round", "score", "best", "timeLeft", "pick", "choice", "correct", "answered", "category", "lives", "level", "power", "hiScore", "gameOver" })
+                {
+                    var a = new object?[] { name, null };
+                    try { if ((bool)tryGet.Invoke(null, a)!) sb.Append(' ').Append(name).Append('=').Append(a[1]); }
+                    catch (Exception e) { sb.Append(' ').Append(name).Append("=error:").Append(e.InnerException?.Message ?? e.Message); }
+                }
             }
-            Debug.Log($"[Strand Dev] State: frame={Time.frameCount} t={Time.unscaledTime:0.0} playing={Application.isPlaying} doorY={(door != null ? door.transform.position.y.ToString("0.00") : "?")} " +
-                      $"key={(key != null ? (key.activeSelf ? "visible" : "hidden") : "?")} lamp={lampColor} hasKey={hasKey}");
+            Debug.Log(sb.ToString());
         }
 
         /// <summary>Writes every Console entry, with its stack trace, to Library/StrandInstall/console.txt.</summary>
-        [MenuItem(Menu + "Dump Console to File", priority = 59)]
+        [MenuItem(Menu + "Dump Console to File", priority = 123)]
         static void DumpConsole()
         {
             var entries = WindowCapture.FindType("UnityEditor.LogEntries");
@@ -210,15 +325,107 @@ namespace HelixStudios.Strand.DevTools
             Debug.Log($"[Strand Dev] Wrote {count} Console entries to Library/StrandInstall/console.txt");
         }
 
+        [MenuItem(Menu + "Clear Console", priority = 124)]
+        static void ClearConsole() => WindowCapture.FindType("UnityEditor.LogEntries")?.GetMethod("Clear", Any)?.Invoke(null, null);
+
+        // ---------------------------------------------------------------- input
+
         [MenuItem(Menu + "Press/K", priority = 60)] static void PressK() => Press("<Keyboard>/k");
         [MenuItem(Menu + "Press/Space", priority = 61)] static void PressSpace() => Press("<Keyboard>/space");
         [MenuItem(Menu + "Press/F5", priority = 62)] static void PressF5() => Press("<Keyboard>/f5");
         [MenuItem(Menu + "Press/F9", priority = 63)] static void PressF9() => Press("<Keyboard>/f9");
+        [MenuItem(Menu + "Press/1", priority = 70)] static void Press1() => Press("<Keyboard>/1");
+        [MenuItem(Menu + "Press/2", priority = 71)] static void Press2() => Press("<Keyboard>/2");
+        [MenuItem(Menu + "Press/3", priority = 72)] static void Press3() => Press("<Keyboard>/3");
+        [MenuItem(Menu + "Press/4", priority = 73)] static void Press4() => Press("<Keyboard>/4");
+        [MenuItem(Menu + "Press/Enter", priority = 74)] static void PressEnter() => Press("<Keyboard>/enter");
+        [MenuItem(Menu + "Hold/Space 6 s", priority = 80)] static void HoldSpace() => Hold("<Keyboard>/space", 6);
+        [MenuItem(Menu + "Hold/Left 0.6 s", priority = 81)] static void HoldLeft() => Hold("<Keyboard>/leftArrow", 0.6f);
+        [MenuItem(Menu + "Hold/Right 0.6 s", priority = 82)] static void HoldRight() => Hold("<Keyboard>/rightArrow", 0.6f);
+        [MenuItem(Menu + "Hold/Up 0.6 s", priority = 83)] static void HoldUp() => Hold("<Keyboard>/upArrow", 0.6f);
+        [MenuItem(Menu + "Hold/Autopilot 20 s (fire and weave)", priority = 90)] static void Autopilot() => StartAutopilot(20);
+        [MenuItem(Menu + "Hold/Release All", priority = 99)] static void Release() => ReleaseAll();
 
-        /// <summary>Fires every loaded "On press" Trigger whose binding is this one (Play mode only).</summary>
-        static void Press(string binding)
+        /// <summary>The Input module's simulated controls (InputBinding.Simulated), or null without the module.</summary>
+        static HashSet<string>? Simulated =>
+            WindowCapture.FindType("Strand.Modules.Input.InputBinding")?.GetField("Simulated", Any)?.GetValue(null) as HashSet<string>;
+
+        /// <summary>A control's release time, in unscaled game time.</summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static readonly Dictionary<string, float> Holds = new Dictionary<string, float>();
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static float autopilotEnd;
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static float nextTurn;
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static bool goingRight;
+
+        static void Press(string control) => Hold(control, 0.12f);
+
+        static void Hold(string control, float seconds)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            var simulated = Simulated;
+            if (simulated == null) { FireOnPress(control); return; }
+            simulated.Add(control);
+            Holds[control] = Time.unscaledTime + seconds;
+            EditorApplication.update -= Tick;
+            EditorApplication.update += Tick;
+            Debug.Log($"[Strand Dev] Holding {control} for {seconds:0.##} s");
+        }
+
+        static void StartAutopilot(float seconds)
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            autopilotEnd = Time.unscaledTime + seconds;
+            nextTurn = 0;
+            Hold("<Keyboard>/space", seconds);
+        }
+
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying) { ReleaseAll(); return; }
+            var simulated = Simulated;
+            if (simulated == null) return;
+            float now = Time.unscaledTime;
+            if (now < autopilotEnd && now >= nextTurn)
+            {
+                // Weave left and right under the enemies.
+                goingRight = !goingRight;
+                simulated.Remove(goingRight ? "<Keyboard>/leftArrow" : "<Keyboard>/rightArrow");
+                string dir = goingRight ? "<Keyboard>/rightArrow" : "<Keyboard>/leftArrow";
+                simulated.Add(dir);
+                Holds[dir] = now + 0.7f;
+                nextTurn = now + 0.9f;
+            }
+            foreach (var pair in Holds.ToList())
+                if (now >= pair.Value)
+                {
+                    simulated.Remove(pair.Key);
+                    Holds.Remove(pair.Key);
+                }
+            if (Holds.Count == 0 && now >= autopilotEnd) EditorApplication.update -= Tick;
+        }
+
+        static void ReleaseAll()
+        {
+            Simulated?.Clear();
+            Holds.Clear();
+            autopilotEnd = 0;
+            EditorApplication.update -= Tick;
+        }
+
+        /// <summary>Without the Input module: fires every loaded "On press" Trigger whose binding includes this control.</summary>
+        static void FireOnPress(string control)
+        {
             var runner = WindowCapture.FindType("Strand.Unity.StrandRunner");
             var slotsMethod = runner?.GetMethod("TriggersOfType", Any);
             if (slotsMethod == null) { Debug.LogWarning("[Strand Dev] StrandRunner not found"); return; }
@@ -234,11 +441,32 @@ namespace HelixStudios.Strand.DevTools
                 var argsArr = new object?[] { "binding", null };
                 if (!(bool)tryGet.Invoke(node, argsArr)) continue;
                 string text = argsArr[1]?.ToString() ?? "";
-                if (!string.Equals(text, binding, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!text.Split('|').Any(part => string.Equals(part.Trim(), control, StringComparison.OrdinalIgnoreCase))) continue;
                 slot.GetType().GetMethod("Fire")?.Invoke(slot, new[] { empty });
                 fired++;
             }
-            Debug.Log($"[Strand Dev] Pressed {binding}: fired {fired} Trigger(s)");
+            Debug.Log($"[Strand Dev] Pressed {control}: fired {fired} Trigger(s)");
+        }
+
+        // ---------------------------------------------------------------- UI buttons
+
+        [MenuItem(Menu + "Click/Answer 1", priority = 1)] static void ClickAnswer1() => Click("Answer 1");
+        [MenuItem(Menu + "Click/Answer 2", priority = 2)] static void ClickAnswer2() => Click("Answer 2");
+        [MenuItem(Menu + "Click/Answer 3", priority = 3)] static void ClickAnswer3() => Click("Answer 3");
+        [MenuItem(Menu + "Click/Answer 4", priority = 4)] static void ClickAnswer4() => Click("Answer 4");
+        [MenuItem(Menu + "Click/Play Again", priority = 5)] static void ClickPlayAgain() => Click("Play Again");
+
+        /// <summary>Clicks a UI Button by object name, as if the player clicked it (Play mode only).</summary>
+        static void Click(string name)
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            var go = Find(name);
+            var buttonType = WindowCapture.FindType("UnityEngine.UI.Button");
+            var button = go != null && buttonType != null ? go.GetComponent(buttonType) : null;
+            if (button == null) { Debug.LogWarning("[Strand Dev] No Button named " + name); return; }
+            var onClick = buttonType!.GetProperty("onClick")?.GetValue(button);
+            onClick?.GetType().GetMethod("Invoke", Type.EmptyTypes)?.Invoke(onClick, null);
+            Debug.Log("[Strand Dev] Clicked " + name);
         }
     }
 }

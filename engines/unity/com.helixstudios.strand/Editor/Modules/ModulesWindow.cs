@@ -149,6 +149,7 @@ namespace Strand.Unity.Editing
                 buttons.style.marginTop = 6;
                 bool open = expanded.Contains(m.Id);
                 buttons.Add(SmallButton(open ? "chevron-down" : "chevron-right", "Nodes", () => { if (!expanded.Remove(m.Id)) expanded.Add(m.Id); Draw(); }));
+                buttons.Add(SmallButton("graduation-cap", "Guide", () => StrandGuide.OpenPage("module:" + m.Id)));
                 if (m.Docs.Length > 0) buttons.Add(SmallButton("book-open", "Docs", () => OpenDocs(m)));
                 ((VisualElement)card.userData).Add(buttons);
                 if (open) ((VisualElement)card.userData).Add(NodeList(m.Id));

@@ -23,7 +23,7 @@ namespace Strand.Unity.Editing
 #endif
         static readonly string[] TypeColors = { "#38BDF8", "#FCD34D", "#4ADE80", "#F472B6", "#C084FC" };
 
-        public static VisualElement Header(string badgeIcon, string badgeColor, string title, string text)
+        public static VisualElement Header(string badgeIcon, string badgeColor, string title, string text, string? guidePage = null)
         {
             var box = S.Row();
             box.style.backgroundColor = S.Card;
@@ -44,7 +44,9 @@ namespace Strand.Unity.Editing
             d.style.fontSize = 11;
             d.style.whiteSpace = WhiteSpace.Normal;
             texts.Add(d);
+            texts.style.flexGrow = 1;
             box.Add(texts);
+            if (guidePage != null) box.Add(StrandGuide.HelpButton(guidePage, "How variables work, with examples: open the Guide.", 18));
             return box;
         }
 
@@ -259,7 +261,7 @@ namespace Strand.Unity.Editing
         {
             var root = new VisualElement();
             root.Add(VariablesUI.Header("variable", "#3B82F6", "Local Variables",
-                "Values that belong to this object. Every Strand Event on it reads and writes them with scope Local; each copy of the object has its own."));
+                "Values that belong to this object. Every Strand Event on it reads and writes them with scope Local; each copy of the object has its own.", "topic:variables"));
             var component = (StrandLocalVariables)target;
             root.Add(VariablesUI.List(serializedObject, name => component.TryGet(name, out var v) ? v : (Value?)null));
             return root;
@@ -273,7 +275,7 @@ namespace Strand.Unity.Editing
         {
             var root = new VisualElement();
             root.Add(VariablesUI.Header("globe", "#6366F1", "Global Variables",
-                "Values shared by every Strand Event in the game: score, coins, settings. Strand loads this asset when Play mode starts."));
+                "Values shared by every Strand Event in the game: score, coins, settings. Strand loads this asset when Play mode starts.", "topic:variables"));
             string path = AssetDatabase.GetAssetPath(target);
             if (!path.Contains("/Resources/"))
             {

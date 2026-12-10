@@ -1,0 +1,148 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "lights.light.switch@1": {
+      "summary": "Turns the Light on an object (or its children) on or off.",
+      "use": [
+        "Lamps, alarms, a flashlight the player toggles, rooms that light up when you enter."
+      ],
+      "avoid": [
+        "A light that blinks for a moment: [[lights.light.flicker@1|Flicker]]."
+      ],
+      "examples": [
+        {
+          "title": "A lamp that turns on when the player arrives",
+          "context": "On the lamp, with a trigger collider around it.",
+          "event": {
+            "name": "Turn on near the player",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "lights.light.switch@1",
+                "params": {
+                  "state": "on"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "tips": [
+        "It also fires [[lights.light.on-switch@1|On light switched]] on every Event, with the light as the Target."
+      ],
+      "related": [
+        "lights.light.is-on@1",
+        "lights.light.on-switch@1"
+      ]
+    },
+    "lights.light.flicker@1": {
+      "summary": "Makes a Light flicker for some seconds, then leaves it as it was.",
+      "use": [
+        "Broken lamps, power cuts, lightning, a hit on a generator."
+      ],
+      "avoid": [
+        "Turning a light on or off for good: [[lights.light.switch@1|Switch light]]."
+      ],
+      "examples": [
+        {
+          "title": "Lights flicker when the generator is hit",
+          "context": "On the generator, with a trigger collider.",
+          "event": {
+            "name": "Flicker when hit",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "lights.light.flicker@1",
+                "params": {
+                  "seconds": 1.5,
+                  "rate": 14
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "tips": [
+        "*Rate* is changes per second: 6 feels slow and old, 20 feels electric."
+      ],
+      "related": [
+        "lights.light.switch@1"
+      ]
+    },
+    "lights.light.is-on@1": {
+      "summary": "Asks whether the Light on an object is on.",
+      "use": [
+        "A switch that toggles: If the light is on, turn it off; Else turn it on."
+      ],
+      "avoid": [
+        "Remembering more than on/off: keep a [[topic:variables|variable]] instead."
+      ],
+      "related": [
+        "lights.light.switch@1",
+        "core.control.if@1"
+      ]
+    },
+    "lights.light.intensity@1": {
+      "summary": "The intensity of the Light on an object, as a number.",
+      "use": [
+        "Showing it on screen, comparing it, or saving it in a variable."
+      ],
+      "avoid": [
+        "Asking only whether it is on: [[lights.light.is-on@1|Light is on]]."
+      ],
+      "related": [
+        "lights.light.is-on@1"
+      ]
+    },
+    "lights.light.on-switch@1": {
+      "summary": "Starts the Event when a Switch light Instruction turns a light on (or off).",
+      "use": [
+        "Sounds, messages or doors that react to any light switching, without the switch knowing about them."
+      ],
+      "avoid": [
+        "Reacting to one specific object: use [[core.event.on-command@1|On command]] and send it a command."
+      ],
+      "examples": [
+        {
+          "title": "A click when any light turns on",
+          "context": "On a Game object.",
+          "event": {
+            "name": "Click on lights",
+            "triggers": [
+              {
+                "type": "lights.light.on-switch@1",
+                "params": {
+                  "state": "on"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": "A light turned on"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "lights.light.switch@1",
+        "term:target"
+      ]
+    }
+  }
+}

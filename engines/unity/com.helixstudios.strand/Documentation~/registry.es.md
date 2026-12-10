@@ -213,7 +213,9 @@ revisó para esa versión:
 - **Sin sorpresas.** Nada de llamadas de red, telemetría o acceso a archivos fuera del proyecto y de
   `Application.persistentDataPath`, salvo que ese sea justamente el propósito del módulo y su
   documentación lo diga. Nada de binarios nativos sin código fuente.
-- **Documentación.** `docs` apunta a una guía que dice qué hace cada nodo y cuándo usarlo.
+- **Documentación.** `docs` apunta a una guía que dice qué hace cada nodo y cuándo usarlo, y un
+  `strand-guide.json` le da a cada nodo una página en la ventana Guide, con ejemplos
+  ([module-authoring.md §10](module-authoring.md#10-guide-pages)).
 
 ## 9. Módulos incluidos
 

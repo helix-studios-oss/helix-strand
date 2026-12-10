@@ -50,9 +50,20 @@ namespace Strand.Unity
         {
             if (Instance == null) Load();
             Instance?.Enable();
+#if STRAND_UGUI
+            if (Instance != null && TryGetComponent<UnityEngine.UI.Button>(out var button)) button.onClick.AddListener(OnClick);
+#endif
         }
 
-        void OnDisable() => Instance?.Disable();
+        void OnDisable()
+        {
+#if STRAND_UGUI
+            if (TryGetComponent<UnityEngine.UI.Button>(out var button)) button.onClick.RemoveListener(OnClick);
+#endif
+            Instance?.Disable();
+        }
+
+        void OnClick() => Instance?.Fire(UnityNodes.OnClick, new RunArgs(this, null, null), _ => true);
 
         void OnDestroy()
         {

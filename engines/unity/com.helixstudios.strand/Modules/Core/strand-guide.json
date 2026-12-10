@@ -1,0 +1,2955 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "core.lifecycle.on-start@1": {
+      "summary": "Fires once, when the Event starts: when the scene loads, or when its object is enabled.",
+      "use": [
+        "Set starting values, show a welcome message, start music.",
+        "Start something that lasts the whole game: a While loop that spins, floats or patrols.",
+        "Make a spawned prefab move on its own: bullets, falling enemies."
+      ],
+      "avoid": [
+        "Waiting for another object's On start to finish: add Wait frames 1 first."
+      ],
+      "related": [
+        "core.lifecycle.on-tick@1",
+        "core.control.while@1",
+        "core.control.wait-frames@1"
+      ],
+      "examples": [
+        {
+          "title": "Spin forever",
+          "context": "A coin or a pickup that turns all the time.",
+          "event": {
+            "name": "Spin",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.rotate-by@1",
+                      "params": {
+                        "angles": [
+                          0,
+                          360,
+                          0
+                        ],
+                        "duration": 2,
+                        "ease": "linear"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.lifecycle.on-tick@1": {
+      "summary": "Fires at the end of every frame.",
+      "use": [
+        "Something truly continuous with a short list: an arrow that points at the player, a simple follow camera."
+      ],
+      "avoid": [
+        "Reacting to a change: use On variable change, which only runs when the value changes.",
+        "Movement: use Keep moving or Move with input, which run every frame on their own."
+      ],
+      "tips": [
+        "> Instructions that wait don't make sense here: the next tick is ignored while the Event runs (reentry Ignore)."
+      ],
+      "related": [
+        "core.variables.on-change@1",
+        "unity.transform.keep-moving@1"
+      ]
+    },
+    "core.event.on-command@1": {
+      "summary": "Fires when this Event receives a command with that name, from Send command, a UI button or C#.",
+      "use": [
+        "One Event asks another to do something: the game tells every question \"ask\".",
+        "A UI Button's On Click calls StrandEvent.SendCommand with the name.",
+        "Split a long Event in pieces you can call from several places."
+      ],
+      "avoid": [
+        "Reacting to a value: use On variable change."
+      ],
+      "tips": [
+        "> The sender becomes this run's Target."
+      ],
+      "related": [
+        "unity.event.send-command@1",
+        "unity.ui.on-click@1",
+        "topic:commands"
+      ],
+      "examples": [
+        {
+          "title": "Flash when told",
+          "context": "Any Event can send `flash` to this object.",
+          "event": {
+            "name": "Flash",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "flash"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 3,
+                  "body": [
+                    {
+                      "type": "tween.renderer.fade@1",
+                      "params": {
+                        "alpha": 0.2,
+                        "duration": 0.1
+                      }
+                    },
+                    {
+                      "type": "tween.renderer.fade@1",
+                      "params": {
+                        "alpha": 1,
+                        "duration": 0.1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.variables.on-change@1": {
+      "summary": "Fires the frame after a variable changes. The run parameters `value` and `previous` hold the new and old values.",
+      "use": [
+        "Update the HUD: score, lives, timer.",
+        "Play a sound or an effect when something changes: a life is lost, a level goes up.",
+        "Connect objects that don't know each other: the coin changes `coins`, the label shows it."
+      ],
+      "avoid": [
+        "Something that must happen in the same frame as the change: put it in the Event that changes the variable."
+      ],
+      "tips": [
+        "> Add On start as a second Trigger to also show the first value.",
+        "> It fires once per frame even if the variable changed several times, and not at all if it ended where it started."
+      ],
+      "related": [
+        "core.args.param@1",
+        "unity.ui.set-text@1",
+        "topic:variables"
+      ],
+      "examples": [
+        {
+          "title": "A lives label",
+          "context": "On a UI Text.",
+          "event": {
+            "name": "Show lives",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "lives"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Lives: ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "lives"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.control.if@1": {
+      "summary": "Runs its Instructions only when all its Conditions are true.",
+      "use": [
+        "Different outcomes: open if you have the key, otherwise say it is locked.",
+        "Check an answer, a score, a health value."
+      ],
+      "avoid": [
+        "Only to leave early: Exit this list *if* is one line instead of a whole If.",
+        "Waiting for something: use Wait until."
+      ],
+      "tips": [
+        "> Put Else if and Else **right below** the If."
+      ],
+      "related": [
+        "core.control.else-if@1",
+        "core.control.else@1",
+        "core.control.exit@1",
+        "topic:conditions"
+      ],
+      "examples": [
+        {
+          "title": "Win or keep going",
+          "context": "Checks the score each time it changes.",
+          "event": {
+            "name": "Check the score",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "score"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "score"
+                          }
+                        },
+                        "op": "ge",
+                        "b": 1000
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "You win!",
+                        "seconds": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "core.debug.log@1",
+                      "params": {
+                        "text": "Keep going"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.control.else-if@1": {
+      "summary": "Right below an If: runs when the ones above didn't and its own Conditions are true.",
+      "use": [
+        "Three or more paths: a grade A, B or C; a medal gold, silver or bronze."
+      ],
+      "avoid": [
+        "Placed after another Instruction: it looks at what is right above."
+      ],
+      "related": [
+        "core.control.if@1",
+        "core.control.else@1"
+      ]
+    },
+    "core.control.else@1": {
+      "summary": "Right below an If or Else if: runs when none of them ran. Also right below Load game, when there was nothing to load.",
+      "use": [
+        "The \"otherwise\" path: locked door, wrong answer, no save yet."
+      ],
+      "avoid": [
+        "Far from its If: put nothing in between."
+      ],
+      "related": [
+        "core.control.if@1",
+        "save.game.load@1"
+      ]
+    },
+    "core.control.while@1": {
+      "summary": "Repeats its Instructions while its Conditions hold. With no Conditions, forever.",
+      "use": [
+        "Something that lasts: patrol, spin, float, blink.",
+        "Repeat while a key is held: auto-fire while Space is down.",
+        "A game loop: while there are rounds left, ask a question."
+      ],
+      "avoid": [
+        "A fixed number of times: Repeat is clearer."
+      ],
+      "tips": [
+        "> Always put something that waits inside (Wait, a tween *and wait*). Without it the loop runs in one frame and Strand stops it."
+      ],
+      "related": [
+        "core.control.repeat@1",
+        "core.control.break@1",
+        "core.control.wait-frames@1",
+        "topic:waiting"
+      ],
+      "examples": [
+        {
+          "title": "Auto-fire while held",
+          "context": "Logs a shot five times per second while Space is held.",
+          "event": {
+            "name": "Auto-fire",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "input.button.is-held@1",
+                      "params": {
+                        "binding": "<Keyboard>/space"
+                      }
+                    }
+                  ],
+                  "body": [
+                    {
+                      "type": "core.debug.log@1",
+                      "params": {
+                        "text": "Shot"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 0.2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.control.repeat@1": {
+      "summary": "Runs its Instructions a fixed number of times.",
+      "use": [
+        "Blink 3 times, a 5-bullet burst, spawn 10 enemies."
+      ],
+      "avoid": [
+        "Unknown count: use While with a Condition."
+      ],
+      "related": [
+        "core.control.while@1",
+        "core.control.break@1"
+      ],
+      "examples": [
+        {
+          "title": "Blink three times",
+          "context": "On anything with a Renderer.",
+          "event": {
+            "name": "Blink",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/b"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 3,
+                  "body": [
+                    {
+                      "type": "tween.renderer.fade@1",
+                      "params": {
+                        "alpha": 0,
+                        "duration": 0.12
+                      }
+                    },
+                    {
+                      "type": "tween.renderer.fade@1",
+                      "params": {
+                        "alpha": 1,
+                        "duration": 0.12
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.control.wait-seconds@1": {
+      "summary": "Pauses the run for some seconds. The game keeps going.",
+      "use": [
+        "Timing: keep a door open, a pause between waves, a countdown step.",
+        "A cooldown at the end of an Event with reentry Ignore."
+      ],
+      "avoid": [
+        "Waiting for a condition: Wait until doesn't guess the time."
+      ],
+      "tips": [
+        "> *real* time ignores pause (`Time.timeScale` 0), for pause menus."
+      ],
+      "related": [
+        "core.control.wait-until@1",
+        "core.control.wait-frames@1",
+        "topic:waiting"
+      ]
+    },
+    "core.control.wait-frames@1": {
+      "summary": "Pauses the run for a number of frames.",
+      "use": [
+        "Let other objects finish their On start.",
+        "The wait inside a loop that checks something every frame."
+      ],
+      "avoid": [
+        "Timing in seconds: frames depend on the frame rate."
+      ],
+      "related": [
+        "core.control.wait-seconds@1",
+        "core.control.while@1"
+      ]
+    },
+    "core.control.wait-until@1": {
+      "summary": "Pauses the run until its Conditions are true. Checks once per frame while waiting.",
+      "use": [
+        "In the middle of a sequence: wait until the player has 10 coins, until the music ends, until an answer arrives."
+      ],
+      "avoid": [
+        "Reacting every time a value changes: On variable change."
+      ],
+      "related": [
+        "core.control.wait-while@1",
+        "core.variables.on-change@1"
+      ]
+    },
+    "core.control.wait-while@1": {
+      "summary": "Pauses the run while its Conditions are true.",
+      "use": [
+        "Hold on while something lasts: while a tween runs, while a key is held, while the game is paused."
+      ],
+      "related": [
+        "core.control.wait-until@1",
+        "tween.control.is-tweening@1"
+      ]
+    },
+    "core.control.exit@1": {
+      "summary": "Ends the current list: the If's steps, a loop's body, or the whole Event at the top level. Only when its Conditions hold (none: always).",
+      "use": [
+        "Guards at the top of an Event: \"exit if the game is over\", \"exit if it isn't my question\".",
+        "Replace an If that wraps everything."
+      ],
+      "avoid": [
+        "Ending the whole run from inside an If or a loop: use Stop the run."
+      ],
+      "related": [
+        "core.control.stop@1",
+        "core.control.break@1"
+      ],
+      "examples": [
+        {
+          "title": "Only while playing",
+          "context": "Ignores Space once `gameOver` is true.",
+          "event": {
+            "name": "Jump",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "gameOver"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    1,
+                    0
+                  ],
+                  "duration": 0.25,
+                  "ease": "out-quad"
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ],
+                  "duration": 0.25,
+                  "ease": "in-quad"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.control.restart@1": {
+      "summary": "Goes back to the top of the current list.",
+      "use": [
+        "Retry a sequence when something went wrong."
+      ],
+      "avoid": [
+        "Repeating on purpose: While or Repeat read better."
+      ],
+      "related": [
+        "core.control.exit@1",
+        "core.control.while@1"
+      ]
+    },
+    "core.control.break@1": {
+      "summary": "Leaves the nearest While or Repeat.",
+      "use": [
+        "Stop patrolling when the alarm goes off; stop a burst when out of ammo."
+      ],
+      "related": [
+        "core.control.continue@1",
+        "core.control.while@1"
+      ]
+    },
+    "core.control.continue@1": {
+      "summary": "Skips to the next pass of the nearest While or Repeat.",
+      "use": [
+        "Skip one step of a round: a question that was already asked."
+      ],
+      "related": [
+        "core.control.break@1",
+        "core.control.repeat@1"
+      ]
+    },
+    "core.control.stop@1": {
+      "summary": "Ends the whole run, wherever it is.",
+      "use": [
+        "Cancel everything: the player died, the level ended."
+      ],
+      "avoid": [
+        "Leaving just one list: Exit this list."
+      ],
+      "related": [
+        "core.control.exit@1"
+      ]
+    },
+    "core.variables.set@1": {
+      "summary": "Gives a variable a new value: typed, or from a Signal.",
+      "use": [
+        "Keep state: `hasKey` true, `score` + 10, `lives` - 1.",
+        "Tell other Events something happened: they listen with On variable change."
+      ],
+      "avoid": [
+        "Calling another Event right now: Send command."
+      ],
+      "tips": [
+        "> To add: value ƒ Add (ƒ Variable `score`, 10)."
+      ],
+      "related": [
+        "core.variables.get@1",
+        "core.variables.on-change@1",
+        "core.math.add@1",
+        "topic:variables"
+      ],
+      "examples": [
+        {
+          "title": "Lose a life",
+          "context": "When an enemy touches the player.",
+          "event": {
+            "name": "Lose a life",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Enemy"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "lives",
+                  "value": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "lives"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.debug.log@1": {
+      "summary": "Writes a line to the Console.",
+      "use": [
+        "Check that an Event runs, and see values while testing."
+      ],
+      "avoid": [
+        "Telling the player something: Show message or Set text."
+      ],
+      "related": [
+        "unity.ui.show-message@1"
+      ]
+    },
+    "core.logic.true@1": {
+      "summary": "Always true.",
+      "use": [
+        "Try a branch without deleting its real Condition: swap it for True."
+      ],
+      "related": [
+        "core.logic.false@1"
+      ]
+    },
+    "core.logic.false@1": {
+      "summary": "Always false.",
+      "use": [
+        "Switch a branch off while testing."
+      ],
+      "related": [
+        "core.logic.true@1"
+      ]
+    },
+    "core.logic.all@1": {
+      "summary": "True when all its Conditions are true. Groups an \"and\" inside an Any.",
+      "use": [
+        "(has the key and the door is near) or (cheats are on)."
+      ],
+      "avoid": [
+        "At the top level: a list of Conditions already means all."
+      ],
+      "related": [
+        "core.logic.any@1"
+      ]
+    },
+    "core.logic.any@1": {
+      "summary": "True when at least one of its Conditions is true: an \"or\".",
+      "use": [
+        "Several ways to win: Enter or the gamepad's A button; hp at 0 or time at 0."
+      ],
+      "related": [
+        "core.logic.all@1",
+        "topic:conditions"
+      ]
+    },
+    "core.logic.is-true@1": {
+      "summary": "True when a value is true: usually a yes/no variable.",
+      "use": [
+        "Flags: `hasKey`, `gameOver`, `alerted`, `paused`."
+      ],
+      "avoid": [
+        "Numbers: use Compare numbers."
+      ],
+      "tips": [
+        "> Invert it (NOT) for \"is false\"."
+      ],
+      "related": [
+        "core.variables.get@1",
+        "core.compare.number@1"
+      ]
+    },
+    "core.compare.number@1": {
+      "summary": "Compares two numbers: equal, different, less, less or equal, greater, greater or equal.",
+      "use": [
+        "Health at zero, enough coins, the right answer number, the last round."
+      ],
+      "avoid": [
+        "Text: use Compare text."
+      ],
+      "related": [
+        "core.compare.text@1",
+        "core.variables.get@1"
+      ]
+    },
+    "core.compare.text@1": {
+      "summary": "Compares two texts: equal, different, or *contains*.",
+      "use": [
+        "An answer, a weapon name, a state (\"patrol\", \"chase\").",
+        "What hit me: the Target's name contains \"Laser\"."
+      ],
+      "related": [
+        "core.compare.number@1",
+        "unity.gameobject.name@1"
+      ]
+    },
+    "core.variables.get@1": {
+      "summary": "A variable's current value.",
+      "use": [
+        "Show it (Set text), compare it (If), do math with it (Add)."
+      ],
+      "avoid": [
+        "Inside On variable change: Run parameter `value` is already the new value."
+      ],
+      "related": [
+        "core.variables.set@1",
+        "topic:variables"
+      ]
+    },
+    "core.math.add@1": {
+      "summary": "a + b.",
+      "use": [
+        "Count: score + 10, coins + 1, round + 1."
+      ],
+      "related": [
+        "core.math.subtract@1",
+        "core.variables.set@1"
+      ]
+    },
+    "core.math.subtract@1": {
+      "summary": "a − b.",
+      "use": [
+        "Take away: lives − 1, hp − damage, time − 1."
+      ],
+      "related": [
+        "core.math.add@1"
+      ]
+    },
+    "core.math.multiply@1": {
+      "summary": "a × b.",
+      "use": [
+        "Scale: a 0-100 volume × 0.01, speed × level, points × combo."
+      ],
+      "related": [
+        "core.math.add@1"
+      ]
+    },
+    "core.text.concat@1": {
+      "summary": "Joins texts and values into one text.",
+      "use": [
+        "HUD labels: \"Score: \" + score; messages with names."
+      ],
+      "related": [
+        "unity.ui.set-text@1",
+        "core.variables.get@1"
+      ]
+    },
+    "core.args.param@1": {
+      "summary": "A value the Trigger handed to this run, by name.",
+      "use": [
+        "In On variable change: `value` (new) and `previous` (old). \"Lives went from 3 to 2\"."
+      ],
+      "related": [
+        "core.variables.on-change@1",
+        "term:args"
+      ]
+    },
+    "core.time.now@1": {
+      "summary": "The current time in seconds: game time (follows pause) or real time.",
+      "use": [
+        "Measure how long something took: save the time at the start, subtract at the end."
+      ],
+      "related": [
+        "core.time.frame@1",
+        "core.math.subtract@1"
+      ]
+    },
+    "core.time.frame@1": {
+      "summary": "The current frame number.",
+      "use": [
+        "Debugging order: which happened first."
+      ],
+      "related": [
+        "core.time.now@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "what-is-strand",
+      "title": "What is Strand",
+      "icon": "sparkles",
+      "group": "concepts",
+      "order": 1,
+      "summary": "Strand builds game behavior in the Inspector, without code: **when something happens, do these steps in order**.",
+      "body": [
+        "Each behavior is an [[topic:events|Event]]: a **Strand Event** component on a GameObject. An Event has [[topic:triggers|Triggers]] (when it starts) and [[topic:instructions|Instructions]] (what it does). [[topic:conditions|Conditions]] decide which steps run, and [[topic:signals|Signals]] give values that are only known while the game runs.",
+        "## Read it like a sentence",
+        "Every card in the Inspector reads as a sentence: *Move Door by (0, 3, 0) in 1.5 s*. Click a card to edit it; click its **?** to open its page in this Guide.",
+        "## Where to start",
+        "- Do the lesson [[lesson:first-event]]: it checks each step by itself.",
+        "- Open the demos (**Tools > Strand > Demos**) and select objects to read their Events.",
+        "- Look up any word in the [[page:glossary|glossary]], or search above.",
+        "> Strand Events are plain JSON documents. The same Event runs on every engine that passes the Strand conformance tests."
+      ],
+      "related": [
+        "topic:events",
+        "lesson:first-event",
+        "topic:recipes-index"
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Events",
+      "icon": "scroll-text",
+      "group": "concepts",
+      "order": 2,
+      "summary": "An Event is one behavior: \"when this happens, do these steps\". It lives in a **Strand Event** component.",
+      "body": [
+        "## How an Event runs",
+        "- A [[term:trigger|Trigger]] fires and starts a [[term:run|run]].",
+        "- The Instructions run **top to bottom**. Instant ones (Set variable, Play sound) go on to the next in the same frame.",
+        "- Instructions that **wait** (Wait seconds, tweens *and wait*) pause the run; the rest of the game keeps going.",
+        "- When the list ends, the run ends, and the Event waits for its next Trigger.",
+        "## One Event, one job",
+        "An object can have **several Events**: the key in the Basics demo has *Spin*, *Float* and *Pick up*. Give each one a clear name in the field at the top.",
+        "> **Golden rule:** if you catch yourself thinking \"and also…\", it is probably two Events.",
+        "## Watching it run",
+        "In Play mode the running Instruction is highlighted in **green**, and the chip next to the name says *running*. Problems show in **orange** with the reason."
+      ],
+      "examples": [
+        {
+          "title": "A first Event",
+          "context": "Says hello when the game starts. Select any object and add it.",
+          "event": {
+            "name": "Hello",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": "Hello from Strand!"
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Hello from Strand!",
+                  "seconds": 3
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "topic:triggers",
+        "topic:instructions",
+        "topic:reentry",
+        "term:run"
+      ]
+    },
+    {
+      "id": "triggers",
+      "title": "Triggers",
+      "icon": "zap",
+      "group": "concepts",
+      "order": 3,
+      "summary": "Triggers answer **when does it start?** An Event with several Triggers starts when **any** of them fires.",
+      "body": [
+        "## Pick the Trigger by what happens",
+        "- The game or object starts: [[node:core.lifecycle.on-start@1]].",
+        "- A key or button: [[node:input.button.on-press@1]] and [[node:input.button.on-release@1]].",
+        "- Something enters a zone: [[node:unity.physics.on-trigger-enter@1]]. Two things hit: [[node:unity.physics.on-collision-enter@1]].",
+        "- A game value changes (score, health): [[node:core.variables.on-change@1]].",
+        "- Another Event or a UI button asks for it: [[node:core.event.on-command@1]] or [[node:unity.ui.on-click@1]].",
+        "- Every frame, for truly continuous things: [[node:core.lifecycle.on-tick@1]].",
+        "## Target",
+        "Physics Triggers and commands set the run's [[term:target|Target]]: the object that entered, hit or sent the command. Instructions can act on it.",
+        "> If a Trigger fires again while the Event is still running, the [[topic:reentry|reentry]] setting decides what happens."
+      ],
+      "related": [
+        "nodes:trigger",
+        "topic:reentry",
+        "topic:self-and-target"
+      ]
+    },
+    {
+      "id": "instructions",
+      "title": "Instructions",
+      "icon": "list-ordered",
+      "group": "concepts",
+      "order": 4,
+      "summary": "Instructions are the steps of an Event. They run **top to bottom**, and some of them wait.",
+      "body": [
+        "## Three families",
+        "- **Do something in the game:** move, play a sound, show a text, spawn, destroy.",
+        "- **Flow:** [[node:core.control.if@1]], [[node:core.control.while@1]], [[node:core.control.repeat@1]] and the jumps. They hold more Instructions inside.",
+        "- **Wait:** [[node:core.control.wait-seconds@1]], [[node:core.control.wait-until@1]] and every tween in *and wait* mode.",
+        "## and wait, or without waiting",
+        "Tweens and Play sound have a mode. **and wait**: the next step starts when it ends. **without waiting**: the next step starts at once, so several things happen together.",
+        "> To move and fade at the same time: the first *without waiting*, the last *and wait*.",
+        "## Turning one off",
+        "The ⋮ menu of a card can **Disable** it (OFF chip) to test without deleting, and **Copy** or **Paste below** to move steps between Events."
+      ],
+      "related": [
+        "nodes:instruction",
+        "topic:flow",
+        "topic:waiting"
+      ]
+    },
+    {
+      "id": "conditions",
+      "title": "Conditions",
+      "icon": "list-checks",
+      "group": "concepts",
+      "order": 5,
+      "summary": "Conditions **ask** a yes or no question. They do nothing by themselves: If, While, Wait until and the jumps use them.",
+      "body": [
+        "- Several Conditions in one list: **all** must be true (an *and*).",
+        "- [[node:core.logic.any@1]]: **one** is enough (an *or*). [[node:core.logic.all@1]] groups an *and* inside an Any.",
+        "- Any Condition can be inverted with **Invert (NOT)** in its ⋮ menu: no need for \"is not\" nodes.",
+        "## Common questions",
+        "- Is a variable true? [[node:core.logic.is-true@1]]. Is a number big enough? [[node:core.compare.number@1]].",
+        "- Is a key held? [[node:input.button.is-held@1]]. Did the right answer come? [[node:core.compare.text@1]].",
+        "- A random chance? [[node:unity.random.chance@1]]."
+      ],
+      "related": [
+        "nodes:condition",
+        "topic:flow",
+        "topic:signals"
+      ]
+    },
+    {
+      "id": "signals",
+      "title": "Signals",
+      "icon": "square-function",
+      "group": "concepts",
+      "order": 6,
+      "summary": "A Signal (the **ƒ** button next to a field) is a value computed **at the moment it is used**, instead of a value you type.",
+      "body": [
+        "Use a Signal when you don't know the value while designing: the current score, where the player is, a random number.",
+        "## Signals nest",
+        "*Set text* → ƒ [[node:core.text.concat@1]] (\"Score: \", ƒ [[node:core.variables.get@1]] `score`). *Set variable* `score` → ƒ [[node:core.math.add@1]] (ƒ `score`, 10).",
+        "## Read every time",
+        "Instructions that last (Keep moving, Move with input) read their Signals **every frame**, so a speed can come from a variable that changes while they run.",
+        "> The type must fit: a Signal that gives a Vector2 can't go into a Vector3 field. The ƒ menu only offers Signals that fit."
+      ],
+      "related": [
+        "nodes:signal",
+        "topic:variables",
+        "term:literal"
+      ]
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "icon": "variable",
+      "group": "concepts",
+      "order": 7,
+      "summary": "A variable keeps a named value: a number, text, yes/no or vector. **Global** ones belong to the game; **local** ones to one object.",
+      "body": [
+        "## Global or local?",
+        "- **Global:** score, coins, `hasKey`, settings, the current level. Initial values live in a **Global Variables** asset inside a `Resources` folder (**Tools > Strand > Create Global Variables**).",
+        "- **Local:** each enemy's `hp`, each door's `isOpen`, each quiz question's `asked`. Add a **Local Variables** component to the object.",
+        "> **Rule of thumb:** if two copies of the same object need different values, it is local. If the UI or several objects read it, it is global.",
+        "## Reading, writing, reacting",
+        "Write with [[node:core.variables.set@1]], read with the ƒ [[node:core.variables.get@1]] Signal, and react to changes with [[node:core.variables.on-change@1]]. The Variables panels show **live values** in Play mode.",
+        "Names are case-sensitive: `hasKey` and `haskey` are two variables. The name field suggests the existing ones."
+      ],
+      "examples": [
+        {
+          "title": "Count and show",
+          "context": "Adds 10 to `score` when you press P and writes it on a UI Text called *Score Label*.",
+          "event": {
+            "name": "Add points",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/p"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "score",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "score"
+                        }
+                      },
+                      "b": 10
+                    }
+                  }
+                }
+              },
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "target": {
+                    "object": "Score Label"
+                  },
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Score: ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "score"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:core.variables.set@1",
+        "node:core.variables.on-change@1",
+        "lesson:use-a-variable",
+        "term:global",
+        "term:local"
+      ]
+    },
+    {
+      "id": "self-and-target",
+      "title": "Self, Target and other objects",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 8,
+      "summary": "Object fields offer **Self** (this object), **Target** (the other object of this run), **Object…** (one you drag in) and **By name**.",
+      "body": [
+        "- **Self** is the default and the most common: the object that has the Event.",
+        "- **Target** is set by the Trigger: who entered the zone, who was hit, who sent the command. It makes Events reusable: a water zone with *Move Target by (0, -1, 0)* sinks anything that falls in.",
+        "- **Object…** is a fixed object of the scene. Prefabs can't keep scene objects: use **By name** there (\"HUD/Score\")."
+      ],
+      "related": [
+        "term:self",
+        "term:target",
+        "node:unity.physics.on-trigger-enter@1",
+        "node:unity.event.send-command@1"
+      ]
+    },
+    {
+      "id": "waiting",
+      "title": "Waiting and time",
+      "icon": "hourglass",
+      "group": "concepts",
+      "order": 9,
+      "summary": "Waiting is what makes Events tell stories: open, wait two seconds, close. A waiting run pauses; the game doesn't.",
+      "body": [
+        "- A fixed time: [[node:core.control.wait-seconds@1]]. *game* time follows pause (`Time.timeScale`), *real* time doesn't.",
+        "- Until something happens: [[node:core.control.wait-until@1]]. While something holds: [[node:core.control.wait-while@1]].",
+        "- One frame, so other objects finish starting: [[node:core.control.wait-frames@1]].",
+        "> A loop needs a wait inside. Without one it would run forever in a single frame, so Strand stops it after 10,000 steps (error `budget-exceeded`)."
+      ],
+      "related": [
+        "node:core.control.wait-seconds@1",
+        "topic:flow",
+        "term:budget"
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "If, loops and jumps",
+      "icon": "git-branch",
+      "group": "concepts",
+      "order": 10,
+      "summary": "Flow Instructions choose a path or repeat steps. They hold Instructions inside, shown indented under them.",
+      "body": [
+        "## Choosing",
+        "[[node:core.control.if@1]] runs its steps when its Conditions hold. [[node:core.control.else-if@1]] and [[node:core.control.else@1]] go **right below** it and run when the one above didn't.",
+        "## Repeating",
+        "[[node:core.control.repeat@1]] a fixed number of times; [[node:core.control.while@1]] while something holds (no Conditions = forever).",
+        "## Jumping",
+        "- [[node:core.control.exit@1]]: end this list. Great at the top of an Event: \"exit if the game is over\".",
+        "- [[node:core.control.break@1]] leaves the loop; [[node:core.control.continue@1]] skips to its next pass.",
+        "- [[node:core.control.restart@1]] goes back to the top of the list; [[node:core.control.stop@1]] ends the whole run.",
+        "> Every jump takes optional Conditions (\"exit **if**…\"), so one line often replaces a whole If."
+      ],
+      "related": [
+        "node:core.control.if@1",
+        "node:core.control.while@1",
+        "node:core.control.exit@1",
+        "topic:conditions"
+      ]
+    },
+    {
+      "id": "reentry",
+      "title": "If it fires while running",
+      "icon": "repeat-2",
+      "group": "concepts",
+      "order": 11,
+      "summary": "When an Event waits and its Trigger fires again, this setting decides: **ignore**, **restart**, **queue** or **run in parallel**.",
+      "body": [
+        "- **Ignore the new trigger** (default): the action must finish. With a Wait at the end it is a **cooldown**. A door that opens and closes; a trap that hurts once per second.",
+        "- **Restart from the top:** only the latest request matters. The current run stops (its tweens too) and starts again. Switching a guard from patrol to chase; a quiz timer that restarts on each question.",
+        "- **Queue it for later:** every request matters, in order (up to *limit*). Notifications one after another, dialogue lines.",
+        "- **Run in parallel:** every firing is independent (up to *limit* copies). Hit effects, footsteps, rapid fire."
+      ],
+      "examples": [
+        {
+          "title": "A cooldown with Ignore",
+          "context": "Space fires at most once per half second: extra presses during the Wait are ignored.",
+          "event": {
+            "name": "Fire with cooldown",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.debug.log@1",
+                "params": {
+                  "text": "Pew!"
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    1.2,
+                    1.2,
+                    1.2
+                  ],
+                  "duration": 0.08,
+                  "ease": "out-quad"
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "duration": 0.12
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.3
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "term:reentry",
+        "term:cooldown",
+        "topic:events"
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "Commands and buttons",
+      "icon": "send",
+      "group": "concepts",
+      "order": 12,
+      "summary": "A command is a name that one Event sends and others listen to. It lets Events talk without knowing each other.",
+      "body": [
+        "- Listen with [[node:core.event.on-command@1]] (for example `answer`).",
+        "- Send with [[node:unity.event.send-command@1]] to an object; turn on *children* to reach every Event below it, like all the questions of a quiz.",
+        "- UI buttons: put a Strand Event on the Button with [[node:unity.ui.on-click@1]]. Or, from a Button's On Click list, call **StrandEvent > SendCommand (string)**.",
+        "> The sender becomes the receiver's Target, so the receiver can answer back with *Send command* to Target."
+      ],
+      "related": [
+        "node:core.event.on-command@1",
+        "node:unity.event.send-command@1",
+        "node:unity.ui.on-click@1",
+        "term:command"
+      ]
+    },
+    {
+      "id": "modules",
+      "title": "Modules",
+      "icon": "package",
+      "group": "concepts",
+      "order": 15,
+      "summary": "Modules add nodes for one job: Tween animates, Audio plays sound, Input reads controls, Save keeps progress. **Tools > Strand > Modules** lists them.",
+      "body": [
+        "Node ids start with their module: `tween.transform.move-to@1` is Tween's. The number after **@** is the version: a node never changes meaning; a new behavior gets a new version.",
+        "Modules can ship their own pages for this Guide in a `strand-guide.json` file next to their manifest: see **Tools > Strand > Help > Writing Modules**."
+      ],
+      "related": [
+        "module:core",
+        "module:unity",
+        "module:tween",
+        "module:audio",
+        "module:input",
+        "module:save"
+      ]
+    },
+    {
+      "id": "mistakes",
+      "title": "Common mistakes",
+      "icon": "triangle-alert",
+      "group": "concepts",
+      "order": 16,
+      "summary": "The few things that trip everyone up, and how to avoid them.",
+      "body": [
+        "- **A loop without a wait.** It runs in one frame and Strand stops it after 10,000 steps. Add a Wait, or use Repeat.",
+        "- **Everything in On tick.** If it changes rarely, use On variable change or Wait until.",
+        "- **An Else far from its If.** Else looks at what happened right above it.",
+        "- **Forgetting reentry.** If an Event waits and its Trigger can repeat, choose Ignore, Restart, Queue or Parallel.",
+        "- **Destroy when you want to load.** Hide with Set active so Load game can bring it back.",
+        "- **Two spellings of a variable.** `hasKey` and `haskey` are different. Use the suggestions of the name field.",
+        "- **OLD nodes.** They still work, but the tooltip names their replacement."
+      ],
+      "related": [
+        "topic:waiting",
+        "topic:reentry",
+        "term:budget"
+      ]
+    },
+    {
+      "id": "recipes-index",
+      "title": "I want… → use…",
+      "icon": "lightbulb",
+      "group": "recipes",
+      "order": 0,
+      "summary": "A cheat sheet from what you want to the nodes that do it. Each recipe after this one is a complete example you can add with one click.",
+      "body": [
+        "- Something at the start → [[node:core.lifecycle.on-start@1]]",
+        "- When I press a key → [[node:input.button.on-press@1]]",
+        "- While I hold it → [[node:core.control.while@1]] + [[node:input.button.is-held@1]] + [[node:core.control.wait-frames@1]]",
+        "- When the player enters a zone → [[node:unity.physics.on-trigger-enter@1]] with tag Player",
+        "- When a game number changes → [[node:core.variables.on-change@1]]",
+        "- A UI button does something → [[node:unity.ui.on-click@1]]",
+        "- One Event tells another → [[node:unity.event.send-command@1]] + [[node:core.event.on-command@1]]",
+        "- Do A, wait, do B → steps in order + [[node:core.control.wait-seconds@1]]",
+        "- Choose between paths → [[node:core.control.if@1]] / [[node:core.control.else@1]]",
+        "- Repeat N times → [[node:core.control.repeat@1]]; forever → [[node:core.control.while@1]] with a wait",
+        "- Leave early → [[node:core.control.exit@1]] with a Condition",
+        "- Count things → [[node:core.variables.set@1]] + ƒ [[node:core.math.add@1]]",
+        "- Show a number on screen → [[node:unity.ui.set-text@1]] + ƒ [[node:core.text.concat@1]]",
+        "- Move smoothly → [[node:tween.transform.move-to@1]]; move all the time → [[node:unity.transform.keep-moving@1]]",
+        "- Player movement → [[node:input.move.with-input@1]]",
+        "- Something random → ƒ [[node:unity.random.number@1]] or [[node:unity.random.chance@1]]",
+        "- Copies of a prefab → [[node:unity.gameobject.spawn@1]]",
+        "- Sound → [[node:audio.sound.play@1]]; music → [[node:audio.music.play@1]]",
+        "- Save and load → [[node:save.game.save@1]] / [[node:save.game.load@1]]",
+        "- Play again → [[node:unity.scene.reload@1]]"
+      ]
+    },
+    {
+      "id": "recipe-door-key",
+      "title": "Door and key",
+      "icon": "key-round",
+      "group": "recipes",
+      "order": 1,
+      "summary": "Something that needs a precondition: the door only opens if you picked up the key. The Basics demo.",
+      "body": [
+        "Two Events on two objects, connected by the global variable `hasKey`.",
+        "> **Why:** `hasKey` is global because the key and the door are different objects. *Ignore* keeps extra Space presses from opening the door twice. *Set active false* instead of *Destroy* lets Load game bring the key back."
+      ],
+      "examples": [
+        {
+          "title": "On the key",
+          "context": "Press K to pick it up.",
+          "event": {
+            "name": "Pick up the key",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/k"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "hasKey",
+                  "value": true
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "You picked up the key! Now press Space.",
+                  "seconds": 3
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "duration": 0.35,
+                  "ease": "in-back"
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "On the door",
+          "context": "Space opens it only with the key; otherwise it shakes.",
+          "event": {
+            "name": "Open the door",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hasKey"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          2.6,
+                          0
+                        ],
+                        "duration": 1.2,
+                        "ease": "out-cubic"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 2
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          -2.6,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "out-bounce"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Locked. Find the key first.",
+                        "seconds": 2.5
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0.12,
+                          0,
+                          0
+                        ],
+                        "duration": 0.05,
+                        "ease": "linear"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          -0.24,
+                          0,
+                          0
+                        ],
+                        "duration": 0.1,
+                        "ease": "linear"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0.12,
+                          0,
+                          0
+                        ],
+                        "duration": 0.05,
+                        "ease": "linear"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "demo:basics",
+        "node:core.control.if@1",
+        "topic:variables"
+      ]
+    },
+    {
+      "id": "recipe-coins-hud",
+      "title": "Coins and a score label",
+      "icon": "hash",
+      "group": "recipes",
+      "order": 2,
+      "summary": "Objects that add to a counter shown on screen. The coin doesn't know there is a HUD; the variable connects them.",
+      "body": [
+        "Give the coin a trigger collider and make it a prefab: every copy works the same.",
+        "> **Why:** with *On variable change* the label only works when the number changes, instead of every frame."
+      ],
+      "examples": [
+        {
+          "title": "On each coin",
+          "context": "Counts and disappears when the Player touches it.",
+          "event": {
+            "name": "Collect",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "coins",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "coins"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "duration": 0.2,
+                  "ease": "in-back"
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        },
+        {
+          "title": "On the label",
+          "context": "A UI Text that rewrites itself when `coins` changes.",
+          "event": {
+            "name": "Show coins",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "coins"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Coins: ",
+                        {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "coins"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:core.variables.on-change@1",
+        "node:unity.ui.set-text@1",
+        "node:core.text.concat@1"
+      ]
+    },
+    {
+      "id": "recipe-checkpoint",
+      "title": "Checkpoint and saved game",
+      "icon": "map-pin",
+      "group": "recipes",
+      "order": 3,
+      "summary": "Save progress at a point and load it later.",
+      "body": [
+        "Add **Save State** with *Transform* on to the player, and with *Active state* to things that get hidden.",
+        "> **Why:** *Load game* finishes \"not ok\" when there is no save, so an Else right below handles it without a Condition."
+      ],
+      "examples": [
+        {
+          "title": "On the checkpoint",
+          "context": "A trigger zone that saves once every few seconds at most.",
+          "event": {
+            "name": "Save here",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "save.game.save@1"
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Checkpoint",
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Load with F9",
+          "context": "On a game manager object.",
+          "event": {
+            "name": "Load",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/f9"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "save.game.load@1"
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "No save yet.",
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "topic:save-games",
+        "node:save.game.load@1"
+      ]
+    },
+    {
+      "id": "recipe-guard",
+      "title": "A guard that patrols and spots you",
+      "icon": "eye",
+      "group": "recipes",
+      "order": 4,
+      "summary": "A behavior that changes state, with a local variable, a command and the Restart reentry.",
+      "body": [
+        "Put a **Local Variables** component on the guard with `alerted` = false, and a trigger collider in front of it.",
+        "> **Why:** *alerted* is local because each guard has its own. *Restart* lets the `alert` command cut the patrol, cancel its tween and check the If again."
+      ],
+      "examples": [
+        {
+          "title": "Patrol or chase",
+          "context": "The main behavior of the guard.",
+          "event": {
+            "name": "Patrol or chase",
+            "reentry": {
+              "policy": "restart"
+            },
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "alerted",
+                            "scope": "local"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.renderer.color-to@1",
+                      "params": {
+                        "color": "#FF4040",
+                        "duration": 0.2
+                      }
+                    },
+                    {
+                      "type": "unity.ui.show-message@1",
+                      "params": {
+                        "text": "Spotted!",
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "core.control.while@1",
+                      "params": {
+                        "body": [
+                          {
+                            "type": "tween.transform.move-to@1",
+                            "params": {
+                              "position": [
+                                -4,
+                                0.5,
+                                0
+                              ],
+                              "duration": 2,
+                              "ease": "in-out-sine"
+                            }
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.5
+                            }
+                          },
+                          {
+                            "type": "tween.transform.move-to@1",
+                            "params": {
+                              "position": [
+                                4,
+                                0.5,
+                                0
+                              ],
+                              "duration": 2,
+                              "ease": "in-out-sine"
+                            }
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.5
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "See the player",
+          "context": "On the same guard.",
+          "event": {
+            "name": "See the player",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "scope": "local",
+                  "name": "alerted",
+                  "value": true
+                }
+              },
+              {
+                "type": "unity.event.send-command@1",
+                "params": {
+                  "command": "alert"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "topic:reentry",
+        "term:local",
+        "topic:commands"
+      ]
+    },
+    {
+      "id": "recipe-trap-cooldown",
+      "title": "A trap with a cooldown",
+      "icon": "triangle-alert",
+      "group": "recipes",
+      "order": 5,
+      "summary": "Something that hurts, but not every frame.",
+      "body": [
+        "> **Why:** with **Ignore**, the final Wait works as a cooldown: walking in and out doesn't repeat the damage until the second passes."
+      ],
+      "examples": [
+        {
+          "title": "On the spikes",
+          "context": "`hp` is global: the trap, the HUD and the player read it.",
+          "event": {
+            "name": "Hurt",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "hp",
+                  "value": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "hp"
+                        }
+                      },
+                      "b": 10
+                    }
+                  }
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Ouch!",
+                  "seconds": 1
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "On the player",
+          "context": "Game over when `hp` reaches 0.",
+          "event": {
+            "name": "Die",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "hp"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.args.param@1",
+                          "params": {
+                            "name": "value"
+                          }
+                        },
+                        "op": "gt",
+                        "b": 0
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Game over",
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2,
+                  "clock": "real"
+                }
+              },
+              {
+                "type": "unity.scene.reload@1"
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "topic:reentry",
+        "node:core.control.exit@1",
+        "term:cooldown"
+      ]
+    },
+    {
+      "id": "recipe-elevator",
+      "title": "Platform or elevator",
+      "icon": "arrow-up",
+      "group": "recipes",
+      "order": 6,
+      "summary": "Something that moves when you step on it, and comes back.",
+      "body": [
+        "To make the player ride along in 3D, parent it to the platform or use a CharacterController that handles it."
+      ],
+      "examples": [
+        {
+          "title": "On the platform",
+          "context": "A trigger collider on top of the platform.",
+          "event": {
+            "name": "Ride",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.5
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    4,
+                    0
+                  ],
+                  "duration": 2,
+                  "ease": "in-out-cubic"
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 3
+                }
+              },
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    -4,
+                    0
+                  ],
+                  "duration": 2,
+                  "ease": "in-out-cubic"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:tween.transform.move-by@1",
+        "topic:reentry"
+      ]
+    },
+    {
+      "id": "recipe-countdown",
+      "title": "Countdown",
+      "icon": "timer",
+      "group": "recipes",
+      "order": 7,
+      "summary": "A timer that counts down and does something when it reaches zero.",
+      "body": [
+        "> **Why:** the loop has a Wait inside; the label reacts on its own with On variable change."
+      ],
+      "examples": [
+        {
+          "title": "Timer",
+          "context": "On a game manager object.",
+          "event": {
+            "name": "Timer",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "timeLeft",
+                  "value": 30
+                }
+              },
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "timeLeft"
+                          }
+                        },
+                        "op": "gt",
+                        "b": 0
+                      }
+                    }
+                  ],
+                  "body": [
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    },
+                    {
+                      "type": "core.variables.set@1",
+                      "params": {
+                        "name": "timeLeft",
+                        "value": {
+                          "signal": "core.math.subtract@1",
+                          "params": {
+                            "a": {
+                              "signal": "core.variables.get@1",
+                              "params": {
+                                "name": "timeLeft"
+                              }
+                            },
+                            "b": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Time's up!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Time label",
+          "context": "A UI Text.",
+          "event": {
+            "name": "Show time",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "timeLeft"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.set-text@1",
+                "params": {
+                  "text": {
+                    "signal": "core.text.concat@1",
+                    "params": {
+                      "parts": [
+                        "Time: ",
+                        {
+                          "signal": "core.args.param@1",
+                          "params": {
+                            "name": "value"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:core.control.while@1",
+        "node:core.args.param@1"
+      ]
+    },
+    {
+      "id": "recipe-options-volume",
+      "title": "Options menu with volume",
+      "icon": "volume-2",
+      "group": "recipes",
+      "order": 8,
+      "summary": "UI buttons that change a setting. Buttons only change the variable; one Event applies it.",
+      "body": [
+        "> **Why:** if you later add a slider or a hotkey, they change the same variable and everything keeps working. Keep `musicVolume` global and it is saved with the game."
+      ],
+      "examples": [
+        {
+          "title": "On the \"Music +\" button",
+          "context": "A uGUI Button.",
+          "event": {
+            "name": "Music up",
+            "triggers": [
+              {
+                "type": "unity.ui.on-click@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "musicVolume"
+                          }
+                        },
+                        "op": "ge",
+                        "b": 100
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "musicVolume",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "musicVolume"
+                        }
+                      },
+                      "b": 10
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Apply the volume",
+          "context": "On the options panel.",
+          "event": {
+            "name": "Apply volume",
+            "triggers": [
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "name": "musicVolume"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.channel.set-volume@1",
+                "params": {
+                  "channel": "music",
+                  "volume": {
+                    "signal": "core.math.multiply@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.args.param@1",
+                        "params": {
+                          "name": "value"
+                        }
+                      },
+                      "b": 0.01
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:unity.ui.on-click@1",
+        "node:audio.channel.set-volume@1"
+      ]
+    },
+    {
+      "id": "recipe-spawner",
+      "title": "Enemy spawner",
+      "icon": "copy-plus",
+      "group": "recipes",
+      "order": 9,
+      "summary": "Copies of a prefab every few seconds, at a random spot.",
+      "body": [
+        "Drag the enemy prefab into the *prefab* field after adding the example.",
+        "> **Why:** Repeat when you want a fixed amount; While when it depends on something (\"while there are fewer than 10\")."
+      ],
+      "examples": [
+        {
+          "title": "Spawner",
+          "context": "Five enemies, one every 2 seconds, anywhere from x = -4 to 4.",
+          "event": {
+            "name": "Spawn",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 5,
+                  "body": [
+                    {
+                      "type": "unity.gameobject.spawn@1",
+                      "params": {
+                        "offset": {
+                          "signal": "unity.math.vector@1",
+                          "params": {
+                            "x": {
+                              "signal": "unity.random.number@1",
+                              "params": {
+                                "min": -4,
+                                "max": 4
+                              }
+                            },
+                            "y": 0,
+                            "z": 0
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "node:unity.gameobject.spawn@1",
+        "node:unity.random.number@1",
+        "node:unity.math.vector@1"
+      ]
+    },
+    {
+      "id": "recipe-quiz-question",
+      "title": "A quiz question",
+      "icon": "message-circle-question",
+      "group": "recipes",
+      "order": 10,
+      "summary": "How the Intermediate demo asks questions: each question is an object that knows its own text and answer.",
+      "body": [
+        "- Each question is a child of *Questions* with Local Variables `id` and `asked`.",
+        "- The game picks a random number into the global `pick` and sends `ask` to *Questions* with *children* on. Only the question whose `id` matches answers.",
+        "- The answer buttons set `choice` with On click and send `answer`; the game compares `choice` with `correct`.",
+        "> **Why:** adding a question is duplicating one object and editing its texts. No list to keep in sync."
+      ],
+      "examples": [
+        {
+          "title": "One question",
+          "context": "Needs Local Variables `id` (number) and `asked` (yes/no) on the same object.",
+          "event": {
+            "name": "Ask me",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "ask"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "id",
+                            "scope": "local"
+                          }
+                        },
+                        "op": "ne",
+                        "b": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "pick"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "scope": "local",
+                  "name": "asked",
+                  "value": true
+                }
+              },
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "question",
+                  "value": "Which planet is the largest?"
+                }
+              },
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "correct",
+                  "value": 2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "demo:quiz",
+        "node:unity.event.send-command@1",
+        "node:unity.random.number@1",
+        "term:local"
+      ]
+    },
+    {
+      "id": "recipe-shooter-bullets",
+      "title": "Bullets, enemies and hits",
+      "icon": "rocket",
+      "group": "recipes",
+      "order": 11,
+      "summary": "How the Advanced demo shoots: bullets are prefabs that move on their own; enemies check what hit them.",
+      "body": [
+        "- The ship holds Space in a While loop: spawn a laser, wait, repeat.",
+        "- The laser prefab: [[node:unity.transform.keep-moving@1]] up and [[node:unity.gameobject.destroy@1]] after 2 s.",
+        "- Each enemy has Local Variables `hp`. On trigger enter checks that the Target's name contains \"Laser\", destroys the laser and loses 1 hp.",
+        "> **Why:** every enemy copy keeps its own `hp`, and new enemy types are just new prefabs."
+      ],
+      "examples": [
+        {
+          "title": "On the laser prefab",
+          "context": "Flies up and cleans itself up.",
+          "event": {
+            "name": "Fly",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 2
+                }
+              },
+              {
+                "type": "unity.transform.keep-moving@1",
+                "params": {
+                  "velocity": [
+                    0,
+                    14,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "On the enemy prefab",
+          "context": "Needs Local Variables `hp` and a trigger collider with a kinematic Rigidbody.",
+          "event": {
+            "name": "Get hit",
+            "reentry": {
+              "policy": "parallel",
+              "limit": 8
+            },
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.exit@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.text@1",
+                      "params": {
+                        "a": {
+                          "signal": "unity.gameobject.name@1",
+                          "params": {
+                            "target": {
+                              "object": "target"
+                            }
+                          }
+                        },
+                        "op": "contains",
+                        "b": "Laser"
+                      },
+                      "negate": true
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "target": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "scope": "local",
+                  "name": "hp",
+                  "value": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "hp",
+                          "scope": "local"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              },
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hp",
+                            "scope": "local"
+                          }
+                        },
+                        "op": "le",
+                        "b": 0
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "core.variables.set@1",
+                      "params": {
+                        "name": "score",
+                        "value": {
+                          "signal": "core.math.add@1",
+                          "params": {
+                            "a": {
+                              "signal": "core.variables.get@1",
+                              "params": {
+                                "name": "score"
+                              }
+                            },
+                            "b": 100
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "unity.gameobject.destroy@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "related": [
+        "demo:shooter",
+        "node:unity.transform.keep-moving@1",
+        "node:unity.physics.on-trigger-enter@1",
+        "topic:physics"
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "id": "event",
+      "term": "Event",
+      "definition": "One behavior: Triggers that start it and Instructions that run in order. Lives in a **Strand Event** component; an object can have several.",
+      "more": "topic:events"
+    },
+    {
+      "id": "trigger",
+      "term": "Trigger",
+      "definition": "What starts an Event: the game starts, a key is pressed, something enters a zone, a variable changes. Several Triggers mean \"any of them\".",
+      "aliases": [
+        "disparador"
+      ],
+      "more": "topic:triggers"
+    },
+    {
+      "id": "instruction",
+      "term": "Instruction",
+      "definition": "A step of an Event. Instructions run top to bottom; some finish at once, some wait.",
+      "aliases": [
+        "step"
+      ],
+      "more": "topic:instructions"
+    },
+    {
+      "id": "condition",
+      "term": "Condition",
+      "definition": "A yes or no question used by If, While, Wait until and the jumps. Several in a list must all be true.",
+      "aliases": [
+        "condición"
+      ],
+      "more": "topic:conditions"
+    },
+    {
+      "id": "signal",
+      "term": "Signal",
+      "definition": "A value computed while the game runs (the **ƒ** button of a field): a variable, a sum, a position, a random number.",
+      "aliases": [
+        "ƒ"
+      ],
+      "more": "topic:signals"
+    },
+    {
+      "id": "literal",
+      "term": "Literal",
+      "definition": "A value you type in a field, like `3` or `\"Hello\"`. The opposite of a Signal.",
+      "more": "topic:signals"
+    },
+    {
+      "id": "run",
+      "term": "Run",
+      "definition": "One pass of an Event, from its Trigger to the end of its list. A run can wait; the game keeps going meanwhile.",
+      "more": "topic:events"
+    },
+    {
+      "id": "self",
+      "term": "Self",
+      "definition": "The object that has the Event. Object fields use it when left empty.",
+      "more": "topic:self-and-target"
+    },
+    {
+      "id": "target",
+      "term": "Target",
+      "definition": "\"The other object\" of a run: who entered the zone, who was hit, who sent the command. The Trigger sets it.",
+      "more": "topic:self-and-target"
+    },
+    {
+      "id": "variable",
+      "term": "Variable",
+      "definition": "A named value the game remembers: a number, text, yes/no or vector.",
+      "more": "topic:variables"
+    },
+    {
+      "id": "global",
+      "term": "Global variable",
+      "definition": "Shared by the whole game: score, coins, settings. Initial values in a Global Variables asset in a Resources folder.",
+      "more": "topic:variables"
+    },
+    {
+      "id": "local",
+      "term": "Local variable",
+      "definition": "Belongs to one GameObject; each copy has its own: an enemy's hp, a question's id. Initial values in a Local Variables component.",
+      "more": "topic:variables"
+    },
+    {
+      "id": "reentry",
+      "term": "Reentry",
+      "definition": "What happens when a Trigger fires while its Event is still running: ignore, restart, queue or run in parallel.",
+      "aliases": [
+        "If it fires while running"
+      ],
+      "more": "topic:reentry"
+    },
+    {
+      "id": "cooldown",
+      "term": "Cooldown",
+      "definition": "A minimum time between two actions. In Strand: reentry **Ignore** plus a Wait at the end of the Event.",
+      "aliases": [
+        "enfriamiento"
+      ],
+      "more": "topic:reentry"
+    },
+    {
+      "id": "command",
+      "term": "Command",
+      "definition": "A name one Event sends and others listen to with On command, so Events can talk without knowing each other.",
+      "more": "topic:commands"
+    },
+    {
+      "id": "tween",
+      "term": "Tween",
+      "definition": "A smooth change over time: moving, rotating, scaling, tinting or fading. The Tween module adds them.",
+      "aliases": [
+        "interpolation"
+      ],
+      "more": "module:tween"
+    },
+    {
+      "id": "ease",
+      "term": "Ease",
+      "definition": "The shape of a tween's speed: *linear* keeps it constant, *out* slows down at the end, *in* starts slow, *back* overshoots, *bounce* bounces.",
+      "aliases": [
+        "easing"
+      ],
+      "more": "node:tween.transform.move-to@1"
+    },
+    {
+      "id": "and-wait",
+      "term": "and wait / without waiting",
+      "definition": "The mode of tweens and sounds. *and wait*: the next step starts when it ends. *without waiting*: the next step starts at once.",
+      "more": "topic:instructions"
+    },
+    {
+      "id": "loop",
+      "term": "Loop",
+      "definition": "Steps that repeat: Repeat a number of times, While as long as something holds. A loop needs a wait inside.",
+      "more": "topic:flow"
+    },
+    {
+      "id": "budget",
+      "term": "Step budget",
+      "definition": "Strand stops a run that does more than 10,000 steps without waiting, to protect the game from a loop with no wait (error `budget-exceeded`).",
+      "more": "topic:waiting"
+    },
+    {
+      "id": "tick",
+      "term": "Tick",
+      "definition": "One update of Strand, once per frame. On tick runs every tick; waits are checked each tick.",
+      "more": "node:core.lifecycle.on-tick@1"
+    },
+    {
+      "id": "binding",
+      "term": "Binding",
+      "definition": "What an Input node listens to: `<Keyboard>/space`, `<Mouse>/leftButton`, `<Gamepad>/buttonSouth`, `wasd`, or an Input Action. Several separated by `|`.",
+      "more": "module:input"
+    },
+    {
+      "id": "tag",
+      "term": "Tag",
+      "definition": "A Unity label on a GameObject (Player, Enemy…). Physics Triggers can filter by tag.",
+      "more": "topic:physics"
+    },
+    {
+      "id": "prefab",
+      "term": "Prefab",
+      "definition": "A saved object you can copy into the scene, with its Events. Spawn makes copies while playing.",
+      "more": "node:unity.gameobject.spawn@1"
+    },
+    {
+      "id": "module",
+      "term": "Module",
+      "definition": "A package of nodes for one job: Tween, Audio, Input, Save… Node ids start with the module's id.",
+      "more": "topic:modules"
+    },
+    {
+      "id": "node-id",
+      "term": "Node id",
+      "definition": "The stable name of a node, like `core.control.if@1`: module, category, name and version. Event documents store it.",
+      "more": "topic:modules"
+    },
+    {
+      "id": "save-state",
+      "term": "Save State",
+      "definition": "A component that puts an object into save files: its position, active state or local variables.",
+      "more": "topic:save-games"
+    },
+    {
+      "id": "slot",
+      "term": "Slot",
+      "definition": "A numbered save file. Slot 1 is the default; use more for several save games.",
+      "more": "topic:save-games"
+    },
+    {
+      "id": "channel",
+      "term": "Channel",
+      "definition": "A group of sounds with its own volume: sfx, ui, voice, ambient, music, plus master for all.",
+      "more": "module:audio"
+    },
+    {
+      "id": "document",
+      "term": "Event document",
+      "definition": "The JSON text a Strand Event stores. Copy and paste it from the Document (JSON) foldout; it is the same on every engine.",
+      "aliases": [
+        "JSON"
+      ],
+      "more": "topic:what-is-strand"
+    },
+    {
+      "id": "deprecated",
+      "term": "OLD (deprecated)",
+      "definition": "A node that still works but has a better replacement; its tooltip says which. Pickers hide it.",
+      "more": "topic:mistakes"
+    },
+    {
+      "id": "args",
+      "term": "Run parameter",
+      "definition": "Data a Trigger hands to its run, read with the Run parameter Signal: On variable change gives `value` and `previous`.",
+      "aliases": [
+        "args"
+      ],
+      "more": "node:core.args.param@1"
+    },
+    {
+      "id": "negate",
+      "term": "Invert (NOT)",
+      "definition": "Turns a Condition around: *is held* becomes *is not held*. In the ⋮ menu of a Condition; shown as a red NOT chip.",
+      "aliases": [
+        "NOT"
+      ],
+      "more": "topic:conditions"
+    },
+    {
+      "id": "velocity",
+      "term": "Velocity",
+      "definition": "A direction and speed together, in units per second: (0, 5, 0) goes up 5 units each second.",
+      "more": "node:unity.transform.keep-moving@1"
+    },
+    {
+      "id": "vector",
+      "term": "Vector",
+      "definition": "Two or three numbers together, like a position (x, y, z) or a direction.",
+      "more": "node:unity.math.vector@1"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "first-event",
+      "title": "Your first Event",
+      "icon": "graduation-cap",
+      "order": 1,
+      "summary": "Make an object say hello and spin when the game starts. Five minutes.",
+      "steps": [
+        {
+          "text": "Select an object in the scene, or create a cube.",
+          "check": "selection:gameobject",
+          "action": "create-object"
+        },
+        {
+          "text": "Add a **Strand Event** component (Add Component > Strand > Strand Event).",
+          "check": "selection:component:StrandEvent",
+          "action": "add-strand-event"
+        },
+        {
+          "text": "In the Inspector, click **Add Trigger…** and pick [[node:core.lifecycle.on-start@1]].",
+          "check": "selection:node:core.lifecycle.on-start@1"
+        },
+        {
+          "text": "Click **Add Instruction…** and pick [[node:unity.ui.show-message@1]]. Click the card and type a greeting.",
+          "check": "selection:node:unity.ui.show-message@1"
+        },
+        {
+          "text": "Add [[node:tween.transform.rotate-by@1]] below it. Leave the defaults: 90° in 1 s.",
+          "check": "selection:node:tween.transform.rotate-by@1"
+        },
+        {
+          "text": "Press **Play**. The message shows and the object turns. The running card lights up in green.",
+          "check": "playing",
+          "action": "play"
+        }
+      ]
+    },
+    {
+      "id": "react-to-a-key",
+      "title": "React to a key",
+      "icon": "keyboard",
+      "order": 2,
+      "summary": "Make the object jump when you press Space, and learn what happens if you press it again mid-jump.",
+      "steps": [
+        {
+          "text": "Select the object from the last lesson (or any object) and add another **Strand Event**. One Event per behavior.",
+          "check": "selection:component:StrandEvent",
+          "action": "add-strand-event"
+        },
+        {
+          "text": "Add the Trigger [[node:input.button.on-press@1]]. Its binding is already `<Keyboard>/space`.",
+          "check": "selection:node:input.button.on-press@1"
+        },
+        {
+          "text": "Add [[node:tween.transform.move-by@1]] with offset (0, 1, 0), and another one with (0, -1, 0) below it.",
+          "check": "selection:node:tween.transform.move-by@1"
+        },
+        {
+          "text": "Press Play and tap Space twice quickly. The second press is ignored: that is the [[topic:reentry|reentry]] setting at the top of the Event.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Optional: change *If it fires while running* to **Restart from the top** and try again. Then read [[topic:reentry]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "use-a-variable",
+      "title": "Use a variable",
+      "icon": "variable",
+      "order": 3,
+      "summary": "Count presses in a global variable and react when it changes, from another Event.",
+      "steps": [
+        {
+          "text": "Create a **Global Variables** asset. It goes into a Resources folder so Strand finds it.",
+          "check": "asset:globals",
+          "action": "create-globals"
+        },
+        {
+          "text": "In that asset, add a Number variable named `clicks`.",
+          "check": "globals:var:clicks"
+        },
+        {
+          "text": "On any object, make an Event with [[node:input.button.on-press@1]] and [[node:core.variables.set@1]]: name `clicks`, value ƒ [[node:core.math.add@1]] (ƒ Variable `clicks`, 1).",
+          "check": "scene:node:core.variables.set@1"
+        },
+        {
+          "text": "Make a second Event with [[node:core.variables.on-change@1]] `clicks` and [[node:core.debug.log@1]] with ƒ [[node:core.args.param@1]] `value`.",
+          "check": "scene:node:core.variables.on-change@1"
+        },
+        {
+          "text": "Press Play and Space a few times. The Console counts, and the Global Variables asset shows the live value.",
+          "check": "playing",
+          "action": "play"
+        }
+      ]
+    },
+    {
+      "id": "explore-demos",
+      "title": "Read a real game",
+      "icon": "gamepad-2",
+      "order": 4,
+      "summary": "Open the quiz demo, play a round, then read how it is built.",
+      "steps": [
+        {
+          "text": "Open the Intermediate demo: a quiz made only with Strand Events.",
+          "check": "manual",
+          "action": "open-demo:quiz"
+        },
+        {
+          "text": "Press Play and answer a few questions with the mouse.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Stop, then select **Game** and read its Events: the round loop, the timer and the answer check.",
+          "check": "manual"
+        },
+        {
+          "text": "Read the recipe [[topic:recipe-quiz-question]] and add your own question by duplicating one under *Questions*.",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

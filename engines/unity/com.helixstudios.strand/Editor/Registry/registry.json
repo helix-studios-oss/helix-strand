@@ -4,28 +4,28 @@
   "updated": "2026-12-10",
   "modules": [
     {
-      "id": "tween", "name": "Tween", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "id": "tween", "name": "Tween", "version": "0.3.0", "status": "available", "builtIn": true, "verified": true,
       "summary": "Animate position, rotation, scale, color and opacity with easing curves.",
       "icon": "spline", "color": "#F472B6", "category": "Animation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["animation", "ease", "juice"],
       "engines": { "unity": { "package": "com.helixstudios.strand" } }
     },
     {
-      "id": "audio", "name": "Audio", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "id": "audio", "name": "Audio", "version": "0.3.0", "status": "available", "builtIn": true, "verified": true,
       "summary": "Sounds and music by channel, with volumes, fades and pooling.",
       "icon": "volume-2", "color": "#22D3EE", "category": "Audio", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["sound", "music", "mixer"],
       "engines": { "unity": { "package": "com.helixstudios.strand" } }
     },
     {
-      "id": "input", "name": "Input", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "id": "input", "name": "Input", "version": "0.3.0", "status": "available", "builtIn": true, "verified": true,
       "summary": "One field for keyboard, mouse, gamepad or Input Actions.",
       "icon": "gamepad-2", "color": "#FB923C", "category": "Input", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["keyboard", "gamepad", "input system"],
       "engines": { "unity": { "package": "com.helixstudios.strand" } }
     },
     {
-      "id": "save", "name": "Save & Load", "version": "0.2.0", "status": "available", "builtIn": true, "verified": true,
+      "id": "save", "name": "Save & Load", "version": "0.3.0", "status": "available", "builtIn": true, "verified": true,
       "summary": "Save slots with global variables and the objects you mark with Save State.",
       "icon": "save", "color": "#4ADE80", "category": "Data", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["save", "load", "persistence"],

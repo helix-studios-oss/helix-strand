@@ -5,9 +5,12 @@ Open source visual scripting by **Helix Studios**. Build behavior in the Inspect
 Strand format and run on a deterministic, engine-independent core that passes the Strand
 conformance suite.
 
-- **Start here:** Tools > Strand > Create Basic Demo Scene, then press Play.
-- **Quick Start:** Tools > Strand > Quick Start ([English](Documentation~/tutorial.md), [Español](Documentation~/tutorial.es.md)).
-- **What to use and when:** Tools > Strand > Guide ([English](Documentation~/guide.md), [Español](Documentation~/guide.es.md)).
+- **Start here:** Tools > Strand > Guide. It has lessons, every node with examples, concepts,
+  recipes and a glossary, in English and Spanish. Every **?** in the Inspector opens its page.
+- **Demos:** Tools > Strand > Demos: Basics (door and key), Intermediate (Trivia Rush, a quiz)
+  and Advanced (Nebula Run, a vertical space shooter).
+- **Quick Start:** Tools > Strand > Help > Quick Start ([English](Documentation~/tutorial.md), [Español](Documentation~/tutorial.es.md)).
+- **What to use and when, as Markdown:** Tools > Strand > Help ([English](Documentation~/guide.md), [Español](Documentation~/guide.es.md)).
 - **Add an Event:** Add Component > Strand > Strand Event, or GameObject > Strand > Strand Event.
 - **Modules:** Tools > Strand > Modules. Built in: Core, Unity Basics, Tween, Audio, Input and
   Save & Load ([module guides](Documentation~/modules/)).

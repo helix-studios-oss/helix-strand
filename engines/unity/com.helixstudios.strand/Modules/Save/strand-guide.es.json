@@ -1,0 +1,78 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "save.game.save@1": {
+      "summary": "Escribe las variables globales y cada objeto con Save State en un slot.",
+      "use": [
+        "Checkpoints, un botón Guardar, autoguardado al terminar un nivel, el mejor puntaje."
+      ],
+      "avoid": [
+        "Guardar en cada frame: guardá en momentos que importan."
+      ],
+      "related": [
+        "save.game.load@1",
+        "topic:save-games"
+      ]
+    },
+    "save.game.load@1": {
+      "summary": "Restaura un slot. Termina con ok = false cuando no hay partida, así un Else justo debajo lo maneja.",
+      "use": [
+        "Botones Continuar, cargar al empezar para recuperar opciones y mejores puntajes."
+      ],
+      "related": [
+        "save.game.exists@1",
+        "core.control.else@1",
+        "save.game.on-load@1"
+      ]
+    },
+    "save.game.delete@1": {
+      "summary": "Borra el archivo de partida de un slot.",
+      "use": [
+        "Partida nueva, borrar el progreso desde un menú de opciones."
+      ],
+      "related": [
+        "save.game.exists@1"
+      ]
+    },
+    "save.game.exists@1": {
+      "summary": "Verdadera cuando el slot tiene una partida guardada.",
+      "use": [
+        "Mostrar u ocultar Continuar."
+      ],
+      "related": [
+        "save.game.load@1"
+      ]
+    },
+    "save.game.on-load@1": {
+      "summary": "Se dispara después de que Load game restaura una partida.",
+      "use": [
+        "Refrescar el HUD, poner la música correcta, mostrar \"Partida cargada\"."
+      ],
+      "related": [
+        "save.game.load@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "save-games",
+      "title": "Guardar la partida",
+      "icon": "save",
+      "group": "concepts",
+      "order": 14,
+      "summary": "Save game escribe las variables globales y cada objeto con **Save State** en un slot; Load game los vuelve a poner.",
+      "body": [
+        "- Agregá **Save State** a los objetos cuya posición, estado activo o variables locales se tienen que guardar.",
+        "- [[node:save.game.save@1]] en checkpoints o desde un menú; [[node:save.game.load@1]] con un Else justo debajo para \"todavía no hay partida\".",
+        "- [[node:save.game.exists@1]] muestra u oculta un botón Continuar; [[node:save.game.on-load@1]] refresca el HUD después de cargar.",
+        "> Ocultá con *Set active* en lugar de destruir lo que una carga tiene que traer de vuelta."
+      ],
+      "related": [
+        "module:save",
+        "node:save.game.save@1",
+        "topic:recipe-checkpoint"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,8 @@
 
 Esta guía explica cada pieza de Strand con ejemplos de **cuándo** conviene usarla y **en qué
 contexto**. Si nunca abriste Strand, empezá por el **Quick Start** (`tutorial.es.md`) y la escena
-demo (**Tools > Strand > Create Basic Demo Scene**); después volvé acá.
+demo Basics (**Tools > Strand > Demos > Basics: Door and Key**); después volvé acá. El mismo
+contenido, con ejemplos que agregás con un click, está en la **ventana Guide** (**Tools > Strand > Guide**).
 
 Contenido:
 

@@ -1,4 +1,4 @@
-"""Validates the JSON Schemas, every conformance case, module manifest and registry index.
+"""Validates the JSON Schemas, every conformance case, module manifest, registry index and guide file.
 
 Usage: python3 tools/schema-check/check.py   (requires: pip install jsonschema)
 """
@@ -62,7 +62,52 @@ def main():
             for e in errors[:5]:
                 print("   ", "/".join(map(str, e.absolute_path)) or "(root)", e.message[:200])
     print(f"{len(others) - bad} manifests and indexes valid, {bad} invalid")
-    return 1 if invalid or bad else 0
+
+    # Guide files (strand-guide.json and translations). Example Events are checked against the
+    # event schema once given the format and id the editor adds.
+    guide_schema = load(os.path.join(ROOT, "spec/schema/guide-v0.schema.json"))
+    Draft202012Validator.check_schema(guide_schema)
+    events = Draft202012Validator(event_schema, registry=registry)
+    guides = sorted(glob.glob(os.path.join(ROOT, "**/strand-guide*.json"), recursive=True))
+    bad_guides = 0
+    for path in guides:
+        data = load(path)
+        errors = [("/".join(map(str, e.absolute_path)) or "(root)", e.message) for e in Draft202012Validator(guide_schema).iter_errors(data)]
+        for where, example in guide_examples(data):
+            if "event" in example:
+                document = {"format": "strand.event/0", "id": "guide-example", **example["event"]}
+                errors += [(where + "/event/" + "/".join(map(str, e.absolute_path)), e.message) for e in events.iter_errors(document)]
+        if errors:
+            bad_guides += 1
+            print("INVALID", os.path.relpath(path, ROOT))
+            for where, message in errors[:5]:
+                print("   ", where, message[:200])
+    print(f"{len(guides) - bad_guides} guide files valid, {bad_guides} invalid")
+
+    # Demo data (strand.demo/0): every Event document of the Unity demo scenes.
+    demos = sorted(glob.glob(os.path.join(ROOT, "engines/unity/*/Editor/Demos/Data/*.json")))
+    bad_demos = 0
+    for path in demos:
+        data = load(path)
+        errors = [] if data.get("format") == "strand.demo/0" else [("format", "expected strand.demo/0")]
+        for i, item in enumerate(data.get("events", [])):
+            errors += [(f"events/{i}/document/" + "/".join(map(str, e.absolute_path)), e.message) for e in events.iter_errors(item.get("document"))]
+        if errors:
+            bad_demos += 1
+            print("INVALID", os.path.relpath(path, ROOT))
+            for where, message in errors[:5]:
+                print("   ", where, message[:200])
+    print(f"{len(demos) - bad_demos} demo data files valid, {bad_demos} invalid")
+    return 1 if invalid or bad or bad_guides or bad_demos else 0
+
+
+def guide_examples(data):
+    for node_id, node in data.get("nodes", {}).items():
+        for i, example in enumerate(node.get("examples", [])):
+            yield f"nodes/{node_id}/examples/{i}", example
+    for t, topic in enumerate(data.get("topics", [])):
+        for i, example in enumerate(topic.get("examples", [])):
+            yield f"topics/{t}/examples/{i}", example
 
 
 if __name__ == "__main__":

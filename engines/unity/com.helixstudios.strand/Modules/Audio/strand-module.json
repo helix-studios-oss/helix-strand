@@ -2,7 +2,7 @@
   "format": "strand.module/0",
   "id": "audio",
   "name": "Audio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "summary": "Sounds and music by channel, with volumes, fades and pooling.",
   "description": "Play sound effects, ambient loops, voice lines, UI sounds and music on separate channels, each with its own volume under a master volume. Sources are pooled, music crossfades, and every channel can be stopped or faded at once.",
   "icon": "volume-2",

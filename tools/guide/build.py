@@ -1,0 +1,69 @@
+import json, os, re, sys, subprocess
+sys.path.insert(0, os.path.dirname(__file__))
+from common import write, resolve
+from core_topics import TOPICS
+from core_recipes import RECIPES
+from core_glossary import GLOSSARY
+from core_lessons import LESSONS
+from core_nodes import CORE_NODES
+from unity_nodes import UNITY_NODES
+from module_nodes import TWEEN_NODES, AUDIO_NODES, INPUT_NODES, SAVE_NODES
+
+PKG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "engines", "unity", "com.helixstudios.strand")
+MOVE = {"save-games": "Save", "physics": "Unity"}
+files = {
+  "Core": {"nodes": CORE_NODES, "topics": [], "glossary": GLOSSARY, "lessons": LESSONS},
+  "Unity": {"nodes": UNITY_NODES, "topics": []},
+  "Tween": {"nodes": TWEEN_NODES}, "Audio": {"nodes": AUDIO_NODES}, "Input": {"nodes": INPUT_NODES}, "Save": {"nodes": SAVE_NODES, "topics": []},
+}
+for t in TOPICS + RECIPES:
+    files[MOVE.get(t["id"], "Core")]["topics"].append(t)
+
+# ---- validation
+ids = set()
+for path in ["Runtime/Unity/UnityNodes.cs", "Modules/Tween/Runtime/TweenNodes.cs", "Modules/Audio/Runtime/AudioNodes.cs",
+             "Modules/Input/Runtime/InputNodes.cs", "Modules/Save/Runtime/SaveNodes.cs", "Runtime/Core/Nodes/CoreNodes.cs", "Runtime/Core/Nodes/CoreIds.cs"]:
+    p = os.path.join(PKG, path)
+    if os.path.exists(p):
+        ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', open(p).read()))
+# core ids built with AddJump and CoreIds constants
+core = subprocess.run(["grep", "-rhoE", r'"[a-z]+(\.[a-z0-9-]+)+@[0-9]+"|AddJump\(catalog, "[a-z-]+"', os.path.join(PKG, "Runtime/Core")], capture_output=True, text=True).stdout
+for m in re.findall(r'AddJump\(catalog, "([a-z-]+)"', core): ids.add(f"core.control.{m}@1")
+ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', core))
+ids = {i for i in ids if not i.startswith(("strand.",))}
+nodes_all = {}
+for f in files.values(): nodes_all.update(f.get("nodes", {}))
+missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
+topics = {t["id"] for t in TOPICS + RECIPES}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
+modules = {"core", "unity", "tween", "audio", "input", "save"}; demos = {"basics", "quiz", "shooter"}
+problems = []
+def check_page(p, where):
+    if ":" not in p:
+        if "@" in p: p = "node:" + p
+        elif p in ("glossary", "demos", "home"): return
+    kind, _, id_ = p.partition(":")
+    ok = {"node": id_ in ids, "topic": id_ in topics, "term": id_ in terms, "lesson": id_ in lessons, "module": id_ in modules,
+          "demo": id_ in demos, "nodes": id_ in ("trigger", "instruction", "condition", "signal"), "page": id_ in ("glossary", "demos", "home")}.get(kind, False)
+    if not ok: problems.append(f"{where}: bad link {p}")
+def walk(v, where):
+    if isinstance(v, str):
+        for m in re.finditer(r"\[\[([a-z]+):([^\]|]+)(?:\|[^\]]+)?\]\]", v): check_page(m.group(1) + ":" + m.group(2), where)
+    elif isinstance(v, tuple):
+        for x in v: walk(x, where)
+    elif isinstance(v, list):
+        for x in v: walk(x, where)
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            if k == "related": [check_page(r, where) for r in x]
+            elif k == "more": check_page(x, where)
+            elif k in ("type", "signal") and isinstance(x, str) and x not in ids: problems.append(f"{where}: unknown node {x}")
+            else: walk(x, where)
+for name, f in files.items(): walk(f, name)
+print("node ids:", len(ids), "guide entries:", len(nodes_all))
+print("missing:", missing); print("extra:", extra)
+print("\n".join(problems) or "links ok")
+if missing or extra or problems: sys.exit(1)
+for name, f in files.items():
+    data = {k: v for k, v in f.items() if v}
+    write(os.path.join(PKG, "Modules", name), data)
+print("written")

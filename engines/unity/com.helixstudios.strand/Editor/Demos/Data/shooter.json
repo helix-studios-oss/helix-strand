@@ -1,0 +1,2708 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Laser",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-laser",
+        "name": "Fly up",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 1.6
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": [
+                0,
+                16,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Shot",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-shot",
+        "name": "Fly down",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 4
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": [
+                0,
+                -7,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Explosion",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-explosion",
+        "name": "Burst",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.renderer.color-to@1",
+            "params": {
+              "color": "#FF5A36",
+              "duration": 0.35,
+              "mode": "continue"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.8,
+                1.8,
+                1.8
+              ],
+              "duration": 0.18,
+              "ease": "out-quad"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0,
+                0,
+                0
+              ],
+              "duration": 0.25,
+              "ease": "in-quad"
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Power Up",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-power-fall",
+        "name": "Fall",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 9
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": [
+                0,
+                -2.2,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Power Up",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-power-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      180,
+                      180
+                    ],
+                    "duration": 1.2,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Power Up",
+      "references": [
+        "@Audio/Power Up.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-power-collect",
+        "name": "Collect",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "power",
+              "value": 1
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Double laser!",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Drone",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-drone-move",
+        "name": "Fly down",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 16
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": {
+                "signal": "unity.math.vector@1",
+                "params": {
+                  "x": 0,
+                  "y": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.math.multiply@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "level"
+                            }
+                          },
+                          "b": -0.3
+                        }
+                      },
+                      "b": 3.0
+                    }
+                  },
+                  "z": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Drone",
+      "references": [
+        "@Prefabs/Enemy Shot.prefab",
+        "@Audio/Enemy Shot.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-drone-shoot",
+        "name": "Shoot sometimes",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 1.2,
+                        "max": 2.6
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "unity.random.chance@1",
+                        "params": {
+                          "percent": 30
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": [
+                            0,
+                            -0.6,
+                            0
+                          ]
+                        }
+                      },
+                      {
+                        "type": "audio.sound.play@1",
+                        "params": {
+                          "clip": {
+                            "asset": "#1"
+                          },
+                          "volume": 0.5
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Drone",
+      "references": [
+        "@Audio/Hit.wav",
+        "@Prefabs/Explosion.prefab",
+        "@Audio/Explosion.wav",
+        "@Prefabs/Power Up.prefab"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-drone-hit",
+        "name": "Get hit",
+        "reentry": {
+          "policy": "parallel",
+          "limit": 8
+        },
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "contains",
+                    "b": "Laser"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.destroy@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": {
+                      "signal": "core.math.subtract@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hp",
+                            "scope": "local"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#0"
+                    },
+                    "volume": 0.7
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.gameobject.has-tag@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    },
+                    "tag": "Player"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "gt",
+                    "b": 0
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.renderer.set-color@1",
+                  "params": {
+                    "color": "#FFFFFF"
+                  }
+                },
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#F87171",
+                    "duration": 0.15
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "score",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "score"
+                    }
+                  },
+                  "b": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "points",
+                      "scope": "local"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.spawn@1",
+            "params": {
+              "prefab": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#2"
+              },
+              "volume": 0.8,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.random.chance@1",
+                  "params": {
+                    "percent": 12
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Zigzag",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-zigzag-move",
+        "name": "Fly down",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 16
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": {
+                "signal": "unity.math.vector@1",
+                "params": {
+                  "x": 0,
+                  "y": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.math.multiply@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "level"
+                            }
+                          },
+                          "b": -0.3
+                        }
+                      },
+                      "b": 2.4
+                    }
+                  },
+                  "z": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Zigzag",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-zigzag-zigzag",
+        "name": "Zigzag",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.transform.move-by@1",
+            "params": {
+              "offset": [
+                0.9,
+                0,
+                0
+              ],
+              "duration": 0.45,
+              "ease": "out-sine"
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      -1.8,
+                      0,
+                      0
+                    ],
+                    "duration": 0.9,
+                    "ease": "in-out-sine"
+                  }
+                },
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      1.8,
+                      0,
+                      0
+                    ],
+                    "duration": 0.9,
+                    "ease": "in-out-sine"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Zigzag",
+      "references": [
+        "@Prefabs/Enemy Shot.prefab",
+        "@Audio/Enemy Shot.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-zigzag-shoot",
+        "name": "Shoot sometimes",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 1.2,
+                        "max": 2.6
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "unity.random.chance@1",
+                        "params": {
+                          "percent": 30
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": [
+                            0,
+                            -0.6,
+                            0
+                          ]
+                        }
+                      },
+                      {
+                        "type": "audio.sound.play@1",
+                        "params": {
+                          "clip": {
+                            "asset": "#1"
+                          },
+                          "volume": 0.5
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Zigzag",
+      "references": [
+        "@Audio/Hit.wav",
+        "@Prefabs/Explosion.prefab",
+        "@Audio/Explosion.wav",
+        "@Prefabs/Power Up.prefab"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-zigzag-hit",
+        "name": "Get hit",
+        "reentry": {
+          "policy": "parallel",
+          "limit": 8
+        },
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "contains",
+                    "b": "Laser"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.destroy@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": {
+                      "signal": "core.math.subtract@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hp",
+                            "scope": "local"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#0"
+                    },
+                    "volume": 0.7
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.gameobject.has-tag@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    },
+                    "tag": "Player"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "gt",
+                    "b": 0
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.renderer.set-color@1",
+                  "params": {
+                    "color": "#FFFFFF"
+                  }
+                },
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#F5B040",
+                    "duration": 0.15
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "score",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "score"
+                    }
+                  },
+                  "b": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "points",
+                      "scope": "local"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.spawn@1",
+            "params": {
+              "prefab": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#2"
+              },
+              "volume": 0.8,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.random.chance@1",
+                  "params": {
+                    "percent": 12
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Heavy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-heavy-move",
+        "name": "Fly down",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "delay": 16
+            }
+          },
+          {
+            "type": "unity.transform.keep-moving@1",
+            "params": {
+              "velocity": {
+                "signal": "unity.math.vector@1",
+                "params": {
+                  "x": 0,
+                  "y": {
+                    "signal": "core.math.subtract@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.math.multiply@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "level"
+                            }
+                          },
+                          "b": -0.3
+                        }
+                      },
+                      "b": 1.3
+                    }
+                  },
+                  "z": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Heavy",
+      "references": [
+        "@Prefabs/Enemy Shot.prefab",
+        "@Audio/Enemy Shot.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-heavy-shoot",
+        "name": "Shoot",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.8
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#0"
+                    },
+                    "offset": [
+                      0,
+                      -0.9,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#1"
+                    },
+                    "volume": 0.6
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Enemy Heavy",
+      "references": [
+        "@Audio/Hit.wav",
+        "@Prefabs/Explosion.prefab",
+        "@Audio/Explosion.wav",
+        "@Prefabs/Power Up.prefab"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-enemy-heavy-hit",
+        "name": "Get hit",
+        "reentry": {
+          "policy": "parallel",
+          "limit": 8
+        },
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "contains",
+                    "b": "Laser"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.destroy@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": {
+                      "signal": "core.math.subtract@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hp",
+                            "scope": "local"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#0"
+                    },
+                    "volume": 0.7
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.gameobject.has-tag@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    },
+                    "tag": "Player"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hp",
+                    "value": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hp",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "gt",
+                    "b": 0
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.renderer.set-color@1",
+                  "params": {
+                    "color": "#FFFFFF"
+                  }
+                },
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#F472B6",
+                    "duration": 0.15
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "score",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "score"
+                    }
+                  },
+                  "b": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "points",
+                      "scope": "local"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.spawn@1",
+            "params": {
+              "prefab": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#2"
+              },
+              "volume": 0.8,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.random.chance@1",
+                  "params": {
+                    "percent": 12
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#3"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ship",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-ship-fly",
+        "name": "Fly",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "input.move.with-input@1",
+            "params": {
+              "speed": 8,
+              "onScreen": true,
+              "margin": 0.7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ship",
+      "references": [
+        "@Prefabs/Laser.prefab",
+        "@Audio/Laser.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-ship-fire",
+        "name": "Fire",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/space|<Gamepad>/buttonSouth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "input.button.is-held@1",
+                  "params": {
+                    "binding": "<Keyboard>/space|<Gamepad>/buttonSouth"
+                  }
+                }
+              ],
+              "body": [
+                {
+                  "type": "core.control.exit@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "gameOver"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "power"
+                            }
+                          },
+                          "op": "ge",
+                          "b": 1
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": [
+                            -0.42,
+                            0.5,
+                            0
+                          ]
+                        }
+                      },
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": [
+                            0.42,
+                            0.5,
+                            0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": [
+                            0,
+                            0.8,
+                            0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#1"
+                    },
+                    "volume": 0.5,
+                    "pitch": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.95,
+                        "max": 1.08
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.15
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ship",
+      "references": [
+        "@Audio/Hurt.wav",
+        "@Prefabs/Explosion.prefab",
+        "@Audio/Explosion.wav",
+        "Game",
+        "Ship Body"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-ship-hit",
+        "name": "Get hit",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "contains",
+                    "b": "Enemy"
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "contains",
+                    "b": "Shot"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.destroy@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "lives",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "lives"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "lives"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#1"
+                    }
+                  }
+                },
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#2"
+                    }
+                  }
+                },
+                {
+                  "type": "unity.event.send-command@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "command": "game-over"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "active": false
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.repeat@1",
+            "params": {
+              "count": 7,
+              "body": [
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "active": false
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.08
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.08
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Stars Near",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-stars-near",
+        "name": "Scroll",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.move-to@1",
+                  "params": {
+                    "position": [
+                      0,
+                      -12,
+                      0
+                    ],
+                    "duration": 6,
+                    "ease": "linear"
+                  }
+                },
+                {
+                  "type": "tween.transform.move-to@1",
+                  "params": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "duration": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Stars Far",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-stars-far",
+        "name": "Scroll",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.move-to@1",
+                  "params": {
+                    "position": [
+                      0,
+                      -12,
+                      0
+                    ],
+                    "duration": 14,
+                    "ease": "linear"
+                  }
+                },
+                {
+                  "type": "tween.transform.move-to@1",
+                  "params": {
+                    "position": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "duration": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Spawner",
+      "references": [
+        "@Prefabs/Enemy Drone.prefab",
+        "@Prefabs/Enemy Zigzag.prefab",
+        "@Prefabs/Enemy Heavy.prefab"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-waves",
+        "name": "Waves",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "body": [
+                {
+                  "type": "core.control.repeat@1",
+                  "params": {
+                    "count": 6,
+                    "body": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#0"
+                          },
+                          "offset": {
+                            "signal": "unity.math.vector@1",
+                            "params": {
+                              "x": {
+                                "signal": "unity.random.number@1",
+                                "params": {
+                                  "min": -8,
+                                  "max": 8
+                                }
+                              },
+                              "y": 0,
+                              "z": 0
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 0.6
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.8
+                  }
+                },
+                {
+                  "type": "core.control.repeat@1",
+                  "params": {
+                    "count": 3,
+                    "body": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#1"
+                          },
+                          "offset": {
+                            "signal": "unity.math.vector@1",
+                            "params": {
+                              "x": {
+                                "signal": "unity.random.number@1",
+                                "params": {
+                                  "min": -6,
+                                  "max": 6
+                                }
+                              },
+                              "y": 0,
+                              "z": 0
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 0.9
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "unity.random.chance@1",
+                        "params": {
+                          "percent": {
+                            "signal": "core.math.multiply@1",
+                            "params": {
+                              "a": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "level"
+                                }
+                              },
+                              "b": 25
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.gameobject.spawn@1",
+                        "params": {
+                          "prefab": {
+                            "asset": "#2"
+                          },
+                          "offset": {
+                            "signal": "unity.math.vector@1",
+                            "params": {
+                              "x": {
+                                "signal": "unity.random.number@1",
+                                "params": {
+                                  "min": -5,
+                                  "max": 5
+                                }
+                              },
+                              "y": 0,
+                              "z": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1.6
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Game Over"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-start",
+        "name": "Start",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "save.game.load@1",
+            "params": {
+              "slot": 3
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "score",
+              "value": 0
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "lives",
+              "value": 3
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "level",
+              "value": 1
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "power",
+              "value": 0
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "gameOver",
+              "value": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Arrows or WASD to move · hold Space to fire",
+              "seconds": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-level-up",
+        "name": "Level up",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 20
+                  }
+                },
+                {
+                  "type": "core.control.exit@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "gameOver"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "level",
+                    "value": {
+                      "signal": "core.math.add@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "level"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Level ",
+                          {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "level"
+                            }
+                          },
+                          "! Enemies are faster."
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-power-timer",
+        "name": "Power runs out",
+        "reentry": {
+          "policy": "restart"
+        },
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "power"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "value"
+                      }
+                    },
+                    "op": "lt",
+                    "b": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 8
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "power",
+              "value": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Final Score",
+        "Game Over"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-game-over",
+        "name": "Game over",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "game-over"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "gameOver",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.2
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    },
+                    "op": "gt",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hiScore"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "hiScore",
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "save.game.save@1",
+                  "params": {
+                    "slot": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Score ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.35,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-play-again",
+        "name": "Play again",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Keyboard>/numpadEnter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Score Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-score-label",
+        "name": "Show score",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "score"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "SCORE ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hi Score Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-hi-label",
+        "name": "Show hiScore",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "hiScore"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "HI ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "hiScore"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Lives Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-lives-label",
+        "name": "Show lives",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "lives"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "LIVES ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "lives"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Level Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-level-label",
+        "name": "Show level",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "level"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "LEVEL ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "level"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Power Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-power-label",
+        "name": "Show power",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "power"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "power"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 1
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "text": "DOUBLE LASER"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "text": ""
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

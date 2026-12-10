@@ -2,7 +2,7 @@
   "format": "strand.module/0",
   "id": "save",
   "name": "Save & Load",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "summary": "Save slots with global variables and the objects you mark with Save State.",
   "description": "Save, load and delete numbered slots. A save holds the global variables and, for every object with a Save State component, the parts you choose: its Local Variables, its position and rotation, and whether it is active. Files are JSON in the player's data folder.",
   "icon": "save",

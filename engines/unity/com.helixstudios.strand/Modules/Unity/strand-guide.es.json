@@ -1,0 +1,492 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "unity.physics.on-trigger-enter@1": {
+      "summary": "Se dispara cuando otro collider entra en el collider trigger de este objeto. El otro objeto se vuelve el Target.",
+      "use": [
+        "Zonas: objetos para agarrar, monedas, checkpoints, puertas que se abren al acercarte, áreas de daño.",
+        "Balas y enemigos que se atraviesan."
+      ],
+      "avoid": [
+        "Choques sólidos que rebotan o empujan: On collision."
+      ],
+      "tips": [
+        "> Necesita **Is Trigger** en el collider y un Rigidbody en uno de los dos objetos (Is Kinematic sirve).",
+        "> Dejá *tag* vacío para aceptar cualquier cosa, y después revisá el Target con Has tag o su nombre."
+      ],
+      "related": [
+        "unity.physics.on-trigger-exit@1",
+        "unity.physics.on-collision-enter@1",
+        "topic:physics"
+      ],
+      "examples": [
+        {
+          "title": "Un objeto para agarrar",
+          "context": "Desaparece cuando el Player lo toca.",
+          "event": {
+            "name": "Agarrar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "coins",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "coins"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.physics.on-trigger-exit@1": {
+      "summary": "Se dispara cuando un collider sale del collider trigger de este objeto.",
+      "use": [
+        "Cerrar una puerta automática, cortar un área que cura, ocultar un cartel \"Apretá E\"."
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1"
+      ]
+    },
+    "unity.physics.on-collision-enter@1": {
+      "summary": "Se dispara cuando el collider sólido de este objeto choca con otro. El otro objeto se vuelve el Target.",
+      "use": [
+        "Golpes físicos: una pelota contra la pared, una caja que cae, un choque de autos."
+      ],
+      "avoid": [
+        "Zonas que atravesás: On trigger enter."
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1",
+        "topic:physics"
+      ]
+    },
+    "unity.ui.on-click@1": {
+      "summary": "Se dispara cuando se hace click en el Button de UI de este objeto.",
+      "use": [
+        "Botones de menú: Jugar, Opciones, Salir; los botones de respuesta de un quiz; Jugar de nuevo."
+      ],
+      "avoid": [
+        "Una tecla o botón del joystick: On press."
+      ],
+      "tips": [
+        "> Poné el Strand Event en el mismo GameObject que el Button. No hace falta llenar su lista On Click."
+      ],
+      "related": [
+        "core.event.on-command@1",
+        "unity.scene.reload@1",
+        "topic:commands"
+      ],
+      "examples": [
+        {
+          "title": "Un botón de respuesta",
+          "context": "Guarda qué respuesta se eligió y le avisa al juego.",
+          "event": {
+            "name": "Responder",
+            "triggers": [
+              {
+                "type": "unity.ui.on-click@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "choice",
+                  "value": 1
+                }
+              },
+              {
+                "type": "unity.event.send-command@1",
+                "params": {
+                  "target": {
+                    "object": "Game"
+                  },
+                  "command": "answer"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.gameobject.set-active@1": {
+      "summary": "Muestra (activa) u oculta (desactiva) un objeto.",
+      "use": [
+        "Paneles y menús, una llave que se agarró, una puerta que desaparece. Lo oculto puede volver."
+      ],
+      "avoid": [
+        "Sacar algo para siempre: Destroy."
+      ],
+      "tips": [
+        "> Los Events de un objeto oculto se frenan; arrancan de nuevo (On start también) cuando se muestra."
+      ],
+      "related": [
+        "unity.gameobject.destroy@1",
+        "unity.gameobject.is-active@1"
+      ]
+    },
+    "unity.renderer.set-color@1": {
+      "summary": "Cambia el color de un Renderer, SpriteRenderer o Graphic de UI, al instante.",
+      "use": [
+        "Respuesta inmediata: una respuesta correcta se pone verde, un botón seleccionado."
+      ],
+      "avoid": [
+        "Un cambio suave: Color to (Tween)."
+      ],
+      "related": [
+        "tween.renderer.color-to@1"
+      ]
+    },
+    "unity.ui.show-message@1": {
+      "summary": "Muestra un mensaje abajo en la pantalla por unos segundos.",
+      "use": [
+        "Prototipos y pistas: \"Cerrado\", \"Checkpoint\", \"Apretá Espacio\"."
+      ],
+      "avoid": [
+        "Un HUD diseñado: usá tu propia UI y Set text."
+      ],
+      "related": [
+        "unity.ui.set-text@1",
+        "core.debug.log@1"
+      ]
+    },
+    "unity.ui.set-text@1": {
+      "summary": "Cambia el texto de un Text de UI, TextMeshPro o Text Mesh.",
+      "use": [
+        "Puntajes, timers, vidas, la pregunta y respuestas de un quiz."
+      ],
+      "avoid": [
+        "Pistas rápidas mientras prototipás: Show message no necesita UI."
+      ],
+      "tips": [
+        "> Combinalo con On variable change y Join text."
+      ],
+      "related": [
+        "core.text.concat@1",
+        "core.variables.on-change@1"
+      ]
+    },
+    "unity.event.send-command@1": {
+      "summary": "Corre los Triggers On command con ese nombre en los Events del objetivo. Activá *children* para llegar a todos los Events debajo.",
+      "use": [
+        "Coordinar objetos: el juego les dice \"ask\" a las preguntas, \"reveal\" a los botones.",
+        "Llamar a otro Event del mismo objeto (objetivo Self)."
+      ],
+      "avoid": [
+        "Estado que varios objetos leen después: una variable es más simple."
+      ],
+      "tips": [
+        "> Los que reciben tienen a este objeto como Target, así pueden contestar."
+      ],
+      "related": [
+        "core.event.on-command@1",
+        "topic:commands"
+      ]
+    },
+    "unity.gameobject.destroy@1": {
+      "summary": "Saca un objeto, con una demora opcional.",
+      "use": [
+        "Balas después de un rato, enemigos sin hp, monedas juntadas."
+      ],
+      "avoid": [
+        "Lo que una partida cargada tiene que traer de vuelta: Set active false."
+      ],
+      "tips": [
+        "> Con demora vuelve enseguida, así una bala puede decir \"destruime en 2 s\" y seguir moviéndose."
+      ],
+      "related": [
+        "unity.gameobject.set-active@1",
+        "unity.gameobject.spawn@1"
+      ]
+    },
+    "unity.gameobject.spawn@1": {
+      "summary": "Crea una copia de un prefab en la posición de un objeto, más un desplazamiento.",
+      "use": [
+        "Balas, enemigos, explosiones, power-ups, monedas."
+      ],
+      "avoid": [
+        "Mostrar algo que ya existe: Set active."
+      ],
+      "tips": [
+        "> Los Events de la copia hacen el resto: un prefab de bala con On start → Keep moving."
+      ],
+      "related": [
+        "unity.gameobject.destroy@1",
+        "unity.random.number@1",
+        "topic:recipe-spawner"
+      ]
+    },
+    "unity.scene.load@1": {
+      "summary": "Carga una escena por nombre.",
+      "use": [
+        "Del menú a los niveles, de nivel a nivel, del game over al título."
+      ],
+      "avoid": [
+        "Reiniciar la escena actual: Reload scene."
+      ],
+      "tips": [
+        "> La escena tiene que estar en la lista de escenas del Build Profile."
+      ],
+      "related": [
+        "unity.scene.reload@1"
+      ]
+    },
+    "unity.scene.reload@1": {
+      "summary": "Carga de nuevo la escena actual.",
+      "use": [
+        "Jugar de nuevo, reintentar después del game over."
+      ],
+      "avoid": [
+        "Cambiar de nivel: Load scene."
+      ],
+      "tips": [
+        "> Las variables globales mantienen sus valores: volvelas a poner en un Event On start."
+      ],
+      "related": [
+        "unity.scene.load@1",
+        "unity.ui.on-click@1"
+      ]
+    },
+    "unity.transform.keep-moving@1": {
+      "summary": "Mueve un objeto en cada frame a una velocidad (unidades por segundo) hasta que termina la ejecución.",
+      "use": [
+        "Balas, enemigos que caen, nubes, cintas transportadoras, un fondo que se desplaza."
+      ],
+      "avoid": [
+        "Ir a un punto exacto: Move to (Tween).",
+        "Movimiento del jugador: Move with input."
+      ],
+      "tips": [
+        "> No termina sola: ponela al final, o cortala con la reentrada Restart o destruyendo el objeto.",
+        "> La velocidad se lee en cada frame, así puede venir de una Signal (una variable de velocidad)."
+      ],
+      "related": [
+        "tween.transform.move-by@1",
+        "input.move.with-input@1",
+        "topic:recipe-shooter-bullets"
+      ],
+      "examples": [
+        {
+          "title": "Un meteorito que cae",
+          "context": "Cae y se borra solo a los 6 segundos.",
+          "event": {
+            "name": "Caer",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 6
+                }
+              },
+              {
+                "type": "unity.transform.keep-moving@1",
+                "params": {
+                  "velocity": [
+                    0,
+                    -3,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.gameobject.is-active@1": {
+      "summary": "Verdadera cuando el objeto está activo en la escena.",
+      "use": [
+        "¿El panel ya está abierto? ¿El jefe sigue vivo?"
+      ],
+      "related": [
+        "unity.gameobject.set-active@1"
+      ]
+    },
+    "unity.gameobject.has-tag@1": {
+      "summary": "Verdadera cuando el objeto tiene ese tag.",
+      "use": [
+        "Qué entró en la zona: ¿el Target es un Enemy o el Player?"
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1",
+        "term:tag"
+      ]
+    },
+    "unity.random.chance@1": {
+      "summary": "Verdadera un porcentaje de las veces que se revisa.",
+      "use": [
+        "Premios (20% de que salga un power-up), golpes críticos, un enemigo que a veces dispara."
+      ],
+      "avoid": [
+        "Elegir entre varias opciones: Random number con *whole*."
+      ],
+      "related": [
+        "unity.random.number@1"
+      ],
+      "examples": [
+        {
+          "title": "A veces soltar un premio",
+          "context": "Cuando se destruye este enemigo. Arrastrá el prefab del premio a Spawn.",
+          "event": {
+            "name": "Quizás soltar",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "defeated"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "unity.random.chance@1",
+                      "params": {
+                        "percent": 25
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.gameobject.spawn@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.random.number@1": {
+      "summary": "Un número al azar nuevo entre min y max cada vez que se lee. *whole* da enteros, con los dos extremos incluidos.",
+      "use": [
+        "Elegir una pregunta (1 a 10, enteros), una posición x para crear algo, una demora al azar."
+      ],
+      "avoid": [
+        "Una probabilidad de sí o no: Chance se lee mejor."
+      ],
+      "related": [
+        "unity.random.chance@1",
+        "unity.math.vector@1"
+      ]
+    },
+    "unity.math.vector@1": {
+      "summary": "Arma un vector con tres números, así cada uno puede salir de una Signal.",
+      "use": [
+        "Un desplazamiento al azar para crear: (ƒ Random -4 a 4, 0, 0). Una velocidad desde una variable: (0, ƒ -speed, 0)."
+      ],
+      "related": [
+        "unity.random.number@1",
+        "unity.gameobject.spawn@1"
+      ]
+    },
+    "unity.transform.position@1": {
+      "summary": "La posición de un objeto en el mundo.",
+      "use": [
+        "Moverse a la posición del Target; crear algo donde está otra cosa."
+      ],
+      "related": [
+        "tween.transform.move-to@1"
+      ]
+    },
+    "unity.gameobject.name@1": {
+      "summary": "El nombre de un objeto.",
+      "use": [
+        "Mensajes (\"Entró: \" + nombre del Target); distinguir objetos sin tags (el nombre contiene \"Laser\")."
+      ],
+      "related": [
+        "core.compare.text@1"
+      ]
+    },
+    "unity.input.on-key-down@1": {
+      "summary": "Viejo: usá On press (módulo Input), que además maneja mouse y joystick.",
+      "use": [
+        "Events que ya existen de Strand 0.1."
+      ],
+      "related": [
+        "input.button.on-press@1"
+      ]
+    },
+    "unity.input.is-key-held@1": {
+      "summary": "Viejo: usá Is held (módulo Input).",
+      "use": [
+        "Events que ya existen de Strand 0.1."
+      ],
+      "related": [
+        "input.button.is-held@1"
+      ]
+    },
+    "unity.transform.move-by@1": {
+      "summary": "Viejo: usá Move by (módulo Tween), con curvas y modos.",
+      "use": [
+        "Events que ya existen de Strand 0.1."
+      ],
+      "related": [
+        "tween.transform.move-by@1"
+      ]
+    },
+    "unity.transform.rotate-by@1": {
+      "summary": "Viejo: usá Rotate by (módulo Tween).",
+      "use": [
+        "Events que ya existen de Strand 0.1."
+      ],
+      "related": [
+        "tween.transform.rotate-by@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "physics",
+      "title": "Zonas y choques",
+      "icon": "boxes",
+      "group": "concepts",
+      "order": 13,
+      "summary": "Los Triggers de física arrancan un Event cuando los objetos se tocan: una zona en la que entrás, o dos cosas que chocan.",
+      "body": [
+        "- **Zonas** (objetos para agarrar, checkpoints, áreas de daño, balas que atraviesan): un collider con **Is Trigger** activado, y [[node:unity.physics.on-trigger-enter@1]].",
+        "- **Choques** (cajas que caen, una pelota contra una pared): colliders normales y [[node:unity.physics.on-collision-enter@1]].",
+        "- Uno de los dos objetos necesita un **Rigidbody** (puede ser *Is Kinematic* si lo movés vos).",
+        "- El campo *tag* filtra quién cuenta: `Player` solo reacciona a objetos con ese tag. Vacío acepta cualquiera.",
+        "> ¿No hay un tag libre? Fijate el nombre del Target: [[node:core.compare.text@1]] con ƒ [[node:unity.gameobject.name@1]] de Target *contains* \"Laser\". La demo Avanzada lo hace así."
+      ],
+      "related": [
+        "node:unity.physics.on-trigger-enter@1",
+        "node:unity.physics.on-collision-enter@1",
+        "topic:self-and-target"
+      ]
+    }
+  ]
+}

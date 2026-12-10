@@ -1,0 +1,102 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "input.button.on-press@1": {
+      "summary": "Fires when a key or button goes down: keyboard, mouse, gamepad or an Input Action.",
+      "use": [
+        "Jump, interact, shoot, pause, answer with 1-4."
+      ],
+      "avoid": [
+        "Continuous movement: Move with input, or Is held inside a loop."
+      ],
+      "tips": [
+        "> Several bindings with `|`: `<Keyboard>/space|<Gamepad>/buttonSouth`."
+      ],
+      "related": [
+        "input.button.on-release@1",
+        "input.button.is-held@1",
+        "term:binding"
+      ]
+    },
+    "input.button.on-release@1": {
+      "summary": "Fires when a key or button goes up.",
+      "use": [
+        "Charged shots (release to fire), stop sprinting."
+      ],
+      "related": [
+        "input.button.on-press@1"
+      ]
+    },
+    "input.button.is-held@1": {
+      "summary": "True while a key or button is held down.",
+      "use": [
+        "Auto-fire in a While, run while Shift is held."
+      ],
+      "related": [
+        "core.control.while@1",
+        "input.button.on-press@1"
+      ]
+    },
+    "input.axis.vector@1": {
+      "summary": "A direction from WASD, arrows, a stick or an action, each axis from -1 to 1.",
+      "use": [
+        "Aim, steer, custom movement math."
+      ],
+      "avoid": [
+        "Plain player movement: Move with input does it all."
+      ],
+      "related": [
+        "input.move.with-input@1"
+      ]
+    },
+    "input.move.with-input@1": {
+      "summary": "Moves an object with a direction input every frame until the run ends; can keep it on screen.",
+      "use": [
+        "The ship of a shooter, a top-down character, a paddle, a cursor."
+      ],
+      "avoid": [
+        "Physics characters that jump and collide: use a CharacterController or Rigidbody script."
+      ],
+      "tips": [
+        "> Put it last in an On start Event: it never ends by itself."
+      ],
+      "related": [
+        "unity.transform.keep-moving@1",
+        "input.axis.vector@1"
+      ],
+      "examples": [
+        {
+          "title": "A ship that stays on screen",
+          "context": "Arrows or WASD, on the XY plane.",
+          "event": {
+            "name": "Fly",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "input.move.with-input@1",
+                "params": {
+                  "speed": 7,
+                  "onScreen": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "input.pointer.position@1": {
+      "summary": "The mouse or touch position in screen pixels.",
+      "use": [
+        "Cursors, aiming, drag effects."
+      ],
+      "related": [
+        "input.axis.vector@1"
+      ]
+    }
+  }
+}

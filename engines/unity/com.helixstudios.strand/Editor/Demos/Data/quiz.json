@@ -1,0 +1,3538 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [
+        "Results",
+        "Questions",
+        "Feedback",
+        "Answers",
+        "Timer",
+        "@Audio/Correct.wav",
+        "@Audio/Wrong.wav",
+        "Final Score",
+        "Best Score",
+        "@Audio/Win.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-play",
+        "name": "Play the quiz",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "save.game.load@1",
+            "params": {
+              "slot": 2
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "score",
+              "value": 0
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "round",
+              "value": 0
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": false
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "gameOver",
+              "value": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "core.control.wait-frames@1",
+            "params": {
+              "frames": 1
+            }
+          },
+          {
+            "type": "core.control.repeat@1",
+            "params": {
+              "count": 5,
+              "body": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "round",
+                    "value": {
+                      "signal": "core.math.add@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "round"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "shown",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "shown"
+                            }
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "body": [
+                      {
+                        "type": "core.variables.set@1",
+                        "params": {
+                          "name": "pick",
+                          "value": {
+                            "signal": "unity.random.number@1",
+                            "params": {
+                              "min": 1,
+                              "max": 10,
+                              "whole": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "unity.event.send-command@1",
+                        "params": {
+                          "target": {
+                            "object": "#1"
+                          },
+                          "command": "ask",
+                          "children": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "choice",
+                    "value": 0
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "answered",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "text": ""
+                  }
+                },
+                {
+                  "type": "unity.event.send-command@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "command": "new-question",
+                    "children": true
+                  }
+                },
+                {
+                  "type": "unity.event.send-command@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "command": "start"
+                  }
+                },
+                {
+                  "type": "core.control.wait-until@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "answered"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "unity.event.send-command@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "command": "stop"
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "choice"
+                            }
+                          },
+                          "op": "eq",
+                          "b": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "correct"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "core.variables.set@1",
+                        "params": {
+                          "name": "score",
+                          "value": {
+                            "signal": "core.math.add@1",
+                            "params": {
+                              "a": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "name": "score"
+                                }
+                              },
+                              "b": {
+                                "signal": "core.math.add@1",
+                                "params": {
+                                  "a": 100,
+                                  "b": {
+                                    "signal": "core.math.multiply@1",
+                                    "params": {
+                                      "a": {
+                                        "signal": "core.variables.get@1",
+                                        "params": {
+                                          "name": "timeLeft"
+                                        }
+                                      },
+                                      "b": 10
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "unity.ui.set-text@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "text": "Correct!"
+                        }
+                      },
+                      {
+                        "type": "unity.renderer.set-color@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "color": "#4ADE80"
+                        }
+                      },
+                      {
+                        "type": "audio.sound.play@1",
+                        "params": {
+                          "clip": {
+                            "asset": "#5"
+                          },
+                          "channel": "ui"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else-if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "choice"
+                            }
+                          },
+                          "op": "eq",
+                          "b": -1
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.ui.set-text@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "text": "Time's up!"
+                        }
+                      },
+                      {
+                        "type": "unity.renderer.set-color@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "color": "#F5B040"
+                        }
+                      },
+                      {
+                        "type": "audio.sound.play@1",
+                        "params": {
+                          "clip": {
+                            "asset": "#6"
+                          },
+                          "channel": "ui"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.ui.set-text@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "text": "Not quite!"
+                        }
+                      },
+                      {
+                        "type": "unity.renderer.set-color@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "color": "#F87171"
+                        }
+                      },
+                      {
+                        "type": "audio.sound.play@1",
+                        "params": {
+                          "clip": {
+                            "asset": "#6"
+                          },
+                          "channel": "ui"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "unity.event.send-command@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "command": "reveal",
+                    "children": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "gameOver",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    },
+                    "op": "gt",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "best"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "best",
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "save.game.save@1",
+                  "params": {
+                    "slot": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#7"
+              },
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Score: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#8"
+              },
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Best: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "best"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.35,
+              "ease": "out-back"
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#9"
+              },
+              "channel": "ui"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Timer",
+      "references": [
+        "Timer Fill"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-timer",
+        "name": "Countdown",
+        "reentry": {
+          "policy": "restart"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "start"
+            }
+          },
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "stop"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.control.stop@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "answered"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "timeLeft",
+              "value": 10
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.15
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "scale": [
+                0,
+                1,
+                1
+              ],
+              "duration": 10,
+              "ease": "linear",
+              "mode": "continue"
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "timeLeft"
+                      }
+                    },
+                    "op": "gt",
+                    "b": 0
+                  }
+                }
+              ],
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "timeLeft",
+                    "value": {
+                      "signal": "core.math.subtract@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "timeLeft"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "choice",
+              "value": -1
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Round Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-round-label",
+        "name": "Show round",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "round"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Question ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "round"
+                      }
+                    },
+                    " / 5"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Score Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-score-label",
+        "name": "Show score",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "score"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Score ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "score"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Time Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-time-label",
+        "name": "Show timeLeft",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "timeLeft"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Category Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-category-label",
+        "name": "Show category",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "category"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-label",
+        "name": "Show question",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "question"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 1",
+      "references": [
+        "@Audio/Click.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-1-choose",
+        "name": "Choose",
+        "triggers": [
+          {
+            "type": "unity.ui.on-click@1"
+          },
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/1|<Keyboard>/numpad1"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "answered"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "choice",
+              "value": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "name": "id",
+                  "scope": "local"
+                }
+              }
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.94,
+                0.94,
+                1
+              ],
+              "duration": 0.06,
+              "ease": "out-quad"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-1-new",
+        "name": "New question",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "new-question"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.control.stop@1"
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "color": "#2B2D42"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.9,
+                0.9,
+                1
+              ],
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.25,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-1-reveal",
+        "name": "Reveal",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "reveal"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "correct"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#22C55E",
+                    "duration": 0.2
+                  }
+                },
+                {
+                  "type": "tween.transform.scale-to@1",
+                  "params": {
+                    "scale": [
+                      1.04,
+                      1.04,
+                      1
+                    ],
+                    "duration": 0.15,
+                    "ease": "out-back"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "choice"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#EF4444",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#1E1F2E",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 1 Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-1-label",
+        "name": "Show answer",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "answer1"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 2",
+      "references": [
+        "@Audio/Click.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-2-choose",
+        "name": "Choose",
+        "triggers": [
+          {
+            "type": "unity.ui.on-click@1"
+          },
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/2|<Keyboard>/numpad2"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "answered"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "choice",
+              "value": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "name": "id",
+                  "scope": "local"
+                }
+              }
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.94,
+                0.94,
+                1
+              ],
+              "duration": 0.06,
+              "ease": "out-quad"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-2-new",
+        "name": "New question",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "new-question"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.control.stop@1"
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "color": "#2B2D42"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.9,
+                0.9,
+                1
+              ],
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.25,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-2-reveal",
+        "name": "Reveal",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "reveal"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "correct"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#22C55E",
+                    "duration": 0.2
+                  }
+                },
+                {
+                  "type": "tween.transform.scale-to@1",
+                  "params": {
+                    "scale": [
+                      1.04,
+                      1.04,
+                      1
+                    ],
+                    "duration": 0.15,
+                    "ease": "out-back"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "choice"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#EF4444",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#1E1F2E",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 2 Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-2-label",
+        "name": "Show answer",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "answer2"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 3",
+      "references": [
+        "@Audio/Click.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-3-choose",
+        "name": "Choose",
+        "triggers": [
+          {
+            "type": "unity.ui.on-click@1"
+          },
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/3|<Keyboard>/numpad3"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "answered"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "choice",
+              "value": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "name": "id",
+                  "scope": "local"
+                }
+              }
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.94,
+                0.94,
+                1
+              ],
+              "duration": 0.06,
+              "ease": "out-quad"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-3-new",
+        "name": "New question",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "new-question"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.control.stop@1"
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "color": "#2B2D42"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.9,
+                0.9,
+                1
+              ],
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.25,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-3-reveal",
+        "name": "Reveal",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "reveal"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "correct"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#22C55E",
+                    "duration": 0.2
+                  }
+                },
+                {
+                  "type": "tween.transform.scale-to@1",
+                  "params": {
+                    "scale": [
+                      1.04,
+                      1.04,
+                      1
+                    ],
+                    "duration": 0.15,
+                    "ease": "out-back"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "choice"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#EF4444",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#1E1F2E",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 3 Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-3-label",
+        "name": "Show answer",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "answer3"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 4",
+      "references": [
+        "@Audio/Click.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-4-choose",
+        "name": "Choose",
+        "triggers": [
+          {
+            "type": "unity.ui.on-click@1"
+          },
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/4|<Keyboard>/numpad4"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "answered"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "choice",
+              "value": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "name": "id",
+                  "scope": "local"
+                }
+              }
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answered",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.94,
+                0.94,
+                1
+              ],
+              "duration": 0.06,
+              "ease": "out-quad"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-4-new",
+        "name": "New question",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "new-question"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.control.stop@1"
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "color": "#2B2D42"
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.9,
+                0.9,
+                1
+              ],
+              "duration": 0.01
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.25,
+              "ease": "out-back"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-4-reveal",
+        "name": "Reveal",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "reveal"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "correct"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#22C55E",
+                    "duration": 0.2
+                  }
+                },
+                {
+                  "type": "tween.transform.scale-to@1",
+                  "params": {
+                    "scale": [
+                      1.04,
+                      1.04,
+                      1
+                    ],
+                    "duration": 0.15,
+                    "ease": "out-back"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "eq",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "choice"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#EF4444",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "tween.renderer.color-to@1",
+                  "params": {
+                    "color": "#1E1F2E",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Answer 4 Label",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-answer-4-label",
+        "name": "Show answer",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "name": "answer4"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "text": {
+                "signal": "core.args.param@1",
+                "params": {
+                  "name": "value"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 1",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-1",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "SCIENCE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#38BDF8"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "What gas do plants take in from the air to make food?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Oxygen"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Carbon dioxide"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Helium"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Nitrogen"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 2",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-2",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "GEOGRAPHY"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#4ADE80"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "Which is the largest ocean on Earth?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Atlantic"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Indian"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Arctic"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Pacific"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 3",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-3",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "SPACE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#A78BFA"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "Which planet is the largest in the Solar System?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Saturn"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Jupiter"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Neptune"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Earth"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 4",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-4",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "NATURE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#F5B040"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "How many legs does a spider have?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Six"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Eight"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Ten"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Twelve"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 5",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-5",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "GAMES"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#F472B6"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "In game development, what does FPS usually measure?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Frames per second"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Files per save"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Fonts per screen"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Fights per stage"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 6",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-6",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "SCIENCE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#38BDF8"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "At sea level, water boils at…"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "80 °C"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "90 °C"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "100 °C"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "120 °C"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 7",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-7",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "GEOGRAPHY"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#4ADE80"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "Which river carries the most water in the world?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Nile"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Amazon"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Danube"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Mississippi"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 8",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-8",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "SPACE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#A78BFA"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "What is the closest star to Earth?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Sirius"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Polaris"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Proxima Centauri"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "The Sun"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 9",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-9",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "NATURE"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#F5B040"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "Which of these animals is a mammal?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Shark"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Dolphin"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Octopus"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Salmon"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Question 10",
+      "references": [
+        "Category Chip"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-question-10",
+        "name": "Ask",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "ask"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "id",
+                        "scope": "local"
+                      }
+                    },
+                    "op": "ne",
+                    "b": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "asked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "asked",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "shown",
+              "value": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "category",
+              "value": "GAMES"
+            }
+          },
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#F472B6"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "question",
+              "value": "What does a tween do in a game?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer1",
+              "value": "Changes a value smoothly over time"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer2",
+              "value": "Saves the game"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer3",
+              "value": "Plays music"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "answer4",
+              "value": "Loads a scene"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "correct",
+              "value": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Play Again",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quiz-play-again",
+        "name": "Play again",
+        "triggers": [
+          {
+            "type": "unity.ui.on-click@1"
+          },
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Keyboard>/numpadEnter"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gameOver"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    }
+  ]
+}

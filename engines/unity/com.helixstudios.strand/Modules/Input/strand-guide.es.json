@@ -1,0 +1,102 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "input.button.on-press@1": {
+      "summary": "Se dispara cuando se aprieta una tecla o botón: teclado, mouse, joystick o una Input Action.",
+      "use": [
+        "Saltar, interactuar, disparar, pausar, contestar con 1-4."
+      ],
+      "avoid": [
+        "Movimiento continuo: Move with input, o Is held dentro de un bucle."
+      ],
+      "tips": [
+        "> Varios bindings con `|`: `<Keyboard>/space|<Gamepad>/buttonSouth`."
+      ],
+      "related": [
+        "input.button.on-release@1",
+        "input.button.is-held@1",
+        "term:binding"
+      ]
+    },
+    "input.button.on-release@1": {
+      "summary": "Se dispara cuando se suelta una tecla o botón.",
+      "use": [
+        "Disparos cargados (soltar para disparar), dejar de correr."
+      ],
+      "related": [
+        "input.button.on-press@1"
+      ]
+    },
+    "input.button.is-held@1": {
+      "summary": "Verdadera mientras se mantiene apretada una tecla o botón.",
+      "use": [
+        "Disparo automático en un While, correr mientras mantenés Shift."
+      ],
+      "related": [
+        "core.control.while@1",
+        "input.button.on-press@1"
+      ]
+    },
+    "input.axis.vector@1": {
+      "summary": "Una dirección desde WASD, flechas, un stick o una acción, cada eje de -1 a 1.",
+      "use": [
+        "Apuntar, dirigir, cuentas de movimiento propias."
+      ],
+      "avoid": [
+        "Movimiento simple del jugador: Move with input hace todo."
+      ],
+      "related": [
+        "input.move.with-input@1"
+      ]
+    },
+    "input.move.with-input@1": {
+      "summary": "Mueve un objeto con una dirección de entrada en cada frame hasta que termina la ejecución; puede mantenerlo en pantalla.",
+      "use": [
+        "La nave de un shooter, un personaje visto desde arriba, una paleta, un cursor."
+      ],
+      "avoid": [
+        "Personajes con física que saltan y chocan: usá un CharacterController o un script con Rigidbody."
+      ],
+      "tips": [
+        "> Ponela al final de un Event On start: no termina sola."
+      ],
+      "related": [
+        "unity.transform.keep-moving@1",
+        "input.axis.vector@1"
+      ],
+      "examples": [
+        {
+          "title": "Una nave que no sale de la pantalla",
+          "context": "Flechas o WASD, en el plano XY.",
+          "event": {
+            "name": "Volar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "input.move.with-input@1",
+                "params": {
+                  "speed": 7,
+                  "onScreen": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "input.pointer.position@1": {
+      "summary": "La posición del mouse o del toque en píxeles de pantalla.",
+      "use": [
+        "Cursores, apuntar, efectos al arrastrar."
+      ],
+      "related": [
+        "input.axis.vector@1"
+      ]
+    }
+  }
+}

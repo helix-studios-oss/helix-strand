@@ -12,7 +12,8 @@ sin código, con cinco ideas:
 | **Signal** (ƒ) | Un valor que se calcula al correr | El valor de la variable `hasKey` |
 
 Esta página te deja andando en 10 minutos. Para saber **qué usar y cuándo**, con recetas, abrí la
-**Guía** (**Tools > Strand > Guide: When to Use What (Español)**).
+**Guía** dentro de Unity (**Tools > Strand > Guide**). Cada **?** del Inspector, del buscador de nodos y
+de la ventana Modules abre la página de la Guía de ese nodo o sección.
 
 ## 1. Instalar
 
@@ -20,13 +21,14 @@ Unity 2022.3 o más nuevo (hecho para Unity 6; probado en Unity 6.7). Funciona c
 con el Input Manager clásico o con los dos.
 
 1. **Window > Package Manager > + > Install package from tarball…** y elegí
-   `com.helixstudios.strand-0.2.0-preview.1.tgz` (o **Install package from disk…** y el
+   `com.helixstudios.strand-0.3.0-preview.1.tgz` (o **Install package from disk…** y el
    `package.json` de la carpeta).
 2. Cuando compila aparece el menú **Tools > Strand**.
 
 ## 2. Probar la demo
 
-1. **Tools > Strand > Create Basic Demo Scene** crea `Assets/Strand Demo/Strand Basic Demo.unity`.
+1. **Tools > Strand > Demos > Basics: Door and Key** crea y abre
+   `Assets/Strand Demos/Basics/Strand Basics.unity`.
 2. **Play** y probá:
    - **Espacio** sin llave: la puerta está cerrada (sonido y mensaje).
    - **K**: agarrás la llave. La lámpara pasa de rojo a verde **sola**, porque reacciona al cambio
@@ -72,6 +74,10 @@ cada salto, *Set variable* `jumps` con **ƒ Add** (**ƒ Variable** `jumps` + 1).
 
 - **Tools > Strand > Modules**: los módulos instalados (Core, Unity, Tween, Audio, Input, Save) y el
   Registro con los que vienen.
+- **Tools > Strand > Guide**: cada nodo con para qué sirve, cuándo usarlo y ejemplos que agregás con
+  un click; conceptos, recetas, un glosario y lecciones paso a paso, en español e inglés.
+- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer) y
+  Avanzado (Nebula Run, un shooter espacial vertical).
 - **Tools > Strand > Help**: cómo funciona el Registro de Módulos y cómo escribir uno propio.
 
 ## 6. Correr los tests en Unity (opcional)

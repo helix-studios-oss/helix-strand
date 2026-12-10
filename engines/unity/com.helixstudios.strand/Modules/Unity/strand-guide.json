@@ -1,0 +1,492 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "unity.physics.on-trigger-enter@1": {
+      "summary": "Fires when another collider enters this object's trigger collider. The other object becomes the Target.",
+      "use": [
+        "Zones: pickups, coins, checkpoints, doors that open as you approach, damage areas.",
+        "Bullets and enemies that pass through each other."
+      ],
+      "avoid": [
+        "Solid hits that bounce or push: On collision."
+      ],
+      "tips": [
+        "> Needs **Is Trigger** on the collider and a Rigidbody on one of the two objects (Is Kinematic is fine).",
+        "> Leave *tag* empty to accept anything, then check the Target with Has tag or its name."
+      ],
+      "related": [
+        "unity.physics.on-trigger-exit@1",
+        "unity.physics.on-collision-enter@1",
+        "topic:physics"
+      ],
+      "examples": [
+        {
+          "title": "A pickup",
+          "context": "Disappears when the Player walks into it.",
+          "event": {
+            "name": "Pick up",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "coins",
+                  "value": {
+                    "signal": "core.math.add@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "coins"
+                        }
+                      },
+                      "b": 1
+                    }
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.physics.on-trigger-exit@1": {
+      "summary": "Fires when a collider leaves this object's trigger collider.",
+      "use": [
+        "Close an automatic door, stop a healing area, hide a \"Press E\" hint."
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1"
+      ]
+    },
+    "unity.physics.on-collision-enter@1": {
+      "summary": "Fires when this object's solid collider hits another. The other object becomes the Target.",
+      "use": [
+        "Physical hits: a ball against a wall, a crate landing, a car crash."
+      ],
+      "avoid": [
+        "Zones you walk through: On trigger enter."
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1",
+        "topic:physics"
+      ]
+    },
+    "unity.ui.on-click@1": {
+      "summary": "Fires when the UI Button on this object is clicked.",
+      "use": [
+        "Menu buttons: Play, Options, Quit; answer buttons of a quiz; Play again."
+      ],
+      "avoid": [
+        "A key or gamepad button: On press."
+      ],
+      "tips": [
+        "> Put the Strand Event on the same GameObject as the Button. No need to fill its On Click list."
+      ],
+      "related": [
+        "core.event.on-command@1",
+        "unity.scene.reload@1",
+        "topic:commands"
+      ],
+      "examples": [
+        {
+          "title": "An answer button",
+          "context": "Stores which answer was chosen and tells the game.",
+          "event": {
+            "name": "Answer",
+            "triggers": [
+              {
+                "type": "unity.ui.on-click@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "choice",
+                  "value": 1
+                }
+              },
+              {
+                "type": "unity.event.send-command@1",
+                "params": {
+                  "target": {
+                    "object": "Game"
+                  },
+                  "command": "answer"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.gameobject.set-active@1": {
+      "summary": "Shows (activates) or hides (deactivates) an object.",
+      "use": [
+        "Panels and menus, a picked-up key, a door that disappears. Hidden objects can come back."
+      ],
+      "avoid": [
+        "Removing something for good: Destroy."
+      ],
+      "tips": [
+        "> A hidden object's Events stop; they start again (On start too) when it is shown."
+      ],
+      "related": [
+        "unity.gameobject.destroy@1",
+        "unity.gameobject.is-active@1"
+      ]
+    },
+    "unity.renderer.set-color@1": {
+      "summary": "Changes the color of a Renderer, SpriteRenderer or UI Graphic at once.",
+      "use": [
+        "Instant feedback: a right answer turns green, a selected button."
+      ],
+      "avoid": [
+        "A smooth change: Color to (Tween)."
+      ],
+      "related": [
+        "tween.renderer.color-to@1"
+      ]
+    },
+    "unity.ui.show-message@1": {
+      "summary": "Shows a message at the bottom of the screen for a few seconds.",
+      "use": [
+        "Prototypes and hints: \"Locked\", \"Checkpoint\", \"Press Space\"."
+      ],
+      "avoid": [
+        "A designed HUD: use your own UI and Set text."
+      ],
+      "related": [
+        "unity.ui.set-text@1",
+        "core.debug.log@1"
+      ]
+    },
+    "unity.ui.set-text@1": {
+      "summary": "Changes the text of a UI Text, TextMeshPro or Text Mesh.",
+      "use": [
+        "Scores, timers, lives, the question and answers of a quiz."
+      ],
+      "avoid": [
+        "Quick hints while prototyping: Show message needs no UI."
+      ],
+      "tips": [
+        "> Pair it with On variable change and Join text."
+      ],
+      "related": [
+        "core.text.concat@1",
+        "core.variables.on-change@1"
+      ]
+    },
+    "unity.event.send-command@1": {
+      "summary": "Runs the On command Triggers with that name on the target's Events. Turn on *children* to reach every Event under it.",
+      "use": [
+        "Coordinate objects: the game tells the questions \"ask\", the buttons \"reveal\".",
+        "Call another Event of the same object (target Self)."
+      ],
+      "avoid": [
+        "State that several objects read later: a variable is simpler."
+      ],
+      "tips": [
+        "> The receivers get this object as their Target, so they can answer back."
+      ],
+      "related": [
+        "core.event.on-command@1",
+        "topic:commands"
+      ]
+    },
+    "unity.gameobject.destroy@1": {
+      "summary": "Removes an object, after an optional delay.",
+      "use": [
+        "Bullets after a while, enemies with no hp left, collected coins."
+      ],
+      "avoid": [
+        "Things a loaded game should bring back: Set active false."
+      ],
+      "tips": [
+        "> With a delay it returns at once, so a bullet can say \"destroy me in 2 s\" and then keep moving."
+      ],
+      "related": [
+        "unity.gameobject.set-active@1",
+        "unity.gameobject.spawn@1"
+      ]
+    },
+    "unity.gameobject.spawn@1": {
+      "summary": "Creates a copy of a prefab at an object's position, plus an offset.",
+      "use": [
+        "Bullets, enemies, explosions, power-ups, coins."
+      ],
+      "avoid": [
+        "Showing something that already exists: Set active."
+      ],
+      "tips": [
+        "> The copy's own Events do the rest: a bullet prefab with On start → Keep moving."
+      ],
+      "related": [
+        "unity.gameobject.destroy@1",
+        "unity.random.number@1",
+        "topic:recipe-spawner"
+      ]
+    },
+    "unity.scene.load@1": {
+      "summary": "Loads a scene by name.",
+      "use": [
+        "Menus to levels, level to level, game over to the title."
+      ],
+      "avoid": [
+        "Restarting the current scene: Reload scene."
+      ],
+      "tips": [
+        "> The scene must be in the Build Profile's scene list."
+      ],
+      "related": [
+        "unity.scene.reload@1"
+      ]
+    },
+    "unity.scene.reload@1": {
+      "summary": "Loads the current scene again.",
+      "use": [
+        "Play again, retry after game over."
+      ],
+      "avoid": [
+        "Changing level: Load scene."
+      ],
+      "tips": [
+        "> Global variables keep their values: set them back in an On start Event."
+      ],
+      "related": [
+        "unity.scene.load@1",
+        "unity.ui.on-click@1"
+      ]
+    },
+    "unity.transform.keep-moving@1": {
+      "summary": "Moves an object every frame at a velocity (units per second) until the run ends.",
+      "use": [
+        "Bullets, falling enemies, clouds, conveyor belts, a scrolling background."
+      ],
+      "avoid": [
+        "Going to an exact spot: Move to (Tween).",
+        "Player movement: Move with input."
+      ],
+      "tips": [
+        "> It never ends by itself: put it last, or stop it with the reentry Restart or by destroying the object.",
+        "> The velocity is read every frame, so it can come from a Signal (a speed variable)."
+      ],
+      "related": [
+        "tween.transform.move-by@1",
+        "input.move.with-input@1",
+        "topic:recipe-shooter-bullets"
+      ],
+      "examples": [
+        {
+          "title": "A falling meteor",
+          "context": "Falls and removes itself after 6 seconds.",
+          "event": {
+            "name": "Fall",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 6
+                }
+              },
+              {
+                "type": "unity.transform.keep-moving@1",
+                "params": {
+                  "velocity": [
+                    0,
+                    -3,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.gameobject.is-active@1": {
+      "summary": "True when the object is active in the scene.",
+      "use": [
+        "Is the panel already open? Is the boss still alive?"
+      ],
+      "related": [
+        "unity.gameobject.set-active@1"
+      ]
+    },
+    "unity.gameobject.has-tag@1": {
+      "summary": "True when the object has that tag.",
+      "use": [
+        "What entered the zone: is the Target an Enemy or the Player?"
+      ],
+      "related": [
+        "unity.physics.on-trigger-enter@1",
+        "term:tag"
+      ]
+    },
+    "unity.random.chance@1": {
+      "summary": "True a percent of the times it is checked.",
+      "use": [
+        "Drops (20% chance of a power-up), critical hits, an enemy that sometimes shoots."
+      ],
+      "avoid": [
+        "Picking among several options: Random number with *whole*."
+      ],
+      "related": [
+        "unity.random.number@1"
+      ],
+      "examples": [
+        {
+          "title": "Sometimes drop a prize",
+          "context": "When this enemy is destroyed. Drag the prize prefab into Spawn.",
+          "event": {
+            "name": "Maybe drop",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "defeated"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "unity.random.chance@1",
+                      "params": {
+                        "percent": 25
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.gameobject.spawn@1"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.random.number@1": {
+      "summary": "A new random number between min and max each time it is read. *whole* gives integers, both ends included.",
+      "use": [
+        "Pick a question (1 to 10, whole), a spawn x position, a random delay."
+      ],
+      "avoid": [
+        "A yes/no chance: Chance reads better."
+      ],
+      "related": [
+        "unity.random.chance@1",
+        "unity.math.vector@1"
+      ]
+    },
+    "unity.math.vector@1": {
+      "summary": "Builds a vector from three numbers, so each one can come from a Signal.",
+      "use": [
+        "A random spawn offset: (ƒ Random -4 to 4, 0, 0). A velocity from a speed variable: (0, ƒ -speed, 0)."
+      ],
+      "related": [
+        "unity.random.number@1",
+        "unity.gameobject.spawn@1"
+      ]
+    },
+    "unity.transform.position@1": {
+      "summary": "An object's position in the world.",
+      "use": [
+        "Move to the Target's position; spawn where something is."
+      ],
+      "related": [
+        "tween.transform.move-to@1"
+      ]
+    },
+    "unity.gameobject.name@1": {
+      "summary": "An object's name.",
+      "use": [
+        "Messages (\"Entered: \" + Target's name); telling objects apart without tags (name contains \"Laser\")."
+      ],
+      "related": [
+        "core.compare.text@1"
+      ]
+    },
+    "unity.input.on-key-down@1": {
+      "summary": "Old: use On press (Input module), which also handles mouse and gamepad.",
+      "use": [
+        "Existing Events from Strand 0.1."
+      ],
+      "related": [
+        "input.button.on-press@1"
+      ]
+    },
+    "unity.input.is-key-held@1": {
+      "summary": "Old: use Is held (Input module).",
+      "use": [
+        "Existing Events from Strand 0.1."
+      ],
+      "related": [
+        "input.button.is-held@1"
+      ]
+    },
+    "unity.transform.move-by@1": {
+      "summary": "Old: use Move by (Tween module), with curves and modes.",
+      "use": [
+        "Existing Events from Strand 0.1."
+      ],
+      "related": [
+        "tween.transform.move-by@1"
+      ]
+    },
+    "unity.transform.rotate-by@1": {
+      "summary": "Old: use Rotate by (Tween module).",
+      "use": [
+        "Existing Events from Strand 0.1."
+      ],
+      "related": [
+        "tween.transform.rotate-by@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "physics",
+      "title": "Zones and hits",
+      "icon": "boxes",
+      "group": "concepts",
+      "order": 13,
+      "summary": "Physics Triggers start an Event when objects touch: a zone you walk into, or two things that hit.",
+      "body": [
+        "- **Zones** (pickups, checkpoints, damage areas, bullets that pass through): a collider with **Is Trigger** on, and [[node:unity.physics.on-trigger-enter@1]].",
+        "- **Hits** (falling crates, a ball against a wall): normal colliders and [[node:unity.physics.on-collision-enter@1]].",
+        "- One of the two objects needs a **Rigidbody** (it can be *Is Kinematic* if you move it yourself).",
+        "- The *tag* field filters who counts: `Player` only reacts to objects tagged Player. Empty accepts anything.",
+        "> No free tag? Check the Target's name: [[node:core.compare.text@1]] with ƒ [[node:unity.gameobject.name@1]] of Target *contains* \"Laser\". The Advanced demo does this."
+      ],
+      "related": [
+        "node:unity.physics.on-trigger-enter@1",
+        "node:unity.physics.on-collision-enter@1",
+        "topic:self-and-target"
+      ]
+    }
+  ]
+}

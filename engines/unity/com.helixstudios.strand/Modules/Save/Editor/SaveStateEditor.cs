@@ -29,7 +29,9 @@ namespace Strand.Modules.Save.Editing
             texts.Add(new Label("Save State") { style = { unityFontStyleAndWeight = FontStyle.Bold } });
             texts.Add(new Label("This object goes into save files. Choose what to keep; Save game and Load game do the rest.")
                 { style = { color = S.Muted, fontSize = 11, whiteSpace = WhiteSpace.Normal } });
+            texts.style.flexGrow = 1;
             header.Add(texts);
+            header.Add(StrandGuide.HelpButton("topic:save-games", "How saving works, with examples: open the Guide.", 18));
             root.Add(header);
 
             var idRow = S.Row();

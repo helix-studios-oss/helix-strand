@@ -37,6 +37,9 @@ UI = [
     "folder-open", "package-check", "package-plus", "library-big", "box", "bug", "activity", "git-branch", "spline",
     "hash", "type", "toggle-right", "move-3d", "file-code", "keyboard", "mouse-pointer-click", "gamepad-2", "volume-2",
     "save", "check", "pencil", "circle-help", "layers", "badge-check", "code-xml", "history",
+    # Strand Guide
+    "graduation-cap", "book-marked", "lightbulb", "arrow-left", "arrow-right", "circle-check-big", "octagon-x",
+    "corner-down-right", "sliders-horizontal", "rotate-ccw", "languages",
 ]
 
 # Component icons: file name → (glyph, badge color).
@@ -54,6 +57,7 @@ PATTERNS = [
     re.compile(r'StrandIcons\.(?:Get|Image|Badge)\("([a-z0-9-]+)"'),                # Editor code
     re.compile(r'(?:IconButton|GroupHeader|KindIcon)\("([a-z0-9-]+)"'),
     re.compile(r'Get\(show \? "([a-z0-9-]+)" : "([a-z0-9-]+)"\)'),
+    re.compile(r'\bIcon = "([a-z0-9-]+)"'),                                       # demos
 ]
 
 
@@ -74,6 +78,9 @@ def collect():
         for m in data.get("modules", [data]):
             if m.get("icon"):
                 names.add(m["icon"])
+    for path in glob.glob(os.path.join(PKG, "**", "strand-guide*.json"), recursive=True):
+        text = open(path, encoding="utf-8").read()
+        names.update(re.findall(r'"icon"\s*:\s*"([a-z0-9-]+)"', text))
     for glyph, _ in BADGES.values():
         names.add(glyph)
     names -= {"strand-mark", "strand-event"}  # rendered from branding/strand-mark.svg

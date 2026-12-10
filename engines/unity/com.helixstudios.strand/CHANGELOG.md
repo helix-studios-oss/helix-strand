@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.3.0-preview.1] - 2026-12-10
+
+An interactive Guide inside Unity and two new demo games.
+
+### Guide window (Tools > Strand > Guide)
+- A page for every node (86): what it is for, when to use it, when not to, how it reads in the
+  Inspector, its settings, examples and tips, and which demo objects use it.
+- Examples show as Inspector sentences; **Add to the selected object** adds them as a Strand Event,
+  **Copy JSON** copies the document.
+- 17 concepts, 12 recipes, a glossary of 35 terms (Tools > Strand > Glossary) and 4 lessons whose
+  steps check themselves (select an object, add an Event, press Play…).
+- English and Spanish, switchable in the toolbar. Back, forward, home and search.
+- A **?** on every card, section and Variables, Save State and module card, and in each row of the
+  node picker, opens the matching page.
+- Modules add pages with `strand-guide.json` (`strand.guide/0`, schema in `spec/schema`); the
+  example Lights module has them. See module-authoring.md §10.
+
+### Demos (Tools > Strand > Demos)
+- **Basics: Door and Key**, the previous demo, now in `Assets/Strand Demos/Basics`.
+- **Intermediate: Trivia Rush**: an original five-round quiz with UI buttons, keys 1 to 4, a timer
+  bar, score, feedback colors and a saved best score. Questions are objects that answer a command.
+- **Advanced: Nebula Run**: a vertical space shooter with scrolling stars, three enemy types,
+  lasers, explosions, a double-laser power-up, lives, levels and a saved high score. Bullets and
+  enemies are prefabs with their own Events.
+- Demo Events are data files (`Editor/Demos/Data/*.json`, `strand.demo/0`) checked by the tests.
+
+### Nodes
+- Unity: **On click** (UI Button), **Reload scene**, **Keep moving**, **Chance**, **Random number**,
+  **Vector**. *Send command* can include children. *Set color* works on UI Graphics.
+- Input: **Move with input** (XY or XZ, optional keep-on-screen). Bindings accept alternatives
+  separated by `|` (`<Keyboard>/1|<Keyboard>/numpad1`).
+- Tween: *Move by* adds its offset step by step, so it combines with other movement.
+- Object fields have a **By name** mode (a scene path).
+
+### Other
+- Markdown guides and Quick Start moved to Tools > Strand > Help.
+- Built-in modules are version 0.3.0.
+
 ## [0.2.0-preview.1] - 2026-12-10
 
 A redesign of the editor around icons, sentences and modules.

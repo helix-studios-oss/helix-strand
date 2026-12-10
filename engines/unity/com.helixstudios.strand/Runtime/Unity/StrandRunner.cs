@@ -23,7 +23,7 @@ namespace Strand.Unity
 
         readonly Dictionary<StrandEvent, EventInstance> events = new Dictionary<StrandEvent, EventInstance>();
         readonly Dictionary<string, List<TriggerSlot>> triggersByType = new Dictionary<string, List<TriggerSlot>>();
-        readonly List<TriggerSlot> triggerBuffer = new List<TriggerSlot>();
+        readonly Stack<List<TriggerSlot>> triggerBuffers = new Stack<List<TriggerSlot>>();
         readonly List<Message> messages = new List<Message>();
         Host host = null!;
         GUIStyle? messageStyle;
@@ -99,12 +99,21 @@ namespace Strand.Unity
         public static void FireAll(string id, System.Func<TriggerSlot, bool> filter, System.Func<TriggerSlot, RunArgs> args)
         {
             if (instance == null || !instance.triggersByType.TryGetValue(id, out var list) || list.Count == 0) return;
-            var buffer = instance.triggerBuffer;
-            buffer.Clear();
+            // A fired run can call FireAll again (a Trigger that fires another one), so each call takes
+            // its own buffer from a small pool.
+            var pool = instance.triggerBuffers;
+            var buffer = pool.Count > 0 ? pool.Pop() : new List<TriggerSlot>();
             buffer.AddRange(list);
-            foreach (var slot in buffer)
-                if (slot.Event.IsEnabled && !slot.Event.IsDestroyed && filter(slot)) slot.Fire(args(slot));
-            buffer.Clear();
+            try
+            {
+                foreach (var slot in buffer)
+                    if (slot.Event.IsEnabled && !slot.Event.IsDestroyed && filter(slot)) slot.Fire(args(slot));
+            }
+            finally
+            {
+                buffer.Clear();
+                pool.Push(buffer);
+            }
         }
 
         static StrandRunner Instance
