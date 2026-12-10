@@ -21,6 +21,8 @@ namespace Strand.Runtime
         {
             public CompiledNode[] List = null!;
             public int Pc;
+            public int Start;
+            public int End;
             public Result Prev;
             public Instruction? Current;
             public CompiledNode? CurrentNode;
@@ -29,10 +31,12 @@ namespace Strand.Runtime
             string? path;
             public readonly InstructionContext Ctx = new InstructionContext();
 
-            public void Reset(CompiledNode[] list, Frame? parent, string? paramName)
+            public void Reset(CompiledNode[] list, Frame? parent, string? paramName, int start, int end)
             {
                 List = list;
-                Pc = 0;
+                Pc = start;
+                Start = start;
+                End = end;
                 Prev = Result.Success;
                 Current = null;
                 CurrentNode = null;
@@ -66,7 +70,7 @@ namespace Strand.Runtime
             Id = id;
             Args = args;
             Seq = seq;
-            PushFrame(ev.Compiled.InstructionArray, null, null);
+            PushFrame(ev.Compiled.InstructionArray, null, null, 0, ev.Compiled.InstructionArray.Length);
         }
 
         public EventInstance Event { get; }
@@ -107,7 +111,7 @@ namespace Strand.Runtime
 
         Frame Top => stack[stack.Count - 1];
 
-        void PushFrame(CompiledNode[] list, Frame? parent, string? paramName)
+        void PushFrame(CompiledNode[] list, Frame? parent, string? paramName, int start, int end)
         {
             Frame frame;
             if (framePool.Count > 0)
@@ -116,7 +120,7 @@ namespace Strand.Runtime
                 framePool.RemoveAt(framePool.Count - 1);
             }
             else frame = new Frame();
-            frame.Reset(list, parent, paramName);
+            frame.Reset(list, parent, paramName, start, end);
             stack.Add(frame);
         }
 
@@ -144,7 +148,7 @@ namespace Strand.Runtime
                 {
                     var frame = Top;
                     if (frame.Current != null) return; // suspended
-                    if (frame.Pc < 0 || frame.Pc >= frame.List.Length)
+                    if (frame.Pc < frame.Start || frame.Pc >= frame.End)
                     {
                         PopFrame(ListOutcome.Done);
                         continue;
@@ -203,7 +207,10 @@ namespace Strand.Runtime
                 int index = owner.Descriptor.IndexOf(step.List!);
                 if (index < 0 || owner.Descriptor.Params[index].Type != ParamType.Instructions)
                     throw new InvalidOperationException($"{owner.Descriptor.Id} pushed '{step.List}', which is not an instructions parameter");
-                PushFrame(owner.Param(index).Nodes, frame, step.List);
+                var nodes = owner.Param(index).Nodes;
+                if (step.Index < 0) PushFrame(nodes, frame, step.List, 0, nodes.Length);
+                else if (step.Index < nodes.Length) PushFrame(nodes, frame, step.List, step.Index, step.Index + 1);
+                else throw new InvalidOperationException($"{owner.Descriptor.Id} pushed node {step.Index} of '{step.List}', which has {nodes.Length}");
                 return Flow.Continue;
             }
 
@@ -216,7 +223,7 @@ namespace Strand.Runtime
             switch (result.Jump)
             {
                 case Jump.Next: frame.Pc++; return Flow.Continue;
-                case Jump.Restart: frame.Pc = 0; frame.Prev = Result.Success; return Flow.Continue;
+                case Jump.Restart: frame.Pc = frame.Start; frame.Prev = Result.Success; return Flow.Continue;
                 case Jump.Exit: return PopFrame(ListOutcome.Done);
                 case Jump.Break: return PopFrame(ListOutcome.Break);
                 case Jump.Continue: return PopFrame(ListOutcome.Continue);
@@ -280,6 +287,7 @@ namespace Strand.Runtime
             stack.Clear();
             if (status == RunStatus.Error) Host.ReportFailure(this);
             Event.OnRunEnded(this);
+            Host.ReportEnded(this);
         }
 
         void Emit(TraceKind kind, string path) => Host.Emit(new TraceEvent(kind, Event) { Run = Id, Path = path });

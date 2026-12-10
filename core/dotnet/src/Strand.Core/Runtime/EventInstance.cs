@@ -108,6 +108,14 @@ namespace Strand.Runtime
         }
 
         /// <summary>Delivers a command to this Event's <c>core.event.on-command@1</c> Triggers.</summary>
+        /// <summary>True when the Event has an enabled Trigger of this type.</summary>
+        public bool Listens(string triggerType)
+        {
+            foreach (var trigger in Compiled.TriggerArray)
+                if (trigger.Enabled && trigger.Descriptor.Id == triggerType) return true;
+            return false;
+        }
+
         public int SendCommand(string command, object? target = null, IReadOnlyDictionary<string, Value>? parameters = null) =>
             Fire(CoreIds.OnCommand, new RunArgs(Owner, target, parameters), t => CommandOf(t) == command);
 

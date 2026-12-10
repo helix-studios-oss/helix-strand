@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/dialogue/" />
+  <Folder Name="/dialogue/core/">
+    <Project Path="dialogue/core/Strand.Dialogue.csproj" />
+  </Folder>
+  <Folder Name="/inventory/" />
+  <Folder Name="/inventory/core/">
+    <Project Path="inventory/core/Strand.Inventory.csproj" />
+  </Folder>
+  <Folder Name="/quest/" />
+  <Folder Name="/quest/core/">
+    <Project Path="quest/core/Strand.Quests.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Strand.Modules.Tests/Strand.Modules.Tests.csproj" />
+  </Folder>
+  <Project Path="../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+</Solution>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Quests module: data, rules and nodes. Engines add the views. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Quests</RootNamespace>
+    <AssemblyName>Strand.Quests</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+  </ItemGroup>
+</Project>

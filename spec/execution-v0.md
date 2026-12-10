@@ -73,6 +73,15 @@ Each list has a program counter `pc` (starts at 0) and a previous result `prev` 
 
 Nodes read `prev` through their context; this is how Else If and Else work.
 
+### 5.1 Running one node of a list
+
+A node may push **one node** of a child list instead of the whole list (a menu runs the option the
+player chose). That node runs as a list of its own whose range is just that item: `pc` starts at its
+index, step 1 ends the list when `pc` leaves the range, `restart` goes back to that node, and the
+node's path is its place in the full list (`…/options/2`). Everything else is as in §5. Before it
+chooses, a node may read the parameters of the nodes in a child list, and evaluate their Conditions,
+without running them.
+
 ## 6. Results and jumps
 
 A result is `{ ok: boolean, jump }`, where `jump` is one of:
@@ -80,7 +89,7 @@ A result is `{ ok: boolean, jump }`, where `jump` is one of:
 | Jump | Effect on the current list |
 |---|---|
 | `next` | `pc += 1` |
-| `restart` | `pc = 0`, `prev = { ok: true }` |
+| `restart` | `pc` = the start of the list (0, or the node's index in §5.1), `prev = { ok: true }` |
 | `exit` | The current list ends with outcome `done` |
 | `break` | The current list ends with outcome `break` |
 | `continue` | The current list ends with outcome `continue` |

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Same settings as the core (core/dotnet/Directory.Build.props): module cores also compile in Unity. -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Version>0.1.0</Version>
+    <Authors>Helix Studios and the Strand contributors</Authors>
+    <Copyright>Copyright (c) 2026 Helix Studios and the Strand contributors</Copyright>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>
