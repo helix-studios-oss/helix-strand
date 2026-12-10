@@ -72,7 +72,7 @@ public sealed class StrandTools
     });
 
     [McpServerTool(Name = "catalog_search", ReadOnly = true, Idempotent = true)]
-    [Description("Finds nodes by words in their id, title, description and guide page (\"wait\", \"play sound\", \"move\", \"key pressed\"). Returns ids, kinds and sentences.")]
+    [Description("Finds nodes by words in their id, title, description and guide page (\"wait\", \"play sound\", \"key pressed\", \"rotate lid\"). Common endings and a few synonyms are understood; nodes that match more words come first. Returns ids, kinds and sentences.")]
     public CallToolResult CatalogSearch(
         [Description("Words to look for. Empty lists every node (filtered by kind and module).")] string query = "",
         [Description("Only this kind: trigger, instruction, condition or signal.")] string kind = "",
@@ -83,29 +83,24 @@ public sealed class StrandTools
     {
         var e = k.Engine(engine);
         var guide = k.Guide("en");
-        var terms = query.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var results = new List<(int Score, JsonObject Node)>();
+        var terms = NodeSearch.Terms(query);
+        // A node must match at least half of the words; nodes matching more words come first.
+        int needed = (terms.Count + 1) / 2;
+        var results = new List<(int Matched, int Score, JsonObject Node)>();
         foreach (var n in e.Nodes.OfType<JsonObject>())
         {
             string id = Id(n);
             if (kind.Length > 0 && n["kind"]?.GetValue<string>() != kind.ToLowerInvariant()) continue;
             if (module.Length > 0 && id.Split('.')[0] != module.ToLowerInvariant()) continue;
             if (!include_deprecated && n["deprecated"] != null) continue;
-            int score = 0;
-            bool all = true;
-            string title = (n["title"]?.GetValue<string>() ?? "").ToLowerInvariant();
-            string desc = (n["description"]?.GetValue<string>() ?? "").ToLowerInvariant();
-            string page = guide.Nodes.TryGetValue(id, out var p) ? p.ToJsonString().ToLowerInvariant() : "";
-            foreach (var t in terms)
-            {
-                int s = (id == t ? 100 : 0) + (id.Contains(t) ? 40 : 0) + (title.Contains(t) ? 30 : 0) + (desc.Contains(t) ? 10 : 0) + (page.Contains(t) ? 3 : 0);
-                if (s == 0) { all = false; break; }
-                score += s;
-            }
-            if (all) results.Add((score, n));
+            if (terms.Count == 0) { results.Add((0, 0, n)); continue; }
+            var text = new NodeSearch.Text(id, n["title"]?.GetValue<string>() ?? "", n["description"]?.GetValue<string>() ?? "",
+                guide.Nodes.TryGetValue(id, out var p) ? p.ToJsonString() : "");
+            var (matched, score) = text.Match(terms);
+            if (matched > 0 && matched >= needed) results.Add((matched, score, n));
         }
         var list = new JsonArray();
-        foreach (var (_, n) in results.OrderByDescending(r => r.Score).ThenBy(r => Id(r.Node), StringComparer.Ordinal).Take(Math.Clamp(limit, 1, 200)))
+        foreach (var (_, _, n) in results.OrderByDescending(r => r.Matched).ThenByDescending(r => r.Score).ThenBy(r => Id(r.Node), StringComparer.Ordinal).Take(Math.Clamp(limit, 1, 200)))
             list.Add(new JsonObject
             {
                 ["id"] = Id(n), ["kind"] = n["kind"]?.GetValue<string>(), ["title"] = n["title"]?.GetValue<string>(),

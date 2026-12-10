@@ -127,6 +127,53 @@ public class McpTests
         Assert.DoesNotContain(hidden["nodes"]!.AsArray(), n => n!["id"]!.GetValue<string>() == "unity.transform.move-by@1");
     }
 
+    [Theory]
+    [InlineData("key pressed", "input.button.on-press@1")]
+    [InlineData("rotate lid", "tween.transform.rotate-by@1")]
+    [InlineData("show message", "unity.ui.show-message@1")]
+    [InlineData("player enters trigger zone", "unity.physics.on-trigger-enter@1")]
+    [InlineData("delete object", "unity.gameobject.destroy@1")]
+    public void SearchUnderstandsEverydayWords(string query, string first)
+    {
+        var r = Result(Tools.CatalogSearch(query, limit: 3));
+        Assert.Equal(first, r["nodes"]![0]!["id"]!.GetValue<string>());
+    }
+
+    // Built through the MCP tools only (search, describe, validate, simulate, write), as an agent would.
+    const string Chest = """
+        {"format":"strand.event/0","id":"chest-open","name":"Open the chest","triggers":[{"type":"input.button.on-press@1","params":{"binding":"<Keyboard>/e"}}],"instructions":[{"type":"core.control.exit@1","params":{"conditions":[{"type":"core.logic.is-true@1","negate":true,"params":{"value":{"signal":"core.variables.get@1","params":{"name":"near","scope":"local"}}}}]}},{"type":"core.control.exit@1","params":{"conditions":[{"type":"core.logic.is-true@1","params":{"value":{"signal":"core.variables.get@1","params":{"name":"opened","scope":"local"}}}}]}},{"type":"core.control.if@1","params":{"conditions":[{"type":"core.compare.number@1","params":{"a":{"signal":"core.variables.get@1","params":{"name":"keys"}},"op":"ge","b":1}}],"then":[{"type":"core.variables.set@1","params":{"scope":"local","name":"opened","value":true}},{"type":"core.variables.set@1","params":{"name":"keys","value":{"signal":"core.math.subtract@1","params":{"a":{"signal":"core.variables.get@1","params":{"name":"keys"}},"b":1}}}},{"type":"core.variables.set@1","params":{"name":"gold","value":{"signal":"core.math.add@1","params":{"a":{"signal":"core.variables.get@1","params":{"name":"gold"}},"b":50}}}},{"type":"tween.transform.rotate-by@1","params":{"angles":[-100,0,0],"duration":0.5}},{"type":"core.debug.log@1","params":{"text":"Chest opened"}}]}},{"type":"core.control.else@1","params":{"then":[{"type":"unity.ui.show-message@1","params":{"text":"You need a key"}}]}}]}
+        """;
+
+    [Fact]
+    public void ChestOpensOnceWithAKey()
+    {
+        JsonObject Local(string name, bool value) => new()
+        {
+            ["format"] = "strand.event/0", ["id"] = name, ["name"] = name,
+            ["triggers"] = new JsonArray(new JsonObject { ["type"] = $"unity.physics.on-trigger-{name}@1", ["params"] = new JsonObject { ["tag"] = "Player" } }),
+            ["instructions"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "core.variables.set@1",
+                ["params"] = new JsonObject { ["scope"] = "local", ["name"] = "near", ["value"] = value },
+            }),
+        };
+        string Events() => new JsonArray(
+            new JsonObject { ["object"] = "Chest", ["document"] = Local("enter", true), ["locals"] = new JsonObject { ["near"] = false, ["opened"] = false } },
+            new JsonObject { ["object"] = "Chest", ["document"] = Local("exit", false) },
+            new JsonObject { ["object"] = "Chest", ["document"] = JsonNode.Parse(Chest) }).ToJsonString();
+        const string Press = """{"press":"<Keyboard>/e"},{"release":"<Keyboard>/e"},{"wait":1}""";
+        string steps = "[" + Press + """,{"fire":"unity.physics.on-trigger-enter@1","object":"Chest","with":{"tag":"Player"},"target":"Player"},""" + Press + "," + Press + "]";
+
+        var withKeys = Result(Tools.EventSimulate(events: Json(Events()), steps: Json(steps), globals: Json("""{"keys":2,"gold":0}""")));
+        Assert.Equal(50, withKeys["variables"]!["global"]!["gold"]!.GetValue<int>());
+        Assert.Equal(1, withKeys["variables"]!["global"]!["keys"]!.GetValue<int>());
+        Assert.Single(withKeys["engine_calls"]!.AsArray());
+
+        var noKey = Result(Tools.EventSimulate(events: Json(Events()), steps: Json(steps), globals: Json("""{"keys":0,"gold":0}""")));
+        Assert.Equal(0, noKey["variables"]!["global"]!["gold"]!.GetValue<int>());
+        Assert.Equal(2, noKey["engine_calls"]!.AsArray().Count(c => c!["node"]!.GetValue<string>() == "unity.ui.show-message@1"));
+    }
+
     [Fact]
     public void DescribeIncludesGuideAndEngines()
     {
