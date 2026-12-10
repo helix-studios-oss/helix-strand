@@ -116,8 +116,10 @@ resumes.
 
 ## 10. Errors and the synchronous budget
 
-- If a node fails while running (invalid value, undefined variable, type mismatch…), the run ends
-  with status `error` and a reason code. Other runs are not affected.
+- If a node fails while running, the run ends with status `error` and a reason code: `invalid-value`
+  (a value read at run time does not fit its parameter), `undefined-variable`, `type-mismatch`,
+  `budget-exceeded` (below) or `exception` (a node implementation failed unexpectedly; Hosts SHOULD
+  report the details to the developer). Other runs are not affected.
 - A run MUST NOT take more than **10 000** node steps in one synchronous stretch (from a start or
   a resume until it suspends or ends). A node step is one call to a node's Enter, or one delivery of
   a child list's outcome to its node. Exceeding it ends the run with status `error`, reason

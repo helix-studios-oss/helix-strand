@@ -221,6 +221,11 @@ export function validate(event) {
   const problems = [];
   const add = (path, code, message) => problems.push({ path, code, message });
   if (event.format !== 'strand.event/0') add('format', 'invalid-format', 'expected strand.event/0');
+  if (event.reentry !== undefined) {
+    const { policy, limit } = event.reentry;
+    if (!['ignore', 'restart', 'queue', 'parallel'].includes(policy)) add('reentry/policy', 'invalid-value', 'expected ignore, restart, queue or parallel');
+    if (limit !== undefined && !(Number.isInteger(limit) && limit >= 1)) add('reentry/limit', 'invalid-value', 'expected an integer of at least 1');
+  }
 
   const checkValue = (v, pdef, path) => {
     const type = pdef.type;
