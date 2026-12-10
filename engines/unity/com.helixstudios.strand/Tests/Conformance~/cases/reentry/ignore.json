@@ -1,0 +1,70 @@
+{
+  "id": "reentry/ignore",
+  "spec": "0",
+  "title": "ignore drops requests while a run is active",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:reentry/ignore",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "done"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "command": "go"
+    },
+    {
+      "tick": 1
+    }
+  ],
+  "observe": [
+    "run-start",
+    "request-dropped",
+    "request-queued",
+    "log",
+    "run-end",
+    "cancel"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "request-dropped",
+      "reason": "busy"
+    },
+    {
+      "ev": "log",
+      "text": "done",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

@@ -203,6 +203,12 @@ namespace Strand.Runtime
             return Handle(parent, step);
         }
 
+        /// <summary>Adds the paths of the run's active nodes, outermost first (for debuggers and editors).</summary>
+        public void GetActivePaths(List<string> into)
+        {
+            foreach (var frame in stack) if (frame.Current != null) into.Add(frame.CurrentPath);
+        }
+
         /// <summary>Cancels the run (execution §9): active nodes from the innermost outward.</summary>
         public void Cancel(string reason)
         {

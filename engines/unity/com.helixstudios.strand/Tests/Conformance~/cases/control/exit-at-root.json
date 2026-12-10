@@ -1,0 +1,54 @@
+{
+  "id": "control/exit-at-root",
+  "spec": "0",
+  "title": "Exit in the root list completes the run",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/exit-at-root",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a"
+        }
+      },
+      {
+        "type": "core.control.exit@1"
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "b"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

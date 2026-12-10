@@ -1,0 +1,96 @@
+{
+  "id": "conditions/compare-number-ops",
+  "spec": "0",
+  "title": "All number operators",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:conditions/compare-number-ops",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 1,
+                "op": "lt",
+                "b": 2
+              }
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 2,
+                "op": "le",
+                "b": 2
+              }
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 3,
+                "op": "gt",
+                "b": 2
+              }
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 2,
+                "op": "ge",
+                "b": 2
+              }
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 2,
+                "op": "eq",
+                "b": 2
+              }
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": 1,
+                "op": "ne",
+                "b": 2
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "all"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "all"
+    }
+  ]
+}

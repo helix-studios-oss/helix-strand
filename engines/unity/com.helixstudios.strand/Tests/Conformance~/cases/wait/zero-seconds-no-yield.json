@@ -1,0 +1,53 @@
+{
+  "id": "wait/zero-seconds-no-yield",
+  "spec": "0",
+  "title": "Wait Seconds with 0 does not suspend",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:wait/zero-seconds-no-yield",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 0
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a",
+      "f": 0
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1,
+      "f": 0
+    }
+  ]
+}

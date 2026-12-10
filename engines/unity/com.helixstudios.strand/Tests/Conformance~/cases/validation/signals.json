@@ -1,0 +1,73 @@
+{
+  "id": "validation/signals",
+  "spec": "0",
+  "title": "Signals are checked: existence, return type and their own parameters",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/signals",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.math.pow@1",
+            "params": {
+              "a": 2
+            }
+          }
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.math.add@1",
+            "params": {
+              "a": "x",
+              "c": 1
+            }
+          }
+        }
+      },
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "1"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/text",
+      "code": "unknown-node"
+    },
+    {
+      "path": "instructions/1/text/a",
+      "code": "invalid-value"
+    },
+    {
+      "path": "instructions/1/text/c",
+      "code": "unknown-parameter"
+    },
+    {
+      "path": "instructions/2/seconds",
+      "code": "invalid-value"
+    }
+  ]
+}

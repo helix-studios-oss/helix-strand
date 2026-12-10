@@ -1,0 +1,51 @@
+{
+  "id": "variables/create-on-first-set",
+  "spec": "0",
+  "title": "A variable is created by its first assignment",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:variables/create-on-first-set",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "name": "name",
+          "value": "Strand"
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.variables.get@1",
+            "params": {
+              "name": "name"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "Strand"
+    }
+  ]
+}

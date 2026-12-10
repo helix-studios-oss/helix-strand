@@ -120,7 +120,9 @@ A value fits its parameter when:
 - **Literals:** `number` and `integer` take a number, `string` a string, `bool` a boolean, an enum
   one of its listed values. `any` takes a literal, a vector literal (an array of numbers) or an
   asset or object reference. `values` takes an array whose items fit `any`. `instructions` and
-  `conditions` take an array of Nodes, which are checked in turn.
+  `conditions` take an array of Nodes, which are checked in turn. Engine types: `vector2` and
+  `vector3` take an array of 2 or 3 numbers, `color` a `#RRGGBB` or `#RRGGBBAA` string, `object`
+  and `asset` null or a reference of that kind (null means the Event's owner for object parameters).
 - **Signals:** the signal's return type is compatible with the parameter: equal types, `any` on
   either side, `number` for `integer`, or `string` for an enum. A signal's own parameters are
   checked like a node's, with paths under the parameter (`instructions/0/text/a`).

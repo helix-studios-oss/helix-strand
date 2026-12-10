@@ -1,0 +1,110 @@
+{
+  "id": "loop/break-through-if",
+  "spec": "0",
+  "title": "Break propagates out of an If to the nearest loop",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/break-through-if",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.repeat@1",
+        "params": {
+          "count": 5,
+          "body": [
+            {
+              "type": "core.variables.set@1",
+              "params": {
+                "name": "i",
+                "value": {
+                  "signal": "core.math.add@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "i"
+                      }
+                    },
+                    "b": 1
+                  }
+                }
+              }
+            },
+            {
+              "type": "core.control.if@1",
+              "params": {
+                "conditions": [
+                  {
+                    "type": "core.compare.number@1",
+                    "params": {
+                      "a": {
+                        "signal": "core.variables.get@1",
+                        "params": {
+                          "name": "i"
+                        }
+                      },
+                      "op": "eq",
+                      "b": 2
+                    }
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "core.control.break@1"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "i"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "end"
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "i": 0
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "1"
+    },
+    {
+      "ev": "log",
+      "text": "end"
+    }
+  ]
+}

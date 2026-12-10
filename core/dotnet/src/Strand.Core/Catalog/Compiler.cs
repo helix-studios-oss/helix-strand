@@ -77,6 +77,22 @@ namespace Strand.Catalog
         public bool Enabled => Data.Enabled;
         internal ParamValue?[] Params { get; }
 
+        /// <summary>
+        /// Reads a parameter written as a literal (or left at its default). Returns false for Signals,
+        /// which only have a value inside a run. Adapters use it to match Triggers (a key, a tag…).
+        /// </summary>
+        public bool TryGetLiteral(string name, out Value value)
+        {
+            int index = Descriptor.IndexOf(name);
+            if (index >= 0)
+            {
+                var pv = Param(index);
+                if (pv.Kind == ParamValue.ParamKind.Literal) { value = pv.Literal; return true; }
+            }
+            value = Value.Null;
+            return false;
+        }
+
         internal ParamValue Param(int index) =>
             Params[index] ?? Descriptor.Params[index].DefaultValue ?? throw new InvalidOperationException("missing required parameter");
     }

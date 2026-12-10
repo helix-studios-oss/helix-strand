@@ -98,11 +98,8 @@ namespace Strand.Runtime
         public int SendCommand(string command, object? target = null, IReadOnlyDictionary<string, Value>? parameters = null) =>
             Fire(CoreIds.OnCommand, new RunArgs(Owner, target, parameters), t => CommandOf(t) == command);
 
-        static string? CommandOf(CompiledNode trigger)
-        {
-            var pv = trigger.Param(trigger.Descriptor.IndexOf("command"));
-            return pv.Kind == ParamValue.ParamKind.Literal && pv.Literal.Kind == ValueKind.Text ? pv.Literal.AsText : null;
-        }
+        static string? CommandOf(CompiledNode trigger) =>
+            trigger.TryGetLiteral("command", out var v) && v.Kind == ValueKind.Text ? v.AsText : null;
 
         void Request(RunArgs args)
         {

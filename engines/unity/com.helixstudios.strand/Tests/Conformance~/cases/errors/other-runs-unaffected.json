@@ -1,0 +1,117 @@
+{
+  "id": "errors/other-runs-unaffected",
+  "spec": "0",
+  "title": "An error ends only its own run",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:errors/other-runs-unaffected",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.args.param@1",
+            "params": {
+              "name": "who"
+            }
+          }
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.variables.get@1",
+            "params": {
+              "name": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "v-",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "who"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "reentry": {
+      "policy": "parallel"
+    }
+  },
+  "vars": {
+    "global": {
+      "v-b": "ok"
+    }
+  },
+  "steps": [
+    {
+      "command": "go",
+      "params": {
+        "who": "a"
+      }
+    },
+    {
+      "command": "go",
+      "params": {
+        "who": "b"
+      }
+    }
+  ],
+  "observe": [
+    "run-start",
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "a",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "error",
+      "run": 1,
+      "reason": "undefined-variable"
+    },
+    {
+      "ev": "run-start",
+      "run": 2
+    },
+    {
+      "ev": "log",
+      "text": "b",
+      "run": 2
+    },
+    {
+      "ev": "log",
+      "text": "ok",
+      "run": 2
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 2
+    }
+  ]
+}

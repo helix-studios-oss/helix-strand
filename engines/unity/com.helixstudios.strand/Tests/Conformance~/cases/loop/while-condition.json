@@ -1,0 +1,107 @@
+{
+  "id": "loop/while-condition",
+  "spec": "0",
+  "title": "While repeats while its Conditions pass",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/while-condition",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.while@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "i"
+                  }
+                },
+                "op": "lt",
+                "b": 3
+              }
+            }
+          ],
+          "body": [
+            {
+              "type": "core.variables.set@1",
+              "params": {
+                "name": "i",
+                "value": {
+                  "signal": "core.math.add@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "i"
+                      }
+                    },
+                    "b": 1
+                  }
+                }
+              }
+            },
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "i"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "end"
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "i": 0
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "1"
+    },
+    {
+      "ev": "log",
+      "text": "2"
+    },
+    {
+      "ev": "log",
+      "text": "3"
+    },
+    {
+      "ev": "log",
+      "text": "end"
+    }
+  ]
+}

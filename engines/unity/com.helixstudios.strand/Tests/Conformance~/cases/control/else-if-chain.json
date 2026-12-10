@@ -1,0 +1,135 @@
+{
+  "id": "control/else-if-chain",
+  "spec": "0",
+  "title": "Only the first passing branch of a chain runs",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/else-if-chain",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "n"
+                  }
+                },
+                "op": "eq",
+                "b": 1
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "one"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else-if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "n"
+                  }
+                },
+                "op": "eq",
+                "b": 2
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "two"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else-if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "n"
+                  }
+                },
+                "op": "eq",
+                "b": 2
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "two again"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "other"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "n": 2
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "two"
+    }
+  ]
+}

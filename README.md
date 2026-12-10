@@ -33,10 +33,15 @@ Event, a calculation…), and every run carries **Args** with its **Source** (th
 
 ## Status
 
-Early development. Milestone **M0** is done: the [v0 specification](spec/) and a
-[conformance suite](conformance/) of 64 cases that pass on the
-[reference interpreter](tools/reference-js/). Next is **M1**, the C# core. See the
-[roadmap](docs/ROADMAP.md).
+Early development. Done so far:
+
+- **M0:** the [v0 specification](spec/) and a [conformance suite](conformance/) of 76 cases.
+- **M1:** the [C# core](core/dotnet/) (no dependencies, .NET Standard 2.1) and a `strand` CLI. It
+  passes all 76 cases, like the [JavaScript reference interpreter](tools/reference-js/).
+- **M2 (MVP):** the [Unity package](engines/unity/com.helixstudios.strand/) with the Strand Event
+  Inspector, Unity nodes, a demo scene and a tutorial.
+
+See the [roadmap](docs/ROADMAP.md).
 
 ## Repository layout
 

@@ -1,0 +1,108 @@
+{
+  "id": "loop/budget-resets-after-wait",
+  "spec": "0",
+  "title": "The budget counts per synchronous stretch",
+  "description": "Each stretch takes about 6 000 node steps; the whole run takes about 12 000.",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/budget-resets-after-wait",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.repeat@1",
+        "params": {
+          "count": 2,
+          "body": [
+            {
+              "type": "core.control.repeat@1",
+              "params": {
+                "count": 3000,
+                "body": [
+                  {
+                    "type": "core.variables.set@1",
+                    "params": {
+                      "name": "i",
+                      "value": {
+                        "signal": "core.math.add@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "i"
+                            }
+                          },
+                          "b": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "core.control.wait-frames@1",
+              "params": {
+                "frames": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "i=",
+                {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "i"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "i": 0
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.25,
+      "times": 2
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "i=6000"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

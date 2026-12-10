@@ -1,0 +1,83 @@
+{
+  "id": "conditions/short-circuit",
+  "spec": "0",
+  "title": "Conditions stop at the first failure",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:conditions/short-circuit",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.false@1"
+            },
+            {
+              "type": "core.compare.number@1",
+              "params": {
+                "a": {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "missing"
+                  }
+                },
+                "op": "eq",
+                "b": 1
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "no"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "ok"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "ok"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

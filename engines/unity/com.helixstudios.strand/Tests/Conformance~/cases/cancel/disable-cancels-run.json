@@ -1,0 +1,70 @@
+{
+  "id": "cancel/disable-cancels-run",
+  "spec": "0",
+  "title": "Disable cancels active runs from the innermost node outward",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:cancel/disable-cancels-run",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.control.wait-seconds@1",
+              "params": {
+                "seconds": 5
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 1
+    },
+    {
+      "disable": true
+    }
+  ],
+  "observe": [
+    "cancel",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "cancel",
+      "path": "instructions/0/then/0"
+    },
+    {
+      "ev": "cancel",
+      "path": "instructions/0"
+    },
+    {
+      "ev": "run-end",
+      "status": "canceled",
+      "run": 1,
+      "reason": "disabled",
+      "t": 1,
+      "f": 1
+    }
+  ]
+}

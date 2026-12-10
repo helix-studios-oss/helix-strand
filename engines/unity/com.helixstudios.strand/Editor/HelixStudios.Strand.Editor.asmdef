@@ -1,0 +1,19 @@
+{
+    "name": "HelixStudios.Strand.Editor",
+    "rootNamespace": "Strand.Unity.Editing",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
