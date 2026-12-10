@@ -1,0 +1,507 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.quest",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "quest.quest.start@1",
+      "kind": "instruction",
+      "title": "Start quest",
+      "description": "Starts a quest and shows it in the tracker. Its tasks start with it, all together or the first one, as the quest says. Finishes with ok = false when the quest is already active, completed or failed; an abandoned quest starts over.",
+      "icon": "scroll-text",
+      "summary": "Start the quest {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.complete@1",
+      "kind": "instruction",
+      "title": "Complete quest",
+      "description": "Completes an active quest, whatever its tasks say. Finishes with ok = false when the quest is not active.",
+      "icon": "trophy",
+      "summary": "Complete the quest {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.fail@1",
+      "kind": "instruction",
+      "title": "Fail quest",
+      "description": "Fails an active quest. Finishes with ok = false when the quest is not active.",
+      "icon": "circle-x",
+      "summary": "Fail the quest {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.abandon@1",
+      "kind": "instruction",
+      "title": "Abandon quest",
+      "description": "Abandons an active quest, as when the player gives it up. It can be started again later.",
+      "icon": "flag-off",
+      "summary": "Abandon the quest {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.reset@1",
+      "kind": "instruction",
+      "title": "Reset quest",
+      "description": "Makes a quest inactive again with no progress, as if it had never started.",
+      "icon": "rotate-ccw",
+      "summary": "Reset the quest {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.track@1",
+      "kind": "instruction",
+      "title": "Track quest",
+      "description": "Shows a quest in the on-screen tracker, or hides it. Started quests are shown.",
+      "icon": "pin",
+      "summary": "{show} {quest} in the tracker",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "show",
+          "type": "enum",
+          "required": false,
+          "default": "show",
+          "values": [
+            "show",
+            "hide"
+          ],
+          "optionLabels": {
+            "show": "Show",
+            "hide": "Hide"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.task.complete@1",
+      "kind": "instruction",
+      "title": "Complete task",
+      "description": "Completes a task of an active quest. In an automatic quest, completing the last required task completes the quest. Finishes with ok = false when the quest is not active or the task is already done.",
+      "icon": "square-check",
+      "summary": "Complete {task} of {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.task.fail@1",
+      "kind": "instruction",
+      "title": "Fail task",
+      "description": "Fails a task of an active quest. In an automatic quest, failing a required task fails the quest.",
+      "icon": "square-x",
+      "summary": "Fail {task} of {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.task.add-progress@1",
+      "kind": "instruction",
+      "title": "Add task progress",
+      "description": "Adds progress to an active task (\"collect 3 mushrooms\": add 1 per mushroom). Reaching the required amount completes the task. Finishes with ok = false when the task is not active.",
+      "icon": "circle-plus",
+      "summary": "Add {amount} to {task} of {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How much to add. Negative takes progress back."
+        }
+      ]
+    },
+    {
+      "id": "quest.ui.toggle-journal@1",
+      "kind": "instruction",
+      "title": "Show or hide journal",
+      "description": "Opens or closes the quest journal, the window with every quest and its tasks. Bind it to a key.",
+      "icon": "book-open",
+      "summary": "{mode} the quest journal",
+      "params": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "toggle",
+          "values": [
+            "toggle",
+            "open",
+            "close"
+          ],
+          "optionLabels": {
+            "toggle": "Show or hide",
+            "open": "Open",
+            "close": "Close"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.is@1",
+      "kind": "condition",
+      "title": "Quest is",
+      "description": "True when a quest is in a state: not started (inactive), active, completed, failed or abandoned.",
+      "icon": "scroll-text",
+      "summary": "{quest} is {state}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "active",
+          "values": [
+            "inactive",
+            "active",
+            "completed",
+            "failed",
+            "abandoned"
+          ],
+          "optionLabels": {
+            "inactive": "not started"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.task.is@1",
+      "kind": "condition",
+      "title": "Task is",
+      "description": "True when a task of a quest is in a state: inactive, active, completed or failed.",
+      "icon": "list-checks",
+      "summary": "{task} of {quest} is {state}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "completed",
+          "values": [
+            "inactive",
+            "active",
+            "completed",
+            "failed"
+          ],
+          "optionLabels": {
+            "inactive": "not started"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.ui.is-open@1",
+      "kind": "condition",
+      "title": "Journal is open",
+      "description": "True while the quest journal is shown.",
+      "icon": "book-open",
+      "summary": "The quest journal is open",
+      "params": []
+    },
+    {
+      "id": "quest.quest.state@1",
+      "kind": "signal",
+      "title": "Quest state",
+      "description": "The state of a quest: inactive, active, completed, failed or abandoned.",
+      "icon": "scroll-text",
+      "summary": "state of {quest}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.title@1",
+      "kind": "signal",
+      "title": "Quest title",
+      "description": "The title of a quest.",
+      "icon": "type",
+      "summary": "title of {quest}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
+      "id": "quest.task.progress@1",
+      "kind": "signal",
+      "title": "Task progress",
+      "description": "The progress of a task (2 of \"collect 3 mushrooms\").",
+      "icon": "hash",
+      "summary": "progress of {task} of {quest}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.task.required@1",
+      "kind": "signal",
+      "title": "Task goal",
+      "description": "The progress that completes a task (3 for \"collect 3 mushrooms\").",
+      "icon": "target",
+      "summary": "goal of {task} of {quest}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.on-change@1",
+      "kind": "trigger",
+      "title": "When a quest changes",
+      "description": "Fires when a quest starts, completes, fails, is abandoned or reset. Args: quest (id), title, state.",
+      "icon": "scroll-text",
+      "summary": "When {quest} {state}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The quest's id. Empty means any quest.",
+          "hint": "quest"
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "inactive",
+            "active",
+            "completed",
+            "failed",
+            "abandoned"
+          ],
+          "optionLabels": {
+            "any": "changes",
+            "inactive": "is reset",
+            "active": "starts",
+            "completed": "is completed",
+            "failed": "fails",
+            "abandoned": "is abandoned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.task.on-change@1",
+      "kind": "trigger",
+      "title": "When a task changes",
+      "description": "Fires when a task starts, completes or fails. Args: quest, title, task, state, count, required.",
+      "icon": "list-checks",
+      "summary": "When {task} of {quest} {state}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The quest's id. Empty means any quest.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The task's id. Empty means any task.",
+          "hint": "quest-task"
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "inactive",
+            "active",
+            "completed",
+            "failed"
+          ],
+          "optionLabels": {
+            "any": "changes",
+            "inactive": "is reset",
+            "active": "starts",
+            "completed": "is completed",
+            "failed": "fails"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest.task.on-progress@1",
+      "kind": "trigger",
+      "title": "When a task makes progress",
+      "description": "Fires when the progress of a task changes. Args: quest, title, task, count, required.",
+      "icon": "circle-plus",
+      "summary": "When {task} of {quest} makes progress",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The quest's id. Empty means any quest.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The task's id. Empty means any task.",
+          "hint": "quest-task"
+        }
+      ]
+    }
+  ]
+}

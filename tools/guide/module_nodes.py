@@ -66,7 +66,7 @@ INPUT_NODES = {
 "input.axis.vector@1": N(("A direction from WASD, arrows, a stick or an action, each axis from -1 to 1.", "Una dirección desde WASD, flechas, un stick o una acción, cada eje de -1 a 1."),
   [("Aim, steer, custom movement math.", "Apuntar, dirigir, cuentas de movimiento propias.")], [("Plain player movement: Move with input does it all.", "Movimiento simple del jugador: Move with input hace todo.")], related=["input.move.with-input@1"]),
 "input.move.with-input@1": N(
-  ("Moves an object with a direction input every frame until the run ends; can keep it on screen.", "Mueve un objeto con una dirección de entrada en cada frame hasta que termina la ejecución; puede mantenerlo en pantalla."),
+  ("Moves an object with a direction input every frame until the run ends; can keep it on screen. With a Character Controller it stops at walls.", "Mueve un objeto con una dirección de entrada en cada frame hasta que termina la ejecución; puede mantenerlo en pantalla. Con un Character Controller se frena en las paredes."),
   [("The ship of a shooter, a top-down character, a paddle, a cursor.", "La nave de un shooter, un personaje visto desde arriba, una paleta, un cursor.")],
   [("Physics characters that jump and collide: use a CharacterController or Rigidbody script.", "Personajes con física que saltan y chocan: usá un CharacterController o un script con Rigidbody.")],
   [("> Put it last in an On start Event: it never ends by itself.", "> Ponela al final de un Event On start: no termina sola.")],

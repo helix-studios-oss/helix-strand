@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Inventory.Core",
+    "rootNamespace": "Strand.Modules.Inventory",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

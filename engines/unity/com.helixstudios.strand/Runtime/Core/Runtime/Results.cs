@@ -33,12 +33,14 @@ namespace Strand.Runtime
     {
         internal enum StepKind : byte { Done, Running, Push }
 
-        Step(StepKind kind, Result result, string? list) { Kind = kind; Result = result; List = list; }
+        Step(StepKind kind, Result result, string? list, int index = -1) { Kind = kind; Result = result; List = list; Index = index; }
 
         internal StepKind Kind { get; }
         public Result Result { get; }
         /// <summary>The parameter whose node list is pushed, for <see cref="Push"/>.</summary>
         public string? List { get; }
+        /// <summary>For <see cref="PushOne"/>: the index of the single node to run; -1 runs the whole list.</summary>
+        public int Index { get; }
 
         public static Step Done(Result result) => new Step(StepKind.Done, result, null);
         public static readonly Step Next = Done(Result.Success);
@@ -47,6 +49,16 @@ namespace Strand.Runtime
         public static readonly Step Running = new Step(StepKind.Running, default, null);
         /// <summary>Run the node list held by the given parameter; ChildEnded is called when it ends.</summary>
         public static Step Push(string listParam) => new Step(StepKind.Push, default, listParam ?? throw new ArgumentNullException(nameof(listParam)));
+        /// <summary>
+        /// Run only the node at <paramref name="index"/> of a nested list, as a list of one (execution §5.1);
+        /// ChildEnded is called when it ends. Menus use it to run the option the player chose.
+        /// </summary>
+        public static Step PushOne(string listParam, int index)
+        {
+            if (index < 0) throw new ArgumentOutOfRangeException(nameof(index));
+            return new Step(StepKind.Push, default, listParam ?? throw new ArgumentNullException(nameof(listParam)), index);
+        }
+
         public static Step JumpTo(Jump jump) => Done(Result.JumpTo(jump));
 
         public bool IsDone => Kind == StepKind.Done;

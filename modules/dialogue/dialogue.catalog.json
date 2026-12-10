@@ -1,0 +1,168 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.dialogue",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "dialogue.line.say@1",
+      "kind": "instruction",
+      "title": "Say",
+      "description": "Shows a line in the dialogue box and waits until the player continues. Opens the conversation if none is open; while another Event is talking, waits for it to end.",
+      "icon": "message-circle",
+      "summary": "{speaker}[ as {name}] says “{text}”[ for {seconds} s]",
+      "params": [
+        {
+          "name": "speaker",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who speaks. The name shown is its Strand Speaker name, or the object's name."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "hint": "multiline"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "A name to show instead of the speaker's.",
+          "label": "Show as"
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Seconds after which the line goes on by itself. 0 waits for the player.",
+          "label": "Auto continue"
+        }
+      ]
+    },
+    {
+      "id": "dialogue.line.narrate@1",
+      "kind": "instruction",
+      "title": "Narrate",
+      "description": "Shows a line with no speaker (a narrator, a sign, a thought) and waits until the player continues.",
+      "icon": "book-text",
+      "summary": "Narrate “{text}”[ for {seconds} s]",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "hint": "multiline"
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Seconds after which the line goes on by itself. 0 waits for the player.",
+          "label": "Auto continue"
+        }
+      ]
+    },
+    {
+      "id": "dialogue.choice.menu@1",
+      "kind": "instruction",
+      "title": "Choice",
+      "description": "Lets the player choose one of the Options inside it, below the last line. Options whose Conditions are false are not shown. Runs the chosen Option, then goes on. Finishes with ok = false when no option can be shown. Put it in a Repeat to come back to the menu, and leave with Break.",
+      "icon": "messages-square",
+      "summary": "Let the player choose",
+      "params": [
+        {
+          "name": "options",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Option nodes. Each one shows a text; the chosen one runs its Instructions."
+        }
+      ]
+    },
+    {
+      "id": "dialogue.choice.option@1",
+      "kind": "instruction",
+      "title": "Option",
+      "description": "One answer of a Choice. Outside a Choice it runs like an If.",
+      "icon": "message-square-reply",
+      "summary": "Option “{text}”[ ({repeat})]",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "when",
+          "type": "conditions",
+          "required": false,
+          "default": [],
+          "description": "The option is shown only when these are true.",
+          "label": "Show when"
+        },
+        {
+          "name": "repeat",
+          "type": "enum",
+          "required": false,
+          "default": "always",
+          "values": [
+            "always",
+            "once"
+          ],
+          "description": "\"only once\" hides the option after the player picks it.",
+          "optionLabels": {
+            "always": "every time",
+            "once": "only once"
+          }
+        },
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "What happens when the player picks it."
+        }
+      ]
+    },
+    {
+      "id": "dialogue.conversation.end@1",
+      "kind": "instruction",
+      "title": "End conversation",
+      "description": "Closes the dialogue box now. The conversation also ends by itself when the run that started it ends.",
+      "icon": "message-circle-x",
+      "summary": "End the conversation",
+      "params": []
+    },
+    {
+      "id": "dialogue.conversation.is-open@1",
+      "kind": "condition",
+      "title": "Conversation is open",
+      "description": "True while a conversation is open. Use it to pause player controls.",
+      "icon": "message-circle",
+      "summary": "A conversation is open",
+      "params": []
+    },
+    {
+      "id": "dialogue.conversation.on-start@1",
+      "kind": "trigger",
+      "title": "When a conversation starts",
+      "description": "Fires when a conversation opens. Target is the owner of the Event that talks.",
+      "icon": "message-circle",
+      "summary": "When a conversation starts",
+      "params": []
+    },
+    {
+      "id": "dialogue.conversation.on-end@1",
+      "kind": "trigger",
+      "title": "When a conversation ends",
+      "description": "Fires when a conversation closes. Target is the owner of the Event that talked.",
+      "icon": "message-circle-x",
+      "summary": "When a conversation ends",
+      "params": []
+    }
+  ]
+}

@@ -27,6 +27,10 @@
   <ItemGroup>
     <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
     <ProjectReference Include="../../../core/dotnet/src/Strand.Conformance/Strand.Conformance.csproj" />
+    <!-- Module cores run for real in simulations. -->
+    <ProjectReference Include="../../../modules/inventory/core/Strand.Inventory.csproj" />
+    <ProjectReference Include="../../../modules/quest/core/Strand.Quests.csproj" />
+    <ProjectReference Include="../../../modules/dialogue/core/Strand.Dialogue.csproj" />
     <InternalsVisibleTo Include="Strand.Mcp.Tests" />
   </ItemGroup>
 
@@ -37,6 +41,10 @@
     <EmbeddedResource Include="../../../spec/schema/event-v0.schema.json" LogicalName="spec/schema/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../engines/unity/catalog/unity.catalog.json" LogicalName="catalog/unity.catalog.json" />
     <EmbeddedResource Include="../../../engines/unity/com.helixstudios.strand/Modules/**/strand-guide*.json" LogicalName="guide/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/*/*.catalog.json" LogicalName="catalog/modules/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/inventory/unity/strand-guide*.json" LogicalName="guide/inventory/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/quest/unity/strand-guide*.json" LogicalName="guide/quest/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/dialogue/unity/strand-guide*.json" LogicalName="guide/dialogue/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../conformance/cases/**/*.json" LogicalName="conformance/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

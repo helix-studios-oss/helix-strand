@@ -20,6 +20,41 @@ namespace Strand.Modules.Save
 
         public static string PathOf(long slot) => Path.Combine(Folder, $"slot-{slot}.json");
 
+        // ---- parts that modules add to save files
+
+        sealed class ObjectPart
+        {
+            public Func<GameObject, JsonValue?> Write = null!;
+            public Action<GameObject, JsonValue> Read = null!;
+        }
+
+        sealed class GlobalPart
+        {
+            public Func<JsonValue?> Write = null!;
+            public Action<JsonValue> Read = null!;
+        }
+
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static readonly Dictionary<string, ObjectPart> objectParts = new Dictionary<string, ObjectPart>();
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static readonly Dictionary<string, GlobalPart> globalParts = new Dictionary<string, GlobalPart>();
+
+        /// <summary>
+        /// Adds a part to the entry of every Save State object: <paramref name="write"/> returns its data
+        /// (or null when the object has nothing to keep), <paramref name="read"/> applies it on load. The
+        /// Inventory module saves bags this way. Registering a key again replaces it.
+        /// </summary>
+        public static void RegisterObjectPart(string key, Func<GameObject, JsonValue?> write, Action<GameObject, JsonValue> read) =>
+            objectParts[key] = new ObjectPart { Write = write, Read = read };
+
+        /// <summary>Adds a part to the whole save file (under "modules"), such as the quest journal.</summary>
+        public static void RegisterGlobalPart(string key, Func<JsonValue?> write, Action<JsonValue> read) =>
+            globalParts[key] = new GlobalPart { Write = write, Read = read };
+
         public static bool Exists(long slot) => File.Exists(PathOf(slot));
 
         public static void Delete(long slot)
@@ -51,9 +86,25 @@ namespace Strand.Modules.Save
                     entry.Add(P("scale", Vector(t.localScale.x, t.localScale.y, t.localScale.z)));
                 }
                 if (state.ActiveState) entry.Add(P("active", JsonValue.FromBool(state.gameObject.activeSelf)));
+                foreach (var part in objectParts)
+                {
+                    JsonValue? data = null;
+                    try { data = part.Value.Write(state.gameObject); }
+                    catch (Exception e) { Debug.LogException(e, state); }
+                    if (data != null) entry.Add(P(part.Key, data));
+                }
                 objects.Add(P(state.Id, JsonValue.FromObject(entry)));
             }
             root.Add(P("objects", JsonValue.FromObject(objects)));
+            var modules = new List<KeyValuePair<string, JsonValue>>();
+            foreach (var part in globalParts)
+            {
+                JsonValue? data = null;
+                try { data = part.Value.Write(); }
+                catch (Exception e) { Debug.LogException(e); }
+                if (data != null) modules.Add(P(part.Key, data));
+            }
+            if (modules.Count > 0) root.Add(P("modules", JsonValue.FromObject(modules)));
             Directory.CreateDirectory(Folder);
             File.WriteAllText(PathOf(slot), JsonValue.FromObject(root).ToString());
         }
@@ -83,8 +134,23 @@ namespace Strand.Modules.Save
                     if (data.TryGet("scale", out var sc) && sc.Items.Count == 3)
                         state.transform.localScale = new Vector3((float)sc.Items[0].AsNumber, (float)sc.Items[1].AsNumber, (float)sc.Items[2].AsNumber);
                     if (data.TryGet("active", out var a) && a.Kind == JsonKind.Bool) state.gameObject.SetActive(a.AsBool);
+                    foreach (var part in objectParts)
+                    {
+                        if (!data.TryGet(part.Key, out var partData)) continue;
+                        try { part.Value.Read(state.gameObject, partData); }
+                        catch (Exception e) { Debug.LogException(e, state); }
+                    }
                 }
             }
+            if (json.TryGet("modules", out var saved))
+                foreach (var part in globalParts)
+                {
+                    if (!saved.TryGet(part.Key, out var partData)) continue;
+                    try { part.Value.Read(partData); }
+                    catch (Exception e) { Debug.LogException(e); }
+                }
+            // Moved objects reach physics now, so a Character Controller does not undo the move.
+            Physics.SyncTransforms();
             return true;
         }
 

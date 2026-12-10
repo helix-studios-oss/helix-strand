@@ -1,0 +1,1399 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "WASD moves · E talks and opens · I backpack · J journal · F5 saves · F9 loads",
+              "seconds": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-journal",
+        "name": "Journal",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/j"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "quest.ui.toggle-journal@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "@Audio/Saved.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-save",
+        "name": "Save",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f5"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "save.game.save@1",
+            "params": {
+              "slot": 4
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Game saved",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "@Audio/Saved.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-load",
+        "name": "Load",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f9"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "save.game.exists@1",
+                  "params": {
+                    "slot": 4
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Nothing saved yet: press F5 first",
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "save.game.load@1",
+            "params": {
+              "slot": 4
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "channel": "ui"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Game loaded",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-player-walk",
+        "name": "Walk",
+        "reentry": {
+          "policy": "restart"
+        },
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          },
+          {
+            "type": "dialogue.conversation.on-start@1"
+          },
+          {
+            "type": "dialogue.conversation.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "input.move.with-input@1",
+            "params": {
+              "binding": "wasd|arrows|<Gamepad>/leftStick",
+              "speed": 5,
+              "plane": "xz"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-player-backpack",
+        "name": "Backpack",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/i|<Keyboard>/tab|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "inventory.ui.toggle@1",
+            "params": {
+              "title": "Backpack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Potion.wav",
+        "Player Body"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-player-potion",
+        "name": "Drink a potion",
+        "triggers": [
+          {
+            "type": "inventory.item.on-used@1",
+            "params": {
+              "item": "potion"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You feel refreshed!",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "tween.renderer.color-to@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "color": "#4ADE80",
+              "duration": 0.15
+            }
+          },
+          {
+            "type": "tween.renderer.color-to@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "color": "#A78BFA",
+              "duration": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-guard-near",
+        "name": "Come near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "near",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "E: talk to Bram",
+                    "seconds": 2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-guard-away",
+        "name": "Walk away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "near",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-guard-talk",
+        "name": "Talk",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "near",
+                        "scope": "local"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Safe travels, friend. The shrine up the hill is worth the walk."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "#0"
+                    },
+                    "text": "I've got three red mushrooms."
+                  }
+                },
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Those are the ones! The healer will be glad."
+                  }
+                },
+                {
+                  "type": "inventory.item.remove@1",
+                  "params": {
+                    "item": "mushroom",
+                    "amount": 3,
+                    "bag": {
+                      "object": "#0"
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.item.add@1",
+                  "params": {
+                    "item": "coin",
+                    "amount": 5,
+                    "bag": {
+                      "object": "#0"
+                    }
+                  }
+                },
+                {
+                  "type": "dialogue.line.narrate@1",
+                  "params": {
+                    "text": "Bram hands you 5 coins and pulls the gate lever."
+                  }
+                },
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "bring"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Still looking? I need ",
+                          {
+                            "signal": "core.math.subtract@1",
+                            "params": {
+                              "a": 3,
+                              "b": {
+                                "signal": "inventory.item.count@1",
+                                "params": {
+                                  "item": "mushroom",
+                                  "bag": {
+                                    "object": "#0"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          " more. They grow under the old trees."
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Halt, traveler. The gate stays shut until the healer gets her red mushrooms."
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "decided",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "decided",
+                              "scope": "local"
+                            }
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "body": [
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "I'll find them for her.",
+                                "then": [
+                                  {
+                                    "type": "quest.quest.start@1",
+                                    "params": {
+                                      "quest": "mushrooms-for-the-healer"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.if@1",
+                                    "params": {
+                                      "conditions": [
+                                        {
+                                          "type": "core.compare.number@1",
+                                          "params": {
+                                            "a": {
+                                              "signal": "inventory.item.count@1",
+                                              "params": {
+                                                "item": "mushroom",
+                                                "bag": {
+                                                  "object": "#0"
+                                                }
+                                              }
+                                            },
+                                            "op": "gt",
+                                            "b": 0
+                                          }
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "quest.task.add-progress@1",
+                                          "params": {
+                                            "quest": "mushrooms-for-the-healer",
+                                            "task": "pick",
+                                            "amount": {
+                                              "signal": "inventory.item.count@1",
+                                              "params": {
+                                                "item": "mushroom",
+                                                "bag": {
+                                                  "object": "#0"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Three red ones. They grow under the old trees. Bring them to me."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "What's up in the hills?",
+                                "repeat": "once",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "An old shrine and the best view around. Not for you, not yet."
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Not my problem.",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Then the gate stays shut."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mushroom 1",
+      "references": [
+        "@Audio/Pickup.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-mushroom-1",
+        "name": "Pick",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "mushroom",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mushroom 2",
+      "references": [
+        "@Audio/Pickup.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-mushroom-2",
+        "name": "Pick",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "mushroom",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mushroom 3",
+      "references": [
+        "@Audio/Pickup.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-mushroom-3",
+        "name": "Pick",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "mushroom",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mushroom 4",
+      "references": [
+        "@Audio/Pickup.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-mushroom-4",
+        "name": "Pick",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "mushroom",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mushroom 5",
+      "references": [
+        "@Audio/Pickup.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-mushroom-5",
+        "name": "Pick",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "mushroom",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "mushrooms-for-the-healer",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Chest",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-chest-near",
+        "name": "Come near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "near",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "inventory.bag.is-empty@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "E: open the chest",
+                    "seconds": 2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Chest",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-chest-away",
+        "name": "Walk away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "near",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Chest",
+      "references": [
+        "@Audio/Chest.wav",
+        "Lid",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-chest-open",
+        "name": "Open",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "near",
+                        "scope": "local"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "inventory.bag.is-empty@1"
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "The chest is empty.",
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.rotate-to@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "angles": [
+                110,
+                0,
+                0
+              ],
+              "space": "local",
+              "duration": 0.5,
+              "ease": "out-back"
+            }
+          },
+          {
+            "type": "inventory.bag.move-all@1",
+            "params": {
+              "to": {
+                "object": "#2"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You found 2 Healing Potions and 10 coins. Press I to see them.",
+              "seconds": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gate",
+      "references": [
+        "@Audio/Gate.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-gate-open",
+        "name": "Open",
+        "triggers": [
+          {
+            "type": "quest.quest.on-change@1",
+            "params": {
+              "quest": "mushrooms-for-the-healer",
+              "state": "completed"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.4
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.move-by@1",
+            "params": {
+              "offset": [
+                0,
+                -2.6,
+                0
+              ],
+              "duration": 1.6,
+              "ease": "in-out-sine"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Shrine Light",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-shrine-float",
+        "name": "Float",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      0,
+                      0.3,
+                      0
+                    ],
+                    "duration": 1.2,
+                    "ease": "in-out-sine"
+                  }
+                },
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      0,
+                      -0.3,
+                      0
+                    ],
+                    "duration": 1.2,
+                    "ease": "in-out-sine"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Shrine",
+      "references": [
+        "@Audio/Fanfare.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "village-shrine-reach",
+        "name": "Reach the shrine",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You reached the shrine. Thanks for playing!",
+              "seconds": 5
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

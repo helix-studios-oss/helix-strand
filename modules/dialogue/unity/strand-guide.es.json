@@ -1,0 +1,227 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "dialogue.line.say@1": {
+      "summary": "Un personaje dice una línea en la caja de diálogo. La ejecución espera a que el jugador siga (Espacio, Enter o un click), o *Auto continue* segundos.",
+      "use": [
+        "Cada línea de una conversación, el saludo de un vendedor, un cartel que habla."
+      ],
+      "avoid": [
+        "Una línea de nadie: Narrate."
+      ],
+      "tips": [
+        "> Quien habla es un objeto: su componente **Strand Speaker** da el nombre, el color y el retrato. *Show as* cambia el nombre en una línea (\"???\").",
+        "> Habla un solo Event a la vez: las líneas de otros Events esperan a que termine la conversación."
+      ],
+      "related": [
+        "dialogue.line.narrate@1",
+        "dialogue.choice.menu@1",
+        "topic:conversations",
+        "demo:mushroom-gate"
+      ],
+      "examples": [
+        {
+          "title": "Hablar con un guardia",
+          "context": "En el guardia, que tiene un Strand Speaker.",
+          "event": {
+            "name": "Hablar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "¡Alto! ¿Quién anda ahí?"
+                }
+              },
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "speaker": {
+                    "object": "#0"
+                  },
+                  "text": "Solo un viajero."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dialogue.line.narrate@1": {
+      "summary": "Una línea sin quién hable, en cursiva: el narrador, un pensamiento, un cartel.",
+      "use": [
+        "\"La puerta está cerrada.\", \"Bram te da 5 monedas.\""
+      ],
+      "related": [
+        "dialogue.line.say@1"
+      ]
+    },
+    "dialogue.choice.menu@1": {
+      "summary": "Le muestra opciones al jugador y corre la que elige. Adentro van nodos Option.",
+      "use": [
+        "Respuestas en una conversación, tiendas (comprar, vender, irse), preguntas de sí o no."
+      ],
+      "avoid": [
+        "> La última línea queda en pantalla arriba de las opciones. Las teclas de números también eligen.",
+        "> Para volver al menú después de una respuesta, poné la Choice dentro de un While o un Repeat, y hacé Break (o cambiá una variable) en la opción que sale."
+      ],
+      "tips": [
+        "dialogue.choice.option@1",
+        "core.control.while@1"
+      ],
+      "examples": [
+        {
+          "title": "Preguntar o irse",
+          "context": "En un aldeano. El menú vuelve hasta que el jugador se va.",
+          "event": {
+            "name": "Charlar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "Lindo día, ¿no?"
+                }
+              },
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 10,
+                  "body": [
+                    {
+                      "type": "dialogue.choice.menu@1",
+                      "params": {
+                        "options": [
+                          {
+                            "type": "dialogue.choice.option@1",
+                            "params": {
+                              "text": "¿Qué hay de nuevo?",
+                              "repeat": "once",
+                              "then": [
+                                {
+                                  "type": "dialogue.line.say@1",
+                                  "params": {
+                                    "text": "Por fin arreglaron el puente."
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "dialogue.choice.option@1",
+                            "params": {
+                              "text": "Chau.",
+                              "then": [
+                                {
+                                  "type": "core.control.break@1"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "¡Cuidate!"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dialogue.choice.option@1": {
+      "summary": "Una respuesta de una Choice: su texto, cuándo aparece y qué pasa cuando se elige.",
+      "use": [
+        "Respuestas que piden algo (\"Dar el anillo\" solo si lo tenés), preguntas que se hacen una sola vez."
+      ],
+      "avoid": [
+        "> *Show when*: Conditions que tienen que cumplirse para mostrarla. *Repeat*: *only once* la esconde después de que el jugador la elige."
+      ],
+      "related": [
+        "dialogue.choice.menu@1"
+      ]
+    },
+    "dialogue.conversation.end@1": {
+      "summary": "Termina la conversación ya y esconde la caja. También termina cuando termina la ejecución del Event.",
+      "use": [
+        "Cerrar la caja antes de que corran más pasos: un fundido, una escena, una pelea."
+      ],
+      "related": [
+        "dialogue.conversation.on-end@1"
+      ]
+    },
+    "dialogue.conversation.is-open@1": {
+      "summary": "Verdadera mientras hay una conversación.",
+      "use": [
+        "Que el jugador no camine, dispare ni abra otras cosas mientras habla."
+      ],
+      "related": [
+        "dialogue.conversation.on-start@1"
+      ]
+    },
+    "dialogue.conversation.on-start@1": {
+      "summary": "Se dispara en todos los Events cuando empieza una conversación. El Event que habla está en el objeto Target.",
+      "use": [
+        "Congelar al jugador, bajar la música, mover la cámara."
+      ],
+      "related": [
+        "dialogue.conversation.on-end@1",
+        "input.move.with-input@1"
+      ]
+    },
+    "dialogue.conversation.on-end@1": {
+      "summary": "Se dispara en todos los Events cuando termina una conversación.",
+      "use": [
+        "Dejar caminar al jugador de nuevo, volver a subir la música."
+      ],
+      "related": [
+        "dialogue.conversation.on-start@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "conversations",
+      "title": "Conversaciones",
+      "icon": "messages-square",
+      "group": "concepts",
+      "order": 42,
+      "summary": "Una conversación es un Event: líneas Say, Choices con Options, y cualquier otra Instruction en el medio.",
+      "body": [
+        "## Las líneas son pasos",
+        "Cada [[dialogue.line.say@1|Say]] espera al jugador, así que una conversación se lee de arriba hacia abajo como el resto de Strand. Usá If con [[quest.quest.is@1|Quest is]] o variables para decir cosas distintas en distintos momentos.",
+        "## Respuestas",
+        "Una [[dialogue.choice.menu@1|Choice]] muestra sus [[dialogue.choice.option@1|Options]] y corre la elegida. Ponela en un While para volver al menú.",
+        "## Quién habla",
+        "Agregá **Strand Speaker** a los personajes para su nombre, color y retrato. La caja de diálogo (**Strand Dialogue UI**) aparece sola; agregala a la escena para cambiar sus teclas o la velocidad del tipeo.",
+        "> Congelá al jugador con [[dialogue.conversation.on-start@1|When a conversation starts]], como hace el jugador en la demo."
+      ],
+      "related": [
+        "dialogue.line.say@1",
+        "dialogue.choice.menu@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

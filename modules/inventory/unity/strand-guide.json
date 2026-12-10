@@ -1,0 +1,336 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "inventory.item.add@1": {
+      "summary": "Puts items in a bag. Bags belong to objects: the player's backpack, a chest, a shop.",
+      "use": [
+        "Pickups, rewards, crafting results, buying."
+      ],
+      "avoid": [
+        "Moving items that already exist from one bag to another: Move item, or Move all for a whole chest."
+      ],
+      "tips": [
+        "> When the bag is full, what does not fit is not added and the step finishes as not done, so an If after it can tell. Check *Bag is full* first when it matters.",
+        "> Items are named by id (`potion`). Make them with **Assets > Create > Strand > Item** and keep them in a Resources folder."
+      ],
+      "related": [
+        "inventory.item.remove@1",
+        "inventory.item.move@1",
+        "inventory.item.on-added@1",
+        "topic:items-and-bags"
+      ],
+      "examples": [
+        {
+          "title": "Pick up a coin",
+          "context": "On a coin with a trigger collider. The player is the Target.",
+          "event": {
+            "name": "Pick up",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.item.add@1",
+                "params": {
+                  "item": "coin",
+                  "amount": 1,
+                  "bag": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "inventory.item.remove@1": {
+      "summary": "Takes items out of a bag. If the bag has fewer than asked, nothing is taken and the step finishes as not done.",
+      "use": [
+        "Paying, handing in quest items, spending ammo or keys."
+      ],
+      "avoid": [
+        "Not sure the player has them? Ask first with Has item."
+      ],
+      "related": [
+        "inventory.item.has@1",
+        "inventory.item.add@1",
+        "inventory.item.on-removed@1"
+      ]
+    },
+    "inventory.item.use@1": {
+      "summary": "Uses one item of a bag: takes it away if it is consumed on use, then fires *When an item is used*.",
+      "use": [
+        "A quick-use key for potions, eating food from a hotbar."
+      ],
+      "avoid": [
+        "What an item does goes in the Event with *When an item is used*, not here."
+      ],
+      "tips": [
+        "> Clicking an item in the inventory window uses it too."
+      ],
+      "related": [
+        "inventory.item.on-used@1"
+      ]
+    },
+    "inventory.item.move@1": {
+      "summary": "Moves some items from one bag to another. Moves what fits and leaves the rest.",
+      "use": [
+        "Giving an item to a character, storing things in a chest, a shop that sells one item."
+      ],
+      "related": [
+        "inventory.bag.move-all@1",
+        "inventory.item.add@1"
+      ]
+    },
+    "inventory.bag.move-all@1": {
+      "summary": "Moves everything from one bag to another, as long as it fits.",
+      "use": [
+        "Looting a chest or a fallen enemy in one go."
+      ],
+      "related": [
+        "inventory.item.move@1",
+        "inventory.bag.is-empty@1",
+        "demo:mushroom-gate"
+      ]
+    },
+    "inventory.bag.clear@1": {
+      "summary": "Empties a bag. No Triggers fire.",
+      "use": [
+        "Starting a new game, a trap that steals everything, a shop restocking."
+      ],
+      "related": [
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.ui.open@1": {
+      "summary": "Opens the inventory window with the items of a bag. Clicking an item uses it.",
+      "use": [
+        "Showing the backpack, letting the player look inside a chest."
+      ],
+      "avoid": [
+        "One key that opens and closes it: Toggle inventory."
+      ],
+      "tips": [
+        "> *and wait* keeps the run going only after the player closes the window."
+      ],
+      "related": [
+        "inventory.ui.toggle@1",
+        "inventory.ui.close@1"
+      ]
+    },
+    "inventory.ui.close@1": {
+      "summary": "Closes the inventory window.",
+      "use": [
+        "When a conversation starts or the player gets hit."
+      ],
+      "related": [
+        "inventory.ui.open@1"
+      ]
+    },
+    "inventory.ui.toggle@1": {
+      "summary": "Opens the inventory window, or closes it when it is open.",
+      "use": [
+        "The backpack key: I or Tab."
+      ],
+      "related": [
+        "inventory.ui.open@1"
+      ],
+      "examples": [
+        {
+          "title": "Backpack key",
+          "context": "On the player, who has a Strand Inventory.",
+          "event": {
+            "name": "Backpack",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/i|<Keyboard>/tab"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.ui.toggle@1",
+                "params": {
+                  "title": "Backpack"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "inventory.item.has@1": {
+      "summary": "True when a bag has at least that many of an item.",
+      "use": [
+        "Doors that need a key, crafting that needs materials, a guard that wants three mushrooms."
+      ],
+      "related": [
+        "inventory.item.count@1",
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.bag.is-full@1": {
+      "summary": "True when every slot of a bag is taken.",
+      "use": [
+        "Telling the player before a pickup is lost."
+      ],
+      "related": [
+        "inventory.item.add@1"
+      ]
+    },
+    "inventory.bag.is-empty@1": {
+      "summary": "True when a bag has nothing.",
+      "use": [
+        "An empty chest says so instead of opening again."
+      ],
+      "related": [
+        "inventory.bag.move-all@1"
+      ]
+    },
+    "inventory.ui.is-open@1": {
+      "summary": "True while the inventory window is open.",
+      "use": [
+        "Stop walking or shooting while the player looks at the backpack."
+      ],
+      "related": [
+        "inventory.ui.toggle@1"
+      ]
+    },
+    "inventory.item.count@1": {
+      "summary": "How many of an item a bag has.",
+      "use": [
+        "\"You still need 2 more\", ammo on the screen, prices that depend on what you carry."
+      ],
+      "related": [
+        "inventory.item.has@1"
+      ]
+    },
+    "inventory.bag.total@1": {
+      "summary": "How many items a bag has in all, adding every stack.",
+      "use": [
+        "Weight limits, \"your backpack has 12 things\"."
+      ],
+      "related": [
+        "inventory.item.count@1"
+      ]
+    },
+    "inventory.item.name@1": {
+      "summary": "The name of an item, as players read it.",
+      "use": [
+        "Messages: \"You found a Healing Potion\"."
+      ],
+      "related": [
+        "inventory.item.property@1"
+      ]
+    },
+    "inventory.item.property@1": {
+      "summary": "A value from an item's properties: price, heal, damage.",
+      "use": [
+        "One Event for every potion: heal by the potion's own *heal* property."
+      ],
+      "avoid": [
+        "> Add properties in the item asset, under Properties."
+      ],
+      "related": [
+        "inventory.item.on-used@1"
+      ]
+    },
+    "inventory.item.on-added@1": {
+      "summary": "Fires when items go into a bag. The bag's owner is the Target; *item* and *amount* come as params.",
+      "use": [
+        "A sound or a message for every pickup, quest progress when the right item arrives."
+      ],
+      "avoid": [
+        "> Leave the item empty to hear about any item."
+      ],
+      "related": [
+        "inventory.item.add@1",
+        "core.args.param@1"
+      ]
+    },
+    "inventory.item.on-removed@1": {
+      "summary": "Fires when items leave a bag.",
+      "use": [
+        "Updating a counter on screen, a shopkeeper that thanks you."
+      ],
+      "related": [
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.item.on-used@1": {
+      "summary": "Fires when an item is used (a click in the window, or Use item). This is where an item does its thing.",
+      "use": [
+        "Potions heal, food fills, a map opens, a key tells you where it fits."
+      ],
+      "related": [
+        "inventory.item.use@1",
+        "inventory.item.property@1"
+      ],
+      "examples": [
+        {
+          "title": "Drink a potion",
+          "context": "On the player.",
+          "event": {
+            "name": "Drink",
+            "triggers": [
+              {
+                "type": "inventory.item.on-used@1",
+                "params": {
+                  "item": "potion"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "You feel better!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "items-and-bags",
+      "title": "Items and bags",
+      "icon": "backpack",
+      "group": "concepts",
+      "order": 40,
+      "summary": "Items are assets; bags belong to objects. Instructions put items in bags, move them and use them.",
+      "body": [
+        "## Items",
+        "Create one with **Assets > Create > Strand > Item**: an id that Events use (`potion`), a name, an icon, how many stack in one slot, whether using it consumes it, and free *properties* (price, heal). Keep items in a **Resources** folder so Strand finds them while playing.",
+        "## Bags",
+        "Any object can hold a bag. Add **Strand Inventory** to set its title, its slots and what it starts with; objects without one get an unlimited empty bag the first time an Instruction uses them.",
+        "## What an item does",
+        "Using an item fires [[inventory.item.on-used@1|When an item is used]]. Put what it does there: heal, open a map, equip.",
+        "> With a **Save State** on the object, its bag is saved and loaded with the game."
+      ],
+      "related": [
+        "inventory.item.add@1",
+        "inventory.ui.toggle@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

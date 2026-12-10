@@ -132,7 +132,12 @@ namespace Strand.Unity
 
         void Awake()
         {
-            host = new Host(StrandCatalog.Current) { LogHandler = OnLog };
+            host = new Host(StrandCatalog.Current)
+            {
+                LogHandler = OnLog,
+                ObjectResolver = Targets.Resolve,
+                ObjectNamer = o => o is Object uo ? (uo != null ? uo.name : "(destroyed)") : o.ToString() ?? "?",
+            };
             host.NodeException += (run, e) => Debug.LogException(e, run.Event.Owner as Object);
             host.RunFailed += OnRunFailed;
 #if UNITY_EDITOR
@@ -141,6 +146,7 @@ namespace Strand.Unity
             // Global Variables assets in a Resources folder give globals their first values.
             foreach (var globals in Resources.LoadAll<StrandGlobalVariables>(""))
                 globals.ApplyTo(host);
+            StrandCatalog.SetUp(host);
         }
 
         internal static EventInstance Load(StrandEvent owner, EventDocument document)

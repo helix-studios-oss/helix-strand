@@ -15,6 +15,15 @@ namespace Strand.Unity
         void AddNodes(NodeCatalog catalog);
     }
 
+    /// <summary>
+    /// A node provider that also prepares each new Host, for modules with per-Host state: an
+    /// inventory connects its item assets and its window there. Called when Play mode starts.
+    /// </summary>
+    public interface IStrandHostSetup
+    {
+        void SetUp(Runtime.Host host);
+    }
+
     /// <summary>The catalog used in Unity: core nodes, Unity nodes and every <see cref="IStrandNodeProvider"/>.</summary>
     public static class StrandCatalog
     {
@@ -22,21 +31,43 @@ namespace Strand.Unity
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
         static NodeCatalog? current;
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static List<IStrandHostSetup>? setups;
 
         public static NodeCatalog Current => current ??= Build();
 
         /// <summary>Forces the catalog to be rebuilt the next time it is used.</summary>
-        public static void Reset() => current = null;
+        public static void Reset()
+        {
+            current = null;
+            setups = null;
+        }
+
+        /// <summary>Lets every module prepare a new Host (<see cref="IStrandHostSetup"/>).</summary>
+        public static void SetUp(Runtime.Host host)
+        {
+            if (current == null || setups == null) current = Build();
+            foreach (var setup in setups!)
+            {
+                try { setup.SetUp(host); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+        }
 
         static NodeCatalog Build()
         {
             var catalog = NodeCatalog.CreateCore();
             UnityNodes.AddTo(catalog);
+            var found = new List<IStrandHostSetup>();
             foreach (var provider in FindProviders())
             {
                 try { provider.AddNodes(catalog); }
                 catch (Exception e) { Debug.LogException(e); }
+                if (provider is IStrandHostSetup setup) found.Add(setup);
             }
+            setups = found;
             return catalog;
         }
 

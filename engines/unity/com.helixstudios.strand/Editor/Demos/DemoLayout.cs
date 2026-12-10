@@ -16,7 +16,7 @@ namespace Strand.Unity.Editing
     ///   Scenes/           1 Basics, 2 Intermediate - Trivia Rush, 3 Advanced - Nebula Run
     /// </code>
     /// </summary>
-    internal static class DemoLayout
+    public static class DemoLayout
     {
         public const string Root = "Assets/Strand Demos";
         public const string Scenes = Root + "/Scenes";
@@ -42,7 +42,7 @@ namespace Strand.Unity.Editing
         /// asset's GUID, so scenes and prefabs keep their references. Nothing is deleted: when
         /// both the old and the new path exist, the old one stays and a warning names it.
         /// </summary>
-        public static void MoveOldLayout()
+        internal static void MoveOldLayout()
         {
             var moved = new List<string>();
             foreach (var (from, to) in Moves)

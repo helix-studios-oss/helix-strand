@@ -12,7 +12,7 @@ namespace Strand.Unity.Editing
     public sealed class StrandDemoInfo
     {
         public string Id = "";
-        /// <summary>basics, intermediate or advanced.</summary>
+        /// <summary>basics, intermediate, advanced, or modules (demos that installed modules add).</summary>
         public string Level = "";
         public string Icon = "gamepad-2";
         public string TitleEn = "", TitleEs = "";
@@ -25,7 +25,8 @@ namespace Strand.Unity.Editing
         public readonly List<string> Highlights = new List<string>();
         /// <summary>The demo's Event documents and the object that holds each one (checked by the tests).</summary>
         public readonly List<(string Object, string Document)> Events = new List<(string Object, string Document)>();
-        internal Action Build = () => { };
+        /// <summary>Builds the scene (and its assets) and saves it at <see cref="ScenePath"/>.</summary>
+        public Action Build = () => { };
 
         static bool Es => GuideLibrary.Language == "es";
         public string Title => Es ? TitleEs : TitleEn;
@@ -45,7 +46,19 @@ namespace Strand.Unity.Editing
 #endif
         static Dictionary<string, string>? eventNames;
 
-        public static IReadOnlyList<StrandDemoInfo> All => all ??= new List<StrandDemoInfo> { DemoBasics.Info(), DemoQuiz.Info(), DemoShooter.Info() };
+        public static IReadOnlyList<StrandDemoInfo> All => List;
+
+        static List<StrandDemoInfo> List => all ??= new List<StrandDemoInfo> { DemoBasics.Info(), DemoQuiz.Info(), DemoShooter.Info() };
+
+        /// <summary>
+        /// Adds a module's demo to the Demos page of the Guide (call it from an [InitializeOnLoad] class).
+        /// A demo with the same id replaces the earlier one.
+        /// </summary>
+        public static void Register(StrandDemoInfo demo)
+        {
+            List.RemoveAll(d => d.Id == demo.Id);
+            List.Add(demo);
+        }
 
         public static StrandDemoInfo? Find(string id)
         {

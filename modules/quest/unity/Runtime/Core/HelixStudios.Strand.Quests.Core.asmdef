@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Quests.Core",
+    "rootNamespace": "Strand.Modules.Quests",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

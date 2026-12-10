@@ -279,7 +279,10 @@ public class McpTests
                 var r = Result(Tools.EventValidate(Json(ev.ToJsonString())));
                 if (!r["valid"]!.GetValue<bool>()) bad.Add($"{id} / {ex["title"]}: {r["problems"]}");
             }
-        foreach (var file in Directory.GetFiles(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data"), "*.json"))
+        var demoFiles = Directory.GetFiles(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data"), "*.json")
+            .Concat(Directory.GetFiles(Path.Combine(RepoRoot(), "modules"), "*.json", SearchOption.AllDirectories)
+                .Where(f => f.Replace('\\', '/').Contains("/Demo/Data/")));
+        foreach (var file in demoFiles)
             foreach (var entry in JsonNode.Parse(File.ReadAllText(file))!["events"]!.AsArray())
             {
                 var r = Result(Tools.EventValidate(Json(entry!["document"]!.ToJsonString())));
@@ -304,6 +307,50 @@ public class McpTests
         Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
         Assert.Equal(1, r["variables"]!["global"]!["round"]!.GetValue<int>() >= 1 ? 1 : 0);
         Assert.Contains(r["engine_calls"]!.AsArray(), c => c!["node"]?.GetValue<string>() == "unity.ui.set-text@1");
+    }
+
+    [Fact]
+    public void TheMushroomGateDemoRunsWithTheModules()
+    {
+        // Dialogue, Quest and Inventory run for real: talk to the guard, pick three mushrooms, hand them in.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/quest/unity/Editor/Demo/Data/mushroom-gate.json")))!;
+        var events = demo["events"]!.AsArray();
+        foreach (var e in events)
+        {
+            string obj = e!["object"]!.GetValue<string>();
+            if (obj == "Guard") e["locals"] = new JsonObject { ["near"] = false, ["decided"] = false };
+            if (obj == "Chest") e["locals"] = new JsonObject { ["near"] = false };
+        }
+        const string Enter = "unity.physics.on-trigger-enter@1";
+        var steps = $$"""
+            [{"fire":"{{Enter}}","object":"Guard","target":"Player"},
+             {"press":"<Keyboard>/e"},{"wait":2},
+             {"fire":"{{Enter}}","object":"Mushroom 1","target":"Player"},
+             {"fire":"{{Enter}}","object":"Mushroom 2","target":"Player"},
+             {"fire":"{{Enter}}","object":"Mushroom 4","target":"Player"},{"wait":0.5},
+             {"press":"<Keyboard>/e"},{"wait":3},
+             {"fire":"unity.physics.on-trigger-exit@1","object":"Guard","target":"Player"},
+             {"fire":"{{Enter}}","object":"Chest","target":"Player"},{"press":"<Keyboard>/e"},{"wait":1}]
+            """;
+        // What the scene builder (DemoMushroomGate.cs) puts in the quest asset and the chest.
+        const string Setup = """
+            {"items": [{"id": "potion", "name": "Healing Potion", "consumeOnUse": true}],
+             "bags": {"Chest": {"slots": 8, "items": {"potion": 2, "coin": 10}}},
+             "quests": [{"id": "mushrooms-for-the-healer", "title": "Mushrooms for the Healer", "order": "in-order",
+                         "tasks": [{"id": "pick", "required": 3}, {"id": "bring"}]}]}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json(steps), setup: Json(Setup)));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
+        var modules = r["modules"]!;
+        Assert.Equal("completed", modules["quests"]!["mushrooms-for-the-healer"]!["state"]!.GetValue<string>());
+        Assert.Equal(15, modules["inventory"]!["Player"]!["coin"]!.GetValue<int>());
+        Assert.Equal(2, modules["inventory"]!["Player"]!["potion"]!.GetValue<int>());
+        Assert.Null(modules["inventory"]!["Player"]!["mushroom"]);
+        Assert.Empty(modules["inventory"]!["Chest"]!.AsObject());
+        var transcript = modules["dialogue"]!.AsArray();
+        Assert.Contains(transcript, l => l!["picked"]?.GetValue<string>() == "I'll find them for her.");
+        Assert.Contains(transcript, l => l!["text"]?.GetValue<string>() == "Those are the ones! The healer will be glad.");
+        Assert.Contains(r["engine_calls"]!.AsArray(), c => c!["node"]?.GetValue<string>() == "tween.transform.move-by@1" && c["object"]?.GetValue<string>() == "Gate");
     }
 
     [Fact]

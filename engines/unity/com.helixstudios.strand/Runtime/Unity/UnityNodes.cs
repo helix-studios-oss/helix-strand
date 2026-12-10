@@ -423,18 +423,29 @@ namespace Strand.Unity
         public const string Self = "self";
         public const string Target = "target";
 
-        public static GameObject GameObject(NodeContext ctx, string param)
+        /// <summary>
+        /// The GameObject a reference names for an Event and run Args, or null: Self (also null), Target,
+        /// <c>#index</c> into the Event's object list, or a name for GameObject.Find. It is the Host's
+        /// <see cref="Runtime.Host.ObjectResolver"/> in Unity.
+        /// </summary>
+        public static object? Resolve(EventInstance ev, RunArgs args, Values.Reference? reference)
         {
-            var reference = ctx.Reference(param);
-            var owner = ctx.Event.Owner as StrandEvent;
+            var owner = ev.Owner as StrandEvent;
             string path = reference?.Path ?? Self;
-            GameObject? result = path switch
+            return path switch
             {
                 Self => owner != null ? owner.gameObject : null,
-                Target => AsGameObject(ctx.Args.Target),
+                Target => AsGameObject(args.Target),
                 _ when path.StartsWith("#") && int.TryParse(path.Substring(1), out int index) => owner != null ? AsGameObject(owner.GetReference(index)) : null,
                 _ => UnityEngine.GameObject.Find(path),
             };
+        }
+
+        public static GameObject GameObject(NodeContext ctx, string param)
+        {
+            var reference = ctx.Reference(param);
+            string path = reference?.Path ?? Self;
+            var result = Resolve(ctx.Event, ctx.Args, reference) as GameObject;
             if (result == null)
             {
                 string what = path == Target ? "this run has no Target object" : $"object '{path}' was not found";

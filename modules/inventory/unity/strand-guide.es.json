@@ -1,0 +1,336 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "inventory.item.add@1": {
+      "summary": "Pone ítems en una bolsa. Las bolsas son de los objetos: la mochila del jugador, un cofre, una tienda.",
+      "use": [
+        "Objetos que se juntan, recompensas, lo que sale de fabricar, comprar."
+      ],
+      "avoid": [
+        "Pasar ítems que ya existen de una bolsa a otra: Move item, o Move all para un cofre entero."
+      ],
+      "tips": [
+        "> Si la bolsa está llena, lo que no entra no se agrega y el paso termina como no cumplido, así que un If después lo puede ver. Fijate antes con *Bag is full* cuando importa.",
+        "> Los ítems se nombran por id (`potion`). Se crean con **Assets > Create > Strand > Item** y van en una carpeta Resources."
+      ],
+      "related": [
+        "inventory.item.remove@1",
+        "inventory.item.move@1",
+        "inventory.item.on-added@1",
+        "topic:items-and-bags"
+      ],
+      "examples": [
+        {
+          "title": "Juntar una moneda",
+          "context": "En una moneda con un trigger collider. El jugador es el Target.",
+          "event": {
+            "name": "Juntar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.item.add@1",
+                "params": {
+                  "item": "coin",
+                  "amount": 1,
+                  "bag": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "inventory.item.remove@1": {
+      "summary": "Saca ítems de una bolsa. Si la bolsa tiene menos de lo pedido, no saca nada y el paso termina como no cumplido.",
+      "use": [
+        "Pagar, entregar ítems de una misión, gastar munición o llaves."
+      ],
+      "avoid": [
+        "¿No estás seguro de que los tenga? Preguntá antes con Has item."
+      ],
+      "related": [
+        "inventory.item.has@1",
+        "inventory.item.add@1",
+        "inventory.item.on-removed@1"
+      ]
+    },
+    "inventory.item.use@1": {
+      "summary": "Usa un ítem de una bolsa: lo saca si se consume al usarlo y después dispara *When an item is used*.",
+      "use": [
+        "Una tecla rápida para pociones, comer algo de la barra rápida."
+      ],
+      "avoid": [
+        "Lo que hace el ítem va en el Event con *When an item is used*, no acá."
+      ],
+      "tips": [
+        "> Hacer click en un ítem de la ventana de inventario también lo usa."
+      ],
+      "related": [
+        "inventory.item.on-used@1"
+      ]
+    },
+    "inventory.item.move@1": {
+      "summary": "Mueve ítems de una bolsa a otra. Mueve lo que entra y deja el resto.",
+      "use": [
+        "Darle un ítem a un personaje, guardar cosas en un cofre, una tienda que vende un ítem."
+      ],
+      "related": [
+        "inventory.bag.move-all@1",
+        "inventory.item.add@1"
+      ]
+    },
+    "inventory.bag.move-all@1": {
+      "summary": "Mueve todo de una bolsa a otra, mientras entre.",
+      "use": [
+        "Saquear un cofre o un enemigo caído de una sola vez."
+      ],
+      "related": [
+        "inventory.item.move@1",
+        "inventory.bag.is-empty@1",
+        "demo:mushroom-gate"
+      ]
+    },
+    "inventory.bag.clear@1": {
+      "summary": "Vacía una bolsa. No se dispara ningún Trigger.",
+      "use": [
+        "Empezar una partida nueva, una trampa que roba todo, una tienda que se repone."
+      ],
+      "related": [
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.ui.open@1": {
+      "summary": "Abre la ventana de inventario con los ítems de una bolsa. Hacer click en un ítem lo usa.",
+      "use": [
+        "Mostrar la mochila, dejar que el jugador mire dentro de un cofre."
+      ],
+      "avoid": [
+        "Una tecla que abre y cierra: Toggle inventory."
+      ],
+      "tips": [
+        "> *and wait* hace que la ejecución siga recién cuando el jugador cierra la ventana."
+      ],
+      "related": [
+        "inventory.ui.toggle@1",
+        "inventory.ui.close@1"
+      ]
+    },
+    "inventory.ui.close@1": {
+      "summary": "Cierra la ventana de inventario.",
+      "use": [
+        "Cuando empieza una conversación o al jugador le pegan."
+      ],
+      "related": [
+        "inventory.ui.open@1"
+      ]
+    },
+    "inventory.ui.toggle@1": {
+      "summary": "Abre la ventana de inventario, o la cierra si está abierta.",
+      "use": [
+        "La tecla de la mochila: I o Tab."
+      ],
+      "related": [
+        "inventory.ui.open@1"
+      ],
+      "examples": [
+        {
+          "title": "Tecla de mochila",
+          "context": "En el jugador, que tiene un Strand Inventory.",
+          "event": {
+            "name": "Mochila",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/i|<Keyboard>/tab"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.ui.toggle@1",
+                "params": {
+                  "title": "Backpack"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "inventory.item.has@1": {
+      "summary": "Verdadera cuando una bolsa tiene por lo menos esa cantidad de un ítem.",
+      "use": [
+        "Puertas que piden una llave, fabricar con materiales, un guardia que quiere tres hongos."
+      ],
+      "related": [
+        "inventory.item.count@1",
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.bag.is-full@1": {
+      "summary": "Verdadera cuando todos los lugares de una bolsa están ocupados.",
+      "use": [
+        "Avisarle al jugador antes de que se pierda un objeto."
+      ],
+      "related": [
+        "inventory.item.add@1"
+      ]
+    },
+    "inventory.bag.is-empty@1": {
+      "summary": "Verdadera cuando una bolsa no tiene nada.",
+      "use": [
+        "Un cofre vacío lo dice en vez de abrirse de nuevo."
+      ],
+      "related": [
+        "inventory.bag.move-all@1"
+      ]
+    },
+    "inventory.ui.is-open@1": {
+      "summary": "Verdadera mientras la ventana de inventario está abierta.",
+      "use": [
+        "Dejar de caminar o disparar mientras el jugador mira la mochila."
+      ],
+      "related": [
+        "inventory.ui.toggle@1"
+      ]
+    },
+    "inventory.item.count@1": {
+      "summary": "Cuántos de un ítem tiene una bolsa.",
+      "use": [
+        "\"Te faltan 2\", la munición en pantalla, precios que dependen de lo que llevás."
+      ],
+      "related": [
+        "inventory.item.has@1"
+      ]
+    },
+    "inventory.bag.total@1": {
+      "summary": "Cuántos ítems tiene una bolsa en total, sumando todas las pilas.",
+      "use": [
+        "Límites de peso, \"tu mochila tiene 12 cosas\"."
+      ],
+      "related": [
+        "inventory.item.count@1"
+      ]
+    },
+    "inventory.item.name@1": {
+      "summary": "El nombre de un ítem, como lo leen los jugadores.",
+      "use": [
+        "Mensajes: \"Encontraste una Poción de curación\"."
+      ],
+      "related": [
+        "inventory.item.property@1"
+      ]
+    },
+    "inventory.item.property@1": {
+      "summary": "Un valor de las propiedades de un ítem: precio, curación, daño.",
+      "use": [
+        "Un Event para todas las pociones: curar según la propiedad *heal* de cada una."
+      ],
+      "avoid": [
+        "> Las propiedades se agregan en el asset del ítem, en Properties."
+      ],
+      "related": [
+        "inventory.item.on-used@1"
+      ]
+    },
+    "inventory.item.on-added@1": {
+      "summary": "Se dispara cuando entran ítems a una bolsa. El dueño de la bolsa es el Target; *item* y *amount* vienen como params.",
+      "use": [
+        "Un sonido o un mensaje por cada objeto, avanzar una misión cuando llega el ítem justo."
+      ],
+      "avoid": [
+        "> Dejá el ítem vacío para enterarte de cualquier ítem."
+      ],
+      "related": [
+        "inventory.item.add@1",
+        "core.args.param@1"
+      ]
+    },
+    "inventory.item.on-removed@1": {
+      "summary": "Se dispara cuando salen ítems de una bolsa.",
+      "use": [
+        "Actualizar un contador en pantalla, un vendedor que te agradece."
+      ],
+      "related": [
+        "inventory.item.remove@1"
+      ]
+    },
+    "inventory.item.on-used@1": {
+      "summary": "Se dispara cuando se usa un ítem (un click en la ventana, o Use item). Acá es donde el ítem hace lo suyo.",
+      "use": [
+        "Las pociones curan, la comida llena, un mapa se abre, una llave te dice dónde va."
+      ],
+      "related": [
+        "inventory.item.use@1",
+        "inventory.item.property@1"
+      ],
+      "examples": [
+        {
+          "title": "Tomar una poción",
+          "context": "En el jugador.",
+          "event": {
+            "name": "Tomar",
+            "triggers": [
+              {
+                "type": "inventory.item.on-used@1",
+                "params": {
+                  "item": "potion"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "¡Te sentís mejor!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "items-and-bags",
+      "title": "Ítems y bolsas",
+      "icon": "backpack",
+      "group": "concepts",
+      "order": 40,
+      "summary": "Los ítems son assets; las bolsas son de los objetos. Las Instructions ponen ítems en bolsas, los mueven y los usan.",
+      "body": [
+        "## Ítems",
+        "Se crean con **Assets > Create > Strand > Item**: un id que usan los Events (`potion`), un nombre, un ícono, cuántos se apilan en un lugar, si se gasta al usarlo, y *propiedades* libres (precio, curación). Guardalos en una carpeta **Resources** para que Strand los encuentre mientras se juega.",
+        "## Bolsas",
+        "Cualquier objeto puede tener una bolsa. Agregá **Strand Inventory** para darle título, lugares y lo que tiene al empezar; los objetos sin ese componente reciben una bolsa vacía sin límite la primera vez que una Instruction la usa.",
+        "## Qué hace un ítem",
+        "Usar un ítem dispara [[inventory.item.on-used@1|When an item is used]]. Lo que hace va ahí: curar, abrir un mapa, equiparse.",
+        "> Con un **Save State** en el objeto, su bolsa se guarda y se carga con la partida."
+      ],
+      "related": [
+        "inventory.item.add@1",
+        "inventory.ui.toggle@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

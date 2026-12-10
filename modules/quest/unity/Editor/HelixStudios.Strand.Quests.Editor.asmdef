@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Quests.Editor",
+    "rootNamespace": "Strand.Modules.Quests",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Quests.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Quests"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -4,13 +4,24 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 [docs/registry.md](../docs/registry.md) for the manifest and registry formats and
 [docs/module-authoring.md](../docs/module-authoring.md) to write one.
 
-| Folder | Status |
-|---|---|
-| [example-lights](example-lights/unity/) | Example module used by the authoring guide |
+| Folder | Package | Status |
+|---|---|---|
+| [inventory](inventory/) | `com.helixstudios.strand.inventory` | 0.1.0-preview.1: items, bags, inventory window, saving |
+| [quest](quest/) | `com.helixstudios.strand.quest` | 0.1.0-preview.1: quests and tasks, tracker, journal, saving, the modules demo |
+| [dialogue](dialogue/) | `com.helixstudios.strand.dialogue` | 0.1.0-preview.1: lines, choices, speakers, dialogue box |
+| [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
+
+Each official module has:
+
+- `spec/<id>-v0.md`: the rules every engine follows, and its nodes.
+- `<id>.catalog.json`: the machine-readable node list (the module tests regenerate it with
+  `STRAND_UPDATE_SNAPSHOTS=1`).
+- `core/`: the portable C# logic (.NET Standard 2.1, no engine), tested by `tests/` with
+  `dotnet test modules/Strand.Modules.slnx`.
+- `unity/`: the Unity package. `Runtime/Core` is a copy of `core/` made by
+  `python3 tools/unity/sync-modules.py`; edit `core/`, then sync.
 
 Built-in modules (Tween, Audio, Input, Save & Load) live inside the Unity package under
-`engines/unity/com.helixstudios.strand/Modules/` for now.
+`engines/unity/com.helixstudios.strand/Modules/`.
 
-Planned, listed in the sample registry: Dialogue, Quests, Inventory, Stats, Behavior, Traversal,
-Shooter, Melee and Camera. Each will have its own folder here with a spec of its nodes and one
-subfolder per engine (`unity/`, `godot/`…).
+Planned, listed in the sample registry: Stats, Behavior, Traversal, Shooter, Melee and Camera.

@@ -85,7 +85,17 @@ public sealed class Knowledge
 
         // unity: the project's own catalog when given (reloaded when Unity rewrites it), else the
         // snapshot shipped with the server.
-        engines["unity"] = new EngineCatalog("unity", "snapshot of com.helixstudios.strand", ParseCatalog(Resource("catalog/unity.catalog.json")!));
+        // The snapshot also lists the nodes of the official modules (Inventory, Quest, Dialogue), so agents
+        // can plan with them; a project catalog lists only what the project has installed.
+        var unityNodes = ParseCatalog(Resource("catalog/unity.catalog.json")!);
+        var moduleNames = new List<string>();
+        foreach (var name in Self.GetManifestResourceNames().Where(n => n.StartsWith("catalog/modules/", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal))
+        {
+            foreach (var node in ParseCatalog(Resource(name)!)) unityNodes.Add(node!.DeepClone());
+            moduleNames.Add(name["catalog/modules/".Length..].Replace(".catalog.json", ""));
+        }
+        engines["unity"] = new EngineCatalog("unity",
+            "snapshot of com.helixstudios.strand" + (moduleNames.Count > 0 ? " and the modules " + string.Join(", ", moduleNames) : ""), unityNodes);
         projectCatalog = options.UnityProject == null ? null : Path.Combine(options.UnityProject, "Library", "Strand", "catalog.json");
         RefreshProjectCatalog();
 

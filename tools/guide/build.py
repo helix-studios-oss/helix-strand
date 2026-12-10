@@ -1,4 +1,4 @@
-import json, os, re, sys, subprocess
+import glob, json, os, re, sys, subprocess
 sys.path.insert(0, os.path.dirname(__file__))
 from common import write, resolve
 from core_topics import TOPICS
@@ -8,8 +8,16 @@ from core_lessons import LESSONS
 from core_nodes import CORE_NODES
 from unity_nodes import UNITY_NODES
 from module_nodes import TWEEN_NODES, AUDIO_NODES, INPUT_NODES, SAVE_NODES
+from rpg_nodes import INVENTORY_NODES, QUEST_NODES, DIALOGUE_NODES, INVENTORY_TOPICS, QUEST_TOPICS, DIALOGUE_TOPICS
 
-PKG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "engines", "unity", "com.helixstudios.strand")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
+# Official modules live in their own packages: modules/<id>/unity.
+MODULE_FILES = {
+  "inventory": {"nodes": INVENTORY_NODES, "topics": INVENTORY_TOPICS},
+  "quest": {"nodes": QUEST_NODES, "topics": QUEST_TOPICS},
+  "dialogue": {"nodes": DIALOGUE_NODES, "topics": DIALOGUE_TOPICS},
+}
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {
   "Core": {"nodes": CORE_NODES, "topics": [], "glossary": GLOSSARY, "lessons": LESSONS},
@@ -18,6 +26,8 @@ files = {
 }
 for t in TOPICS + RECIPES:
     files[MOVE.get(t["id"], "Core")]["topics"].append(t)
+
+files.update({"module:" + k: v for k, v in MODULE_FILES.items()})
 
 # Every node gets at least one example: the ones written with the entry, or one from node_examples.py.
 from node_examples import EXAMPLES
@@ -37,12 +47,15 @@ for path in ["Runtime/Unity/UnityNodes.cs", "Modules/Tween/Runtime/TweenNodes.cs
 core = subprocess.run(["grep", "-rhoE", r'"[a-z]+(\.[a-z0-9-]+)+@[0-9]+"|AddJump\(catalog, "[a-z-]+"', os.path.join(PKG, "Runtime/Core")], capture_output=True, text=True).stdout
 for m in re.findall(r'AddJump\(catalog, "([a-z-]+)"', core): ids.add(f"core.control.{m}@1")
 ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', core))
+for module in MODULE_FILES:
+    for p in glob.glob(os.path.join(ROOT, "modules", module, "core", "*.cs")):
+        ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', open(p).read()))
 ids = {i for i in ids if not i.startswith(("strand.",))}
 nodes_all = {}
 for f in files.values(): nodes_all.update(f.get("nodes", {}))
 missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
-topics = {t["id"] for t in TOPICS + RECIPES}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
-modules = {"core", "unity", "tween", "audio", "input", "save"}; demos = {"basics", "quiz", "shooter"}
+topics = {t["id"] for t in TOPICS + RECIPES} | {t["id"] for f in MODULE_FILES.values() for t in f["topics"]}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
+modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate"}
 problems = []
 def check_page(p, where):
     if ":" not in p:
@@ -72,5 +85,6 @@ print("\n".join(problems) or "links ok")
 if missing or extra or problems: sys.exit(1)
 for name, f in files.items():
     data = {k: v for k, v in f.items() if v}
-    write(os.path.join(PKG, "Modules", name), data)
+    if name.startswith("module:"): write(os.path.join(ROOT, "modules", name[7:], "unity"), data)
+    else: write(os.path.join(PKG, "Modules", name), data)
 print("written")

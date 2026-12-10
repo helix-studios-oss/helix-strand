@@ -800,8 +800,8 @@ namespace Strand.Unity.Editing
         void DemosPage()
         {
             view!.Add(Header("gamepad-2", S.BrandLight, "Demos",
-                T("Three scenes made only with Strand Events. Open one, press Play, then select objects to read their Events.",
-                  "Tres escenas hechas solo con Strand Events. Abrí una, dale Play y seleccioná objetos para leer sus Events."), null));
+                T("Scenes made only with Strand Events. Open one, press Play, then select objects to read their Events. Installed modules add their own demos here.",
+                  "Escenas hechas solo con Strand Events. Abrí una, dale Play y seleccioná objetos para leer sus Events. Los módulos instalados suman sus propias demos acá."), null));
             foreach (var demo in StrandDemos.All)
             {
                 var d = demo;
@@ -1389,6 +1389,7 @@ namespace Strand.Unity.Editing
         {
             "basics" => "Basics",
             "intermediate" => T("Intermediate", "Intermedio"),
+            "modules" => T("Modules", "Módulos"),
             _ => T("Advanced", "Avanzado"),
         };
 
@@ -1396,6 +1397,7 @@ namespace Strand.Unity.Editing
         {
             "basics" => S.ForTheme(S.Hex("#4ADE80")),
             "intermediate" => S.ForTheme(S.Hex("#F5B040")),
+            "modules" => S.ForTheme(S.Hex("#A78BFA")),
             _ => S.ForTheme(S.Hex("#F87171")),
         };
     }

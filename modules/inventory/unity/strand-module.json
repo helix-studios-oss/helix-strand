@@ -1,0 +1,33 @@
+{
+  "format": "strand.module/0",
+  "id": "inventory",
+  "name": "Inventory",
+  "version": "0.1.0-preview.1",
+  "summary": "Items, bags and an inventory window: pick up, use, move and save items.",
+  "description": "Item assets with a name, icon, stack size and properties. Any object can carry a bag (the player, a chest, a shop). Instructions add, remove, use and move items; Conditions and Signals read them; Triggers fire when items come, go or are used. A ready inventory window shows a bag and uses items on click. Bags are saved with Save State.",
+  "icon": "backpack",
+  "color": "#A3E635",
+  "category": "Gameplay",
+  "nodes": "inventory.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "inventory",
+    "items",
+    "loot",
+    "rpg"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Inventory",
+      "editorAssembly": "HelixStudios.Strand.Inventory.Editor"
+    }
+  },
+  "dependencies": {
+    "save": "0.2.0"
+  }
+}

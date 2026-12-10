@@ -88,6 +88,12 @@ namespace Strand.Modules.Dialogue
         /// <summary>Raised when a conversation starts or ends, for engines (to pause player controls).</summary>
         public event Action<bool>? OpenChanged;
 
+        /// <summary>Raised for every line shown, with or without a view (transcripts, simulators, logs).</summary>
+        public event Action<DialogueLine>? LineShown;
+
+        /// <summary>Raised when the player (or a headless pick) chooses an option: its index and text.</summary>
+        public event Action<int, string>? OptionPicked;
+
         // ---- for views
 
         /// <summary>The player is done with the line on screen.</summary>
@@ -96,7 +102,9 @@ namespace Strand.Modules.Dialogue
         /// <summary>The player picked an option (an index into <see cref="Options"/>).</summary>
         public void Choose(int index)
         {
-            if (index >= 0 && index < options.Count) Chosen = index;
+            if (index < 0 || index >= options.Count) return;
+            Chosen = index;
+            OptionPicked?.Invoke(index, options[index]);
         }
 
         // ---- for nodes
@@ -119,6 +127,7 @@ namespace Strand.Modules.Dialogue
             Line = line;
             LineDone = false;
             options.Clear();
+            LineShown?.Invoke(line);
             View?.ShowLine(line);
         }
 
@@ -138,13 +147,14 @@ namespace Strand.Modules.Dialogue
                 View.ShowChoices(options);
                 return;
             }
-            Chosen = 0;
+            int pick = 0;
             if (scripted.Count > 0)
             {
                 int i = options.IndexOf(scripted[0]);
                 scripted.RemoveAt(0);
-                if (i >= 0) Chosen = i;
+                if (i >= 0) pick = i;
             }
+            Choose(pick);
         }
 
         internal void ChoicesFinished()

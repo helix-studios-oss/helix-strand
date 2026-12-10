@@ -23,6 +23,14 @@ jobs:
         run: python3 tools/schema-check/check.py
       - name: Run the suite on the reference interpreter
         run: node tools/reference-js/run-conformance.mjs
+      - name: Generated files are up to date (guide, demo data, Unity copies of the cores)
+        run: |
+          python3 tools/guide/build.py
+          python3 tools/guide/demo_village.py
+          python3 tools/unity/sync-core.py
+          python3 tools/unity/sync-modules.py
+          git status --porcelain
+          git diff --exit-code
 
   dotnet:
     runs-on: ubuntu-latest
@@ -33,5 +41,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Core runtime tests (C# core, conformance suite)
         run: dotnet test core/dotnet/Strand.sln
+      - name: Module tests (Inventory, Quest, Dialogue)
+        run: dotnet test modules/Strand.Modules.slnx
       - name: MCP server tests
         run: dotnet test tools/mcp/Strand.Mcp.Tests

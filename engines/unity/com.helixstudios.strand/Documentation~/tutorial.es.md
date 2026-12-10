@@ -22,7 +22,7 @@ con el Input Manager clásico o con los dos.
 
 1. **Window > Package Manager > + > Add package from git URL…** y pegá
    `https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
-   O **Install package from tarball…** con `com.helixstudios.strand-0.4.0-preview.1.tgz`, o
+   O **Install package from tarball…** con `com.helixstudios.strand-0.5.0-preview.1.tgz`, o
    **Install package from disk…** y el `package.json` de la carpeta.
 2. Cuando compila aparece el menú **Tools > Strand**.
 
@@ -74,11 +74,12 @@ cada salto, *Set variable* `jumps` con **ƒ Add** (**ƒ Variable** `jumps` + 1).
 ## 5. Módulos y documentación
 
 - **Tools > Strand > Modules**: los módulos instalados (Core, Unity, Tween, Audio, Input, Save) y el
-  Registro con los que vienen.
+  Registro, desde donde instalás Inventory, Quests y Dialogue.
 - **Tools > Strand > Guide**: cada nodo con para qué sirve, cuándo usarlo y ejemplos que agregás con
   un click; conceptos, recetas, un glosario y lecciones paso a paso, en español e inglés.
-- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer) y
-  Avanzado (Nebula Run, un shooter espacial vertical).
+- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer),
+  Avanzado (Nebula Run, un shooter espacial vertical) y, con los módulos Inventory, Quests y Dialogue
+  instalados, El portón de los hongos (hablar, aceptar una misión, juntar, saquear y abrir un portón).
 - **Tools > Strand > Help**: cómo funciona el Registro de Módulos y cómo escribir uno propio.
 
 ## 6. Correr los tests en Unity (opcional)

@@ -1,0 +1,31 @@
+{
+  "format": "strand.module/0",
+  "id": "dialogue",
+  "name": "Dialogue",
+  "version": "0.1.0-preview.1",
+  "summary": "Conversations as Instruction lists: lines, choices with conditions, a dialogue box.",
+  "description": "Say and Narrate show lines in a dialogue box and wait for the player. A Choice shows Options; each has Conditions that decide if it appears and Instructions that run when picked. Loops, branches and anything else come from the usual Instructions: no graph to learn. Speakers get names, colors and portraits from a Strand Speaker component.",
+  "icon": "messages-square",
+  "color": "#F59E0B",
+  "category": "Narrative",
+  "nodes": "dialogue.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "dialogue",
+    "conversation",
+    "npc",
+    "narrative"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Dialogue",
+      "editorAssembly": "HelixStudios.Strand.Dialogue.Editor"
+    }
+  },
+  "dependencies": {}
+}

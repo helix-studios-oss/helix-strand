@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Dialogue.Editor",
+    "rootNamespace": "Strand.Modules.Dialogue",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Dialogue.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Dialogue"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

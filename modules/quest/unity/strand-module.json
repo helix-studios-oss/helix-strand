@@ -1,0 +1,33 @@
+{
+  "format": "strand.module/0",
+  "id": "quest",
+  "name": "Quests",
+  "version": "0.1.0-preview.1",
+  "summary": "Quests with tasks and progress, an on-screen tracker and a journal.",
+  "description": "Quest assets with tasks that start together or in order, progress counts (collect 3 mushrooms) and optional tasks. Instructions start, complete, fail and track quests and tasks; Conditions, Signals and Triggers follow them. A tracker shows active quests on screen and a journal lists them all. Progress is saved with Save & Load.",
+  "icon": "scroll-text",
+  "color": "#EAB308",
+  "category": "Narrative",
+  "nodes": "quest.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "quests",
+    "missions",
+    "journal",
+    "rpg"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Quests",
+      "editorAssembly": "HelixStudios.Strand.Quests.Editor"
+    }
+  },
+  "dependencies": {
+    "save": "0.2.0"
+  }
+}

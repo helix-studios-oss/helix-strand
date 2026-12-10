@@ -44,7 +44,7 @@ namespace Strand.Modules.Input
                         .WithDescription("XY moves right and up, for 2D games. XZ moves right and forward, for 3D games on the ground."),
                     Bool("onScreen").WithLabel("Stay on screen").WithDescription("Keep the object inside the main camera's view."),
                     Number("margin", 0.5).WithDescription("Distance from the screen edges, in units, when Stay on screen is on."))
-                .WithDescription("Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor.")
+                .WithDescription("Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor. An object with a Character Controller stops at walls.")
                 .WithIcon("gamepad-2").WithSummary("Move {target} with {binding} at {speed}[ on {plane}][, stay on screen: {onScreen}]"));
             catalog.Add(NodeDescriptor.ForSignal("input.pointer.position@1", "Pointer position", ParamType.Vector2, _ =>
                 {
@@ -82,7 +82,11 @@ namespace Strand.Modules.Input
             var move = (xz ? new UnityEngine.Vector3(d.x, 0, d.y) : new UnityEngine.Vector3(d.x, d.y, 0)) * (float)ctx.Number("speed") * dt;
             var p = transform.position + move;
             if (ctx.Bool("onScreen")) p = KeepOnScreen(p, xz, (float)ctx.Number("margin"));
-            transform.position = p;
+            // A Character Controller moves with collisions: walls and closed doors stop the object.
+            if (transform.TryGetComponent<CharacterController>(out var controller) && controller.enabled)
+                controller.Move(p - transform.position);
+            else
+                transform.position = p;
             return Step.Running;
         }
 

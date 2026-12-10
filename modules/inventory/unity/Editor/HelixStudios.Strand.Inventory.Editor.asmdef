@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Inventory.Editor",
+    "rootNamespace": "Strand.Modules.Inventory",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Inventory.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Inventory"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

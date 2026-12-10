@@ -1,0 +1,40 @@
+{
+    "name": "HelixStudios.Strand.Quests.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Quests.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Quests.Core",
+        "HelixStudios.Strand.Quests",
+        "HelixStudios.Strand.Inventory.Core",
+        "HelixStudios.Strand.Inventory",
+        "HelixStudios.Strand.Dialogue.Core",
+        "HelixStudios.Strand.Dialogue"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_INVENTORY_MODULE",
+        "STRAND_DIALOGUE_MODULE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.inventory",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_INVENTORY_MODULE"
+        },
+        {
+            "name": "com.helixstudios.strand.dialogue",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_DIALOGUE_MODULE"
+        }
+    ],
+    "noEngineReferences": false
+}

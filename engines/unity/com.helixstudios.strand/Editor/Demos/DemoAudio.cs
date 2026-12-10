@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Strand.Unity.Editing
 {
     /// <summary>Small sounds for the demo, synthesized so the package ships no audio files.</summary>
-    internal static class DemoAudio
+    public static class DemoAudio
     {
         const int Rate = 44100;
 

@@ -53,6 +53,11 @@ Early development. Done so far:
 - **M4:** the Debugger: a timeline of every run with the result of each step and Condition,
   errors with where they happened, live variables, breakpoints and stepping, and result marks on
   the Inspector cards while playing.
+- **M7:** the first official modules, each in its own package: [Inventory](modules/inventory/unity/)
+  (items, bags, an inventory window), [Quests](modules/quest/unity/) (tasks, a tracker, a journal)
+  and [Dialogue](modules/dialogue/unity/) (lines, choices, a dialogue box), with a demo that uses
+  the three: The Mushroom Gate. Their logic is portable C# with its own tests, and the MCP
+  simulator runs them for real.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -62,6 +67,14 @@ Unity 2022.3 or later (built for Unity 6). In **Window > Package Manager**, clic
 
 ```
 https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand
+```
+
+Add modules the same way, or from **Tools > Strand > Modules** (tab Registry):
+
+```
+https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/quest/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity
 ```
 
 Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The

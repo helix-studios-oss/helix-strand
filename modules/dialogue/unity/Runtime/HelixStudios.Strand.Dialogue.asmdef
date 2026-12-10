@@ -1,0 +1,26 @@
+{
+    "name": "HelixStudios.Strand.Dialogue",
+    "rootNamespace": "Strand.Modules.Dialogue",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Dialogue.Core",
+        "HelixStudios.Strand.Unity",
+        "UnityEngine.UI",
+        "HelixStudios.Strand.Input"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

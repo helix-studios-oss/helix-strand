@@ -82,6 +82,44 @@ namespace Strand.Runtime
             return v.Kind == ValueKind.Reference ? v.AsReference : throw Mismatch(name, "reference", v);
         }
 
+        /// <summary>
+        /// The engine object an Object parameter names (through <see cref="Runtime.Host.ObjectResolver"/>),
+        /// or null when it is not found.
+        /// </summary>
+        public object? ResolveObject(string name) => Host.ResolveObject(Event, Args, Reference(name));
+
+        /// <summary>Like <see cref="ResolveObject"/>, but ends the run with <c>invalid-value</c> when nothing is found.</summary>
+        public object RequireObject(string name)
+        {
+            var reference = Reference(name);
+            var found = Host.ResolveObject(Event, Args, reference);
+            if (found != null) return found;
+            string path = reference?.Path ?? "self";
+            string what = path == "target" ? "this run has no Target object" : path == "self" ? "this Event has no owner object" : $"object '{path}' was not found";
+            throw new StrandException(ErrorCodes.InvalidValue, $"{node.Descriptor.Title}: {what}");
+        }
+
+        // ---- nested nodes (menus and other compound nodes)
+
+        NodeContext? child;
+
+        /// <summary>How many nodes a nested Instructions parameter holds.</summary>
+        public int ChildCount(string listParam) => NodeList(listParam, ParamType.Instructions).Length;
+
+        /// <summary>
+        /// A context for reading the parameters of one node of a nested Instructions list without running
+        /// it: its Signals are evaluated in this run, and <c>Check</c> evaluates its Conditions. Valid until
+        /// the next call to Child. Use <see cref="Step.PushOne"/> to run it.
+        /// </summary>
+        public NodeContext Child(string listParam, int index)
+        {
+            var nodes = NodeList(listParam, ParamType.Instructions);
+            if (index < 0 || index >= nodes.Length) throw new ArgumentOutOfRangeException(nameof(index));
+            child ??= new NodeContext();
+            child.Bind(run, nodes[index]);
+            return child;
+        }
+
         public IReadOnlyList<Value> Values(string name)
         {
             var v = Read(name);

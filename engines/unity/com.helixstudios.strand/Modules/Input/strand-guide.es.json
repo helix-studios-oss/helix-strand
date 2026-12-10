@@ -224,7 +224,7 @@
       ]
     },
     "input.move.with-input@1": {
-      "summary": "Mueve un objeto con una dirección de entrada en cada frame hasta que termina la ejecución; puede mantenerlo en pantalla.",
+      "summary": "Mueve un objeto con una dirección de entrada en cada frame hasta que termina la ejecución; puede mantenerlo en pantalla. Con un Character Controller se frena en las paredes.",
       "use": [
         "La nave de un shooter, un personaje visto desde arriba, una paleta, un cursor."
       ],

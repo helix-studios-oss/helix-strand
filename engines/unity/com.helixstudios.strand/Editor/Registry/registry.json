@@ -32,22 +32,28 @@
       "engines": { "unity": { "package": "com.helixstudios.strand" } }
     },
     {
-      "id": "dialogue", "name": "Dialogue", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Conversations with speakers, choices and conditions, written as Strand Events.",
+      "id": "dialogue", "name": "Dialogue", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Conversations as Strand Events: lines, choices with conditions, speakers and a dialogue box.",
       "icon": "messages-square", "color": "#F59E0B", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["story", "npc", "choices"], "engines": {}
+      "tags": ["story", "npc", "choices"],
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/dialogue",
+      "engines": { "unity": { "package": "com.helixstudios.strand.dialogue", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity", "minStrand": "0.5.0-preview.1" } }
     },
     {
-      "id": "quest", "name": "Quests", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Quests and tasks with progress, rewards and journal entries.",
+      "id": "quest", "name": "Quests", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Quests and tasks with progress, an on-screen tracker and a journal. Saved with the game.",
       "icon": "scroll-text", "color": "#EAB308", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["missions", "objectives"], "engines": {}
+      "tags": ["missions", "objectives"],
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/quest",
+      "engines": { "unity": { "package": "com.helixstudios.strand.quest", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/quest/unity", "minStrand": "0.5.0-preview.1" } }
     },
     {
-      "id": "inventory", "name": "Inventory", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Items, stacks, equipment and loot, with Conditions to check what the player carries.",
+      "id": "inventory", "name": "Inventory", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Items, bags and an inventory window: pick up, use, move and save items.",
       "icon": "backpack", "color": "#A3E635", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["items", "equipment", "loot"], "engines": {}
+      "tags": ["items", "equipment", "loot"],
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/inventory",
+      "engines": { "unity": { "package": "com.helixstudios.strand.inventory", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity", "minStrand": "0.5.0-preview.1" } }
     },
     {
       "id": "stats", "name": "Stats", "version": "0.1.0", "status": "planned", "verified": true,

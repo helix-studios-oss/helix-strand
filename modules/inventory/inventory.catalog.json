@@ -1,0 +1,479 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.inventory",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "inventory.item.add@1",
+      "kind": "instruction",
+      "title": "Add item",
+      "description": "Puts items in a bag. When they do not all fit, adds what fits and finishes with ok = false.",
+      "icon": "package-plus",
+      "summary": "Add {amount} {item} to {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.remove@1",
+      "kind": "instruction",
+      "title": "Remove item",
+      "description": "Takes items out of a bag. When the bag holds fewer, removes nothing and finishes with ok = false, so an Else can handle it.",
+      "icon": "package-minus",
+      "summary": "Remove {amount} {item} from {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.use@1",
+      "kind": "instruction",
+      "title": "Use item",
+      "description": "Uses an item the bag holds: fires \"When an item is used\" (Target is the bag's owner) and takes one away if the item is consumed on use. Finishes with ok = false when the bag has none.",
+      "icon": "hand",
+      "summary": "Use {item} from {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.move@1",
+      "kind": "instruction",
+      "title": "Move item",
+      "description": "Moves items from one bag to another (a chest to the player, the player to a shop). Moves what there is and what fits; finishes with ok = false when that is fewer than asked.",
+      "icon": "arrow-right-left",
+      "summary": "Move {amount} {item} from {from} to {to}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "From"
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "To"
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.move-all@1",
+      "kind": "instruction",
+      "title": "Take everything",
+      "description": "Moves every item that fits from one bag to another, like looting a chest. Finishes with ok = false when something stays behind.",
+      "icon": "archive-restore",
+      "summary": "Move everything from {from} to {to}",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "From"
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "To"
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.clear@1",
+      "kind": "instruction",
+      "title": "Empty bag",
+      "description": "Removes every item from a bag.",
+      "icon": "package-x",
+      "summary": "Empty {bag}",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.open@1",
+      "kind": "instruction",
+      "title": "Open inventory",
+      "description": "Shows the inventory window with a bag's items. The player clicks an item to use it. With \"wait until it closes\", the list goes on only when the window closes.",
+      "icon": "backpack",
+      "summary": "Open the inventory of {bag}[ titled {title}][ {mode}]",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "optionLabels": {
+            "continue": "and go on",
+            "wait": "and wait until it closes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.close@1",
+      "kind": "instruction",
+      "title": "Close inventory",
+      "description": "Hides the inventory window.",
+      "icon": "x",
+      "summary": "Close the inventory",
+      "params": []
+    },
+    {
+      "id": "inventory.ui.toggle@1",
+      "kind": "instruction",
+      "title": "Show or hide inventory",
+      "description": "Opens the inventory window when it is closed and closes it when it is open. Bind it to a key.",
+      "icon": "backpack",
+      "summary": "Show or hide the inventory of {bag}[ titled {title}]",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.has@1",
+      "kind": "condition",
+      "title": "Has item",
+      "description": "True when a bag holds at least this many of an item.",
+      "icon": "package-check",
+      "summary": "{bag} has {amount} {item}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.is-full@1",
+      "kind": "condition",
+      "title": "Bag is full",
+      "description": "True when every slot of a bag holds a stack. A bag without a slot limit is never full.",
+      "icon": "package",
+      "summary": "{bag} is full",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.is-empty@1",
+      "kind": "condition",
+      "title": "Bag is empty",
+      "description": "True when a bag holds nothing.",
+      "icon": "package-open",
+      "summary": "{bag} is empty",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.is-open@1",
+      "kind": "condition",
+      "title": "Inventory is open",
+      "description": "True while the inventory window is shown. Use it to pause player controls.",
+      "icon": "backpack",
+      "summary": "The inventory is open",
+      "params": []
+    },
+    {
+      "id": "inventory.item.count@1",
+      "kind": "signal",
+      "title": "Item count",
+      "description": "How many of an item a bag holds.",
+      "icon": "hash",
+      "summary": "number of {item} in {bag}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.total@1",
+      "kind": "signal",
+      "title": "Items in bag",
+      "description": "How many items a bag holds in total.",
+      "icon": "hash",
+      "summary": "number of items in {bag}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.name@1",
+      "kind": "signal",
+      "title": "Item name",
+      "description": "The display name of an item.",
+      "icon": "type",
+      "summary": "name of {item}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.property@1",
+      "kind": "signal",
+      "title": "Item property",
+      "description": "A property of an item (a number or a text), or nothing when the item does not have it.",
+      "icon": "tag",
+      "summary": "{property} of {item}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "property",
+          "type": "string",
+          "required": true,
+          "description": "A property of the item asset, such as price or heal."
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.on-added@1",
+      "kind": "trigger",
+      "title": "When an item is added",
+      "description": "Fires when items go into a bag. Target is the bag's owner; Args: item (id), name, amount.",
+      "icon": "package-plus",
+      "summary": "When {item} is added to {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.on-removed@1",
+      "kind": "trigger",
+      "title": "When an item is removed",
+      "description": "Fires when items leave a bag. Target is the bag's owner; Args: item (id), name, amount.",
+      "icon": "package-minus",
+      "summary": "When {item} is removed from {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.on-used@1",
+      "kind": "trigger",
+      "title": "When an item is used",
+      "description": "Fires when an item is used, from an Instruction or the inventory window. Put what the item does here. Target is the bag's owner; Args: item (id), name.",
+      "icon": "hand",
+      "summary": "When {item} is used from {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    }
+  ]
+}

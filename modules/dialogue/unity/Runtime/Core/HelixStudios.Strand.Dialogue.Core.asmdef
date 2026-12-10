@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Dialogue.Core",
+    "rootNamespace": "Strand.Modules.Dialogue",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

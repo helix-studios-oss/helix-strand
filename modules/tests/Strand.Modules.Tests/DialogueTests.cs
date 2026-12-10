@@ -169,4 +169,19 @@ public class DialogueTests
         world.Tick();
         Assert.Equal(new[] { "GUARD: Halt!", "Someone: Psst." }, screen.Shown);
     }
+    [Fact]
+    public void HeadlessConversationsReportLinesAndPicks()
+    {
+        var lines = new List<string>();
+        var picks = new List<string>();
+        Dialogue.LineShown += line => lines.Add(line.Text);
+        Dialogue.OptionPicked += (i, text) => picks.Add(i + ":" + text);
+        Dialogue.Script("Bye");
+        world.OnCommand("Merchant", "talk", Shop);
+        world.Send("talk");
+        world.Tick(10);
+        Assert.False(Dialogue.IsOpen);
+        Assert.Equal(new[] { "Welcome!", "See you." }, lines);
+        Assert.Equal(new[] { "2:Bye" }, picks);
+    }
 }

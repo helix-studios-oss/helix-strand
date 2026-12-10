@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 
 namespace Strand.Unity.Editing
 {
-    /// <summary>Builds demo scenes: folders, materials, synthesized sounds, variables and Strand Events.</summary>
-    internal sealed class DemoBuilder
+    /// <summary>Builds demo scenes: folders, materials, synthesized sounds, variables and Strand Events. Modules use it for their own demos.</summary>
+    public sealed class DemoBuilder
     {
         public readonly string Folder;
 

@@ -142,6 +142,89 @@ namespace Strand.Runtime
 
         internal void ReportFailure(Run run) => RunFailed?.Invoke(run);
 
+        /// <summary>Raised when any run ends, however it ended. Modules use it to close what a run opened (a dialogue box).</summary>
+        public event Action<Run>? RunEnded;
+
+        internal void ReportEnded(Run run) => RunEnded?.Invoke(run);
+
+        // ---- engine objects
+
+        /// <summary>
+        /// Turns an Object parameter into an engine object: the Event, the run's Args and the reference
+        /// (null means the Event's owner; <c>self</c>, <c>target</c>, <c>#index</c> or a name). Engine
+        /// adapters set it; without one, only the owner and the Target are found.
+        /// </summary>
+        public Func<EventInstance, RunArgs, Reference?, object?>? ObjectResolver { get; set; }
+
+        /// <summary>The engine object a reference names for an Event and run Args, or null when there is none.</summary>
+        public object? ResolveObject(EventInstance ev, RunArgs args, Reference? reference)
+        {
+            if (ObjectResolver != null) return ObjectResolver(ev, args, reference);
+            string path = reference?.Path ?? "self";
+            return path == "self" ? ev.Owner : path == "target" ? args.Target : null;
+        }
+
+        /// <summary>A short name for an engine object, for logs and messages. Engine adapters may set it.</summary>
+        public Func<object, string>? ObjectNamer { get; set; }
+
+        public string NameOf(object? obj) => obj == null ? "nothing" : ObjectNamer?.Invoke(obj) ?? obj.ToString() ?? "?";
+
+        // ---- module services
+
+        readonly Dictionary<Type, object> services = new Dictionary<Type, object>();
+
+        /// <summary>
+        /// The Host's instance of a module service (an inventory, a quest journal…), created on first use.
+        /// Each Host has its own, so state never leaks between Hosts.
+        /// </summary>
+        public T Service<T>(Func<Host, T> create) where T : class
+        {
+            if (services.TryGetValue(typeof(T), out var existing)) return (T)existing;
+            var service = create(this) ?? throw new InvalidOperationException("The service factory returned null");
+            services[typeof(T)] = service;
+            return service;
+        }
+
+        public bool TryGetService<T>(out T service) where T : class
+        {
+            if (services.TryGetValue(typeof(T), out var existing)) { service = (T)existing; return true; }
+            service = null!;
+            return false;
+        }
+
+        // ---- firing Triggers from modules
+
+        readonly Stack<List<EventInstance>> fireBuffers = new Stack<List<EventInstance>>();
+
+        /// <summary>
+        /// Fires a Trigger type on every loaded Event. <paramref name="match"/> chooses which Triggers
+        /// fire (it receives the Event and the Trigger node, to read its literal parameters);
+        /// <paramref name="args"/> builds the run's Args for each Event. Returns how many Triggers fired.
+        /// </summary>
+        public int FireAll(string triggerType, Func<EventInstance, CompiledNode, bool>? match, Func<EventInstance, RunArgs> args)
+        {
+            if (args == null) throw new ArgumentNullException(nameof(args));
+            // A fired run can fire again before this loop ends, so each call has its own buffer.
+            var buffer = fireBuffers.Count > 0 ? fireBuffers.Pop() : new List<EventInstance>();
+            buffer.AddRange(events);
+            int fired = 0;
+            try
+            {
+                foreach (var ev in buffer)
+                {
+                    if (!ev.IsEnabled || ev.IsDestroyed || !ev.Listens(triggerType)) continue;
+                    var e = ev;
+                    fired += ev.Fire(triggerType, args(ev), match == null ? null : t => match(e, t));
+                }
+            }
+            finally
+            {
+                buffer.Clear();
+                fireBuffers.Push(buffer);
+            }
+            return fired;
+        }
+
         internal long NextRunSeq() => ++runSeq;
 
         public IReadOnlyList<Problem> Validate(EventDocument document) => Validator.Validate(document, Catalog);

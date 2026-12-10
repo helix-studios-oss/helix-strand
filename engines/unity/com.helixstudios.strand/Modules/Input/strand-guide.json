@@ -224,7 +224,7 @@
       ]
     },
     "input.move.with-input@1": {
-      "summary": "Moves an object with a direction input every frame until the run ends; can keep it on screen.",
+      "summary": "Moves an object with a direction input every frame until the run ends; can keep it on screen. With a Character Controller it stops at walls.",
       "use": [
         "The ship of a shooter, a top-down character, a paddle, a cursor."
       ],

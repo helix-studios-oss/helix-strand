@@ -261,7 +261,10 @@ public sealed class StrandTools
         {"wait": 2} seconds · {"ticks": 3} · {"press": "<Keyboard>/space"} (fires On press and holds) · {"release": "<Keyboard>/space"} ·
         {"hold": "<Keyboard>/w"} · {"command": "open", "object": "Door", "params": {…}} · {"fire": "unity.physics.on-trigger-enter@1",
         "object": "Door", "with": {"tag": "Player"}, "target": "Player"} · {"set": "coins", "value": 3, "scope": "global"} ·
-        {"enable": "Door"} · {"disable": "Door"}. On start Triggers fire when the Events load.
+        {"enable": "Door"} · {"disable": "Door"} · {"choose": "Bye"} (the next dialogue menu picks that option; otherwise the first).
+        On start Triggers fire when the Events load. Module nodes (inventory, quest, dialogue) run for real: the result's
+        "modules" shows bags, quests and the conversation. Unknown items and quests are created on the fly; give their
+        real definitions in setup when tasks, stack sizes or starting items matter.
         """)]
     public CallToolResult EventSimulate(
         [Description("One Event document (used when events is empty). Runs on an object named Self.")] JsonElement? document = null,
@@ -272,7 +275,8 @@ public sealed class StrandTools
         [Description("Engine: unity (default) or core.")] string engine = "unity",
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
         [Description("Random seed for unity.random nodes.")] int seed = 1,
-        [Description("Include the full execution trace (up to 500 entries).")] bool trace = false) => Run(() =>
+        [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,
+        [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}]}.")] JsonElement? setup = null) => Run(() =>
     {
         var e = k.Engine(engine);
         JsonArray list;
@@ -284,7 +288,8 @@ public sealed class StrandTools
         var stepList = Parse<JsonArray>(steps, "steps must be an array.");
         var globalVars = Parse<JsonObject>(globals, "globals must be an object.");
         var stubValues = Parse<JsonObject>(stubs, "stubs must be an object.");
-        return new Simulator(e, stubValues, seed, trace).Run(list, globalVars, stepList, dt);
+        var setupData = Parse<JsonObject>(setup, "setup must be an object.");
+        return new Simulator(e, stubValues, seed, trace).Run(list, globalVars, stepList, dt, setupData);
     });
 
     [McpServerTool(Name = "event_read", ReadOnly = true, Idempotent = true)]
@@ -404,7 +409,7 @@ public sealed class StrandTools
         [Description("UPM package name, for example com.mystudio.strand.inventory.")] string package,
         [Description("One sentence on what the module does.")] string? summary = null,
         [Description("Author name.")] string? author = null) => Run(() =>
-        Scaffold.Module(module_id, name, package, summary, author, "0.4.0-preview.1"));
+        Scaffold.Module(module_id, name, package, summary, author, "0.5.0-preview.1"));
 
     // ------------------------------------------------------------------ helpers
 

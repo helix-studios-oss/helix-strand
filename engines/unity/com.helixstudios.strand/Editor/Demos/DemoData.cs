@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Strand.Unity.Editing
 {
     /// <summary>An Event of a demo: the object that holds it, its references and its document.</summary>
-    internal sealed class DemoEvent
+    public sealed class DemoEvent
     {
         public string Object = "";
         /// <summary>Scene objects by name, or assets as "@path" relative to the demo folder.</summary>
@@ -19,17 +19,20 @@ namespace Strand.Unity.Editing
     /// Reads the Event documents of a demo from <c>Editor/Demos/Data/&lt;demo&gt;.json</c>
     /// (format <c>strand.demo/0</c>) and attaches them to the objects of a scene being built.
     /// </summary>
-    internal static class DemoData
+    public static class DemoData
     {
         public const string Folder = "Packages/com.helixstudios.strand/Editor/Demos/Data/";
 
-        public static List<DemoEvent> Load(string file)
+        public static List<DemoEvent> Load(string file) => LoadAt(Folder + file);
+
+        /// <summary>Reads a strand.demo/0 file by asset path, such as Packages/&lt;module&gt;/Editor/Demo/Data/demo.json.</summary>
+        public static List<DemoEvent> LoadAt(string assetPath)
         {
             var result = new List<DemoEvent>();
-            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(Folder + file);
+            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(assetPath);
             if (asset == null)
             {
-                Debug.LogWarning("[Strand] Demo data not found: " + Folder + file);
+                Debug.LogWarning("[Strand] Demo data not found: " + assetPath);
                 return result;
             }
             if (!(JsonModel.Parse(asset.text) is JObject root) || !(root.Get("events") is List<object?> events)) return result;

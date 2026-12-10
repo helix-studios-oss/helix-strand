@@ -22,7 +22,7 @@ package, the legacy Input Manager, or both.
 
 1. **Window > Package Manager > + > Add package from git URL…** and paste
    `https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
-   Or **Install package from tarball…** with `com.helixstudios.strand-0.4.0-preview.1.tgz`, or
+   Or **Install package from tarball…** with `com.helixstudios.strand-0.5.0-preview.1.tgz`, or
    **Install package from disk…** and the folder's `package.json`.
 2. When it compiles, the **Tools > Strand** menu appears.
 
@@ -74,11 +74,12 @@ change** `jumps` → *Show message* with **ƒ Join text** (`Jumps: ` + **ƒ Run 
 ## 5. Modules and documentation
 
 - **Tools > Strand > Modules**: installed modules (Core, Unity, Tween, Audio, Input, Save) and the
-  Registry with upcoming ones.
+  Registry, where you can install Inventory, Quests and Dialogue.
 - **Tools > Strand > Guide**: every node with what it is for, when to use it and examples you can add
   with one click; concepts, recipes, a glossary and step-by-step lessons, in English and Spanish.
-- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer) and
-  Advanced (Nebula Run, a vertical space shooter).
+- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer),
+  Advanced (Nebula Run, a vertical space shooter) and, with the Inventory, Quests and Dialogue
+  modules installed, The Mushroom Gate (talk, accept a quest, collect, loot and open a gate).
 - **Tools > Strand > Help**: how the Module Registry works and how to write your own module.
 
 ## 6. Run the tests in Unity (optional)

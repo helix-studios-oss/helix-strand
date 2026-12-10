@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.5.0-preview.1] - 2026-12-10
+
+Official modules: Inventory, Quests and Dialogue, each in its own package, and what modules need
+from Strand to build on it.
+
+### New official modules (install from Tools > Strand > Modules, tab Registry, or by git URL)
+- **Inventory** (`com.helixstudios.strand.inventory`): item assets, bags on any object, an
+  inventory window, 20 nodes. Bags are saved with Save State.
+- **Quests** (`com.helixstudios.strand.quest`): quest assets with tasks, an on-screen tracker with
+  banners, a journal, 18 nodes. Progress is saved with the game.
+- **Dialogue** (`com.helixstudios.strand.dialogue`): Say, Narrate, Choice and Option, speakers with
+  names, colors and portraits, a dialogue box with typing, 9 nodes.
+- A demo that uses the three: **The Mushroom Gate** (Tools > Strand > Demos, Modules level).
+
+### For module authors
+- Modules can set up each Host when Play starts (`IStrandHostSetup`), keep per-Host services
+  (`Host.Service<T>`), resolve object references (`Host.ResolveObject`) and run one node of a list
+  (`Step.PushOne`, spec execution §5.1).
+- The Save module saves module data: `StrandSaveSystem.RegisterObjectPart` (inside each Save State)
+  and `RegisterGlobalPart`.
+- `StrandUI` builds simple runtime UI (canvas, panels, text, buttons) in Strand's colors.
+- `StrandDemos.Register`, `DemoBuilder`, `DemoData.LoadAt` and `DemoAudio` let a module add its own
+  demo to the Guide's Demos page. `StrandResourceAssets` helps with assets kept in Resources folders.
+
+### Changes
+- **Move with input** moves objects that have a Character Controller with collisions, so walls stop
+  them.
+- Loading a save syncs physics afterwards, so a Character Controller keeps the loaded position.
+- The Guide's Demos page lists module demos with a "Modules" level.
+
 ## [0.4.0-preview.1] - 2026-12-10
 
 Debugging: see what every Event did, pause before a step and go step by step.

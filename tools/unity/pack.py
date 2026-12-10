@@ -1,6 +1,8 @@
-"""Builds a Unity Package Manager tarball (npm layout: package/...) of the Unity package.
+"""Builds a Unity Package Manager tarball (npm layout: package/...) of the Unity package, or of
+another package folder such as a module.
 
-    python3 tools/unity/pack.py [outputDir]
+    python3 tools/unity/pack.py [outputDir] [packageFolder]
+    python3 tools/unity/pack.py dist modules/inventory/unity
 """
 import json
 import os
@@ -8,7 +10,7 @@ import sys
 import tarfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
+PKG = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
 out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "dist")
 os.makedirs(out_dir, exist_ok=True)
 with open(os.path.join(PKG, "package.json"), encoding="utf-8") as f:

@@ -1,0 +1,319 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "quest.quest.start@1": {
+      "summary": "Empieza una misión: aparece en el diario y en el seguimiento, y se activan sus primeras tareas.",
+      "use": [
+        "Aceptar un pedido en una conversación, leer un cartel, entrar a una zona nueva."
+      ],
+      "avoid": [
+        "> Empezar una misión activa, completa o fallida no hace nada. Reseteala antes para jugarla de nuevo.",
+        "> Las misiones son assets: **Assets > Create > Strand > Quest**, en una carpeta Resources."
+      ],
+      "related": [
+        "quest.quest.is@1",
+        "quest.task.add-progress@1",
+        "topic:quests-and-tasks",
+        "demo:mushroom-gate"
+      ]
+    },
+    "quest.quest.complete@1": {
+      "summary": "Completa una misión ya, digan lo que digan sus tareas.",
+      "use": [
+        "Misiones que terminan cuando el jugador las entrega: apagá *Completes by itself* en el asset y completala desde la conversación."
+      ],
+      "related": [
+        "quest.quest.on-change@1",
+        "quest.task.complete@1"
+      ]
+    },
+    "quest.quest.fail@1": {
+      "summary": "Hace fallar una misión.",
+      "use": [
+        "Se acabó el tiempo, le pegaron a quien había que proteger, el jugador eligió el otro bando."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.quest.abandon@1": {
+      "summary": "Abandona una misión. Empezarla de nuevo arranca de cero.",
+      "use": [
+        "Un botón \"Abandonar\" en tu propio diario, o una elección que deja una misión."
+      ],
+      "related": [
+        "quest.quest.reset@1"
+      ]
+    },
+    "quest.quest.reset@1": {
+      "summary": "Vuelve una misión a no empezada, sin progreso.",
+      "use": [
+        "Misiones que se repiten: entregas diarias, una carrera que se puede correr de nuevo."
+      ],
+      "related": [
+        "quest.quest.start@1"
+      ]
+    },
+    "quest.quest.track@1": {
+      "summary": "Muestra u oculta una misión en el seguimiento en pantalla.",
+      "use": [
+        "Dejar que el jugador elija qué misión seguir; esconder misiones secundarias."
+      ],
+      "avoid": [
+        "> Empezar una misión ya la sigue."
+      ],
+      "related": [
+        "quest.quest.start@1"
+      ]
+    },
+    "quest.task.complete@1": {
+      "summary": "Completa una tarea de una misión. En orden, se activa la siguiente.",
+      "use": [
+        "Hablar con alguien, llegar a un lugar, tirar de una palanca."
+      ],
+      "avoid": [
+        "Contar cosas (3 de 3): Add progress completa la tarea al llegar a lo pedido."
+      ],
+      "related": [
+        "quest.task.add-progress@1",
+        "quest.task.on-change@1"
+      ]
+    },
+    "quest.task.fail@1": {
+      "summary": "Hace fallar una tarea. Si es obligatoria y la misión se completa sola, la misión también falla.",
+      "use": [
+        "Objetivos que se pueden perder: \"que no te peguen\", \"salvá al gato\"."
+      ],
+      "related": [
+        "quest.task.complete@1"
+      ]
+    },
+    "quest.task.add-progress@1": {
+      "summary": "Suma al contador de una tarea (\"3 de 5 lobos\"). La tarea se completa al llegar a lo pedido.",
+      "use": [
+        "Juntar, derrotar, visitar varios lugares."
+      ],
+      "avoid": [
+        "> Solo cuentan las tareas activas, así que el progreso antes de empezar la misión se ignora: sumá lo que el jugador ya tiene cuando empieza."
+      ],
+      "tips": [
+        "quest.task.on-progress@1",
+        "quest.task.progress@1"
+      ],
+      "examples": [
+        {
+          "title": "Contar un hongo juntado",
+          "context": "En cada hongo, con un trigger collider.",
+          "event": {
+            "name": "Juntar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.item.add@1",
+                "params": {
+                  "item": "mushroom",
+                  "bag": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "quest.quest.is@1",
+                      "params": {
+                        "quest": "mushrooms",
+                        "state": "active"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "quest.task.add-progress@1",
+                      "params": {
+                        "quest": "mushrooms",
+                        "task": "pick"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quest.ui.toggle-journal@1": {
+      "summary": "Abre o cierra el diario de misiones: todas las misiones empezadas con sus tareas.",
+      "use": [
+        "La tecla del diario, casi siempre J."
+      ],
+      "related": [
+        "quest.ui.is-open@1"
+      ]
+    },
+    "quest.quest.is@1": {
+      "summary": "Verdadera cuando una misión está en un estado: no empezada, activa, completa, fallida o abandonada.",
+      "use": [
+        "Un personaje que dice algo distinto antes, durante y después de una misión."
+      ],
+      "related": [
+        "quest.task.is@1",
+        "core.control.if@1"
+      ]
+    },
+    "quest.task.is@1": {
+      "summary": "Verdadera cuando una tarea está en un estado.",
+      "use": [
+        "\"¿El jugador ya encontró el anillo?\" antes de entregar una misión."
+      ],
+      "related": [
+        "quest.quest.is@1"
+      ]
+    },
+    "quest.ui.is-open@1": {
+      "summary": "Verdadera mientras el diario de misiones está abierto.",
+      "use": [
+        "Frenar el movimiento mientras se lee."
+      ],
+      "related": [
+        "quest.ui.toggle-journal@1"
+      ]
+    },
+    "quest.quest.state@1": {
+      "summary": "El estado de una misión como texto: inactive, active, completed, failed o abandoned.",
+      "use": [
+        "Logs y mensajes; guardar tu propio resumen."
+      ],
+      "related": [
+        "quest.quest.is@1"
+      ]
+    },
+    "quest.quest.title@1": {
+      "summary": "El título de una misión.",
+      "use": [
+        "Mensajes \"Nueva misión: …\" en tu propia UI."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.task.progress@1": {
+      "summary": "Cuánto progreso tiene una tarea.",
+      "use": [
+        "\"2/3\" en un cartel o un seguimiento propio."
+      ],
+      "related": [
+        "quest.task.required@1"
+      ]
+    },
+    "quest.task.required@1": {
+      "summary": "Cuánto progreso necesita una tarea.",
+      "use": [
+        "Calcular lo que falta: lo pedido menos el progreso."
+      ],
+      "related": [
+        "quest.task.progress@1"
+      ]
+    },
+    "quest.quest.on-change@1": {
+      "summary": "Se dispara cuando una misión cambia de estado. El id, el título y el estado vienen como params.",
+      "use": [
+        "Abrir un portón cuando se completa una misión, dar una recompensa, tocar una fanfarria."
+      ],
+      "related": [
+        "quest.task.on-change@1",
+        "core.args.param@1"
+      ],
+      "examples": [
+        {
+          "title": "Abrir el portón",
+          "context": "En el portón.",
+          "event": {
+            "name": "Abrir",
+            "triggers": [
+              {
+                "type": "quest.quest.on-change@1",
+                "params": {
+                  "quest": "mushrooms",
+                  "state": "completed"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    -2.5,
+                    0
+                  ],
+                  "duration": 1.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quest.task.on-change@1": {
+      "summary": "Se dispara cuando una tarea cambia de estado.",
+      "use": [
+        "Un mensaje cuando se cumple un paso, una puerta que se abre para el paso siguiente."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.task.on-progress@1": {
+      "summary": "Se dispara cuando sube el contador de una tarea. *count* y *required* vienen como params.",
+      "use": [
+        "Mensajes \"2 de 3 hongos\", un sonido por paso."
+      ],
+      "related": [
+        "quest.task.add-progress@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "quests-and-tasks",
+      "title": "Misiones y tareas",
+      "icon": "scroll-text",
+      "group": "concepts",
+      "order": 41,
+      "summary": "Una misión es una lista de tareas. Los Events la empiezan, suman progreso y reaccionan cuando cambia; el seguimiento y el diario la muestran.",
+      "body": [
+        "## Hacer una misión",
+        "**Assets > Create > Strand > Quest**, en una carpeta Resources: un id, un título, una descripción y tareas. Una tarea puede pedir varios pasos (*Required* 3) o ser opcional.",
+        "- **Together**: todas las tareas están activas a la vez. **In order**: cada una se abre cuando termina la anterior.",
+        "- **Completes by itself**: la misión se completa cuando se cumplen sus tareas obligatorias, y falla si una falla. Apagalo para completarla desde un Event.",
+        "## Jugarla",
+        "[[quest.quest.start@1|Start quest]] → [[quest.task.add-progress@1|Add progress]] o [[quest.task.complete@1|Complete task]] → [[quest.quest.on-change@1|When a quest changes]] da la recompensa.",
+        "> El progreso de las misiones se guarda con la partida gracias al módulo Save."
+      ],
+      "related": [
+        "quest.quest.start@1",
+        "quest.quest.is@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

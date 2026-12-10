@@ -1,0 +1,319 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "quest.quest.start@1": {
+      "summary": "Starts a quest: it shows in the journal and the tracker, and its first tasks become active.",
+      "use": [
+        "Accepting a request in a conversation, reading a notice board, entering a new area."
+      ],
+      "avoid": [
+        "> Starting an active, completed or failed quest does nothing. Reset it first to play it again.",
+        "> Quests are assets: **Assets > Create > Strand > Quest**, in a Resources folder."
+      ],
+      "related": [
+        "quest.quest.is@1",
+        "quest.task.add-progress@1",
+        "topic:quests-and-tasks",
+        "demo:mushroom-gate"
+      ]
+    },
+    "quest.quest.complete@1": {
+      "summary": "Completes a quest now, whatever its tasks say.",
+      "use": [
+        "Quests that end when the player hands them in: turn off *Completes by itself* in the asset and complete it from the conversation."
+      ],
+      "related": [
+        "quest.quest.on-change@1",
+        "quest.task.complete@1"
+      ]
+    },
+    "quest.quest.fail@1": {
+      "summary": "Fails a quest.",
+      "use": [
+        "A timer ran out, the person to protect was hit, the player chose the other side."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.quest.abandon@1": {
+      "summary": "Abandons a quest. Starting it again begins from scratch.",
+      "use": [
+        "An \"Abandon\" button in your own journal, or a choice that drops a quest."
+      ],
+      "related": [
+        "quest.quest.reset@1"
+      ]
+    },
+    "quest.quest.reset@1": {
+      "summary": "Puts a quest back to not started, with no progress.",
+      "use": [
+        "Repeatable quests: daily deliveries, a race you can run again."
+      ],
+      "related": [
+        "quest.quest.start@1"
+      ]
+    },
+    "quest.quest.track@1": {
+      "summary": "Shows or hides a quest in the on-screen tracker.",
+      "use": [
+        "Let the player pick which quest to follow; hide side quests."
+      ],
+      "avoid": [
+        "> Starting a quest tracks it."
+      ],
+      "related": [
+        "quest.quest.start@1"
+      ]
+    },
+    "quest.task.complete@1": {
+      "summary": "Completes a task of a quest. In order, the next task becomes active.",
+      "use": [
+        "Talking to someone, reaching a place, pulling a lever."
+      ],
+      "avoid": [
+        "Counting things (3 of 3): Add progress completes the task at the required amount."
+      ],
+      "related": [
+        "quest.task.add-progress@1",
+        "quest.task.on-change@1"
+      ]
+    },
+    "quest.task.fail@1": {
+      "summary": "Fails a task. If it is required and the quest completes by itself, the quest fails too.",
+      "use": [
+        "Optional goals you can miss: \"don't get hit\", \"save the cat\"."
+      ],
+      "related": [
+        "quest.task.complete@1"
+      ]
+    },
+    "quest.task.add-progress@1": {
+      "summary": "Adds to the count of a task (\"3 of 5 wolves\"). The task completes when it reaches the required amount.",
+      "use": [
+        "Collecting, defeating, visiting several places."
+      ],
+      "avoid": [
+        "> Only active tasks count, so progress before the quest starts is ignored: add what the player already has when it starts."
+      ],
+      "tips": [
+        "quest.task.on-progress@1",
+        "quest.task.progress@1"
+      ],
+      "examples": [
+        {
+          "title": "Count a picked mushroom",
+          "context": "On each mushroom, with a trigger collider.",
+          "event": {
+            "name": "Pick",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "inventory.item.add@1",
+                "params": {
+                  "item": "mushroom",
+                  "bag": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "quest.quest.is@1",
+                      "params": {
+                        "quest": "mushrooms",
+                        "state": "active"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "quest.task.add-progress@1",
+                      "params": {
+                        "quest": "mushrooms",
+                        "task": "pick"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quest.ui.toggle-journal@1": {
+      "summary": "Opens or closes the quest journal: every started quest with its tasks.",
+      "use": [
+        "The journal key, usually J."
+      ],
+      "related": [
+        "quest.ui.is-open@1"
+      ]
+    },
+    "quest.quest.is@1": {
+      "summary": "True when a quest is in a state: not started, active, completed, failed or abandoned.",
+      "use": [
+        "A character who says something different before, during and after a quest."
+      ],
+      "related": [
+        "quest.task.is@1",
+        "core.control.if@1"
+      ]
+    },
+    "quest.task.is@1": {
+      "summary": "True when a task is in a state.",
+      "use": [
+        "\"Did the player already find the ring?\" before handing in a quest."
+      ],
+      "related": [
+        "quest.quest.is@1"
+      ]
+    },
+    "quest.ui.is-open@1": {
+      "summary": "True while the quest journal is open.",
+      "use": [
+        "Pause movement while reading."
+      ],
+      "related": [
+        "quest.ui.toggle-journal@1"
+      ]
+    },
+    "quest.quest.state@1": {
+      "summary": "A quest's state as text: inactive, active, completed, failed or abandoned.",
+      "use": [
+        "Logs and messages; saving your own summary."
+      ],
+      "related": [
+        "quest.quest.is@1"
+      ]
+    },
+    "quest.quest.title@1": {
+      "summary": "A quest's title.",
+      "use": [
+        "\"New quest: …\" messages in your own UI."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.task.progress@1": {
+      "summary": "How much progress a task has.",
+      "use": [
+        "\"2/3\" on a sign or a custom tracker."
+      ],
+      "related": [
+        "quest.task.required@1"
+      ]
+    },
+    "quest.task.required@1": {
+      "summary": "How much progress a task needs.",
+      "use": [
+        "Working out what is still missing: required minus progress."
+      ],
+      "related": [
+        "quest.task.progress@1"
+      ]
+    },
+    "quest.quest.on-change@1": {
+      "summary": "Fires when a quest changes state. The quest's id, title and state come as params.",
+      "use": [
+        "Open a gate when a quest completes, give a reward, play a fanfare."
+      ],
+      "related": [
+        "quest.task.on-change@1",
+        "core.args.param@1"
+      ],
+      "examples": [
+        {
+          "title": "Open the gate",
+          "context": "On the gate.",
+          "event": {
+            "name": "Open",
+            "triggers": [
+              {
+                "type": "quest.quest.on-change@1",
+                "params": {
+                  "quest": "mushrooms",
+                  "state": "completed"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "tween.transform.move-by@1",
+                "params": {
+                  "offset": [
+                    0,
+                    -2.5,
+                    0
+                  ],
+                  "duration": 1.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quest.task.on-change@1": {
+      "summary": "Fires when a task changes state.",
+      "use": [
+        "A message when a step is done, a door that opens for the next step."
+      ],
+      "related": [
+        "quest.quest.on-change@1"
+      ]
+    },
+    "quest.task.on-progress@1": {
+      "summary": "Fires when a task's count goes up. *count* and *required* come as params.",
+      "use": [
+        "\"2 of 3 mushrooms\" messages, a sound per step."
+      ],
+      "related": [
+        "quest.task.add-progress@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "quests-and-tasks",
+      "title": "Quests and tasks",
+      "icon": "scroll-text",
+      "group": "concepts",
+      "order": 41,
+      "summary": "A quest is a list of tasks. Events start it, add progress and react when it changes; the tracker and the journal show it.",
+      "body": [
+        "## Make a quest",
+        "**Assets > Create > Strand > Quest**, in a Resources folder: an id, a title, a description and tasks. A task can need several steps (*Required* 3) or be optional.",
+        "- **Together**: every task is active at once. **In order**: each one opens when the one before is done.",
+        "- **Completes by itself**: the quest completes when its required tasks are done, and fails if one fails. Turn it off to complete it from an Event.",
+        "## Play it",
+        "[[quest.quest.start@1|Start quest]] → [[quest.task.add-progress@1|Add progress]] or [[quest.task.complete@1|Complete task]] → [[quest.quest.on-change@1|When a quest changes]] gives the reward.",
+        "> Quest progress is saved with the game by the Save module."
+      ],
+      "related": [
+        "quest.quest.start@1",
+        "quest.quest.is@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

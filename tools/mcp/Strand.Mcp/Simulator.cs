@@ -5,6 +5,9 @@ using Strand.Diagnostics;
 using Strand.Documents;
 using Strand.Runtime;
 using Strand.Values;
+using Strand.Modules.Dialogue;
+using Strand.Modules.Inventory;
+using Strand.Modules.Quests;
 using StrandJson = Strand.Json.JsonValue;
 
 namespace Strand.Mcp;
@@ -34,7 +37,10 @@ public sealed class SimObject
 /// modules) come from the engine's catalog and run as stubs: Instructions are recorded as engine
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
-/// destroy, random, vectors, object names and held input buttons.
+/// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
+/// Quest, Dialogue) run for real when the engine catalog has their nodes: unknown items and quests are
+/// created on the fly, and conversations play headless (lines go on by themselves, menus pick the
+/// first option or the next <c>choose</c> step).
 /// </summary>
 public sealed class Simulator
 {
@@ -53,6 +59,8 @@ public sealed class Simulator
     readonly JsonArray runErrors = new();
     readonly JsonArray warnings = new();
     readonly Dictionary<EventInstance, string[]> references = new();
+    readonly JsonArray transcript = new();
+    readonly HashSet<string> modules = new(StringComparer.Ordinal);
     readonly bool keepTrace;
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -69,6 +77,13 @@ public sealed class Simulator
     public NodeCatalog BuildCatalog()
     {
         var catalog = NodeCatalog.CreateCore();
+        modules.Clear();
+        foreach (var (prefix, add) in Modules)
+        {
+            if (!engine.ById.Keys.Any(id => id.StartsWith(prefix, StringComparison.Ordinal))) continue;
+            add(catalog);
+            modules.Add(prefix.TrimEnd('.'));
+        }
         foreach (var n in engine.Nodes.OfType<JsonObject>())
         {
             string id = n["id"]!.GetValue<string>();
@@ -79,11 +94,18 @@ public sealed class Simulator
         return catalog;
     }
 
+    static readonly (string Prefix, Func<NodeCatalog, NodeCatalog> Add)[] Modules =
+    {
+        ("inventory.", InventoryNodes.AddTo),
+        ("quest.", QuestNodes.AddTo),
+        ("dialogue.", DialogueNodes.AddTo),
+    };
+
     /// <summary>
     /// Runs the simulation. <paramref name="events"/> holds objects with <c>document</c> and an optional
     /// <c>object</c> name; Events on the same object share local variables.
     /// </summary>
-    public JsonObject Run(JsonArray events, JsonObject? globals, JsonArray? steps, double dt)
+    public JsonObject Run(JsonArray events, JsonObject? globals, JsonArray? steps, double dt, JsonObject? setup = null)
     {
         if (dt <= 0 || double.IsNaN(dt)) throw new ToolError("dt must be a positive number of seconds.");
         host = new Host(BuildCatalog())
@@ -96,6 +118,10 @@ public sealed class Simulator
             }),
         };
         host.NodeException += (run, e) => warnings.Add($"{run.Event.Document.Name}: {e.GetType().Name}: {e.Message}");
+        host.ObjectResolver = Resolve;
+        host.ObjectNamer = o => o is SimObject so ? so.Name : o.ToString() ?? "?";
+        SetUpModules();
+        if (setup != null) ApplySetup(setup);
 
         if (globals != null)
             foreach (var (name, value) in globals) host.Variables.Set(VariableScope.Global, name, ToValue(value));
@@ -146,8 +172,136 @@ public sealed class Simulator
             },
             ["steps"] = timeline,
             ["trace"] = keepTrace ? trace : null,
+            ["modules"] = ModuleState(),
             ["warnings"] = warnings.Count > 0 ? warnings : null,
         };
+    }
+
+    void SetUpModules()
+    {
+        if (modules.Contains("inventory")) InventoryService.Of(host).CreateUnknownItems = true;
+        if (modules.Contains("quest")) QuestService.Of(host).CreateUnknown = true;
+        if (modules.Contains("dialogue"))
+        {
+            var dialogue = DialogueService.Of(host);
+            dialogue.LineShown += line => Add(transcript, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["speaker"] = line.Name.Length > 0 ? line.Name : null, ["text"] = line.Text,
+            });
+            dialogue.OptionPicked += (index, text) => Add(transcript, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["picked"] = text, ["option"] = index + 1, ["of"] = dialogue.Options.Count,
+            });
+        }
+    }
+
+    /// <summary>Item and quest definitions and starting bags, from the setup argument.</summary>
+    void ApplySetup(JsonObject setup)
+    {
+        string Text(JsonNode? n, string fallback) => n?.GetValue<string>() ?? fallback;
+        if (setup["items"] is JsonArray items)
+        {
+            if (!modules.Contains("inventory")) throw new ToolError("setup.items needs the inventory module's nodes in the catalog.");
+            var inventory = InventoryService.Of(host);
+            foreach (var node in items)
+            {
+                if (node is not JsonObject o || o["id"] is null) throw new ToolError("Each setup item needs an id.");
+                string id = Text(o["id"], "");
+                var item = new ItemDefinition(id, Text(o["name"], id))
+                {
+                    Description = Text(o["description"], ""),
+                    MaxStack = o["maxStack"]?.GetValue<int>() ?? 99,
+                    ConsumeOnUse = o["consumeOnUse"]?.GetValue<bool>() ?? false,
+                };
+                if (o["properties"] is JsonObject props)
+                    foreach (var (name, value) in props) item.Properties[name] = ToValue(value);
+                inventory.Items.Add(item);
+            }
+        }
+        if (setup["bags"] is JsonObject bags)
+        {
+            if (!modules.Contains("inventory")) throw new ToolError("setup.bags needs the inventory module's nodes in the catalog.");
+            var inventory = InventoryService.Of(host);
+            foreach (var (owner, node) in bags)
+            {
+                var o = node as JsonObject ?? throw new ToolError($"setup.bags.{owner} must be an object.");
+                var bag = inventory.SetUpBag(Object(owner), o["slots"]?.GetValue<int>() ?? 0, Text(o["title"], owner));
+                if (o["items"] is JsonObject contents)
+                    foreach (var (id, amount) in contents) inventory.Stock(bag, inventory.RequireItem(id), amount!.GetValue<int>());
+            }
+        }
+        if (setup["quests"] is JsonArray questList)
+        {
+            if (!modules.Contains("quest")) throw new ToolError("setup.quests needs the quest module's nodes in the catalog.");
+            var quests = QuestService.Of(host);
+            foreach (var node in questList)
+            {
+                if (node is not JsonObject o || o["id"] is null) throw new ToolError("Each setup quest needs an id.");
+                string id = Text(o["id"], "");
+                var quest = new QuestDefinition(id, Text(o["title"], id))
+                {
+                    Description = Text(o["description"], ""),
+                    Order = Text(o["order"], "together") == "in-order" ? TaskOrder.InOrder : TaskOrder.Together,
+                    Automatic = o["automatic"]?.GetValue<bool>() ?? true,
+                };
+                foreach (var t in o["tasks"] as JsonArray ?? new JsonArray())
+                {
+                    if (t is not JsonObject task || task["id"] is null) throw new ToolError($"Each task of the quest {id} needs an id.");
+                    string taskId = Text(task["id"], "");
+                    quest.WithTask(taskId, Text(task["title"], taskId), task["required"]?.GetValue<int>() ?? 1, task["optional"]?.GetValue<bool>() ?? false);
+                }
+                quests.Book.Add(quest);
+            }
+        }
+    }
+
+    /// <summary>What the modules hold at the end: bags and their items, quests and tasks, the conversation.</summary>
+    JsonObject? ModuleState()
+    {
+        if (modules.Count == 0) return null;
+        var state = new JsonObject();
+        if (modules.Contains("inventory") && host.TryGetService<InventoryService>(out var inventory))
+        {
+            var bags = new JsonObject();
+            foreach (var bag in inventory.Bags)
+            {
+                var items = new JsonObject();
+                foreach (var stack in bag.Stacks) items[stack.Item.Id] = (items[stack.Item.Id]?.GetValue<int>() ?? 0) + stack.Amount;
+                bags[host.NameOf(bag.Owner)] = items;
+            }
+            state["inventory"] = bags;
+        }
+        if (modules.Contains("quest") && host.TryGetService<QuestService>(out var quests))
+        {
+            var list = new JsonObject();
+            foreach (var p in quests.Started)
+            {
+                var tasks = new JsonObject();
+                foreach (var t in p.Tasks)
+                    tasks[t.Definition.Id] = t.Definition.Required > 1
+                        ? $"{QuestNames.Of(t.State)} {t.Count}/{t.Definition.Required}"
+                        : QuestNames.Of(t.State);
+                list[p.Definition.Id] = new JsonObject { ["state"] = QuestNames.Of(p.State), ["tasks"] = tasks };
+            }
+            state["quests"] = list;
+        }
+        if (modules.Contains("dialogue"))
+        {
+            state["dialogue"] = transcript;
+            if (host.TryGetService<DialogueService>(out var dialogue) && dialogue.IsOpen) state["conversation_open"] = true;
+        }
+        return state;
+    }
+
+    /// <summary>Object references for module nodes: self, target, "#i" from the Event's reference table, or a name.</summary>
+    object? Resolve(EventInstance ev, RunArgs args, Reference? r)
+    {
+        if (r == null || r.Path == "self") return ev.Owner;
+        if (r.Kind != "object") return null;
+        if (r.Path == "target") return args.Target;
+        if (!r.Path.StartsWith('#')) return Object(r.Path);
+        return int.TryParse(r.Path[1..], out int i) && references.TryGetValue(ev, out var refs) && i >= 0 && i < refs.Length && !refs[i].StartsWith('@')
+            ? Object(refs[i]) : null;
     }
 
     void RunStep(JsonObject step, int index, double dt, ref int ticks)
@@ -200,9 +354,14 @@ public sealed class Simulator
             FireInput("input.button.on-release@1", release);
         }
         else if (Str("hold") is string hold) held.Add(hold);
+        else if (Str("choose") is string choose)
+        {
+            if (!modules.Contains("dialogue")) throw new ToolError($"steps[{index}]: choose needs the dialogue module's nodes in the catalog.");
+            DialogueService.Of(host).Script(choose);
+        }
         else if (Str("enable") is string enable) SetActive(Object(enable), true);
         else if (Str("disable") is string disable) SetActive(Object(disable), false);
-        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, enable or disable.");
+        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, choose, enable or disable.");
     }
 
     void Tick(double dt, ref int ticks)
@@ -366,17 +525,7 @@ public sealed class Simulator
     }
 
     /// <summary>Resolves an object param: null is the Event's owner, "target" the run's Target, else a name.</summary>
-    SimObject? ObjectOf(NodeContext ctx, string param)
-    {
-        var r = ctx.Reference(param);
-        if (r == null) return ctx.Event.Owner as SimObject;
-        if (r.Kind != "object") return null;
-        if (r.Path == "target") return ctx.Args.Target as SimObject;
-        if (!r.Path.StartsWith('#')) return Object(r.Path);
-        // "#i" is entry i of the Event's reference table: an object name, or "@path" for an asset.
-        return int.TryParse(r.Path[1..], out int i) && references.TryGetValue(ctx.Event, out var refs) && i >= 0 && i < refs.Length && !refs[i].StartsWith('@')
-            ? Object(refs[i]) : null;
-    }
+    SimObject? ObjectOf(NodeContext ctx, string param) => Resolve(ctx.Event, ctx.Args, ctx.Reference(param)) as SimObject;
 
     sealed class StubInstruction : Instruction
     {

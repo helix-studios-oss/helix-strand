@@ -2,7 +2,7 @@
   "format": "strand.catalog/0",
   "engine": "unity",
   "package": "com.helixstudios.strand",
-  "version": "0.4.0-preview.1",
+  "version": "0.5.0-preview.1",
   "nodes": [
     {
       "id": "core.lifecycle.on-start@1",
@@ -2557,7 +2557,7 @@
       "id": "input.move.with-input@1",
       "kind": "instruction",
       "title": "Move with input",
-      "description": "Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor.",
+      "description": "Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor. An object with a Character Controller stops at walls.",
       "icon": "gamepad-2",
       "summary": "Move {target} with {binding} at {speed}[ on {plane}][, stay on screen: {onScreen}]",
       "params": [

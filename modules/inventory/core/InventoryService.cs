@@ -112,6 +112,14 @@ namespace Strand.Modules.Inventory
             return added;
         }
 
+        /// <summary>Puts items in a bag without firing Triggers (starting contents). Returns how many fit.</summary>
+        public int Stock(Bag bag, ItemDefinition item, int amount)
+        {
+            int added = bag.Add(item, amount);
+            if (added > 0) Changed?.Invoke(bag);
+            return added;
+        }
+
         /// <summary>Removes <paramref name="amount"/> when the bag holds that many; otherwise removes nothing and returns false.</summary>
         public bool Remove(Bag bag, ItemDefinition item, int amount)
         {

@@ -1,0 +1,227 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "dialogue.line.say@1": {
+      "summary": "A character says a line in the dialogue box. The run waits until the player goes on (Space, Enter or a click), or for *Auto continue* seconds.",
+      "use": [
+        "Every line of a conversation, a shopkeeper's greeting, a sign that talks."
+      ],
+      "avoid": [
+        "A line from nobody: Narrate."
+      ],
+      "tips": [
+        "> The speaker is an object: its **Strand Speaker** component gives the name, color and portrait. *Show as* changes the name for one line (\"???\").",
+        "> Only one Event talks at a time: lines from other Events wait until the conversation ends."
+      ],
+      "related": [
+        "dialogue.line.narrate@1",
+        "dialogue.choice.menu@1",
+        "topic:conversations",
+        "demo:mushroom-gate"
+      ],
+      "examples": [
+        {
+          "title": "Talk to a guard",
+          "context": "On the guard, who has a Strand Speaker.",
+          "event": {
+            "name": "Talk",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "Halt! Who goes there?"
+                }
+              },
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "speaker": {
+                    "object": "#0"
+                  },
+                  "text": "Just a traveler."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dialogue.line.narrate@1": {
+      "summary": "A line with no speaker, in italics: the narrator, a thought, a sign.",
+      "use": [
+        "\"The door is locked.\", \"Bram hands you 5 coins.\""
+      ],
+      "related": [
+        "dialogue.line.say@1"
+      ]
+    },
+    "dialogue.choice.menu@1": {
+      "summary": "Shows the player options and runs the one they pick. Put Option nodes inside it.",
+      "use": [
+        "Answers in a conversation, shops (buy, sell, leave), yes/no questions."
+      ],
+      "avoid": [
+        "> The last line stays on screen above the options. Number keys pick them too.",
+        "> To come back to the menu after an answer, put the Choice in a While or a Repeat, and Break (or set a variable) on the option that leaves."
+      ],
+      "tips": [
+        "dialogue.choice.option@1",
+        "core.control.while@1"
+      ],
+      "examples": [
+        {
+          "title": "Ask or leave",
+          "context": "On a villager. The menu comes back until the player leaves.",
+          "event": {
+            "name": "Chat",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/e"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "Lovely day, isn't it?"
+                }
+              },
+              {
+                "type": "core.control.repeat@1",
+                "params": {
+                  "count": 10,
+                  "body": [
+                    {
+                      "type": "dialogue.choice.menu@1",
+                      "params": {
+                        "options": [
+                          {
+                            "type": "dialogue.choice.option@1",
+                            "params": {
+                              "text": "What's new?",
+                              "repeat": "once",
+                              "then": [
+                                {
+                                  "type": "dialogue.line.say@1",
+                                  "params": {
+                                    "text": "The bridge is fixed at last."
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "dialogue.choice.option@1",
+                            "params": {
+                              "text": "Bye.",
+                              "then": [
+                                {
+                                  "type": "core.control.break@1"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "dialogue.line.say@1",
+                "params": {
+                  "text": "Take care!"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "dialogue.choice.option@1": {
+      "summary": "One answer of a Choice: its text, when it shows, and what happens when it is picked.",
+      "use": [
+        "Answers that need something (\"Give the ring\" only when you have it), questions you can ask only once."
+      ],
+      "avoid": [
+        "> *Show when*: Conditions that must be true to show it. *Repeat*: *only once* hides it after the player picks it."
+      ],
+      "related": [
+        "dialogue.choice.menu@1"
+      ]
+    },
+    "dialogue.conversation.end@1": {
+      "summary": "Ends the conversation now and hides the box. It also ends when the Event's run ends.",
+      "use": [
+        "Leaving the box before more steps run: a fade, a cutscene, a fight."
+      ],
+      "related": [
+        "dialogue.conversation.on-end@1"
+      ]
+    },
+    "dialogue.conversation.is-open@1": {
+      "summary": "True while a conversation is on.",
+      "use": [
+        "Stop the player from walking, shooting or opening other things while talking."
+      ],
+      "related": [
+        "dialogue.conversation.on-start@1"
+      ]
+    },
+    "dialogue.conversation.on-start@1": {
+      "summary": "Fires on every Event when a conversation starts. The Event that talks is on the Target's object.",
+      "use": [
+        "Freeze the player, lower the music, move the camera."
+      ],
+      "related": [
+        "dialogue.conversation.on-end@1",
+        "input.move.with-input@1"
+      ]
+    },
+    "dialogue.conversation.on-end@1": {
+      "summary": "Fires on every Event when a conversation ends.",
+      "use": [
+        "Let the player walk again, bring the music back."
+      ],
+      "related": [
+        "dialogue.conversation.on-start@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "conversations",
+      "title": "Conversations",
+      "icon": "messages-square",
+      "group": "concepts",
+      "order": 42,
+      "summary": "A conversation is an Event: Say lines, Choices with Options, and any other Instruction between them.",
+      "body": [
+        "## Lines are steps",
+        "Each [[dialogue.line.say@1|Say]] waits for the player, so a conversation reads top to bottom like the rest of Strand. Use If with [[quest.quest.is@1|Quest is]] or variables to say different things at different times.",
+        "## Answers",
+        "A [[dialogue.choice.menu@1|Choice]] shows its [[dialogue.choice.option@1|Options]] and runs the one picked. Put it in a While to come back to the menu.",
+        "## Speakers",
+        "Add **Strand Speaker** to characters for their name, color and portrait. The dialogue box (**Strand Dialogue UI**) appears by itself; add it to the scene to change its keys or typing speed.",
+        "> Freeze the player with [[dialogue.conversation.on-start@1|When a conversation starts]], as the player does in the demo."
+      ],
+      "related": [
+        "dialogue.line.say@1",
+        "dialogue.choice.menu@1",
+        "demo:mushroom-gate"
+      ]
+    }
+  ]
+}

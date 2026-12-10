@@ -12,7 +12,7 @@ M5, M6, M8 and M10. Unity comes first; the other engines follow once the modules
 | **M4** ✅ | Signals, Variables (global, local, on change), Save, [debugger](../engines/unity/com.helixstudios.strand/CHANGELOG.md) with traces, breakpoints and stepping | Basic samples |
 | **M5** | Godot adapter | Same documents run in Godot |
 | **M6** | Standalone web editor + MonoGame | Edit and run without Unity or Godot |
-| **M7** | Modules: Dialogue, Quest, Inventory | Demo in Unity (Godot after M5) |
+| **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate (Godot after M5) |
 | **M8** | LÖVE port (Lua) | Passes the suite |
 | **M9** | Module: Behavior | AI demo |
 | **M10** | Unreal port (C++) | Passes the suite |
