@@ -172,7 +172,14 @@ jobs:
         run: npm run build
       - name: Drive the built editor in Chromium
         run: |
-          npx playwright install --with-deps chromium > /dev/null
+          # This job needs no Microsoft packages, and packages.microsoft.com sometimes
+          # answers apt with 403, which fails --with-deps. Drop that source and retry.
+          sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d/ | xargs -r sudo rm -f || true
+          for i in 1 2 3; do
+            npx playwright install --with-deps chromium > /dev/null && break
+            [ "$i" = 3 ] && exit 1
+            sleep 15
+          done
           npm run e2e
       - uses: actions/upload-artifact@v4
         with:
