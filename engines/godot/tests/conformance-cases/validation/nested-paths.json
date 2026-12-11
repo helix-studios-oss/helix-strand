@@ -1,0 +1,57 @@
+{
+  "id": "validation/nested-paths",
+  "spec": "0",
+  "title": "Problems inside nested lists report full paths",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/nested-paths",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "a"
+              }
+            },
+            {
+              "type": "core.control.while@1",
+              "params": {
+                "conditions": [],
+                "body": [
+                  {
+                    "type": "core.debug.log@1",
+                    "params": {
+                      "txt": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/then/1/body/0/txt",
+      "code": "unknown-parameter"
+    }
+  ]
+}

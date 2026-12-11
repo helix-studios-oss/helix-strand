@@ -1,0 +1,29 @@
+{
+  "format": "strand.port/0",
+  "from": "unity",
+  "to": "godot",
+  "notes": "Node ids that change when a document moves from Unity to Godot. Core, Tween, Audio, Input and Save nodes keep their ids. Params renamed per node; values stay as they are (Godot scenes are paths, Unity scenes are names; tags become groups).",
+  "nodes": {
+    "unity.physics.on-trigger-enter@1": { "id": "godot.physics.on-enter@1", "params": { "tag": "group" } },
+    "unity.physics.on-trigger-exit@1": { "id": "godot.physics.on-exit@1", "params": { "tag": "group" } },
+    "unity.physics.on-collision-enter@1": { "id": "godot.physics.on-collision@1", "params": { "tag": "group" } },
+    "unity.ui.on-click@1": { "id": "godot.ui.on-pressed@1" },
+    "unity.gameobject.set-active@1": { "id": "godot.node.set-active@1" },
+    "unity.renderer.set-color@1": { "id": "godot.node.set-color@1" },
+    "unity.ui.show-message@1": { "id": "godot.ui.show-message@1" },
+    "unity.ui.set-text@1": { "id": "godot.ui.set-text@1" },
+    "unity.event.send-command@1": { "id": "godot.event.send-command@1" },
+    "unity.gameobject.destroy@1": { "id": "godot.node.free@1" },
+    "unity.gameobject.spawn@1": { "id": "godot.node.spawn@1", "params": { "prefab": "scene" } },
+    "unity.scene.load@1": { "id": "godot.scene.change@1", "check": "scene: Unity takes a scene name, Godot a path such as res://levels/level_2.tscn" },
+    "unity.scene.reload@1": { "id": "godot.scene.reload@1" },
+    "unity.transform.keep-moving@1": { "id": "godot.node.keep-moving@1" },
+    "unity.gameobject.is-active@1": { "id": "godot.node.is-active@1" },
+    "unity.gameobject.has-tag@1": { "id": "godot.node.in-group@1", "params": { "tag": "group" }, "check": "group: Godot groups are usually lower case (Player becomes player)" },
+    "unity.random.chance@1": { "id": "godot.random.chance@1" },
+    "unity.transform.position@1": { "id": "godot.node.position@1" },
+    "unity.gameobject.name@1": { "id": "godot.node.name@1" },
+    "unity.random.number@1": { "id": "godot.random.number@1" },
+    "unity.math.vector@1": { "id": "godot.math.vector@1" }
+  }
+}

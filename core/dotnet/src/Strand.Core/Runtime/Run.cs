@@ -141,7 +141,7 @@ namespace Strand.Runtime
                     SuspendedFrame = long.MaxValue;
                     if (frame.Current != null) // else it was held before a node: start that node now
                     {
-                        var step = frame.Current.Tick(frame.Bind(this));
+                        var step = frame.Current.RunTick(frame.Bind(this));
                         if (Handle(frame, step) == Flow.Yield) return;
                     }
                 }
@@ -173,7 +173,7 @@ namespace Strand.Runtime
                     frame.CurrentNode = node;
                     frame.Current = node.Descriptor.CreateInstruction!();
                     if (Event.Tracing) Host.Emit(new TraceEvent(TraceKind.Enter, Event) { Run = Id, Path = frame.CurrentPath, Type = node.Descriptor.Id });
-                    var step = frame.Current.Enter(frame.Bind(this));
+                    var step = frame.Current.RunEnter(frame.Bind(this));
                     if (Handle(frame, step) == Flow.Yield) return;
                 }
             }
@@ -247,7 +247,7 @@ namespace Strand.Runtime
             StepBudget();
             var ctx = parent.Bind(this);
             ctx.ChildOk = childOk;
-            var step = parent.Current!.ChildEnded(ctx, outcome);
+            var step = parent.Current!.RunChildEnded(ctx, outcome);
             return Handle(parent, step);
         }
 
@@ -273,7 +273,7 @@ namespace Strand.Runtime
             {
                 var frame = stack[i];
                 if (frame.Current == null) continue;
-                try { frame.Current.Cancel(frame.Bind(this)); }
+                try { frame.Current.RunCancel(frame.Bind(this)); }
                 catch (Exception e) { Host.ReportException(this, e); }
                 if (Event.Tracing) Emit(TraceKind.Cancel, frame.CurrentPath);
             }
@@ -306,7 +306,7 @@ namespace Strand.Runtime
                 case ParamValue.ParamKind.Signal:
                 {
                     var ctx = Rent(pv.Signal!);
-                    try { return pv.Signal!.Descriptor.Signal!.Get(ctx); }
+                    try { return pv.Signal!.Descriptor.Signal!.RunGet(ctx); }
                     finally { evalDepth--; }
                 }
                 case ParamValue.ParamKind.List:
@@ -330,7 +330,7 @@ namespace Strand.Runtime
             if (!condition.Enabled) return true;
             var ctx = Rent(condition);
             bool result;
-            try { result = condition.Descriptor.Condition!.Check(ctx); }
+            try { result = condition.Descriptor.Condition!.RunCheck(ctx); }
             finally { evalDepth--; }
             if (condition.Data.Negate) result = !result;
             if (Host.TraceConditions && Event.Tracing)

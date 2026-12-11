@@ -263,14 +263,14 @@ namespace Strand.Catalog
         {
             readonly Func<NodeContext, bool> check;
             public LambdaCondition(Func<NodeContext, bool> check) { this.check = check ?? throw new ArgumentNullException(nameof(check)); }
-            protected internal override bool Check(NodeContext ctx) => check(ctx);
+            protected override bool Check(NodeContext ctx) => check(ctx);
         }
 
         sealed class LambdaSignal : Signal
         {
             readonly Func<NodeContext, Values.Value> get;
             public LambdaSignal(Func<NodeContext, Values.Value> get) { this.get = get ?? throw new ArgumentNullException(nameof(get)); }
-            protected internal override Values.Value Get(NodeContext ctx) => get(ctx);
+            protected override Values.Value Get(NodeContext ctx) => get(ctx);
         }
     }
 
@@ -281,20 +281,28 @@ namespace Strand.Catalog
     public abstract class Instruction
     {
         /// <summary>Called when the list reaches this node.</summary>
-        protected internal abstract Step Enter(InstructionContext ctx);
+        protected abstract Step Enter(InstructionContext ctx);
 
         /// <summary>Called on each tick after the node suspended with <see cref="Step.Running"/>.</summary>
-        protected internal virtual Step Tick(InstructionContext ctx) =>
+        protected virtual Step Tick(InstructionContext ctx) =>
             throw new InvalidOperationException($"{GetType().Name} suspended but does not override Tick");
 
         /// <summary>
         /// Called when a list pushed by this node ends. By default the node finishes, propagating
         /// break, continue and stop outward (execution §7).
         /// </summary>
-        protected internal virtual Step ChildEnded(InstructionContext ctx, ListOutcome outcome) => Propagate(outcome);
+        protected virtual Step ChildEnded(InstructionContext ctx, ListOutcome outcome) => Propagate(outcome);
 
         /// <summary>Called when the run is canceled while this node is active.</summary>
-        protected internal virtual void Cancel(InstructionContext ctx) { }
+        protected virtual void Cancel(InstructionContext ctx) { }
+
+        // The Host calls the protected methods through these, so implementations override them with
+        // plain "protected" whether they live in the core's assembly or another one (Godot and
+        // MonoGame compile the core into the game's assembly).
+        internal Step RunEnter(InstructionContext ctx) => Enter(ctx);
+        internal Step RunTick(InstructionContext ctx) => Tick(ctx);
+        internal Step RunChildEnded(InstructionContext ctx, ListOutcome outcome) => ChildEnded(ctx, outcome);
+        internal void RunCancel(InstructionContext ctx) => Cancel(ctx);
 
         public static Step Propagate(ListOutcome outcome) => outcome switch
         {
@@ -308,13 +316,17 @@ namespace Strand.Catalog
     /// <summary>Base class of Condition implementations. Stateless and synchronous.</summary>
     public abstract class Condition
     {
-        protected internal abstract bool Check(NodeContext ctx);
+        protected abstract bool Check(NodeContext ctx);
+
+        internal bool RunCheck(NodeContext ctx) => Check(ctx);
     }
 
     /// <summary>Base class of Signal implementations. Stateless and synchronous.</summary>
     public abstract class Signal
     {
-        protected internal abstract Values.Value Get(NodeContext ctx);
+        protected abstract Values.Value Get(NodeContext ctx);
+
+        internal Values.Value RunGet(NodeContext ctx) => Get(ctx);
     }
 
     /// <summary>The set of node types a Host knows. Thread-safe for reading once built.</summary>

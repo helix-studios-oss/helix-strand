@@ -1,0 +1,2632 @@
+{
+  "format": "strand.catalog/0",
+  "engine": "godot",
+  "package": "strand-godot",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "core.lifecycle.on-start@1",
+      "kind": "trigger",
+      "title": "On start",
+      "description": "Fires once, the first time the Event is enabled.",
+      "icon": "play",
+      "summary": "On start",
+      "params": []
+    },
+    {
+      "id": "core.lifecycle.on-tick@1",
+      "kind": "trigger",
+      "title": "On tick",
+      "description": "Fires at the end of every tick.",
+      "icon": "refresh-cw",
+      "summary": "On every tick",
+      "params": []
+    },
+    {
+      "id": "core.event.on-command@1",
+      "kind": "trigger",
+      "title": "On command",
+      "description": "Fires when the Host delivers a command with this name.",
+      "icon": "terminal",
+      "summary": "On command {command}",
+      "params": [
+        {
+          "name": "command",
+          "type": "string",
+          "required": true,
+          "hint": "command-name"
+        }
+      ]
+    },
+    {
+      "id": "core.variables.on-change@1",
+      "kind": "trigger",
+      "title": "On variable change",
+      "description": "Fires at the next tick after a variable gets a different value. The run gets the parameters 'value' and 'previous'. A local variable only fires the Events of its own object.",
+      "icon": "radio",
+      "summary": "When {name}[ ({scope})] changes",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        }
+      ]
+    },
+    {
+      "id": "core.control.if@1",
+      "kind": "instruction",
+      "title": "If",
+      "description": "Runs 'then' when the Conditions pass. Finishes with ok = false otherwise.",
+      "icon": "split",
+      "summary": "If {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.else-if@1",
+      "kind": "instruction",
+      "title": "Else if",
+      "description": "Skipped when the previous result is ok; otherwise behaves like If.",
+      "icon": "git-branch",
+      "summary": "Else if {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.else@1",
+      "kind": "instruction",
+      "title": "Else",
+      "description": "Runs 'then' when the previous result is not ok.",
+      "icon": "corner-down-right",
+      "summary": "Else",
+      "params": [
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.while@1",
+      "kind": "instruction",
+      "title": "While",
+      "description": "Repeats 'body' while the Conditions pass.",
+      "icon": "repeat",
+      "summary": "While {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "body",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.repeat@1",
+      "kind": "instruction",
+      "title": "Repeat",
+      "description": "Runs 'body' count times.",
+      "icon": "repeat-2",
+      "summary": "Repeat {count} times",
+      "params": [
+        {
+          "name": "count",
+          "type": "integer",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "body",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.exit@1",
+      "kind": "instruction",
+      "title": "Exit",
+      "description": "Ends the current list. Only when the Conditions pass (empty: always).",
+      "icon": "undo-2",
+      "summary": "Exit this list[ if {conditions}]",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.restart@1",
+      "kind": "instruction",
+      "title": "Restart",
+      "description": "Goes back to the first Instruction of the current list. Only when the Conditions pass (empty: always).",
+      "icon": "rotate-ccw",
+      "summary": "Restart this list[ if {conditions}]",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.break@1",
+      "kind": "instruction",
+      "title": "Break",
+      "description": "Ends the nearest loop. Only when the Conditions pass (empty: always).",
+      "icon": "log-out",
+      "summary": "Break the loop[ if {conditions}]",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.continue@1",
+      "kind": "instruction",
+      "title": "Continue",
+      "description": "Starts the next iteration of the nearest loop. Only when the Conditions pass (empty: always).",
+      "icon": "skip-forward",
+      "summary": "Next iteration[ if {conditions}]",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.stop@1",
+      "kind": "instruction",
+      "title": "Stop",
+      "description": "Ends the whole run. Only when the Conditions pass (empty: always).",
+      "icon": "octagon-x",
+      "summary": "Stop the run[ if {conditions}]",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.wait-seconds@1",
+      "kind": "instruction",
+      "title": "Wait seconds",
+      "description": "Waits a number of seconds of game or real time.",
+      "icon": "timer",
+      "summary": "Wait {seconds} seconds[ of {clock} time]",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.control.wait-frames@1",
+      "kind": "instruction",
+      "title": "Wait frames",
+      "description": "Waits a number of ticks.",
+      "icon": "hourglass",
+      "summary": "Wait {frames} frames",
+      "params": [
+        {
+          "name": "frames",
+          "type": "integer",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "core.control.wait-until@1",
+      "kind": "instruction",
+      "title": "Wait until",
+      "description": "Waits until the Conditions pass.",
+      "icon": "hourglass",
+      "summary": "Wait until {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.control.wait-while@1",
+      "kind": "instruction",
+      "title": "Wait while",
+      "description": "Waits while the Conditions pass.",
+      "icon": "hourglass",
+      "summary": "Wait while {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.variables.set@1",
+      "kind": "instruction",
+      "title": "Set variable",
+      "description": "Assigns a variable. The first assignment fixes its type.",
+      "icon": "pencil",
+      "summary": "Set {name}[ ({scope})] to {value}",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "core.debug.log@1",
+      "kind": "instruction",
+      "title": "Log",
+      "description": "Writes a message to the trace.",
+      "icon": "message-square-text",
+      "summary": "Log {text}[ as {level}]",
+      "params": [
+        {
+          "name": "text",
+          "type": "any",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "required": false,
+          "default": "info",
+          "values": [
+            "info",
+            "warning",
+            "error"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.logic.true@1",
+      "kind": "condition",
+      "title": "True",
+      "icon": "check",
+      "summary": "Always true",
+      "params": []
+    },
+    {
+      "id": "core.logic.false@1",
+      "kind": "condition",
+      "title": "False",
+      "icon": "x",
+      "summary": "Always false",
+      "params": []
+    },
+    {
+      "id": "core.logic.is-true@1",
+      "kind": "condition",
+      "title": "Is true",
+      "icon": "toggle-right",
+      "summary": "{value} is true",
+      "params": [
+        {
+          "name": "value",
+          "type": "bool",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "core.logic.all@1",
+      "kind": "condition",
+      "title": "All",
+      "description": "True when every Condition passes (empty: true).",
+      "icon": "list-checks",
+      "summary": "All of {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.logic.any@1",
+      "kind": "condition",
+      "title": "Any",
+      "description": "True when at least one Condition passes (empty: false).",
+      "icon": "list-checks",
+      "summary": "Any of {conditions}",
+      "params": [
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.compare.number@1",
+      "kind": "condition",
+      "title": "Compare numbers",
+      "icon": "scale",
+      "summary": "{a} {op} {b}",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "label": "Left"
+        },
+        {
+          "name": "op",
+          "type": "enum",
+          "required": false,
+          "default": "eq",
+          "values": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ],
+          "label": "Operator",
+          "optionLabels": {
+            "eq": "=",
+            "ne": "≠",
+            "lt": "<",
+            "le": "≤",
+            "gt": ">",
+            "ge": "≥"
+          }
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "id": "core.compare.text@1",
+      "kind": "condition",
+      "title": "Compare text",
+      "icon": "text",
+      "summary": "{a} {op} {b}",
+      "params": [
+        {
+          "name": "a",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "label": "Left"
+        },
+        {
+          "name": "op",
+          "type": "enum",
+          "required": false,
+          "default": "eq",
+          "values": [
+            "eq",
+            "ne",
+            "contains"
+          ],
+          "label": "Operator",
+          "optionLabels": {
+            "eq": "=",
+            "ne": "≠",
+            "contains": "contains"
+          }
+        },
+        {
+          "name": "b",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "id": "core.variables.get@1",
+      "kind": "signal",
+      "title": "Variable",
+      "icon": "variable",
+      "summary": "{name}[ ({scope})]",
+      "returns": "any",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        }
+      ]
+    },
+    {
+      "id": "core.math.add@1",
+      "kind": "signal",
+      "title": "Add",
+      "icon": "plus",
+      "summary": "{a} + {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.math.subtract@1",
+      "kind": "signal",
+      "title": "Subtract",
+      "icon": "minus",
+      "summary": "{a} − {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.math.multiply@1",
+      "kind": "signal",
+      "title": "Multiply",
+      "icon": "x",
+      "summary": "{a} × {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.text.concat@1",
+      "kind": "signal",
+      "title": "Join text",
+      "icon": "text",
+      "summary": "Join {parts}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "parts",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.args.param@1",
+      "kind": "signal",
+      "title": "Run parameter",
+      "icon": "at-sign",
+      "summary": "Run parameter {name}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "core.time.now@1",
+      "kind": "signal",
+      "title": "Time",
+      "icon": "clock",
+      "summary": "Time[ ({clock})]",
+      "returns": "number",
+      "params": [
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.time.frame@1",
+      "kind": "signal",
+      "title": "Frame",
+      "icon": "film",
+      "summary": "Frame number",
+      "returns": "number",
+      "params": []
+    },
+    {
+      "id": "godot.physics.on-enter@1",
+      "kind": "trigger",
+      "title": "On enter",
+      "description": "Fires when a body or area enters this Area2D or Area3D. Leave the group empty to accept any node. The other node becomes the run's Target.",
+      "icon": "log-in",
+      "summary": "On enter[ from group {group}]",
+      "params": [
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only nodes in this group (Node > Groups). Empty accepts any node.",
+          "hint": "group"
+        }
+      ]
+    },
+    {
+      "id": "godot.physics.on-exit@1",
+      "kind": "trigger",
+      "title": "On exit",
+      "description": "Fires when a body or area leaves this Area2D or Area3D. The other node becomes the run's Target.",
+      "icon": "log-out",
+      "summary": "On exit[ from group {group}]",
+      "params": [
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only nodes in this group (Node > Groups). Empty accepts any node.",
+          "hint": "group"
+        }
+      ]
+    },
+    {
+      "id": "godot.physics.on-collision@1",
+      "kind": "trigger",
+      "title": "On collision",
+      "description": "Fires when this RigidBody2D or RigidBody3D touches another body (contact monitoring is turned on for you). The other body becomes the run's Target.",
+      "icon": "boxes",
+      "summary": "On collision[ with group {group}]",
+      "params": [
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only nodes in this group (Node > Groups). Empty accepts any node.",
+          "hint": "group"
+        }
+      ]
+    },
+    {
+      "id": "godot.ui.on-pressed@1",
+      "kind": "trigger",
+      "title": "On pressed",
+      "description": "Fires when this Button (or any BaseButton) is pressed.",
+      "icon": "mouse-pointer-click",
+      "summary": "On pressed",
+      "params": []
+    },
+    {
+      "id": "godot.node.on-signal@1",
+      "kind": "trigger",
+      "title": "On signal",
+      "description": "Fires when this node emits a signal. Its arguments become the params arg1, arg2… and the first node among them becomes the run's Target.",
+      "icon": "radio",
+      "summary": "On signal {signal}",
+      "params": [
+        {
+          "name": "signal",
+          "type": "string",
+          "required": false,
+          "default": "timeout",
+          "description": "A signal of this node, such as timeout (Timer), animation_finished or a signal of its script.",
+          "hint": "signal"
+        }
+      ]
+    },
+    {
+      "id": "godot.node.set-active@1",
+      "kind": "instruction",
+      "title": "Set active",
+      "description": "Shows or hides a node and turns its processing on or off, so it stops moving, colliding and running Events while it is off.",
+      "icon": "power",
+      "summary": "Set {target} active: {active}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "godot.node.set-visible@1",
+      "kind": "instruction",
+      "title": "Set visible",
+      "description": "Shows or hides a node (2D, 3D or UI) and its children. It keeps working while hidden.",
+      "icon": "eye",
+      "summary": "Set {target} visible: {visible}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "visible",
+          "type": "bool",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "godot.node.free@1",
+      "kind": "instruction",
+      "title": "Free",
+      "description": "Removes a node and its children from the game (queue_free), after an optional delay in seconds.",
+      "icon": "trash-2",
+      "summary": "Free {target}[ after {delay} s]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "godot.node.spawn@1",
+      "kind": "instruction",
+      "title": "Spawn",
+      "description": "Adds a copy of a scene (a PackedScene, such as res://bullet.tscn) to the current scene, at an object's position and rotation plus an offset.",
+      "icon": "copy-plus",
+      "summary": "Spawn {scene} at {at}[ + {offset}]",
+      "params": [
+        {
+          "name": "scene",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "scene"
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "godot.node.set-color@1",
+      "kind": "instruction",
+      "title": "Set color",
+      "description": "Changes the color of a node: the modulate of 2D nodes, UI and sprites, the albedo of 3D meshes (each gets its own material) or the color of a light.",
+      "icon": "palette",
+      "summary": "Set color of {target} to {color}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "color",
+          "type": "color",
+          "required": false,
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "id": "godot.ui.show-message@1",
+      "kind": "instruction",
+      "title": "Show message",
+      "description": "Shows a message at the bottom of the screen.",
+      "icon": "message-square",
+      "summary": "Show message {text}[ for {seconds} s]",
+      "params": [
+        {
+          "name": "text",
+          "type": "any",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "id": "godot.ui.set-text@1",
+      "kind": "instruction",
+      "title": "Set text",
+      "description": "Changes the text of a Label, Label3D, RichTextLabel, Button or LineEdit. Use it for scores, timers and labels.",
+      "icon": "text-cursor-input",
+      "summary": "Set text of {target} to {text}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "text",
+          "type": "any",
+          "required": false,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "godot.event.send-command@1",
+      "kind": "instruction",
+      "title": "Send command",
+      "description": "Runs the On command Triggers with this name on every Strand Event of the target. This Event's node becomes their Target.",
+      "icon": "send",
+      "summary": "Send {command} to {target}[ and children: {children}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "command",
+          "type": "string",
+          "required": true,
+          "hint": "command-name"
+        },
+        {
+          "name": "children",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Also send it to the Events of the target's descendants, for example to every answer button of a panel."
+        }
+      ]
+    },
+    {
+      "id": "godot.scene.change@1",
+      "kind": "instruction",
+      "title": "Change scene",
+      "description": "Switches to another scene file, such as res://levels/level_2.tscn.",
+      "icon": "clapperboard",
+      "summary": "Change scene to {scene}",
+      "params": [
+        {
+          "name": "scene",
+          "type": "string",
+          "required": true,
+          "hint": "scene-path"
+        }
+      ]
+    },
+    {
+      "id": "godot.scene.reload@1",
+      "kind": "instruction",
+      "title": "Reload scene",
+      "description": "Loads the current scene again, for a Play again button. Global variables keep their values: reset them in an On start Event.",
+      "icon": "refresh-cw",
+      "summary": "Reload this scene",
+      "params": []
+    },
+    {
+      "id": "godot.node.keep-moving@1",
+      "kind": "instruction",
+      "title": "Keep moving",
+      "description": "Moves a node every frame at a velocity in units (pixels in 2D) per second, until the run ends. Bullets, falling enemies, conveyor belts. The velocity is read every frame, so it can come from a Signal.",
+      "icon": "move-right",
+      "summary": "Keep moving {target} at {velocity} per second[ ({space} space)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "velocity",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "world",
+          "values": [
+            "world",
+            "self"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "godot.node.set-property@1",
+      "kind": "instruction",
+      "title": "Set property",
+      "description": "Sets any property of a node, the way the Inspector does. Numbers, text, booleans, vectors and colors (\"#FF8800\") are converted to the property's type.",
+      "icon": "sliders-horizontal",
+      "summary": "Set {property} of {target} to {value}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "A property of the node, such as modulate, text or position:x.",
+          "hint": "property"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "godot.node.call@1",
+      "kind": "instruction",
+      "title": "Call method",
+      "description": "Calls a method of a node (GDScript or C#) with arguments, to reach game code from an Event.",
+      "icon": "square-function",
+      "summary": "Call {method} on {target}[ with {args}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "method"
+        },
+        {
+          "name": "args",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "godot.node.emit-signal@1",
+      "kind": "instruction",
+      "title": "Emit signal",
+      "description": "Emits a signal of a node with arguments, so scripts connected to it react.",
+      "icon": "radio-tower",
+      "summary": "Emit {signal} from {target}[ with {args}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "signal",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "signal"
+        },
+        {
+          "name": "args",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "godot.node.is-active@1",
+      "kind": "condition",
+      "title": "Is active",
+      "description": "True when the node is in the scene, visible and processing.",
+      "icon": "eye",
+      "summary": "{target} is active",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "godot.node.in-group@1",
+      "kind": "condition",
+      "title": "In group",
+      "description": "True when the node is in a group (Node > Groups), such as player or enemies.",
+      "icon": "tag",
+      "summary": "{target} is in group {group}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": "player",
+          "hint": "group"
+        }
+      ]
+    },
+    {
+      "id": "godot.random.chance@1",
+      "kind": "condition",
+      "title": "Chance",
+      "description": "True this percent of the times it is checked: drops, critical hits, random events.",
+      "icon": "dices",
+      "summary": "{percent}% chance",
+      "params": [
+        {
+          "name": "percent",
+          "type": "number",
+          "required": false,
+          "default": 50
+        }
+      ]
+    },
+    {
+      "id": "godot.node.position@1",
+      "kind": "signal",
+      "title": "Position",
+      "description": "The global position of a node. 2D and UI nodes give (x, y, 0).",
+      "icon": "map-pin",
+      "summary": "Position of {target}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "godot.node.name@1",
+      "kind": "signal",
+      "title": "Name",
+      "icon": "type",
+      "summary": "Name of {target}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "godot.node.property@1",
+      "kind": "signal",
+      "title": "Property",
+      "description": "Reads any property of a node, such as visible, text or position:y. Colors come as \"#RRGGBB\" text and nodes as object references.",
+      "icon": "file-search",
+      "summary": "{property} of {target}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "property"
+        }
+      ]
+    },
+    {
+      "id": "godot.random.number@1",
+      "kind": "signal",
+      "title": "Random number",
+      "description": "A new random number each time it is read.",
+      "icon": "dices",
+      "summary": "Random {min} to {max}[ whole: {whole}]",
+      "returns": "number",
+      "params": [
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "whole",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Only whole numbers, both ends included (1 to 6 rolls a die)."
+        }
+      ]
+    },
+    {
+      "id": "godot.math.vector@1",
+      "kind": "signal",
+      "title": "Vector",
+      "description": "Builds a position or direction from three numbers, so each one can come from a Signal (a random x, a variable…).",
+      "icon": "move-3d",
+      "summary": "({x}, {y}, {z})",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "z",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "audio.sound.play@1",
+      "kind": "instruction",
+      "title": "Play sound",
+      "description": "Plays a clip once on a channel: sound effects, ambient, voice or UI. A channel plays through the audio bus of the same name (SFX, Music…) when the project has one.",
+      "icon": "volume-2",
+      "summary": "Play {clip}[ on {channel}][ {space}][ at {volume}× volume][ {mode}]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "sfx",
+          "values": [
+            "sfx",
+            "ambient",
+            "voice",
+            "ui"
+          ],
+          "optionLabels": {
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "2d",
+          "values": [
+            "2d",
+            "3d"
+          ],
+          "description": "3D plays at the position of the 'at' node (2D or 3D), so it gets quieter with distance.",
+          "optionLabels": {
+            "2d": "in 2D",
+            "3d": "in 3D"
+          }
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "description": "Wait: the next Instruction starts when the sound ends.",
+          "optionLabels": {
+            "continue": "without waiting",
+            "wait": "and wait"
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio.music.play@1",
+      "kind": "instruction",
+      "title": "Play music",
+      "description": "Plays a music track, crossfading from the current one. Playing the track that is already on does nothing.",
+      "icon": "music",
+      "summary": "Play music {clip}[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "loop",
+          "type": "bool",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "audio.music.stop@1",
+      "kind": "instruction",
+      "title": "Stop music",
+      "description": "Fades out and stops the music.",
+      "icon": "volume-x",
+      "summary": "Stop music[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.channel.set-volume@1",
+      "kind": "instruction",
+      "title": "Set volume",
+      "description": "Sets the volume (0 to 1) of a channel or of everything (master). Handy for options menus.",
+      "icon": "sliders-horizontal",
+      "summary": "Set {channel} volume to {volume}",
+      "params": [
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "master",
+          "values": [
+            "master",
+            "sfx",
+            "ambient",
+            "voice",
+            "music",
+            "ui"
+          ],
+          "optionLabels": {
+            "master": "Master",
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "music": "Music",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.channel.stop@1",
+      "kind": "instruction",
+      "title": "Stop sounds",
+      "description": "Stops every sound playing on a channel.",
+      "icon": "square",
+      "summary": "Stop {channel} sounds[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "all",
+          "values": [
+            "all",
+            "sfx",
+            "ambient",
+            "voice",
+            "music",
+            "ui"
+          ],
+          "optionLabels": {
+            "all": "All",
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "music": "Music",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "audio.music.is-playing@1",
+      "kind": "condition",
+      "title": "Music is playing",
+      "description": "True while music plays. Choose a clip to check for that track.",
+      "icon": "music-2",
+      "summary": "Music is playing[ {clip}]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        }
+      ]
+    },
+    {
+      "id": "input.button.on-press@1",
+      "kind": "trigger",
+      "title": "On press",
+      "description": "Fires when a key or button goes down.",
+      "icon": "arrow-down-to-line",
+      "summary": "On press {binding}",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.button.on-release@1",
+      "kind": "trigger",
+      "title": "On release",
+      "description": "Fires when a key or button goes up.",
+      "icon": "arrow-up-from-line",
+      "summary": "On release {binding}",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.button.is-held@1",
+      "kind": "condition",
+      "title": "Is held",
+      "description": "True while a key or button is held down.",
+      "icon": "keyboard",
+      "summary": "{binding} is held",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.axis.vector@1",
+      "kind": "signal",
+      "title": "Direction",
+      "description": "A direction from WASD, arrow keys, a stick or four Input Map actions, each axis from -1 to 1 (x right, y up).",
+      "icon": "gamepad-2",
+      "summary": "Direction from {binding}",
+      "returns": "vector2",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "wasd",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.move.with-input@1",
+      "kind": "instruction",
+      "title": "Move with input",
+      "description": "Moves a node with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor. A CharacterBody2D or CharacterBody3D stops at walls.",
+      "icon": "gamepad-2",
+      "summary": "Move {target} with {binding} at {speed}[ on {plane}][, stay on screen: {onScreen}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "wasd|arrows|<Gamepad>/leftStick",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:jump.",
+          "hint": "input"
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 6,
+          "description": "Units per second at full tilt (pixels per second in 2D)."
+        },
+        {
+          "name": "plane",
+          "type": "enum",
+          "required": false,
+          "default": "xy",
+          "values": [
+            "xy",
+            "xz"
+          ],
+          "description": "XY moves right and up, for 2D games. XZ moves right and forward, for 3D games on the ground.",
+          "optionLabels": {
+            "xy": "XY (2D, top-down shooters)",
+            "xz": "XZ (3D ground)"
+          }
+        },
+        {
+          "name": "onScreen",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Keep the node inside the camera's view.",
+          "label": "Stay on screen"
+        },
+        {
+          "name": "margin",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Distance from the screen edges, in units (pixels in 2D), when Stay on screen is on."
+        }
+      ]
+    },
+    {
+      "id": "input.pointer.position@1",
+      "kind": "signal",
+      "title": "Pointer position",
+      "description": "The mouse or touch position in the window, in pixels from the top left.",
+      "icon": "mouse-pointer-click",
+      "summary": "Pointer position",
+      "returns": "vector2",
+      "params": []
+    },
+    {
+      "id": "save.game.save@1",
+      "kind": "instruction",
+      "title": "Save game",
+      "description": "Writes global variables and every Save State node of the scene to a slot.",
+      "icon": "save",
+      "summary": "Save the game[ to slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        },
+        {
+          "name": "globals",
+          "type": "bool",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "save.game.load@1",
+      "kind": "instruction",
+      "title": "Load game",
+      "description": "Restores a slot into the scene. Finishes with ok = false when the slot is empty, so an Else can handle it.",
+      "icon": "folder-open",
+      "summary": "Load the game[ from slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.delete@1",
+      "kind": "instruction",
+      "title": "Delete save",
+      "description": "Deletes the save file of a slot.",
+      "icon": "trash-2",
+      "summary": "Delete the save[ in slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.exists@1",
+      "kind": "condition",
+      "title": "Save exists",
+      "description": "True when the slot has a save file. Use it to show or hide a Continue button.",
+      "icon": "database",
+      "summary": "A save exists[ in slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.on-load@1",
+      "kind": "trigger",
+      "title": "On game loaded",
+      "description": "Fires after a Load game Instruction restores a save, so Events can refresh what they show.",
+      "icon": "archive-restore",
+      "summary": "After the game loads",
+      "params": []
+    },
+    {
+      "id": "tween.transform.move-to@1",
+      "kind": "instruction",
+      "title": "Move to",
+      "description": "Moves a node to a position.",
+      "icon": "move",
+      "summary": "Move {target} to {position} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "world",
+          "values": [
+            "world",
+            "local"
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.transform.move-by@1",
+      "kind": "instruction",
+      "title": "Move by",
+      "description": "Moves a node by an offset from where it is. It adds to other movement, so a zigzag and a fall can run together.",
+      "icon": "move-3d",
+      "summary": "Move {target} by {offset} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "world",
+          "values": [
+            "world",
+            "local"
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.transform.rotate-to@1",
+      "kind": "instruction",
+      "title": "Rotate to",
+      "description": "Rotates a node to Euler angles in degrees (2D and UI nodes use z).",
+      "icon": "rotate-3d",
+      "summary": "Rotate {target} to {angles} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "angles",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "world",
+          "values": [
+            "world",
+            "local"
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.transform.rotate-by@1",
+      "kind": "instruction",
+      "title": "Rotate by",
+      "description": "Rotates a node by Euler angles in degrees; several full turns work (2D and UI nodes use z).",
+      "icon": "rotate-cw",
+      "summary": "Rotate {target} by {angles} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "angles",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            90,
+            0
+          ]
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "local",
+          "values": [
+            "local",
+            "world"
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.transform.scale-to@1",
+      "kind": "instruction",
+      "title": "Scale to",
+      "description": "Changes a node's scale.",
+      "icon": "scaling",
+      "summary": "Scale {target} to {scale} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "scale",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.renderer.color-to@1",
+      "kind": "instruction",
+      "title": "Color to",
+      "description": "Changes the color of a node: modulate for 2D, UI and sprites, albedo for 3D meshes, color for lights.",
+      "icon": "palette",
+      "summary": "Tint {target} to {color} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "color",
+          "type": "color",
+          "required": false,
+          "default": "#FFFFFF"
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.renderer.fade@1",
+      "kind": "instruction",
+      "title": "Fade",
+      "description": "Changes opacity: the modulate alpha of 2D and UI nodes (children included) or a 3D mesh's albedo alpha.",
+      "icon": "blend",
+      "summary": "Fade {target} to {alpha} in {duration} s[ {ease}][ {mode}][ ({clock} time)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "ease",
+          "type": "enum",
+          "required": false,
+          "default": "out-cubic",
+          "values": [
+            "linear",
+            "in-sine",
+            "out-sine",
+            "in-out-sine",
+            "in-quad",
+            "out-quad",
+            "in-out-quad",
+            "in-cubic",
+            "out-cubic",
+            "in-out-cubic",
+            "in-quart",
+            "out-quart",
+            "in-out-quart",
+            "in-expo",
+            "out-expo",
+            "in-out-expo",
+            "in-back",
+            "out-back",
+            "in-out-back",
+            "in-elastic",
+            "out-elastic",
+            "in-out-elastic",
+            "in-bounce",
+            "out-bounce",
+            "in-out-bounce"
+          ],
+          "hint": "ease",
+          "optionLabels": {
+            "linear": "Linear",
+            "in-sine": "In Sine",
+            "out-sine": "Out Sine",
+            "in-out-sine": "In Out Sine",
+            "in-quad": "In Quad",
+            "out-quad": "Out Quad",
+            "in-out-quad": "In Out Quad",
+            "in-cubic": "In Cubic",
+            "out-cubic": "Out Cubic",
+            "in-out-cubic": "In Out Cubic",
+            "in-quart": "In Quart",
+            "out-quart": "Out Quart",
+            "in-out-quart": "In Out Quart",
+            "in-expo": "In Expo",
+            "out-expo": "Out Expo",
+            "in-out-expo": "In Out Expo",
+            "in-back": "In Back",
+            "out-back": "Out Back",
+            "in-out-back": "In Out Back",
+            "in-elastic": "In Elastic",
+            "out-elastic": "Out Elastic",
+            "in-out-elastic": "In Out Elastic",
+            "in-bounce": "In Bounce",
+            "out-bounce": "Out Bounce",
+            "in-out-bounce": "In Out Bounce"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "description": "Wait: the next Instruction starts when the tween ends. Continue: it starts at once.",
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "without waiting"
+          }
+        },
+        {
+          "name": "clock",
+          "type": "enum",
+          "required": false,
+          "default": "game",
+          "values": [
+            "game",
+            "real"
+          ],
+          "description": "Real time keeps going while the game is paused, for pause menus."
+        }
+      ]
+    },
+    {
+      "id": "tween.control.stop@1",
+      "kind": "instruction",
+      "title": "Stop tweens",
+      "description": "Stops every tween of a node where it is.",
+      "icon": "circle-stop",
+      "summary": "Stop tweens of {target}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "tween.control.is-tweening@1",
+      "kind": "condition",
+      "title": "Is tweening",
+      "description": "True while a tween is animating the node.",
+      "icon": "activity",
+      "summary": "{target} is tweening",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    }
+  ]
+}

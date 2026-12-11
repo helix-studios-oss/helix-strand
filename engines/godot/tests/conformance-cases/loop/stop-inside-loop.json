@@ -1,0 +1,66 @@
+{
+  "id": "loop/stop-inside-loop",
+  "spec": "0",
+  "title": "Stop inside a loop ends the run",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/stop-inside-loop",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.while@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "body": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "x"
+              }
+            },
+            {
+              "type": "core.control.stop@1"
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "after"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "x"
+    },
+    {
+      "ev": "run-end",
+      "status": "stopped",
+      "run": 1
+    }
+  ]
+}

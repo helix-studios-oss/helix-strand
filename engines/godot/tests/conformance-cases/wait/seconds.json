@@ -1,0 +1,87 @@
+{
+  "id": "wait/seconds",
+  "spec": "0",
+  "title": "Wait Seconds resumes on the tick that reaches the duration",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:wait/seconds",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "t=",
+                {
+                  "signal": "core.time.now@1"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "t=",
+                {
+                  "signal": "core.time.now@1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.5,
+      "times": 3
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "t=0"
+    },
+    {
+      "ev": "log",
+      "text": "t=1"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1,
+      "t": 1,
+      "f": 2
+    }
+  ]
+}

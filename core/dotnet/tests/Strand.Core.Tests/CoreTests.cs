@@ -52,13 +52,13 @@ namespace Strand.Tests
         {
             long left;
 
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 left = ctx.Integer("from");
                 return Tick(ctx);
             }
 
-            protected internal override Step Tick(InstructionContext ctx)
+            protected override Step Tick(InstructionContext ctx)
             {
                 ctx.Log(left.ToString());
                 return left-- > 0 ? Step.Running : Step.Next;

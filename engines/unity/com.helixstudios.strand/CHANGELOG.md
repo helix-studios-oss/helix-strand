@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Core
+- The node hooks (`Enter`, `Tick`, `ChildEnded`, `Cancel`, `Check`, `Get`) are `protected` instead of
+  `protected internal`, so the core can compile into the same assembly as an engine (Godot does).
+  Nodes in other assemblies, which already override them as `protected`, need no change.
+
 ### Modules window
 - Registry entries can list `dependencies` (module id → minimum version). Install adds the missing
   ones from the same index in the same Package Manager request, and the button says which

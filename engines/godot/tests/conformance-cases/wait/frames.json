@@ -1,0 +1,79 @@
+{
+  "id": "wait/frames",
+  "spec": "0",
+  "title": "Wait Frames counts ticks",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:wait/frames",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "f=",
+                {
+                  "signal": "core.time.frame@1"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "core.control.wait-frames@1",
+        "params": {
+          "frames": 2
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "f=",
+                {
+                  "signal": "core.time.frame@1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.25,
+      "times": 3
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "f=0"
+    },
+    {
+      "ev": "log",
+      "text": "f=2"
+    }
+  ]
+}

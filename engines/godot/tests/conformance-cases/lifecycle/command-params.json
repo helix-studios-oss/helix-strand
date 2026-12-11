@@ -1,0 +1,70 @@
+{
+  "id": "lifecycle/command-params",
+  "spec": "0",
+  "title": "Command params reach the run as Args",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/command-params",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "hello ",
+                {
+                  "signal": "core.args.param@1",
+                  "params": {
+                    "name": "who"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.args.param@1",
+            "params": {
+              "name": "missing"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go",
+      "params": {
+        "who": "world"
+      }
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "hello world"
+    },
+    {
+      "ev": "log",
+      "text": "null"
+    }
+  ]
+}

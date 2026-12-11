@@ -1,0 +1,57 @@
+{
+  "id": "lifecycle/initially-disabled",
+  "spec": "0",
+  "title": "A disabled Event ignores requests until enabled",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/initially-disabled",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "hi"
+        }
+      }
+    ],
+    "enabled": false
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "enable": true
+    },
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "run-start",
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "hi"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

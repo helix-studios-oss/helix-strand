@@ -69,6 +69,10 @@ Early development. Done so far:
   [Shooter](modules/shooter/unity/) (guns with ammo, reloading, spread, projectiles and blasts that
   hurt through Stats) and [Melee](modules/melee/unity/) (combos, blocks, parries and staggers), with the
   combat demo Arena Trial: two waves of goblins, a brute and a crossbow tower.
+- **M5:** [Strand for Godot](engines/godot/) (4.8 .NET): the same Event documents run in Godot. The
+  addon passes the conformance suite inside Godot, has its own Godot nodes (areas, signals,
+  properties, scenes), the Tween, Audio, Input and Save modules, the sentence-card Inspector and
+  the door-and-key demo. The MCP server knows the `godot` engine and ports Unity Events to it.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -101,6 +105,12 @@ Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The
 [Quick Start](engines/unity/com.helixstudios.strand/Documentation~/tutorial.md) shows the other
 ways to install (a `.tgz` or a folder on disk).
 
+## Install in Godot
+
+Godot 4.8 .NET: copy [`engines/godot/addons/strand`](engines/godot/addons/strand/) into your project's
+`addons/` folder, build the C# project and enable **Strand** in **Project Settings > Plugins**. See
+[Strand for Godot](engines/godot/).
+
 ## Use it with AI agents
 
 The [Strand MCP server](tools/mcp/) connects Claude Code, Claude Desktop and other MCP clients to
@@ -111,6 +121,8 @@ dotnet pack tools/mcp/Strand.Mcp -c Release -o artifacts
 dotnet tool install --global HelixStudios.Strand.Mcp --add-source artifacts
 claude mcp add strand -- strand-mcp --unity-project /path/to/your/game
 ```
+
+For a Godot project use `--godot-project /path/to/your/game`.
 
 ## Repository layout
 

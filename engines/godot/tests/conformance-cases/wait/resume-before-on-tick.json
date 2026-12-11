@@ -1,0 +1,98 @@
+{
+  "id": "wait/resume-before-on-tick",
+  "spec": "0",
+  "title": "Suspended runs resume before on-tick Triggers fire",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:wait/resume-before-on-tick",
+    "triggers": [
+      {
+        "type": "core.lifecycle.on-tick@1"
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "f=",
+                {
+                  "signal": "core.time.frame@1"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "core.control.wait-frames@1",
+        "params": {
+          "frames": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                "f=",
+                {
+                  "signal": "core.time.frame@1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "tick": 0.5,
+      "times": 2
+    }
+  ],
+  "observe": [
+    "run-start",
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1,
+      "f": 1
+    },
+    {
+      "ev": "log",
+      "text": "f=1",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "f=2",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1,
+      "f": 2
+    },
+    {
+      "ev": "run-start",
+      "run": 2,
+      "f": 2
+    },
+    {
+      "ev": "log",
+      "text": "f=2",
+      "run": 2
+    }
+  ]
+}

@@ -43,10 +43,10 @@ public sealed class SimObject
 
 /// <summary>
 /// Runs Events on the C# core without an engine. Core nodes run for real. Engine nodes (Unity,
-/// modules) come from the engine's catalog and run as stubs: Instructions are recorded as engine
+/// Godot, modules) come from the engine's catalog and run as stubs: Instructions are recorded as engine
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
-/// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
-/// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
+/// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.* and godot.* forms):
+/// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
 /// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
@@ -1006,9 +1006,10 @@ public sealed class Simulator
         if (stubs[id] is JsonNode s) return s.GetValue<bool>();
         switch (id)
         {
-            case "unity.random.chance@1": return random.NextDouble() * 100 < ctx.Number("percent");
-            case "unity.gameobject.is-active@1": return ObjectOf(ctx, "target") is SimObject a && a.Active;
+            case "unity.random.chance@1" or "godot.random.chance@1": return random.NextDouble() * 100 < ctx.Number("percent");
+            case "unity.gameobject.is-active@1" or "godot.node.is-active@1": return ObjectOf(ctx, "target") is SimObject a && a.Active;
             case "unity.gameobject.has-tag@1": return ObjectOf(ctx, "target") is SimObject t && t.Tag == ctx.Text("tag");
+            case "godot.node.in-group@1": return ObjectOf(ctx, "target") is SimObject g && g.Tag == ctx.Text("group");
             case "input.button.is-held@1": return IsHeld(ctx.Text("binding"));
             case "unity.input.is-key-held@1": return held.Any(b => b.EndsWith("/" + ctx.Text("key"), StringComparison.OrdinalIgnoreCase));
             default: return false;
@@ -1020,17 +1021,17 @@ public sealed class Simulator
         if (stubs[id] is JsonNode s) return ToValue(s);
         switch (id)
         {
-            case "unity.math.vector@1": return Value.FromVector(ctx.Number("x"), ctx.Number("y"), ctx.Number("z"));
-            case "unity.random.number@1":
+            case "unity.math.vector@1" or "godot.math.vector@1": return Value.FromVector(ctx.Number("x"), ctx.Number("y"), ctx.Number("z"));
+            case "unity.random.number@1" or "godot.random.number@1":
             {
                 double min = ctx.Number("min"), max = ctx.Number("max");
                 if (ctx.Bool("whole")) return Value.FromNumber(random.Next((int)Math.Ceiling(min), (int)Math.Floor(max) + 1));
                 return Value.FromNumber(min + random.NextDouble() * (max - min));
             }
-            case "unity.gameobject.name@1": return Value.FromText(ObjectOf(ctx, "target")?.Name ?? "");
-            case "unity.transform.position@1" when characterWorld != null && ObjectOf(ctx, "target") is SimObject c && characterWorld.Find(c) is { } cb:
+            case "unity.gameobject.name@1" or "godot.node.name@1": return Value.FromText(ObjectOf(ctx, "target")?.Name ?? "");
+            case "unity.transform.position@1" or "godot.node.position@1" when characterWorld != null && ObjectOf(ctx, "target") is SimObject c && characterWorld.Find(c) is { } cb:
                 return cb.Position.ToValue();
-            case "unity.transform.position@1" when world != null && ObjectOf(ctx, "target") is SimObject placed:
+            case "unity.transform.position@1" or "godot.node.position@1" when world != null && ObjectOf(ctx, "target") is SimObject placed:
                 return world[placed].Position.ToValue();
         }
         return n["returns"]?.GetValue<string>() switch
@@ -1086,7 +1087,7 @@ public sealed class Simulator
 
         switch (d.Id)
         {
-            case "unity.event.send-command@1":
+            case "unity.event.send-command@1" or "godot.event.send-command@1":
             {
                 var target = ObjectOf(ctx, "target");
                 string command = ctx.Text("command");
@@ -1096,10 +1097,10 @@ public sealed class Simulator
                     ev.SendCommand(command, ctx.Event.Owner, null);
                 return 0;
             }
-            case "unity.gameobject.set-active@1":
+            case "unity.gameobject.set-active@1" or "godot.node.set-active@1":
                 if (ObjectOf(ctx, "target") is SimObject o) SetActive(o, ctx.Bool("active"));
                 return 0;
-            case "unity.gameobject.destroy@1":
+            case "unity.gameobject.destroy@1" or "godot.node.free@1":
                 if (ObjectOf(ctx, "target") is SimObject dead) pendingDestroy.Add((ctx.Host.Time + ctx.Number("delay"), dead));
                 return 0;
         }

@@ -251,6 +251,92 @@ public class McpTests
     }
 
     [Fact]
+    public void GodotEngineValidatesAndSimulatesGodotNodes()
+    {
+        var overview = Result(Tools.CatalogOverview("godot"));
+        Assert.Contains(overview["engines"]!.AsArray(), e => e!["engine"]!.GetValue<string>() == "godot");
+        Assert.True(K.Engine("godot").ById.ContainsKey("godot.physics.on-enter@1"));
+        Assert.True(K.Engine("godot").ById.ContainsKey("tween.transform.move-by@1"));
+
+        var gate = """
+            {"format":"strand.event/0","id":"gate","name":"Gate",
+             "triggers":[{"type":"godot.physics.on-enter@1","params":{"group":"player"}}],
+             "instructions":[{"type":"core.control.if@1","params":{
+                 "conditions":[{"type":"godot.node.in-group@1","params":{"target":{"object":"target"},"group":"player"}}],
+                 "then":[{"type":"godot.event.send-command@1","params":{"target":{"object":"#0"},"command":"open"}},
+                         {"type":"godot.node.set-active@1","params":{"active":false}}]}}]}
+            """;
+        Assert.True(Result(Tools.EventValidate(Json(gate), "godot"))["valid"]!.GetValue<bool>());
+        Assert.False(Result(Tools.EventValidate(Json(gate), "unity"))["valid"]!.GetValue<bool>());
+
+        var door = """
+            {"format":"strand.event/0","id":"door","name":"Door","triggers":[{"type":"core.event.on-command@1","params":{"command":"open"}}],
+             "instructions":[{"type":"core.variables.set@1","params":{"scope":"local","name":"open","value":true}}]}
+            """;
+        var events = $$"""[{"object":"Gate","document":{{gate}},"references":["Door"]},{"object":"Door","document":{{door}}},{"object":"Hero","document":{"format":"strand.event/0","id":"h","triggers":[],"instructions":[]},"tag":"player"}]""";
+        var steps = """[{"fire":"godot.physics.on-enter@1","object":"Gate","with":{"group":"player"},"target":"Hero"},{"ticks":2}]""";
+        var r = Result(Tools.EventSimulate(events: Json(events), steps: Json(steps), engine: "godot"));
+        Assert.True(r["ok"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["local"]!["Door"]!["open"]!.GetValue<bool>());
+        var calls = r["engine_calls"]!.AsArray().Select(c => c!["node"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "godot.event.send-command@1", "godot.node.set-active@1" }, calls);
+    }
+
+    [Fact]
+    public void UnityEventsPortToGodot()
+    {
+        var unity = """
+            {"format":"strand.event/0","id":"exit","name":"Exit",
+             "triggers":[{"type":"unity.physics.on-trigger-enter@1","params":{"tag":"Player"}}],
+             "instructions":[{"type":"unity.ui.show-message@1","params":{"text":"Bye"}},
+                             {"type":"core.control.if@1","params":{"conditions":[{"type":"unity.gameobject.has-tag@1","negate":true,"params":{"tag":"Enemy"}}],
+                              "then":[{"type":"unity.scene.load@1","params":{"scene":"Level2"}}]}},
+                             {"type":"core.variables.set@1","params":{"name":"spot","value":{"signal":"unity.transform.position@1","params":{"target":{"object":"target"}}}}}]}
+            """;
+        var r = Result(Tools.EventPort(Json(unity)));
+        var doc = r["document"]!;
+        Assert.Equal("godot.physics.on-enter@1", doc["triggers"]![0]!["type"]!.GetValue<string>());
+        Assert.Equal("Player", doc["triggers"]![0]!["params"]!["group"]!.GetValue<string>());
+        var branch = doc["instructions"]![1]!["params"]!;
+        Assert.Equal("godot.node.in-group@1", branch["conditions"]![0]!["type"]!.GetValue<string>());
+        Assert.True(branch["conditions"]![0]!["negate"]!.GetValue<bool>());
+        Assert.Equal("Enemy", branch["conditions"]![0]!["params"]!["group"]!.GetValue<string>());
+        Assert.Equal("godot.scene.change@1", branch["then"]![0]!["type"]!.GetValue<string>());
+        Assert.Equal("godot.node.position@1", doc["instructions"]![2]!["params"]!["value"]!["signal"]!.GetValue<string>());
+        Assert.Contains(r["checks"]!.AsArray(), c => c!.GetValue<string>().Contains("res://"));
+        Assert.True(r["valid"]!.GetValue<bool>(), r["problems"]!.ToJsonString());
+        Assert.True(Tools.EventPort(Json(unity), "unity", "unreal").IsError);
+    }
+
+    [Fact]
+    public void GodotProjectCatalogIsUsed()
+    {
+        string project = Path.Combine(Path.GetTempPath(), "strand-mcp-godot-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "engines/godot/catalog/godot.catalog.json")))!.AsObject();
+            catalog["nodes"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"lights.light.switch@1","kind":"instruction","title":"Switch light","summary":"Switch {target} light {on}",
+                 "params":[{"name":"target","type":"object","required":false,"default":null},{"name":"on","type":"bool","required":false,"default":true}]}
+                """));
+            Directory.CreateDirectory(Path.Combine(project, ".godot", "strand"));
+            File.WriteAllText(Path.Combine(project, ".godot", "strand", "catalog.json"), catalog.ToJsonString());
+            var options = ServerOptions.Parse(["--godot-project", project]);
+            Assert.Equal(Path.GetFullPath(project), options.Root);
+            var knowledge = new Knowledge(options);
+            Assert.True(knowledge.Engine("godot").ById.ContainsKey("lights.light.switch@1"));
+            Assert.Contains("Godot project", knowledge.Engine("godot").Source);
+            Assert.False(knowledge.Engine("unity").ById.ContainsKey("lights.light.switch@1"));
+            Assert.Empty(knowledge.Warnings);
+
+            var missing = new Knowledge(ServerOptions.Parse(["--godot-project", Path.Combine(project, "nothing")]));
+            Assert.Contains(missing.Warnings, w => w.Contains("Strand plugin"));
+            Assert.False(missing.Engine("godot").ById.ContainsKey("lights.light.switch@1"));
+        }
+        finally { if (Directory.Exists(project)) Directory.Delete(project, true); }
+    }
+
+    [Fact]
     public void SendCommandReachesTheReferencedObject()
     {
         var button = """

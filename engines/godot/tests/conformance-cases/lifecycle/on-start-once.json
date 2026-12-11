@@ -1,0 +1,39 @@
+{
+  "id": "lifecycle/on-start-once",
+  "spec": "0",
+  "title": "on-start does not fire again after re-enabling",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/on-start-once",
+    "triggers": [
+      {
+        "type": "core.lifecycle.on-start@1"
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "hi"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "disable": true
+    },
+    {
+      "enable": true
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "hi"
+    }
+  ]
+}

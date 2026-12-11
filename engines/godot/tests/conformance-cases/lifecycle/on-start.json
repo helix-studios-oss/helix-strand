@@ -1,0 +1,44 @@
+{
+  "id": "lifecycle/on-start",
+  "spec": "0",
+  "title": "on-start fires when the Event is first enabled",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:lifecycle/on-start",
+    "triggers": [
+      {
+        "type": "core.lifecycle.on-start@1"
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "hi"
+        }
+      }
+    ]
+  },
+  "steps": [],
+  "observe": [
+    "run-start",
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1,
+      "f": 0
+    },
+    {
+      "ev": "log",
+      "text": "hi"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

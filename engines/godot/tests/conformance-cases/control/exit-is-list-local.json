@@ -1,0 +1,76 @@
+{
+  "id": "control/exit-is-list-local",
+  "spec": "0",
+  "title": "Exit ends only the current list",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/exit-is-list-local",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "a"
+              }
+            },
+            {
+              "type": "core.control.exit@1"
+            },
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "b"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "c"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "log",
+      "text": "c"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1
+    }
+  ]
+}

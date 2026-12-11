@@ -1,0 +1,28 @@
+{
+  "id": "validation/unknown-node",
+  "spec": "0",
+  "title": "Unknown node types are rejected",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/unknown-node",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.nope@1"
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0",
+      "code": "unknown-node"
+    }
+  ]
+}

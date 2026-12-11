@@ -20,7 +20,7 @@ namespace Strand.Tests
         {
             public static readonly List<string> Seen = new List<string>();
 
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 Seen.Clear();
                 int chosen = -1;
@@ -38,7 +38,7 @@ namespace Strand.Tests
         sealed class Option : Instruction
         {
             public static readonly Option Shared = new Option();
-            protected internal override Step Enter(InstructionContext ctx) => Step.Push("then");
+            protected override Step Enter(InstructionContext ctx) => Step.Push("then");
         }
 
         static NodeCatalog Catalog()
@@ -101,13 +101,13 @@ namespace Strand.Tests
 
         sealed class Nth : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => Step.PushOne("items", (int)ctx.Integer("n"));
+            protected override Step Enter(InstructionContext ctx) => Step.PushOne("items", (int)ctx.Integer("n"));
         }
 
         sealed class RestartOnce : Instruction
         {
             public static int Calls;
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 ctx.Log("again " + ++Calls);
                 return Calls == 1 ? Step.JumpTo(Jump.Restart) : Step.Next;
@@ -246,8 +246,8 @@ namespace Strand.Tests
         {
             readonly List<bool> seen;
             public Report(List<bool> seen) { this.seen = seen; }
-            protected internal override Step Enter(InstructionContext ctx) => Step.Push("body");
-            protected internal override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
+            protected override Step Enter(InstructionContext ctx) => Step.Push("body");
+            protected override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
             {
                 seen.Add(ctx.ChildOk);
                 return Propagate(outcome);
@@ -274,7 +274,7 @@ namespace Strand.Tests
 
         sealed class Need : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) { ctx.RequireObject("who"); return Step.Next; }
+            protected override Step Enter(InstructionContext ctx) { ctx.RequireObject("who"); return Step.Next; }
         }
     }
 }

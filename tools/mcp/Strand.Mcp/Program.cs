@@ -10,8 +10,9 @@ if (args.Contains("--help") || args.Contains("-h"))
         strand-mcp: MCP server (stdio) for Strand.
 
           --root <dir>            Folder that event_read and event_write may use
-                                  (default: the Unity project if given, else the current folder)
+                                  (default: the Unity or Godot project if given, else the current folder)
           --unity-project <dir>   Use the project's catalog (Library/Strand/catalog.json) and module guides
+          --godot-project <dir>   Use the Godot project's catalog (.godot/strand/catalog.json)
           --catalog <engine=file> Add or replace an engine catalog (strand.catalog/0)
         """);
     return 0;

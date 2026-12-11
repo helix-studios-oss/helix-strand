@@ -1,0 +1,47 @@
+{
+  "id": "cancel/canceled-run-never-resumes",
+  "spec": "0",
+  "title": "A canceled run does not continue on later ticks",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:cancel/canceled-run-never-resumes",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "late"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "stop": true
+    },
+    {
+      "tick": 1,
+      "times": 2
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": []
+}

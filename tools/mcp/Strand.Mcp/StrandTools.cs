@@ -35,7 +35,9 @@ public sealed class StrandTools
            use Paste JSON, or keep the file for the person to review.
         6. When something does not work in the game, trace_read shows what really ran in the last Play session:
            which steps finished, which Conditions were false, logs and errors with where they happened.
-        The default engine is unity; engine "core" means nodes every engine has.
+        The default engine is unity; engine "godot" is the Godot addon (godot.* nodes instead of unity.*; core, tween,
+        audio, input and save nodes are the same), and engine "core" means nodes every engine has. event_port moves a
+        Unity Event to Godot. In Godot an Event is a Strand Event node whose Document property holds the JSON.
         """;
 
     // One validation catalog per loaded engine catalog; a reloaded project catalog gets a new one.
@@ -48,7 +50,7 @@ public sealed class StrandTools
 
     [McpServerTool(Name = "catalog_overview", ReadOnly = true, Idempotent = true)]
     [Description("Lists the engines and, for one engine, its modules and categories with node counts. Start here.")]
-    public CallToolResult CatalogOverview([Description("Engine: unity (default) or core.")] string engine = "unity") => Run(() =>
+    public CallToolResult CatalogOverview([Description("Engine: unity (default), godot or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var modules = new JsonObject();
@@ -79,7 +81,7 @@ public sealed class StrandTools
         [Description("Words to look for. Empty lists every node (filtered by kind and module).")] string query = "",
         [Description("Only this kind: trigger, instruction, condition or signal.")] string kind = "",
         [Description("Only this module, the first part of the id: core, unity, tween, audio, input, save…")] string module = "",
-        [Description("Engine: unity (default) or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
         [Description("Include deprecated nodes.")] bool include_deprecated = false,
         [Description("Maximum results.")] int limit = 25) => Run(() =>
     {
@@ -116,7 +118,7 @@ public sealed class StrandTools
     [Description("Everything about one node: params with types and defaults, the sentence the Inspector shows, which engines have it, when to use it, when not to, and complete example Events.")]
     public CallToolResult CatalogDescribe(
         [Description("Node id, for example audio.sound.play@1.")] string id,
-        [Description("Engine: unity (default) or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
         [Description("Guide language: en (default) or es.")] string language = "en") => Run(() =>
     {
         var e = k.Engine(engine);
@@ -240,7 +242,7 @@ public sealed class StrandTools
     [Description("Checks an Event document against the engine's catalog (unknown nodes, missing or wrong params, bad references) and shows it as the Inspector would.")]
     public CallToolResult EventValidate(
         [Description("The Event: a JSON object, or a string holding one.")] JsonElement document,
-        [Description("Engine: unity (default) or core.")] string engine = "unity") => Run(() =>
+        [Description("Engine: unity (default), godot or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var doc = Documents.Object(document);
@@ -251,6 +253,28 @@ public sealed class StrandTools
             ["problems"] = problems,
             ["advice"] = Documents.Advice(doc, e),
             ["preview"] = Preview.Render(doc, e),
+        };
+    });
+
+    [McpServerTool(Name = "event_port", ReadOnly = true, Idempotent = true)]
+    [Description("Moves an Event document to another engine (unity to godot): renames engine nodes and their renamed params, then validates the result against that engine's catalog. Core and module nodes keep their ids. Read checks: values that may need a human edit (scene names become paths, tags become groups).")]
+    public CallToolResult EventPort(
+        [Description("The Event: a JSON object, or a string holding one.")] JsonElement document,
+        [Description("Engine the document comes from.")] string from = "unity",
+        [Description("Engine to move it to.")] string to = "godot") => Run(() =>
+    {
+        var doc = Documents.Object(document);
+        var ported = Porting.Port(doc, from, to);
+        var e = k.Engine(to);
+        var problems = Documents.Validate(ported.Document, ValidationCatalog(e));
+        return new JsonObject
+        {
+            ["document"] = ported.Document,
+            ["renamed"] = new JsonArray(ported.Renamed.Select(r => (JsonNode)r!).ToArray()),
+            ["checks"] = new JsonArray(ported.Checks.Select(c => (JsonNode)c!).ToArray()),
+            ["valid"] = problems.Count == 0,
+            ["problems"] = problems,
+            ["preview"] = Preview.Render(ported.Document, e),
         };
     });
 
@@ -281,9 +305,9 @@ public sealed class StrandTools
         [Description("The steps to run, in order (see the tool description).")] JsonElement? steps = null,
         [Description("Starting global variables, for example {\"hasKey\": false}.")] JsonElement? globals = null,
         [Description("Values for engine Conditions and Signals by node id, for example {\"unity.random.chance@1\": true}.")] JsonElement? stubs = null,
-        [Description("Engine: unity (default) or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
-        [Description("Random seed for unity.random nodes and Behavior wandering.")] int seed = 1,
+        [Description("Random seed for unity.random and godot.random nodes and Behavior wandering.")] int seed = 1,
         [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,
         [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}], \"world\": {\"Guard\": {\"position\": [0, 0, 0], \"forward\": [0, 0, 1], \"state\": \"patrol\", \"sight\": {\"range\": 12, \"angle\": 120}, \"hearing\": 1}, \"Player\": {\"position\": [0, 0, 20], \"tag\": \"Player\"}, \"Route\": {\"stops\": [[0, 0, 0], [6, 0, 0]]}}, \"walls\": [[\"Guard\", \"Player\"]], \"characters\": {\"Hero\": {\"position\": [0, 0, 0], \"player\": true, \"walk\": 4.5, \"jump_height\": 1.5, \"air_jumps\": 1}}, \"boxes\": [[-2, 0, 4, 2, 1, 6]], \"floor\": 0, \"traversables\": {\"Ladder\": {\"kind\": \"climb\", \"from\": [0, 0, 6], \"to\": [0, 4, 6], \"out\": [0, 0, -1]}, \"Line\": {\"kind\": \"zipline\", \"from\": [0, 8, 0], \"to\": [20, 3, 0], \"speed\": 10}}, \"stats\": {\"Orc\": {\"max-health\": 50, \"defense\": 10, \"attack\": 8}, \"Hero\": {\"max-health\": 100, \"max-stamina\": 50, \"attributes\": {\"stamina\": {\"max\": \"max-stamina\", \"regen\": 10, \"delay\": 1}}}}, \"guns\": {\"Turret Gun\": {\"position\": [0, 1, 0], \"direction\": [0, 0, 1], \"damage\": 8, \"fire_rate\": 4, \"magazine\": 6, \"reserve\": 30}}, \"targets\": {\"Orc\": {\"position\": [0, 1, 10], \"radius\": 0.5}}, \"fighters\": {\"Knight\": {\"position\": [0, 1, 0], \"forward\": [0, 0, 1], \"player\": true, \"attacks\": [{\"name\": \"Slash\", \"damage\": 10, \"windup\": 0.15, \"reach\": 1.8}], \"parry_window\": 0.2}}}.")] JsonElement? setup = null) => Run(() =>
     {

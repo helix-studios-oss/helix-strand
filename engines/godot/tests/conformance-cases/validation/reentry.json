@@ -1,0 +1,32 @@
+{
+  "id": "validation/reentry",
+  "spec": "0",
+  "title": "Reentry options are checked",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/reentry",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [],
+    "reentry": {
+      "policy": "later",
+      "limit": 0
+    }
+  },
+  "expectProblems": [
+    {
+      "path": "reentry/policy",
+      "code": "invalid-value"
+    },
+    {
+      "path": "reentry/limit",
+      "code": "invalid-value"
+    }
+  ]
+}

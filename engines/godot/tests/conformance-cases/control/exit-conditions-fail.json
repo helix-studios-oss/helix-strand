@@ -1,0 +1,59 @@
+{
+  "id": "control/exit-conditions-fail",
+  "spec": "0",
+  "title": "A jump whose Conditions fail finishes normally",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/exit-conditions-fail",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a"
+        }
+      },
+      {
+        "type": "core.control.exit@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.false@1"
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "b"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "log",
+      "text": "b"
+    }
+  ]
+}

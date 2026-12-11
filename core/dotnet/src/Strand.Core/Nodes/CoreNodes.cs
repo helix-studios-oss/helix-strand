@@ -216,12 +216,12 @@ namespace Strand.Nodes
 
         sealed class If : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Push("then") : Step.Fail;
+            protected override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Push("then") : Step.Fail;
         }
 
         sealed class ElseIf : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 if (ctx.Prev.Ok) return Step.Next;
                 return ctx.Check("conditions") ? Step.Push("then") : Step.Fail;
@@ -230,14 +230,14 @@ namespace Strand.Nodes
 
         sealed class Else : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Prev.Ok ? Step.Next : Step.Push("then");
+            protected override Step Enter(InstructionContext ctx) => ctx.Prev.Ok ? Step.Next : Step.Push("then");
         }
 
         sealed class While : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Push("body") : Step.Next;
+            protected override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Push("body") : Step.Next;
 
-            protected internal override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
+            protected override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
             {
                 if (outcome == ListOutcome.Break) return Step.Next;
                 if (outcome == ListOutcome.Stop) return Step.JumpTo(Jump.Stop);
@@ -249,13 +249,13 @@ namespace Strand.Nodes
         {
             long left;
 
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 left = ctx.Integer("count");
                 return Next();
             }
 
-            protected internal override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
+            protected override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
             {
                 if (outcome == ListOutcome.Break) return Step.Next;
                 if (outcome == ListOutcome.Stop) return Step.JumpTo(Jump.Stop);
@@ -274,7 +274,7 @@ namespace Strand.Nodes
         {
             readonly Jump jump;
             public ConditionalJump(Jump jump) { this.jump = jump; }
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.JumpTo(jump) : Step.Next;
+            protected override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.JumpTo(jump) : Step.Next;
         }
 
         sealed class WaitSeconds : Instruction
@@ -283,7 +283,7 @@ namespace Strand.Nodes
             double start;
             string clock = "game";
 
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 seconds = ctx.Number("seconds");
                 clock = ctx.Enum("clock");
@@ -291,7 +291,7 @@ namespace Strand.Nodes
                 return seconds <= 0 ? Step.Next : Step.Running;
             }
 
-            protected internal override Step Tick(InstructionContext ctx) =>
+            protected override Step Tick(InstructionContext ctx) =>
                 ctx.Now(clock) - start >= seconds - Epsilon ? Step.Next : Step.Running;
         }
 
@@ -300,31 +300,31 @@ namespace Strand.Nodes
             long frames;
             long start;
 
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 frames = ctx.Integer("frames");
                 start = ctx.Host.Frame;
                 return frames <= 0 ? Step.Next : Step.Running;
             }
 
-            protected internal override Step Tick(InstructionContext ctx) => ctx.Host.Frame - start >= frames ? Step.Next : Step.Running;
+            protected override Step Tick(InstructionContext ctx) => ctx.Host.Frame - start >= frames ? Step.Next : Step.Running;
         }
 
         sealed class WaitUntil : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Next : Step.Running;
-            protected internal override Step Tick(InstructionContext ctx) => Enter(ctx);
+            protected override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Next : Step.Running;
+            protected override Step Tick(InstructionContext ctx) => Enter(ctx);
         }
 
         sealed class WaitWhile : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Running : Step.Next;
-            protected internal override Step Tick(InstructionContext ctx) => Enter(ctx);
+            protected override Step Enter(InstructionContext ctx) => ctx.Check("conditions") ? Step.Running : Step.Next;
+            protected override Step Tick(InstructionContext ctx) => Enter(ctx);
         }
 
         sealed class SetVariable : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), ctx.Any("value"), ctx.Event.LocalScope);
                 return Step.Next;
@@ -333,7 +333,7 @@ namespace Strand.Nodes
 
         sealed class Log : Instruction
         {
-            protected internal override Step Enter(InstructionContext ctx)
+            protected override Step Enter(InstructionContext ctx)
             {
                 if (ctx.Host.Tracer != null || ctx.Host.LogHandler != null) ctx.Log(ctx.Any("text").ToText(), ctx.Enum("level"));
                 return Step.Next;

@@ -1,0 +1,52 @@
+{
+  "id": "validation/enum-value",
+  "spec": "0",
+  "title": "Enum parameters take one of their values",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/enum-value",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1,
+          "clock": "wall"
+        }
+      },
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.text@1",
+              "params": {
+                "a": "a",
+                "op": "lt",
+                "b": "b"
+              }
+            }
+          ],
+          "then": []
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/clock",
+      "code": "invalid-value"
+    },
+    {
+      "path": "instructions/1/conditions/0/op",
+      "code": "invalid-value"
+    }
+  ]
+}

@@ -17,6 +17,9 @@ public sealed class ServerOptions
     /// <summary>A Unity project: its Library/Strand/catalog.json and the guide files of its packages are used.</summary>
     public string? UnityProject { get; set; }
 
+    /// <summary>A Godot project with the Strand addon: its .godot/strand/catalog.json is used.</summary>
+    public string? GodotProject { get; set; }
+
     /// <summary>Extra catalogs: engine name and path of a strand.catalog/0 file.</summary>
     public List<(string Engine, string Path)> Catalogs { get; } = new();
 
@@ -31,6 +34,7 @@ public sealed class ServerOptions
             {
                 case "--root": o.Root = Path.GetFullPath(Next()); rootGiven = true; break;
                 case "--unity-project": o.UnityProject = Path.GetFullPath(Next()); break;
+                case "--godot-project": o.GodotProject = Path.GetFullPath(Next()); break;
                 case "--catalog":
                 {
                     var value = Next();
@@ -42,7 +46,7 @@ public sealed class ServerOptions
                 default: throw new ArgumentException($"Unknown option {args[i]}. Use --help for the options.");
             }
         }
-        if (!rootGiven && o.UnityProject != null) o.Root = o.UnityProject;
+        if (!rootGiven && (o.UnityProject ?? o.GodotProject) is string project) o.Root = project;
         return o;
     }
 }
@@ -96,8 +100,15 @@ public sealed class Knowledge
         }
         engines["unity"] = new EngineCatalog("unity",
             "snapshot of com.helixstudios.strand" + (moduleNames.Count > 0 ? " and the modules " + string.Join(", ", moduleNames) : ""), unityNodes);
-        projectCatalog = options.UnityProject == null ? null : Path.Combine(options.UnityProject, "Library", "Strand", "catalog.json");
-        RefreshProjectCatalog();
+        // godot: the snapshot of the Godot addon (godot.* nodes plus the Tween, Audio, Input and Save ports).
+        engines["godot"] = new EngineCatalog("godot", "snapshot of the Strand Godot addon (addons/strand)", ParseCatalog(Resource("catalog/godot.catalog.json")!));
+        if (options.UnityProject != null)
+            projectCatalogs.Add(new ProjectCatalog("unity", "Unity project", options.UnityProject, Path.Combine(options.UnityProject, "Library", "Strand", "catalog.json"),
+                "open the project in Unity once with Strand 0.3.1 or later. Using the built-in Unity snapshot."));
+        if (options.GodotProject != null)
+            projectCatalogs.Add(new ProjectCatalog("godot", "Godot project", options.GodotProject, Path.Combine(options.GodotProject, ".godot", "strand", "catalog.json"),
+                "open the project in the Godot editor once with the Strand plugin enabled (Project Settings > Plugins). Using the built-in Godot snapshot."));
+        RefreshProjectCatalogs();
 
         foreach (var (engine, path) in options.Catalogs)
             engines[engine] = new EngineCatalog(engine, path, ParseCatalog(File.ReadAllText(path)));
@@ -130,10 +141,10 @@ public sealed class Knowledge
         {
             lock (gate)
             {
-                RefreshProjectCatalog();
+                RefreshProjectCatalogs();
                 var list = new List<string>(warnings);
-                if (projectCatalog != null && projectCatalogTime == null)
-                    list.Add($"{projectCatalog} not found: open the project in Unity once with Strand 0.3.1 or later. Using the built-in Unity snapshot.");
+                foreach (var p in projectCatalogs)
+                    if (p.Time == null) list.Add($"{p.Path} not found: {p.Missing}");
                 return list;
             }
         }
@@ -142,32 +153,45 @@ public sealed class Knowledge
     /// <summary>Every engine catalog, core first.</summary>
     public IReadOnlyList<EngineCatalog> Engines
     {
-        get { lock (gate) { RefreshProjectCatalog(); return engines.Values.ToList(); } }
+        get { lock (gate) { RefreshProjectCatalogs(); return engines.Values.ToList(); } }
     }
 
     readonly object gate = new();
     readonly List<string> warnings = new();
-    readonly string? projectCatalog;
-    DateTime? projectCatalogTime;
+    readonly List<ProjectCatalog> projectCatalogs = new();
+
+    /// <summary>The catalog file an engine's editor writes into a project.</summary>
+    sealed class ProjectCatalog(string engine, string label, string project, string path, string missing)
+    {
+        public string Engine { get; } = engine;
+        public string Label { get; } = label;
+        public string Project { get; } = project;
+        public string Path { get; } = path;
+        public string Missing { get; } = missing;
+        public DateTime? Time { get; set; }
+    }
 
     /// <summary>
-    /// Loads the project's catalog again when Unity has rewritten it (it does after every script
-    /// reload), so nodes of a module added while the server runs show up without a restart.
+    /// Loads a project's catalog again when its editor has rewritten it (Unity does after every script
+    /// reload, Godot when the Strand plugin starts), so nodes of a module added while the server runs
+    /// show up without a restart.
     /// </summary>
-    void RefreshProjectCatalog()
+    void RefreshProjectCatalogs()
     {
-        if (projectCatalog == null) return;
-        DateTime? time = File.Exists(projectCatalog) ? File.GetLastWriteTimeUtc(projectCatalog) : null;
-        if (time == null || time == projectCatalogTime) return;
-        try
+        foreach (var p in projectCatalogs)
         {
-            var nodes = ParseCatalog(File.ReadAllText(projectCatalog));
-            engines["unity"] = new EngineCatalog("unity", $"Unity project {Options.UnityProject} ({time:yyyy-MM-dd HH:mm:ss} UTC)", nodes);
-            projectCatalogTime = time;
-        }
-        catch (Exception e) when (e is IOException or JsonException)
-        {
-            // Unity may be writing the file right now: keep the previous catalog and try next time.
+            DateTime? time = File.Exists(p.Path) ? File.GetLastWriteTimeUtc(p.Path) : null;
+            if (time == null || time == p.Time) continue;
+            try
+            {
+                var nodes = ParseCatalog(File.ReadAllText(p.Path));
+                engines[p.Engine] = new EngineCatalog(p.Engine, $"{p.Label} {p.Project} ({time:yyyy-MM-dd HH:mm:ss} UTC)", nodes);
+                p.Time = time;
+            }
+            catch (Exception e) when (e is IOException or JsonException or FormatException)
+            {
+                // The editor may be writing the file right now: keep the previous catalog and try next time.
+            }
         }
     }
 
@@ -176,7 +200,7 @@ public sealed class Knowledge
         name = string.IsNullOrWhiteSpace(name) ? "unity" : name.Trim();
         lock (gate)
         {
-            RefreshProjectCatalog();
+            RefreshProjectCatalogs();
             return engines.TryGetValue(name, out var c) ? c
                 : throw new ToolError($"Unknown engine '{name}'. Engines: {string.Join(", ", engines.Keys)}.");
         }

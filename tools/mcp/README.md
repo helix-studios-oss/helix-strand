@@ -27,11 +27,15 @@ the first build).
 | Option | What it does |
 |---|---|
 | `--unity-project <dir>` | Uses the project's node catalog, `Library/Strand/catalog.json`, which the Unity Editor writes after every script reload (Strand 0.3.1 or later), so the agent sees the project's modules too. The server reloads the file when Unity rewrites it. Module guide files (`strand-guide*.json`) in `Assets`, `Packages` and `Library/PackageCache` are added to the guide. |
-| `--root <dir>` | The only folder `event_read` and `event_write` may use. Default: the Unity project if given, else the current folder. |
+| `--godot-project <dir>` | Uses the Godot project's node catalog, `.godot/strand/catalog.json`, which the Strand editor plugin writes when the editor starts (and **Project > Tools > Strand: Export Node Catalog**), as engine `godot`. Reloaded when it changes. |
+| `--root <dir>` | The only folder `event_read` and `event_write` may use. Default: the Unity or Godot project if given, else the current folder. |
 | `--catalog <engine=file>` | Adds or replaces an engine catalog (`strand.catalog/0`), for example `--catalog godot=godot.catalog.json`. |
 
 Without `--unity-project` the server uses the Unity catalog snapshot it was built with
-([`engines/unity/catalog/unity.catalog.json`](../../engines/unity/catalog/unity.catalog.json)).
+([`engines/unity/catalog/unity.catalog.json`](../../engines/unity/catalog/unity.catalog.json)), and
+without `--godot-project` the snapshot of the [Godot addon](../../engines/godot/)
+([`engines/godot/catalog/godot.catalog.json`](../../engines/godot/catalog/godot.catalog.json)). Every tool
+that takes an `engine` accepts `unity` (the default), `godot` or `core`.
 
 ## Connect a client
 
@@ -69,6 +73,7 @@ Assets/Events/door.strand.json."*
 | `spec_read` | The specification: format, execution, catalog, core nodes and the Event JSON Schema. |
 | `event_validate` | Checks an Event against the engine's catalog and shows it as the Inspector would. Gives advice for common mistakes. |
 | `event_simulate` | Runs one or more Events without an engine: wait, press and release keys, send commands, fire Triggers, set variables, enable and disable objects. Reports logs, engine calls, variables, runs and errors. |
+| `event_port` | Moves an Event from Unity to Godot: renames the Unity nodes to their Godot twins (tags become groups, prefabs scenes), validates the result and lists values to check by hand (scene names become `res://` paths). |
 | `event_read`, `event_write` | Read and write `.json` files under the root folder. Writing validates first and needs `overwrite` to replace a file. |
 | `trace_read` | What really ran in the last Play session in Unity (`Library/Strand/trace.json`, saved by the Debugger, Strand 0.4 or later): runs, each step's result, Condition checks, logs and errors with where they happened, each step as its Inspector sentence. Filters by object, Event, run or errors only. |
 | `conformance_run` | Runs the conformance suite on the C# core. |
@@ -81,7 +86,8 @@ The scaffold tools return code; they never write it.
 
 Core nodes (control flow, variables, math, timing, logic, debug) run on the real C# core. Engine
 nodes are recorded in `engine_calls` in order; Instructions with a duration (tweens) wait for it.
-A few run for real because the flow depends on them: Send command, Set active and Destroy. Engine
+A few run for real because the flow depends on them: Send command, Set active and Destroy (Free in
+Godot), in their `unity.*` and `godot.*` forms. Engine
 Conditions and Signals return a default unless you give a value in `stubs`, for example
 `{"unity.random.chance@1": true}`. Simulations stop after 200,000 ticks.
 
@@ -96,4 +102,5 @@ in the simulator, compile the scaffolded code with Roslyn and talk to the server
 
 After changing Unity nodes, refresh the snapshot: open a project with the package, then copy its
 `Library/Strand/catalog.json` over `engines/unity/catalog/unity.catalog.json` (keep the `engine`,
-`package` and `version` fields).
+`package` and `version` fields). For Godot, export the catalog with the Godot test runner and
+`python3 tools/godot/catalog.py` (see [engines/godot](../../engines/godot/)); CI checks it.

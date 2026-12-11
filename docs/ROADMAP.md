@@ -1,7 +1,7 @@
 # Roadmap
 
-Every milestone is published when done. Order from here (December 2026): M5, M6, M8 and
-M10. Unity comes first; the other engines follow once the modules are in place.
+Every milestone is published when done. Order from here (December 2026): M6, M8 and M10.
+Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
 |---|---|---|
@@ -10,9 +10,9 @@ M10. Unity comes first; the other engines follow once the modules are in place.
 | **M2** ✅ | Unity adapter + Inspector editor with icons and sentence cards, module system and registry, Tween/Audio/Input/Save modules, guide | A door with a key, no code, in Unity |
 | **M3** ✅ | [MCP server](../tools/mcp/) v1: catalog, guide, create/edit, validate, simulate, scaffold | An agent builds a working Event |
 | **M4** ✅ | Signals, Variables (global, local, on change), Save, [debugger](../engines/unity/com.helixstudios.strand/CHANGELOG.md) with traces, breakpoints and stepping | Basic samples |
-| **M5** | Godot adapter | Same documents run in Godot |
+| **M5** ✅ | [Godot adapter](../engines/godot/): runtime, Godot nodes, Tween/Audio/Input/Save, Inspector editor, MCP engine `godot` | Same documents run in Godot: the suite passes inside Godot and the Basics demo plays |
 | **M6** | Standalone web editor + MonoGame | Edit and run without Unity or Godot |
-| **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate (Godot after M5) |
+| **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
 | **M8** | LÖVE port (Lua) | Passes the suite |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
 | **M10** | Unreal port (C++) | Passes the suite |

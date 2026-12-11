@@ -1,0 +1,54 @@
+{
+  "id": "validation/literal-type",
+  "spec": "0",
+  "title": "Literals must fit their parameter type",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/literal-type",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": "1"
+        }
+      },
+      {
+        "type": "core.control.repeat@1",
+        "params": {
+          "count": true,
+          "body": []
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "a": 1
+          }
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/seconds",
+      "code": "invalid-value"
+    },
+    {
+      "path": "instructions/1/count",
+      "code": "invalid-value"
+    },
+    {
+      "path": "instructions/2/text",
+      "code": "invalid-value"
+    }
+  ]
+}
