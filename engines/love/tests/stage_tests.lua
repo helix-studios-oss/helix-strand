@@ -62,11 +62,24 @@ end
 
 local tmpRoot = os.getenv("TMPDIR") or "/tmp"
 local tmpCount = 0
+-- LuaJIT's math.random is not seeded, so two runs in the same second (plain LuaJIT, then LÖVE)
+-- would pick the same name. A marker file claims each folder; a taken name moves on.
 local function tempFolder()
-  tmpCount = tmpCount + 1
-  local dir = string.format("%s/strand-love-tests/%d-%d-%d", tmpRoot, os.time(), math.random(1, 1e9), tmpCount)
-  require("strand_stage.modules.save").fileStore().makeFolder(dir)
-  return dir
+  local store = require("strand_stage.modules.save").fileStore()
+  while true do
+    tmpCount = tmpCount + 1
+    local dir = string.format("%s/strand-love-tests/%d-%d-%d", tmpRoot, os.time(), math.random(1, 1e9), tmpCount)
+    local marker = dir .. "/.claimed"
+    local taken = io.open(marker, "rb")
+    if taken then
+      taken:close()
+    else
+      store.makeFolder(dir)
+      local f = assert(io.open(marker, "wb"))
+      f:close()
+      return dir
+    end
+  end
 end
 
 local function writeFile(path, text)
