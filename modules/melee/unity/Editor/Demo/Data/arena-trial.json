@@ -58,6 +58,7 @@
         "Brute",
         "Goblin 3",
         "Crossbow",
+        "Tower",
         "@Audio/Fanfare.wav"
       ],
       "document": {
@@ -145,17 +146,19 @@
             "params": {
               "conditions": [
                 {
-                  "type": "core.compare.number@1",
+                  "type": "stats.damage.is-dead@1",
                   "params": {
-                    "a": {
-                      "signal": "core.variables.get@1",
-                      "params": {
-                        "name": "enemies",
-                        "scope": "global"
-                      }
-                    },
-                    "op": "le",
-                    "b": 0
+                    "target": {
+                      "object": "#2"
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    }
                   }
                 }
               ]
@@ -276,17 +279,27 @@
             "params": {
               "conditions": [
                 {
-                  "type": "core.compare.number@1",
+                  "type": "stats.damage.is-dead@1",
                   "params": {
-                    "a": {
-                      "signal": "core.variables.get@1",
-                      "params": {
-                        "name": "enemies",
-                        "scope": "global"
-                      }
-                    },
-                    "op": "le",
-                    "b": 0
+                    "target": {
+                      "object": "#6"
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "#7"
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "#9"
+                    }
                   }
                 }
               ]
@@ -310,7 +323,7 @@
             "type": "audio.sound.play@1",
             "params": {
               "clip": {
-                "asset": "#9"
+                "asset": "#10"
               }
             }
           },

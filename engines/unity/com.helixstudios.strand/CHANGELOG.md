@@ -13,6 +13,12 @@
   ("Install (also Character)").
 - The bundled index lists **Character**, **Traversal**, **Stats**, **Shooter** and **Melee** as available (M11).
 
+### Fixed
+- The Strand Runner and the Audio module's voices were made with `HideFlags.DontSave`, which in the
+  Editor keeps them alive after Play mode. Every Play session left a runner whose Host kept ticking
+  the old runs, so a demo could show another demo's messages. They are normal `DontDestroyOnLoad`
+  objects now, and entering Play mode removes the ones earlier versions left behind.
+
 ## [0.6.0-preview.1] - 2026-12-11
 
 The Behavior module, and two hooks it needs from Strand.

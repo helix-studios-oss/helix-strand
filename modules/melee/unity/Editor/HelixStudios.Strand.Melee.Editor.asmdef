@@ -6,7 +6,8 @@
         "HelixStudios.Strand.Melee.Core",
         "HelixStudios.Strand.Unity",
         "HelixStudios.Strand.Editor",
-        "HelixStudios.Strand.Melee"
+        "HelixStudios.Strand.Melee",
+        "HelixStudios.Strand.Stats"
     ],
     "includePlatforms": [
         "Editor"

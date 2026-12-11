@@ -19,6 +19,7 @@ WAVES = [
 GATE = {"Goblin 1": [-0.7, 0, 13], "Goblin 2": [0.7, 0, 13], "Brute": [0, 0, 12.5], "Goblin 3": [-0.8, 0, 13.5]}
 ENTRY = {"Goblin 1": [-2, 0, 9], "Goblin 2": [2, 0, 9], "Brute": [0, 0, 8], "Goblin 3": [-3, 0, 10]}
 SPEED = {"Goblin 1": 3.3, "Goblin 2": 3.0, "Brute": 2.4, "Goblin 3": 3.4}
+BODY = {"Crossbow": "Tower"}  # the object with the health of each shooter
 PAUSE = {"Goblin 1": (0.5, 1.0), "Goblin 2": (0.6, 1.2), "Brute": (0.9, 1.5), "Goblin 3": (0.4, 0.9)}
 
 def dead(target=None): return n("stats.damage.is-dead@1", **({"target": target} if target else {}))
@@ -52,7 +53,8 @@ for i, (text, fighters, guns) in enumerate(WAVES, start=1):
         wait(0.6),
     ]
     steps += [send("charge", r.o(name)) for name in fighters + guns]
-    steps += [wait_until(cmp(var("enemies", "global"), "le", 0))]
+    # The wave ends when every enemy of it is down (one can fall early: the gate is open in wave 1).
+    steps += [wait_until(*[dead(r.o(BODY.get(name, name))) for name in fighters + guns])]
 steps += [
     wait(1),
     setv("won", True, "global"),

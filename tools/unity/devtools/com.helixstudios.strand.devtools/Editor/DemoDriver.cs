@@ -28,6 +28,10 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Demos/Rebuild Basics", priority = 40)] static void RebuildBasics() => OpenDemo("basics", true);
         [MenuItem(Menu + "Demos/Rebuild Trivia", priority = 41)] static void RebuildQuiz() => OpenDemo("quiz", true);
         [MenuItem(Menu + "Demos/Rebuild Shooter", priority = 42)] static void RebuildShooter() => OpenDemo("shooter", true);
+        [MenuItem(Menu + "Demos/Rebuild Mushroom Gate", priority = 43)] static void RebuildVillage() => OpenDemo("mushroom-gate", true);
+        [MenuItem(Menu + "Demos/Rebuild Night Watch", priority = 44)] static void RebuildNightWatch() => OpenDemo("night-watch", true);
+        [MenuItem(Menu + "Demos/Rebuild Cloud Climb", priority = 45)] static void RebuildCloudClimb() => OpenDemo("cloud-climb", true);
+        [MenuItem(Menu + "Demos/Rebuild Arena Trial", priority = 46)] static void RebuildArena() => OpenDemo("arena-trial", true);
 
         static void OpenDemo(string id, bool rebuild)
         {
@@ -280,6 +284,19 @@ namespace HelixStudios.Strand.DevTools
             if (results != null) sb.Append(" results=").Append(results.activeSelf ? "shown" : "hidden");
             var over = Find("Game Over");
             if (over != null) sb.Append(" gameOverPanel=").Append(over.activeSelf ? "shown" : "hidden");
+            var player = Find("Player");
+            if (player != null)
+            {
+                var pos = player.transform.position;
+                sb.Append(FormattableString.Invariant($" player=({pos.x:0.0}, {pos.y:0.0}, {pos.z:0.0})"));
+                float hp = Health(player);
+                if (hp != 1) sb.Append($" playerHealth={hp:0}");
+            }
+            foreach (var name in Enemies)
+            {
+                var enemy = Find(name);
+                if (enemy != null) sb.Append($" {name.Replace(" ", "")}={(enemy.activeInHierarchy ? Health(enemy).ToString("0") : "off")}");
+            }
             var clones = Resources.FindObjectsOfTypeAll<GameObject>().Where(g => g.scene.IsValid() && g.name.EndsWith("(Clone)", StringComparison.Ordinal))
                 .GroupBy(g => g.name.Replace("(Clone)", "")).Select(g => g.Key + "×" + g.Count()).ToList();
             if (clones.Count > 0) sb.Append(" spawned=[").Append(string.Join(", ", clones)).Append(']');
@@ -287,7 +304,7 @@ namespace HelixStudios.Strand.DevTools
             var tryGet = globals?.GetMethod("TryGet", BindingFlags.Public | BindingFlags.Static);
             if (tryGet != null && Application.isPlaying)
             {
-                foreach (var name in new[] { "hasKey", "round", "score", "best", "timeLeft", "pick", "choice", "correct", "answered", "category", "lives", "level", "power", "hiScore", "gameOver" })
+                foreach (var name in new[] { "hasKey", "round", "score", "best", "timeLeft", "pick", "choice", "correct", "answered", "category", "lives", "level", "power", "hiScore", "gameOver", "wave", "enemies", "won", "over", "coins", "checkpoint" })
                 {
                     var a = new object?[] { name, null };
                     try { if ((bool)tryGet.Invoke(null, a)!) sb.Append(' ').Append(name).Append('=').Append(a[1]); }
@@ -325,6 +342,38 @@ namespace HelixStudios.Strand.DevTools
             Debug.Log($"[Strand Dev] Wrote {count} Console entries to Library/StrandInstall/console.txt");
         }
 
+        /// <summary>Logs every Strand Runner and Strand Event object (loaded scenes, DontDestroyOnLoad and leaked ones).</summary>
+        [MenuItem(Menu + "Log Strand Objects", priority = 125)]
+        static void LogStrandObjects()
+        {
+            var sb = new System.Text.StringBuilder($"[Strand Dev] Strand objects at t={Time.unscaledTime:0.0} playing={Application.isPlaying}");
+            foreach (var typeName in new[] { "Strand.Unity.StrandRunner", "Strand.Unity.StrandEvent" })
+            {
+                var type = WindowCapture.FindType(typeName);
+                if (type == null) { sb.Append("\n").Append(typeName).Append(" not found"); continue; }
+                var all = Resources.FindObjectsOfTypeAll(type).OfType<Component>().Where(c => !EditorUtility.IsPersistent(c)).ToList();
+                sb.Append("\n").Append(type.Name).Append(" x").Append(all.Count);
+                foreach (var c in all.Take(60))
+                {
+                    sb.Append("\n  ").Append(c.gameObject.name).Append(" scene=").Append(c.gameObject.scene.name)
+                      .Append(" flags=").Append(c.gameObject.hideFlags).Append(" active=").Append(c.gameObject.activeInHierarchy);
+                    if (type.Name == "StrandEvent")
+                    {
+                        var doc = type.GetProperty("Document")?.GetValue(c) as string ?? "";
+                        int at = doc.IndexOf("\"name\"", StringComparison.Ordinal);
+                        sb.Append(" ").Append(at >= 0 ? doc.Substring(at, Math.Min(40, doc.Length - at)) : "");
+                    }
+                    else
+                    {
+                        if (type.GetField("messages", Any)?.GetValue(c) is IList list)
+                            foreach (var m in list)
+                                sb.Append(" msg=\"").Append(m.GetType().GetField("Text")?.GetValue(m)).Append("\" until=").Append(m.GetType().GetField("Until")?.GetValue(m));
+                    }
+                }
+            }
+            Debug.Log(sb.ToString());
+        }
+
         [MenuItem(Menu + "Clear Console", priority = 124)]
         static void ClearConsole() => WindowCapture.FindType("UnityEditor.LogEntries")?.GetMethod("Clear", Any)?.Invoke(null, null);
 
@@ -343,7 +392,22 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Hold/Left 0.6 s", priority = 81)] static void HoldLeft() => Hold("<Keyboard>/leftArrow", 0.6f);
         [MenuItem(Menu + "Hold/Right 0.6 s", priority = 82)] static void HoldRight() => Hold("<Keyboard>/rightArrow", 0.6f);
         [MenuItem(Menu + "Hold/Up 0.6 s", priority = 83)] static void HoldUp() => Hold("<Keyboard>/upArrow", 0.6f);
+        [MenuItem(Menu + "Press/E", priority = 75)] static void PressE() => Press("<Keyboard>/e");
+        [MenuItem(Menu + "Press/F", priority = 76)] static void PressF() => Press("<Keyboard>/f");
+        [MenuItem(Menu + "Press/I", priority = 77)] static void PressI() => Press("<Keyboard>/i");
+        [MenuItem(Menu + "Press/J", priority = 78)] static void PressJ() => Press("<Keyboard>/j");
+        [MenuItem(Menu + "Press/Q", priority = 79)] static void PressQ() => Press("<Keyboard>/q");
+        [MenuItem(Menu + "Press/R", priority = 80)] static void PressR() => Press("<Keyboard>/r");
+        [MenuItem(Menu + "Press/Left Mouse", priority = 90)] static void PressLmb() => Press("<Mouse>/leftButton");
+        [MenuItem(Menu + "Press/Right Mouse", priority = 91)] static void PressRmb() => Press("<Mouse>/rightButton");
+        [MenuItem(Menu + "Hold/W 1 s", priority = 84)] static void HoldW() => Hold("<Keyboard>/w", 1);
+        [MenuItem(Menu + "Hold/A 1 s", priority = 85)] static void HoldA() => Hold("<Keyboard>/a", 1);
+        [MenuItem(Menu + "Hold/S 1 s", priority = 86)] static void HoldS() => Hold("<Keyboard>/s", 1);
+        [MenuItem(Menu + "Hold/D 1 s", priority = 87)] static void HoldD() => Hold("<Keyboard>/d", 1);
+        [MenuItem(Menu + "Hold/W 3 s", priority = 88)] static void HoldW3() => Hold("<Keyboard>/w", 3);
+        [MenuItem(Menu + "Hold/Right Mouse 2 s", priority = 89)] static void HoldRmb() => Hold("<Mouse>/rightButton", 2);
         [MenuItem(Menu + "Hold/Autopilot 20 s (fire and weave)", priority = 90)] static void Autopilot() => StartAutopilot(20);
+        [MenuItem(Menu + "Hold/Fight 40 s (walk to the nearest enemy and attack)", priority = 91)] static void Fight() => StartFight(40);
         [MenuItem(Menu + "Hold/Release All", priority = 99)] static void Release() => ReleaseAll();
 
         /// <summary>The Input module's simulated controls (InputBinding.Simulated), or null without the module.</summary>
@@ -382,6 +446,77 @@ namespace HelixStudios.Strand.DevTools
             Debug.Log($"[Strand Dev] Holding {control} for {seconds:0.##} s");
         }
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static float fightEnd;
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static float nextSwing;
+
+        static readonly string[] Enemies = { "Goblin 1", "Goblin 2", "Goblin 3", "Brute", "Tower" };
+        static readonly string[] Wasd = { "<Keyboard>/w", "<Keyboard>/a", "<Keyboard>/s", "<Keyboard>/d" };
+
+        /// <summary>Arena Trial helper: walks the Player to the nearest living enemy (camera-relative WASD) and attacks.</summary>
+        static void StartFight(float seconds)
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            fightEnd = Time.unscaledTime + seconds;
+            nextSwing = 0;
+            EditorApplication.update -= Tick;
+            EditorApplication.update += Tick;
+            Debug.Log($"[Strand Dev] Fighting for {seconds:0} s");
+        }
+
+        static void FightTick(HashSet<string> simulated, float now)
+        {
+            foreach (var key in Wasd) simulated.Remove(key);
+            var player = Find("Player");
+            var cam = Camera.main;
+            if (player == null || cam == null) return;
+            GameObject? target = null;
+            float best = float.MaxValue;
+            foreach (var name in Enemies)
+            {
+                var enemy = Find(name);
+                if (enemy == null || !enemy.activeInHierarchy || Health(enemy) <= 0) continue;
+                float d = (enemy.transform.position - player.transform.position).sqrMagnitude;
+                if (d < best) { best = d; target = enemy; }
+            }
+            if (target == null) return;
+            var to = target.transform.position - player.transform.position;
+            to.y = 0;
+            var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            var right = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
+            var dir = to.normalized;
+            float x = Vector3.Dot(dir, right), y = Vector3.Dot(dir, forward);
+            bool close = to.magnitude < 1.6f;
+            if (!close || Vector3.Dot(player.transform.forward, dir) < 0.8f)
+            {
+                if (x > 0.38f) simulated.Add("<Keyboard>/d");
+                if (x < -0.38f) simulated.Add("<Keyboard>/a");
+                if (y > 0.38f) simulated.Add("<Keyboard>/w");
+                if (y < -0.38f) simulated.Add("<Keyboard>/s");
+            }
+            if (to.magnitude < 2.2f && now >= nextSwing)
+            {
+                simulated.Add("<Mouse>/leftButton");
+                Holds["<Mouse>/leftButton"] = now + 0.1f;
+                nextSwing = now + 0.45f;
+            }
+        }
+
+        /// <summary>The "health" attribute of a StrandStats component, or 1 without one.</summary>
+        static float Health(GameObject go)
+        {
+            var type = WindowCapture.FindType("Strand.Modules.Stats.StrandStats");
+            var stats = type == null ? null : go.GetComponent(type);
+            if (stats == null) return 1;
+            try { return (float)type!.GetMethod("Current")!.Invoke(stats, new object[] { "health" })!; }
+            catch (Exception) { return 1; }
+        }
+
         static void StartAutopilot(float seconds)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
@@ -406,13 +541,20 @@ namespace HelixStudios.Strand.DevTools
                 Holds[dir] = now + 0.7f;
                 nextTurn = now + 0.9f;
             }
+            if (now < fightEnd) FightTick(simulated, now);
+            else if (fightEnd > 0)
+            {
+                foreach (var key in Wasd) simulated.Remove(key);
+                fightEnd = 0;
+                Debug.Log("[Strand Dev] Fight over");
+            }
             foreach (var pair in Holds.ToList())
                 if (now >= pair.Value)
                 {
                     simulated.Remove(pair.Key);
                     Holds.Remove(pair.Key);
                 }
-            if (Holds.Count == 0 && now >= autopilotEnd) EditorApplication.update -= Tick;
+            if (Holds.Count == 0 && now >= autopilotEnd && now >= fightEnd) EditorApplication.update -= Tick;
         }
 
         static void ReleaseAll()
@@ -420,6 +562,7 @@ namespace HelixStudios.Strand.DevTools
             Simulated?.Clear();
             Holds.Clear();
             autopilotEnd = 0;
+            fightEnd = 0;
             EditorApplication.update -= Tick;
         }
 

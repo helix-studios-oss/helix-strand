@@ -59,6 +59,12 @@ namespace Strand.Unity
         {
             instance = null;
             ticked = null;
+#if UNITY_EDITOR
+            // Runners left by earlier Play sessions (0.6.0 and older made them with HideFlags.DontSave, which
+            // survives leaving Play mode): their Hosts kept ticking old runs, which showed old messages.
+            foreach (var old in Resources.FindObjectsOfTypeAll<StrandRunner>())
+                if (old != null && !UnityEditor.EditorUtility.IsPersistent(old)) DestroyImmediate(old.gameObject);
+#endif
         }
 
         /// <summary>A Trigger of a loaded Event.</summary>
@@ -122,7 +128,8 @@ namespace Strand.Unity
             {
                 if (instance == null)
                 {
-                    var go = new GameObject("[Strand Runner]") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+                    // Not HideFlags.DontSave: in the Editor that keeps the object (and its Host) alive after Play mode.
+                    var go = new GameObject("[Strand Runner]") { hideFlags = HideFlags.NotEditable };
                     DontDestroyOnLoad(go);
                     instance = go.AddComponent<StrandRunner>();
                 }

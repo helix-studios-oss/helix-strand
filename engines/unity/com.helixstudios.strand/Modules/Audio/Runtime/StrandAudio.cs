@@ -51,6 +51,12 @@ namespace Strand.Modules.Audio
             Volumes.Clear();
             Pool.Clear();
             root = null;
+#if UNITY_EDITOR
+            // Voices left by earlier Play sessions (0.6.0 and older made them with HideFlags.DontSave).
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+                if (go != null && go.name == "[Strand Audio]" && go.transform.parent == null && !UnityEditor.EditorUtility.IsPersistent(go))
+                    UnityEngine.Object.DestroyImmediate(go);
+#endif
             music = null;
             Strand.Unity.StrandRunner.Ticked += Step;
         }
@@ -151,7 +157,8 @@ namespace Strand.Modules.Audio
             }
             if (root == null)
             {
-                root = new GameObject("[Strand Audio]") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+                // Not HideFlags.DontSave: in the Editor that keeps the voices alive after Play mode.
+                root = new GameObject("[Strand Audio]") { hideFlags = HideFlags.NotEditable };
                 UnityEngine.Object.DontDestroyOnLoad(root);
             }
             var child = new GameObject("Voice " + Pool.Count);
