@@ -6,7 +6,7 @@
 Build gameplay in the Inspector with Events, Triggers, Instructions and Conditions. No code, no node spaghetti.</p>
 
 <p align="center">
-  <a href="https://github.com/maxshdev/helix-strand/actions/workflows/conformance.yml"><img src="https://github.com/maxshdev/helix-strand/actions/workflows/conformance.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/helix-studios-oss/helix-strand/actions/workflows/conformance.yml"><img src="https://github.com/helix-studios-oss/helix-strand/actions/workflows/conformance.yml/badge.svg" alt="CI"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-5B3FB0" alt="License: MIT or Apache 2.0"></a>
   <img src="https://img.shields.io/badge/status-preview-A78BFA" alt="Status: preview">
   <img src="https://img.shields.io/badge/engines-Unity%20%C2%B7%20Godot%20%C2%B7%20MonoGame%20%C2%B7%20L%C3%96VE%20%C2%B7%20Unreal-555" alt="Engines">
@@ -134,7 +134,7 @@ Unity 2022.3 or later (built and tested on Unity 6). In **Window > Package Manag
 **+ > Add package from git URL…** and paste:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand
+https://github.com/helix-studios-oss/helix-strand.git?path=/engines/unity/com.helixstudios.strand
 ```
 
 Then:
@@ -200,7 +200,7 @@ colliders and Events ([scene spec](spec/scene-v0.md)).
 
 Install modules from **Tools > Strand > Modules** in Unity (it adds their dependencies in the same
 step), or from a git URL such as
-`https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity`.
+`https://github.com/helix-studios-oss/helix-strand.git?path=/modules/inventory/unity`.
 
 | Module | What it adds | Demo |
 |---|---|---|

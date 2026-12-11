@@ -8,7 +8,7 @@ Strand 0.5.0-preview.1 or newer must be installed first. Then, in **Window > Pac
 package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/dialogue/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.

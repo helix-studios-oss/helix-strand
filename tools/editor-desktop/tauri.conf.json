@@ -32,7 +32,7 @@
     "category": "DeveloperTool",
     "shortDescription": "Strand Editor: scene files and Event documents for Strand",
     "longDescription": "Edits Strand scene files (strand.scene/0) and Event documents (strand.event/0), and plays scenes with Strand Stage (MonoGame or LÖVE).",
-    "homepage": "https://github.com/maxshdev/helix-strand",
+    "homepage": "https://github.com/helix-studios-oss/helix-strand",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "windows": {
       "nsis": {

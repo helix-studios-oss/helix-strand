@@ -19,11 +19,11 @@ conformance suite.
 - **Write a module:** Tools > Strand > Help > Writing Modules, and the
   [Module Registry](Documentation~/registry.md).
 - **AI agents:** the Editor keeps the project's node catalog in `Library/Strand/catalog.json`. The
-  [Strand MCP server](https://github.com/maxshdev/helix-strand/tree/main/tools/mcp) reads it, so
+  [Strand MCP server](https://github.com/helix-studios-oss/helix-strand/tree/main/tools/mcp) reads it, so
   agents know every node of your modules.
 
 Install from git: Package Manager > **+** > **Add package from git URL…** >
-`https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
+`https://github.com/helix-studios-oss/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
 
 `Runtime/Core` is generated from `core/dotnet/src/Strand.Core` by `tools/unity/sync-core.py`; edit
 the original, not the copy. Icons come from [Lucide](https://lucide.dev) (ISC), see
