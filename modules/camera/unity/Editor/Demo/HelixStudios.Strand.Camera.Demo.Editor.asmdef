@@ -1,0 +1,32 @@
+{
+    "name": "HelixStudios.Strand.Camera.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Camera.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Camera",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        }
+    ],
+    "noEngineReferences": false
+}

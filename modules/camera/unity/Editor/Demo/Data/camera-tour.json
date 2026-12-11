@@ -1,0 +1,649 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Walk to each station to see a kind of camera shot. WASD moves · Shift runs · Space jumps · right mouse turns the camera · Q locks on to the dummy · F aims over the shoulder · X switches shoulder · V first person · K kicks · R restarts",
+              "seconds": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/r"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-on-change",
+        "name": "Name the shot",
+        "triggers": [
+          {
+            "type": "camera.event.on-shot-change@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Camera: ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "to"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Lock Shot",
+        "Target Dummy"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-lock-on",
+        "name": "Lock on",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/q|<Gamepad>/rightStickPress"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "camera.shot.is-live@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.clear-look-at@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                },
+                {
+                  "type": "camera.shot.release@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "camera.shot.set-look-at@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "target": {
+                      "object": "#1"
+                    }
+                  }
+                },
+                {
+                  "type": "camera.shot.activate@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "ease-out",
+                    "duration": 0.35
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Aim Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-aim",
+        "name": "Aim",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/leftTrigger"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "camera.shot.is-live@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.release@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "ease-in-out",
+                    "duration": 0.25
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "camera.shot.activate@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "ease-out",
+                    "duration": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Aim Shot",
+        "Orbit Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shoulder",
+        "name": "Switch shoulder",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/x"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.switch-shoulder@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "camera.shot.switch-shoulder@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Eyes Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-first-person",
+        "name": "First person",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/v"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "camera.shot.is-live@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.release@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "cut"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "camera.shot.activate@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "cut"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Pop.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-kick",
+        "name": "Kick",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/k"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.effect.kick@1",
+            "params": {
+              "pitch": 3,
+              "yaw": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": -1,
+                  "max": 1
+                }
+              },
+              "fov": 3,
+              "recover": 0.25
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-land",
+        "name": "Hard landing",
+        "triggers": [
+          {
+            "type": "character.event.on-land@1",
+            "params": {
+              "height": 2
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.effect.shake@1",
+            "params": {
+              "preset": "light"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Boom Pad",
+      "references": [
+        "@Audio/Boom.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-boom",
+        "name": "Boom",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.effect.shake@1",
+            "params": {
+              "preset": "explosion"
+            }
+          },
+          {
+            "type": "camera.effect.kick@1",
+            "params": {
+              "pitch": 4,
+              "fov": 6,
+              "recover": 0.5
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Lever",
+      "references": [
+        "@Audio/Click.wav",
+        "Gate Shot",
+        "Gate"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-gate",
+        "name": "Open the gate",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "gateOpen",
+                        "scope": "global"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "gateOpen",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "camera.shot.activate@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              },
+              "blend": "ease-in-out",
+              "duration": 1.2
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.2
+            }
+          },
+          {
+            "type": "tween.transform.move-by@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "offset": [
+                0,
+                3.4,
+                0
+              ],
+              "duration": 1.6,
+              "ease": "in-out-sine"
+            }
+          },
+          {
+            "type": "camera.effect.shake@1",
+            "params": {
+              "preset": "rumble"
+            }
+          },
+          {
+            "type": "camera.shot.zoom@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              },
+              "fov": 35,
+              "duration": 1.2,
+              "curve": "ease-in-out"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          },
+          {
+            "type": "camera.shot.release@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              },
+              "blend": "ease-in-out",
+              "duration": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Beacon",
+      "references": [
+        "@Audio/Chime.wav",
+        "Orbit Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-beacon",
+        "name": "Arrive",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "arrived",
+                        "scope": "global"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "arrived",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "camera.shot.orbit@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              },
+              "yaw": 180,
+              "pitch": 10
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You saw every kind of shot. Press R to walk the tour again.",
+              "seconds": 8
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

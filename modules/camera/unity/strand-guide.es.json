@@ -1,0 +1,487 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "camera.shot.activate@1": {
+      "summary": "Pone una toma en vivo: la cámara pasa a ella, salvo que otra toma en vivo tenga más prioridad.",
+      "use": [
+        "Cinemáticas: mostrar un plano general de la puerta que se abrió, y después soltarlo.",
+        "Apuntar: mostrar una toma sobre el hombro mientras se mantiene el botón derecho.",
+        "Fijar objetivo, primeros planos en un diálogo, una cámara de seguridad a la que cambia el jugador."
+      ],
+      "avoid": [
+        "Cambiar de toma solo porque el jugador entra a una sala: una **Strand Camera Zone** lo hace sin Events."
+      ],
+      "tips": [
+        "> *Blend*: Usual toma la mezcla propia de la toma, un override del brain o la mezcla por defecto del brain. Cut cambia al instante.",
+        "> Entre tomas con la misma prioridad gana la última que se mostró. Usá [[camera.shot.set-priority@1|Set shot priority]] para dejar una por encima del resto."
+      ],
+      "related": [
+        "camera.shot.release@1",
+        "camera.event.on-shot-change@1",
+        "topic:camera-shots",
+        "demo:camera-tour"
+      ],
+      "examples": [
+        {
+          "title": "Mostrar el portón cuando se abre",
+          "context": "En la palanca. Gate Shot es una Strand Shot Fixed que mira al portón.",
+          "event": {
+            "name": "Cinemática del portón",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "open-gate"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.shot.activate@1",
+                "params": {
+                  "shot": {
+                    "object": "Gate Shot"
+                  },
+                  "blend": "ease-in-out",
+                  "duration": 1
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2.5
+                }
+              },
+              {
+                "type": "camera.shot.release@1",
+                "params": {
+                  "shot": {
+                    "object": "Gate Shot"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "camera.shot.release@1": {
+      "summary": "Saca una toma de vivo: la cámara vuelve a la toma en vivo con más prioridad.",
+      "use": [
+        "Terminar una cinemática, soltar el botón de apuntar, salir de un lock-on."
+      ],
+      "tips": [
+        "> *Blend* define cómo sale la cámara de esta toma. Termina como no cumplido si la toma no estaba en vivo."
+      ],
+      "related": [
+        "camera.shot.activate@1",
+        "topic:camera-shots"
+      ],
+      "examples": [
+        {
+          "title": "Apuntar mientras se mantiene el botón derecho",
+          "context": "En el jugador. Aim Shot es una toma Orbit con Side 0.7, Distance 2 y prioridad 20.",
+          "event": {
+            "name": "Apuntar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Mouse>/rightButton"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.shot.activate@1",
+                "params": {
+                  "shot": {
+                    "object": "Aim Shot"
+                  },
+                  "blend": "ease-out",
+                  "duration": 0.2
+                }
+              },
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "input.button.is-held@1",
+                      "params": {
+                        "binding": "<Mouse>/rightButton"
+                      }
+                    }
+                  ],
+                  "body": [
+                    {
+                      "type": "core.control.wait-frames@1",
+                      "params": {
+                        "frames": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "camera.shot.release@1",
+                "params": {
+                  "shot": {
+                    "object": "Aim Shot"
+                  },
+                  "blend": "ease-in-out",
+                  "duration": 0.3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "camera.shot.set-priority@1": {
+      "summary": "Cambia la prioridad de una toma. La cámara cambia si eso hace que otra toma en vivo quede arriba.",
+      "use": [
+        "La cámara de un jefe que tiene que ganarle a todas las zonas mientras dura la pelea."
+      ],
+      "related": [
+        "camera.shot.activate@1"
+      ]
+    },
+    "camera.shot.set-follow@1": {
+      "summary": "Cambia lo que sigue una toma.",
+      "use": [
+        "Seguir el auto al que se sube el jugador, una granada lanzada por un momento, el nuevo jugador después de reaparecer."
+      ],
+      "tips": [
+        "> Las tomas con Follow vacío siguen al GameObject con tag Player."
+      ],
+      "related": [
+        "camera.shot.set-look-at@1"
+      ]
+    },
+    "camera.shot.set-look-at@1": {
+      "summary": "Cambia a qué apunta una toma, o qué mantiene a la vista. Las tomas Group lo suman a lo que encuadran.",
+      "use": [
+        "Lock-on: poné al enemigo más cercano en una toma Lock-on y mostrala.",
+        "Una toma Fixed o Track que mira a quien habla."
+      ],
+      "related": [
+        "camera.shot.clear-look-at@1",
+        "topic:camera-shots"
+      ],
+      "examples": [
+        {
+          "title": "Fijar a un enemigo",
+          "context": "En el jugador. Lock Shot es una toma Lock-on con prioridad 30; el enemigo corre Lock on con él mismo como Target.",
+          "event": {
+            "name": "Fijar",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "lock"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.shot.set-look-at@1",
+                "params": {
+                  "shot": {
+                    "object": "Lock Shot"
+                  },
+                  "target": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "camera.shot.activate@1",
+                "params": {
+                  "shot": {
+                    "object": "Lock Shot"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "camera.shot.clear-look-at@1": {
+      "summary": "Borra a qué mira una toma.",
+      "use": [
+        "Cortar el lock-on cuando muere el enemigo: la toma Lock-on vuelve detrás del jugador."
+      ],
+      "related": [
+        "camera.shot.set-look-at@1"
+      ]
+    },
+    "camera.shot.orbit@1": {
+      "summary": "Gira una toma Orbit o First person a un ángulo, o en un ángulo.",
+      "use": [
+        "Recentrar detrás del jugador con un botón; mirar algo cuando termina una cinemática."
+      ],
+      "tips": [
+        "> Yaw 0 mira a lo largo de +Z del mundo (eje azul); 90 a lo largo de +X. Pitch son grados debajo del horizonte."
+      ],
+      "related": [
+        "camera.shot.switch-shoulder@1"
+      ]
+    },
+    "camera.shot.switch-shoulder@1": {
+      "summary": "Pasa una toma sobre el hombro al otro hombro.",
+      "use": [
+        "Un botón que cambia de hombro para mirar detrás de una esquina."
+      ],
+      "tips": [
+        "> Cambia el signo del *Side* de la toma. Con Side 0 no hace nada."
+      ],
+      "related": [
+        "camera.shot.orbit@1",
+        "topic:camera-shots"
+      ]
+    },
+    "camera.shot.zoom@1": {
+      "summary": "Cambia el campo de visión de una toma, al instante o de a poco.",
+      "use": [
+        "Una mira telescópica, un acercamiento dramático lento, una vista más amplia al correr."
+      ],
+      "avoid": [
+        "Un golpe rápido al recibir daño: [[camera.effect.kick@1|Kick camera]] con campo de visión vuelve solo."
+      ],
+      "tips": [
+        "> Números más chicos acercan. El nuevo valor queda hasta otro Zoom."
+      ],
+      "related": [
+        "camera.shot.fov@1",
+        "camera.effect.kick@1"
+      ]
+    },
+    "camera.effect.shake@1": {
+      "summary": "Sacude la cámara; las sacudidas se suman y se apagan solas.",
+      "use": [
+        "Explosiones, caídas fuertes, un terremoto, recibir daño."
+      ],
+      "tips": [
+        "> Presets: Light, Hit, Explosion, Rumble (larga y lenta). Custom usa Trauma (0 a 1), Amplitude (metros), Angle (grados), Frequency y Decay (trauma que pierde por segundo).",
+        "> La sacudida mueve solo la cámara real; las tomas, las mezclas y lo que apunta el jugador quedan quietos. El *Seed* del brain hace la misma sacudida siempre."
+      ],
+      "related": [
+        "camera.effect.stop-shake@1",
+        "camera.effect.kick@1",
+        "topic:camera-effects"
+      ],
+      "examples": [
+        {
+          "title": "Sacudir al caer fuerte",
+          "context": "En un Strand Character.",
+          "event": {
+            "name": "Golpe",
+            "triggers": [
+              {
+                "type": "character.event.on-land@1",
+                "params": {
+                  "height": 3
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.effect.shake@1",
+                "params": {
+                  "preset": "hit"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "camera.effect.stop-shake@1": {
+      "summary": "Corta cualquier sacudida de la cámara al instante.",
+      "use": [
+        "Una cinemática o un menú que tiene que arrancar quieto."
+      ],
+      "related": [
+        "camera.effect.shake@1"
+      ]
+    },
+    "camera.effect.kick@1": {
+      "summary": "Un retroceso: levanta la cámara (y la gira de costado), la abre y vuelve suave.",
+      "use": [
+        "Retroceso de un arma, un golpe que conecta, una plataforma de salto."
+      ],
+      "tips": [
+        "> Los kicks se suman, así que el fuego automático sube un poco. *Recover* es cuánto tarda en volver."
+      ],
+      "related": [
+        "camera.effect.shake@1",
+        "topic:camera-effects"
+      ],
+      "examples": [
+        {
+          "title": "Retroceso en cada disparo",
+          "context": "En el arma del jugador (módulo Shooter).",
+          "event": {
+            "name": "Retroceso",
+            "triggers": [
+              {
+                "type": "shooter.event.on-fire@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.effect.kick@1",
+                "params": {
+                  "pitch": 1.5,
+                  "fov": 1.5,
+                  "recover": 0.2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "camera.brain.set-default-blend@1": {
+      "summary": "Cambia cómo pasa la cámara de una toma a otra cuando nada más lo dice.",
+      "use": [
+        "Mezclas más lentas en una zona tranquila, cortes durante una pelea rápida."
+      ],
+      "related": [
+        "camera.shot.activate@1"
+      ]
+    },
+    "camera.shot.is-live@1": {
+      "summary": "Verdadera mientras una toma está en vivo (mostrándose, o esperando debajo de una de más prioridad).",
+      "use": [
+        "Un botón que alterna una toma: soltarla si está en vivo, mostrarla si no."
+      ],
+      "related": [
+        "camera.shot.is-current@1"
+      ]
+    },
+    "camera.shot.is-current@1": {
+      "summary": "Verdadera mientras la cámara muestra una toma, o va hacia ella.",
+      "use": [
+        "Ocultar el HUD mientras la toma de la cinemática está en pantalla."
+      ],
+      "related": [
+        "camera.shot.is-live@1",
+        "camera.brain.current@1"
+      ]
+    },
+    "camera.brain.is-blending@1": {
+      "summary": "Verdadera mientras la cámara pasa de una toma a otra.",
+      "use": [
+        "Ignorar el input durante una mezcla."
+      ],
+      "related": [
+        "camera.event.on-blend-end@1"
+      ]
+    },
+    "camera.brain.current@1": {
+      "summary": "El nombre de la toma que muestra la cámara; vacío si ninguna está en vivo.",
+      "use": [
+        "Mostrar el nombre de la cámara en una etiqueta de depuración; guardar qué cámara estaba activa."
+      ],
+      "related": [
+        "camera.shot.is-current@1"
+      ]
+    },
+    "camera.shot.fov@1": {
+      "summary": "El campo de visión actual de una toma, en grados.",
+      "use": [
+        "Bajar la velocidad de la mirada con el zoom puesto."
+      ],
+      "related": [
+        "camera.shot.zoom@1"
+      ]
+    },
+    "camera.event.on-shot-change@1": {
+      "summary": "Se dispara en los Events de la cámara cuando cambia de toma. Target es la toma nueva.",
+      "use": [
+        "Barras de cine en las tomas de cinemática, un sonido en cada corte, avisar qué cámara de sala está activa."
+      ],
+      "tips": [
+        "> Poné el Event en el objeto con el Strand Camera Brain. Args: `from` y `to`, los nombres de las tomas."
+      ],
+      "related": [
+        "camera.event.on-blend-end@1",
+        "camera.shot.activate@1"
+      ]
+    },
+    "camera.event.on-blend-end@1": {
+      "summary": "Se dispara en los Events de la cámara cuando termina una mezcla. Target es la toma.",
+      "use": [
+        "Arrancar un diálogo cuando la cámara llegó a los que hablan."
+      ],
+      "related": [
+        "camera.event.on-shot-change@1",
+        "camera.brain.is-blending@1"
+      ]
+    },
+    "camera.event.on-live@1": {
+      "summary": "Se dispara en los Events de la propia toma cuando pasa a estar en vivo.",
+      "use": [
+        "Prender una luz o un sonido que pertenece a esa cámara."
+      ],
+      "related": [
+        "camera.event.on-not-live@1"
+      ]
+    },
+    "camera.event.on-not-live@1": {
+      "summary": "Se dispara en los Events de la propia toma cuando deja de estar en vivo.",
+      "use": [
+        "Deshacer lo que arrancó On live."
+      ],
+      "related": [
+        "camera.event.on-live@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "camera-shots",
+      "title": "Tomas de cámara y el brain",
+      "icon": "video",
+      "group": "concepts",
+      "order": 49,
+      "summary": "Poné un Strand Camera Brain en la cámara y Strand Shots en la escena; el brain muestra la toma en vivo con más prioridad.",
+      "body": [
+        "## El brain",
+        "Agregá **Strand Camera Brain** a la Camera. En cada frame elige la toma *en vivo* con más prioridad (a igual prioridad, la última que se puso en vivo), mezcla hacia ella cuando cambia y después suma sacudida y kick. Su Inspector tiene la mezcla por defecto, overrides de mezcla de una toma a otra, el input de mirada para cámaras orbit, las capas que esquivan las tomas, *Hide Obstacles* y el seed de la sacudida.",
+        "## Tomas",
+        "Agregá **Strand Shot** a un GameObject vacío y elegí el tipo:\n- **Follow**: detrás y arriba del jugador, girando con él.\n- **Orbit**: alrededor del jugador; el mouse o el stick derecho la giran. Con *Side* de 0.5 a 1 es una cámara sobre el hombro.\n- **First person**: en los ojos del jugador.\n- **Lock-on**: detrás del jugador, manteniendo a la vista *Look At* (un enemigo).\n- **Fixed**: queda donde está el objeto, mirando hacia adelante o a *Look At*.\n- **Track**: queda quieta y gira para seguir al jugador.\n- **Rail**: se desliza por sus hijos para quedar cerca del jugador.\n- **Group**: encuadra varios objetivos y se aleja hasta que entran todos.",
+        "Prendé *Start Live* en la cámara con la que arranca el juego (prioridad 0 es una buena base). Mostrá y soltá las otras con [[camera.shot.activate@1|Show shot]] y [[camera.shot.release@1|Release shot]], o con una **Strand Camera Zone**: un volumen trigger que muestra su toma mientras el jugador está adentro.",
+        "> Las tomas Follow, Orbit y Lock-on se ponen delante de las paredes que quedan entre el jugador y la cámara, y después vuelven suave. Una Strand Follow Camera del módulo Character cuenta como una toma Orbit con prioridad 0, así las escenas viejas siguen andando."
+      ],
+      "related": [
+        "camera.shot.activate@1",
+        "camera.event.on-shot-change@1",
+        "topic:camera-effects",
+        "demo:camera-tour"
+      ]
+    },
+    {
+      "id": "camera-effects",
+      "title": "Sacudida, kick y zoom",
+      "icon": "vibrate",
+      "group": "concepts",
+      "order": 50,
+      "summary": "Hacé que se sientan los golpes y las explosiones: sacudí la cámara, dale un retroceso, cambiá su campo de visión.",
+      "body": [
+        "[[camera.effect.shake@1|Shake camera]] suma *trauma*, que se apaga solo; la cámara se mueve según el trauma al cuadrado, así las sacudidas chicas son sutiles y las grandes se sienten grandes. [[camera.effect.kick@1|Kick camera]] levanta y abre la cámara por un instante, como un retroceso. [[camera.shot.zoom@1|Zoom]] cambia el campo de visión de una toma y lo deja así.",
+        "> La sacudida y el kick solo mueven la cámara real, nunca las tomas: las mezclas y la puntería quedan firmes."
+      ],
+      "related": [
+        "camera.effect.shake@1",
+        "camera.effect.kick@1",
+        "camera.shot.zoom@1",
+        "topic:camera-shots"
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ using Vec3 = Strand.Modules.Character.Vec3;
 using Strand.Modules.Shooter;
 using Strand.Modules.Melee;
 using StrandJson = Strand.Json.JsonValue;
+using Cam = Strand.Modules.Camera;
 
 namespace Strand.Mcp;
 
@@ -47,12 +48,13 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
 /// so), and characters (setup.characters) walk on a floor among solid boxes (setup.boxes), moved by the
-/// held keys (WASD or arrows, Space jumps, Left Shift runs, C crouches).
+/// held keys (WASD or arrows, Space jumps, Left Shift runs, C crouches). Camera shots (setup.shots) follow
+/// those characters and agents; a look step turns orbit shots.
 /// </summary>
 public sealed class Simulator
 {
@@ -82,6 +84,8 @@ public sealed class Simulator
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
+    Cam.SimpleCameraWorld? cameraWorld;
+    readonly JsonArray cameraChanges = new();
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -127,6 +131,7 @@ public sealed class Simulator
         ("stats.", StatsNodes.AddTo),
         ("shooter.", ShooterNodes.AddTo),
         ("melee.", MeleeNodes.AddTo),
+        ("camera.", Cam.CameraNodes.AddTo),
     };
 
     /// <summary>
@@ -274,6 +279,17 @@ public sealed class Simulator
             meleeWorld = new SimpleMeleeWorld();
             MeleeService.Of(host).World = meleeWorld;
         }
+        if (modules.Contains("camera"))
+        {
+            cameraWorld = new Cam.SimpleCameraWorld { Locate = LocateForCamera };
+            var camera = Cam.CameraService.Of(host);
+            camera.World = cameraWorld;
+            camera.Seed = seed;
+            camera.ShotChanged += (from, to) => Add(cameraChanges, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["from"] = from != null ? host.NameOf(from.Object) : null, ["to"] = host.NameOf(to.Object),
+            });
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -358,6 +374,7 @@ public sealed class Simulator
         ApplyCharacters(setup);
         ApplyGuns(setup);
         ApplyFighters(setup);
+        ApplyShots(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
         if (world == null && setup["walls"] is not null) throw new ToolError("setup.walls needs the behavior module's nodes in the catalog.");
@@ -603,6 +620,89 @@ public sealed class Simulator
         else { walls.Remove((a, b)); walls.Remove((b, a)); }
     }
 
+    /// <summary>Where a character or a Behavior agent is, for the camera's follow and look-at targets.</summary>
+    (Cam.Vec3, Cam.Quat)? LocateForCamera(object obj)
+    {
+        if (obj is SimObject so && (so.Destroyed || !so.Active)) return null;
+        if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb)
+            return (new Cam.Vec3(cb.Position.X, cb.Position.Y, cb.Position.Z), Cam.Quat.LookRotation(new Cam.Vec3(cb.Forward.X, 0, cb.Forward.Z)));
+        if (world != null && world.Bodies.FirstOrDefault(b => Equals(b.Object, obj)) is { } agent)
+            return (new Cam.Vec3(agent.Position.X, agent.Position.Y, agent.Position.Z), Cam.Quat.LookRotation(new Cam.Vec3(agent.Forward.X, 0, agent.Forward.Z)));
+        return null;
+    }
+
+    static Cam.Vec3 CamVec(JsonNode node, string where)
+    {
+        if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
+        return Cam.Vec3.FromVector(a.Select(x => x!.GetValue<double>()).ToArray());
+    }
+
+    static Cam.Blend CamBlend(JsonNode node, string where)
+    {
+        var o = node as JsonObject ?? throw new ToolError($"{where} must be {{\"curve\": ..., \"duration\": seconds}}.");
+        string curve = o["curve"]?.GetValue<string>() ?? "ease-in-out";
+        if (!Cam.Blend.TryParse(curve, out var c)) throw new ToolError($"{where}.curve must be cut, linear, ease-in-out, ease-in or ease-out, not '{curve}'.");
+        return new Cam.Blend(o["duration"]?.GetValue<double>() ?? 0.6, c);
+    }
+
+    /// <summary>Camera shots (setup.shots) and the brain (setup.camera).</summary>
+    void ApplyShots(JsonObject setup)
+    {
+        if (setup["shots"] is null && setup["camera"] is null) return;
+        if (cameraWorld == null) throw new ToolError("setup.shots and setup.camera need the camera module's nodes in the catalog.");
+        var camera = Cam.CameraService.Of(host);
+        if (setup["camera"] is JsonObject brain)
+        {
+            if (brain["brain"]?.GetValue<string>() is string b) cameraWorld.Brain = Object(b);
+            if (brain["default_blend"] is JsonNode d) camera.DefaultBlend = CamBlend(d, "setup.camera.default_blend");
+            if (brain["seed"] is JsonNode sd) camera.Seed = sd.GetValue<int>();
+            if (brain["aspect"] is JsonNode asp) cameraWorld.Aspect = asp.GetValue<double>();
+        }
+        foreach (var (name, node) in setup["shots"] as JsonObject ?? new JsonObject())
+        {
+            string at = $"setup.shots.{name}";
+            var o = node as JsonObject ?? throw new ToolError($"{at} must be an object.");
+            string kindText = o["kind"]?.GetValue<string>() ?? "follow";
+            if (!Cam.ShotSettings.TryParse(kindText, out var kind))
+                throw new ToolError($"{at}.kind must be fixed, follow, orbit, first-person, lock-on, track, rail or group, not '{kindText}'.");
+            var s = new Cam.ShotSettings { Kind = kind };
+            double D(string key, double fallback) => o[key]?.GetValue<double>() ?? fallback;
+            s.Priority = o["priority"]?.GetValue<int>() ?? s.Priority;
+            s.StartLive = o["live"]?.GetValue<bool>() ?? false;
+            if (o["follow"]?.GetValue<string>() is string f) s.Follow = Object(f);
+            if (o["look_at"]?.GetValue<string>() is string l) s.LookAt = Object(l);
+            foreach (var t in o["targets"] as JsonArray ?? new JsonArray()) s.Targets.Add(Object(t!.GetValue<string>()));
+            foreach (var (p, i) in (o["path"] as JsonArray ?? new JsonArray()).Select((p, i) => (p, i))) s.Path.Add(CamVec(p!, $"{at}.path[{i}]"));
+            s.Fov = D("fov", s.Fov);
+            s.Dutch = D("dutch", s.Dutch);
+            s.Distance = D("distance", s.Distance);
+            s.Height = D("height", s.Height);
+            s.Side = D("side", s.Side);
+            s.LookHeight = D("look_height", s.LookHeight);
+            s.EyeHeight = D("eye_height", s.EyeHeight);
+            s.Damping = D("damping", s.Damping);
+            s.AimDamping = D("aim_damping", s.AimDamping);
+            s.Yaw = D("yaw", s.Yaw);
+            s.Pitch = D("pitch", s.Pitch);
+            s.MinPitch = D("min_pitch", s.MinPitch);
+            s.MaxPitch = D("max_pitch", s.MaxPitch);
+            s.Margin = D("margin", s.Margin);
+            s.UseInput = o["input"]?.GetValue<bool>() ?? s.UseInput;
+            s.AvoidWalls = o["avoid_walls"]?.GetValue<bool>() ?? s.AvoidWalls;
+            if (o["bounds"] is JsonNode bn)
+            {
+                if (bn is not JsonArray six || six.Count != 6) throw new ToolError($"{at}.bounds must be [minX, minY, minZ, maxX, maxY, maxZ].");
+                var v = six.Select(x => x!.GetValue<double>()).ToArray();
+                s.Bounds = (new Cam.Vec3(v[0], v[1], v[2]), new Cam.Vec3(v[3], v[4], v[5]));
+            }
+            if (o["blend_in"] is JsonNode bi) s.BlendIn = CamBlend(bi, $"{at}.blend_in");
+            var position = o["position"] is JsonNode pos ? CamVec(pos, $"{at}.position") : Cam.Vec3.Zero;
+            var forward = o["forward"] is JsonNode fw ? CamVec(fw, $"{at}.forward") : Cam.Vec3.Forward;
+            cameraWorld.AddShot(Object(name), s, position, Cam.Quat.LookRotation(forward));
+        }
+        foreach (var obj in cameraWorld.Shots) camera.Shot(obj);
+    }
+
     static Point3 Point(JsonNode node, string where)
     {
         if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
@@ -675,6 +775,23 @@ public sealed class Simulator
                 list[host.NameOf(c.Object)] = o;
             }
             state["characters"] = list;
+        }
+        if (modules.Contains("camera") && host.TryGetService<Cam.CameraService>(out var camera))
+        {
+            var o = new JsonObject { ["shot"] = camera.Current != null ? host.NameOf(camera.Current.Object) : null };
+            if (camera.HasPose)
+            {
+                var pose = camera.Final;
+                var f = pose.Rotation.Forward;
+                o["position"] = new JsonArray(Round(pose.Position.X), Round(pose.Position.Y), Round(pose.Position.Z));
+                o["forward"] = new JsonArray(Round(f.X), Round(f.Y), Round(f.Z));
+                o["fov"] = Round(pose.Fov);
+            }
+            if (camera.IsBlending) o["blending"] = true;
+            if (camera.Trauma > 0) o["trauma"] = Round(camera.Trauma);
+            o["live"] = new JsonArray(camera.Shots.Where(x => x.Live).Select(x => (JsonNode)JsonValue.Create(host.NameOf(x.Object))!).ToArray());
+            state["camera"] = o;
+            state["camera_changes"] = cameraChanges;
         }
         if (modules.Contains("stats") && host.TryGetService<StatsService>(out var stats))
         {
@@ -781,6 +898,13 @@ public sealed class Simulator
             FireInput("input.button.on-release@1", release);
         }
         else if (Str("hold") is string hold) held.Add(hold);
+        else if (step["look"] is JsonNode lookNode)
+        {
+            if (cameraWorld == null) throw new ToolError($"steps[{index}]: look needs the camera module's nodes in the catalog.");
+            if (lookNode is not JsonArray two || two.Count != 2) throw new ToolError($"steps[{index}].look must be [degrees right, degrees up].");
+            cameraWorld.Look = new Cam.LookInput(two[0]!.GetValue<double>(), two[1]!.GetValue<double>());
+            Tick(dt, ref ticks);
+        }
         else if (Str("choose") is string choose)
         {
             if (!modules.Contains("dialogue")) throw new ToolError($"steps[{index}]: choose needs the dialogue module's nodes in the catalog.");
@@ -821,7 +945,7 @@ public sealed class Simulator
         }
         else if (Str("enable") is string enable) SetActive(Object(enable), true);
         else if (Str("disable") is string disable) SetActive(Object(disable), false);
-        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, choose, place, block, unblock, enable or disable.");
+        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, look, choose, place, block, unblock, enable or disable.");
     }
 
     void Tick(double dt, ref int ticks)
@@ -831,6 +955,13 @@ public sealed class Simulator
         {
             var input = HeldInput();
             foreach (var body in characterWorld.Bodies.Values) body.Input = input;
+        }
+        if (cameraWorld != null)
+        {
+            cameraWorld.Walls.Clear();
+            if (characterWorld != null)
+                foreach (var b in characterWorld.Boxes)
+                    cameraWorld.Walls.Add((new Cam.Vec3(b.Min.X, b.Min.Y, b.Min.Z), new Cam.Vec3(b.Max.X, b.Max.Y, b.Max.Z)));
         }
         if (shooterWorld != null)
         {
@@ -858,6 +989,7 @@ public sealed class Simulator
             }
         }
         host.Tick(dt);
+        if (cameraWorld != null) cameraWorld.Look = Cam.LookInput.None;
         if (characterWorld != null && world != null)
         {
             // Behavior senses see characters where the character module moved them.

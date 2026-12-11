@@ -850,6 +850,44 @@ public class McpTests
     }
 
     [Fact]
+    public void TheCameraTourDemoSwitchesShotsWithButtonsAndTheGateCutscene()
+    {
+        // Lock-on, aim, first person and back; the lever's cutscene shows the gate and gives the camera back;
+        // the boom pad shakes it.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/camera/unity/Editor/Demo/Data/camera-tour.json")))!;
+        var events = demo["events"]!.AsArray();
+        const string Setup = """
+            {"characters": {"Player": {"position": [0, 0, -9], "forward": [0, 0, 1]}, "Target Dummy": {"position": [9, 0, -9], "player": false}},
+             "floor": 0,
+             "shots": {"Orbit Shot": {"kind": "orbit", "follow": "Player", "live": true, "priority": 0, "distance": 5.5, "side": 0.45},
+                       "Aim Shot": {"kind": "orbit", "follow": "Player", "priority": 20, "distance": 2.3, "side": 0.75, "fov": 42},
+                       "Eyes Shot": {"kind": "first-person", "follow": "Player", "priority": 25},
+                       "Lock Shot": {"kind": "lock-on", "follow": "Player", "priority": 30, "distance": 4.5},
+                       "Gate Shot": {"kind": "fixed", "position": [7, 4.5, 31], "forward": [-1, 0, 1], "priority": 40}},
+             "camera": {"brain": "Main Camera"}}
+            """;
+        const string Steps = """
+            [{"wait": 0.2}, {"press": "<Keyboard>/q"}, {"wait": 0.5}, {"release": "<Keyboard>/q"}, {"press": "<Keyboard>/q"}, {"wait": 0.5}, {"release": "<Keyboard>/q"},
+             {"press": "<Keyboard>/f"}, {"wait": 0.3}, {"release": "<Keyboard>/f"}, {"press": "<Keyboard>/v"}, {"wait": 0.1}, {"release": "<Keyboard>/v"},
+             {"press": "<Keyboard>/v"}, {"wait": 0.1}, {"release": "<Keyboard>/v"}, {"press": "<Keyboard>/f"}, {"wait": 0.5}, {"release": "<Keyboard>/f"},
+             {"fire": "unity.physics.on-trigger-enter@1", "object": "Lever", "with": {"tag": "Player"}, "target": "Player"}, {"wait": 6},
+             {"fire": "unity.physics.on-trigger-enter@1", "object": "Boom Pad", "with": {"tag": "Player"}, "target": "Player"}, {"ticks": 2}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json(Steps), setup: Json(Setup),
+            globals: Json("""{"gateOpen": false, "arrived": false}"""), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
+        var changes = r["modules"]!["camera_changes"]!.AsArray().Select(c => c!["to"]!.GetValue<string>()).ToArray();
+        Assert.Equal(new[] { "Orbit Shot", "Lock Shot", "Orbit Shot", "Aim Shot", "Eyes Shot", "Aim Shot", "Orbit Shot", "Gate Shot", "Orbit Shot" }, changes);
+        Assert.True(r["variables"]!["global"]!["gateOpen"]!.GetValue<bool>());
+        var camera = r["modules"]!["camera"]!;
+        Assert.Equal("Orbit Shot", camera["shot"]!.GetValue<string>());
+        Assert.True(camera["trauma"]!.GetValue<double>() > 0.5, camera.ToJsonString());
+        // "Camera: <shot>" messages from the camera's own Event.
+        var messages = r["engine_calls"]!.AsArray().Where(c => c!["node"]?.GetValue<string>() == "unity.ui.show-message@1" && c["event"]?.GetValue<string>() == "Name the shot").ToArray();
+        Assert.Equal(changes.Length, messages.Length);
+    }
+
+    [Fact]
     public void WritesOnlyInsideTheRoot()
     {
         var root = Directory.CreateTempSubdirectory("strand-mcp").FullName;

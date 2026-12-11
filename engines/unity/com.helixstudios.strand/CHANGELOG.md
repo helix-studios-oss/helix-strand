@@ -11,7 +11,8 @@
 - Registry entries can list `dependencies` (module id → minimum version). Install adds the missing
   ones from the same index in the same Package Manager request, and the button says which
   ("Install (also Character)").
-- The bundled index lists **Character**, **Traversal**, **Stats**, **Shooter** and **Melee** as available (M11).
+- The bundled index lists **Character**, **Traversal**, **Stats**, **Shooter** and **Melee** as available (M11),
+  and **Camera**.
 
 ### Fixed
 - The Strand Runner and the Audio module's voices were made with `HideFlags.DontSave`, which in the

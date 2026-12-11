@@ -104,6 +104,9 @@ namespace Strand.Modules.Camera
 
         public IReadOnlyList<ShotState> Shots => order;
 
+        /// <summary>Raised when the brain changes to another shot: the old one (or null) and the new one.</summary>
+        public event Action<ShotState?, ShotState>? ShotChanged;
+
         // ---- shots
 
         /// <summary>The state of a shot. Fails with a clear error when the object is not one.</summary>
@@ -256,6 +259,7 @@ namespace Strand.Modules.Camera
                 blending = true;
             }
             else blending = false;
+            ShotChanged?.Invoke(previous, best);
             FireBrain(CameraIds.OnShotChange, best.Object, new Dictionary<string, Value>
             {
                 ["from"] = Value.FromText(previous != null ? host.NameOf(previous.Object) : ""),

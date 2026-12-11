@@ -119,6 +119,10 @@ namespace Strand.Modules.Camera
         public List<Transform> Targets => targets;
         public List<Transform> Path => path;
         public float FieldOfView { get => fieldOfView; set => fieldOfView = value; }
+        public float Dutch { get => dutch; set => dutch = value; }
+        public float EyeHeight { get => eyeHeight; set => eyeHeight = value; }
+        public float Margin { get => margin; set => margin = value; }
+        public bool AvoidWalls { get => avoidWalls; set => avoidWalls = value; }
         public float Distance { get => distance; set => distance = value; }
         public float Height { get => height; set => height = value; }
         public float Side { get => side; set => side = value; }

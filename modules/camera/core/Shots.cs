@@ -293,6 +293,9 @@ namespace Strand.Modules.Camera
 
         public object? Brain { get; set; }
 
+        /// <summary>Where objects that are not in <see cref="Objects"/> are (a host's characters or agents), or null when they are nowhere.</summary>
+        public Func<object, (Vec3 Position, Quat Rotation)?>? Locate { get; set; }
+
         /// <summary>The last pose given to <see cref="Apply"/>.</summary>
         public CameraPose? Camera { get; private set; }
 
@@ -321,14 +324,20 @@ namespace Strand.Modules.Camera
 
         public ShotSettings? Describe(object obj) => ShotSettings.TryGetValue(obj, out var s) ? s : null;
 
-        public bool IsPresent(object obj) => Objects.TryGetValue(obj, out var b) && b.Present;
+        public bool IsPresent(object obj) => Objects.TryGetValue(obj, out var b) ? b.Present : Locate?.Invoke(obj) != null;
 
         public bool TryGetPose(object obj, out Vec3 position, out Quat rotation)
         {
-            if (Objects.TryGetValue(obj, out var b) && b.Present)
+            if (Objects.TryGetValue(obj, out var b))
             {
                 position = b.Position;
                 rotation = b.Rotation;
+                return b.Present;
+            }
+            if (Locate?.Invoke(obj) is (Vec3 p, Quat r))
+            {
+                position = p;
+                rotation = r;
                 return true;
             }
             position = Vec3.Zero;

@@ -10,10 +10,19 @@ namespace Strand.Modules.Camera.Editing
     {
         public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+        static bool Exists<T>() where T : Object
+        {
+#if UNITY_2022_2_OR_NEWER
+            return Object.FindAnyObjectByType<T>() != null;
+#else
+            return Object.FindObjectOfType<T>() != null;
+#endif
+        }
+
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
-            if (Object.FindAnyObjectByType<StrandShot>() == null)
+            if (!Exists<StrandShot>())
             {
                 EditorGUILayout.HelpBox("No Strand Shot in the scene yet.", MessageType.Info);
                 if (GUILayout.Button("Add an Orbit shot that follows the Player"))

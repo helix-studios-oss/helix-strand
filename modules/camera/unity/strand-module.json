@@ -3,7 +3,7 @@
   "id": "camera",
   "name": "Camera",
   "version": "0.1.0-preview.1",
-  "summary": "Camera shots with priorities and blends: follow, orbit, shoulder, first person, lock-on, rails, groups, shake, recoil and zoom.",
+  "summary": "Camera shots with priorities and blends: follow, orbit, lock-on, rails, groups, shake and zoom.",
   "description": "Put a Strand Camera Brain on the camera and Strand Shots around the scene. The brain shows the live shot with the highest priority and blends to the next one with the curve you choose. Shots follow the player from behind, orbit with the mouse or a stick (over the shoulder, with a shoulder switch), look through the player's eyes, lock on to an enemy, slide along a rail, frame a group or stay put and track a target. They move in front of walls or hide them. Instructions show and release shots, change what they follow or look at, zoom, shake and kick the camera; Triggers hear shot changes and the end of blends. Strand Camera Zones switch shots when the player walks in, with no Events at all.",
   "icon": "video",
   "color": "#818CF8",

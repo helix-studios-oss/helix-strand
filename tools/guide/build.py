@@ -15,6 +15,7 @@ from traversal_nodes import TRAVERSAL_NODES, TRAVERSAL_TOPICS
 from stats_nodes import STATS_NODES, STATS_TOPICS
 from shooter_nodes import SHOOTER_NODES, SHOOTER_TOPICS
 from melee_nodes import MELEE_NODES, MELEE_TOPICS
+from camera_nodes import CAMERA_NODES, CAMERA_TOPICS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
@@ -29,6 +30,7 @@ MODULE_FILES = {
   "stats": {"nodes": STATS_NODES, "topics": STATS_TOPICS},
   "shooter": {"nodes": SHOOTER_NODES, "topics": SHOOTER_TOPICS},
   "melee": {"nodes": MELEE_NODES, "topics": MELEE_TOPICS},
+  "camera": {"nodes": CAMERA_NODES, "topics": CAMERA_TOPICS},
 }
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {
@@ -67,7 +69,7 @@ nodes_all = {}
 for f in files.values(): nodes_all.update(f.get("nodes", {}))
 missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
 topics = {t["id"] for t in TOPICS + RECIPES} | {t["id"] for f in MODULE_FILES.values() for t in f["topics"]}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
-modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch", "cloud-climb", "arena-trial"}
+modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch", "cloud-climb", "arena-trial", "camera-tour"}
 problems = []
 def check_page(p, where):
     if ":" not in p:

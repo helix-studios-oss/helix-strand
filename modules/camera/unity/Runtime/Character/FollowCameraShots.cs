@@ -23,7 +23,11 @@ namespace Strand.Modules.Camera
         {
             if (Time.unscaledTime >= nextSearch || nextSearch - Time.unscaledTime > 1f)
             {
+#if UNITY_2022_2_OR_NEWER
                 found = Object.FindObjectsByType<StrandFollowCamera>(FindObjectsSortMode.None);
+#else
+                found = Object.FindObjectsOfType<StrandFollowCamera>();
+#endif
                 nextSearch = Time.unscaledTime + 0.5f;
             }
             foreach (var f in found)

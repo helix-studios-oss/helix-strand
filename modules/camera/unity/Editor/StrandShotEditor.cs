@@ -27,6 +27,15 @@ namespace Strand.Modules.Camera.Editing
 
         public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+        static bool Exists<T>() where T : Object
+        {
+#if UNITY_2022_2_OR_NEWER
+            return Object.FindAnyObjectByType<T>() != null;
+#else
+            return Object.FindObjectOfType<T>() != null;
+#endif
+        }
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
@@ -52,7 +61,7 @@ namespace Strand.Modules.Camera.Editing
 
             if (kind == StrandShot.Kind.Rail && targets.Length == 1 && ((StrandShot)target).transform.childCount == 0 && ((StrandShot)target).Path.Count == 0)
                 EditorGUILayout.HelpBox("Add child objects (or fill Path) for the points of the rail.", MessageType.Info);
-            if (Object.FindAnyObjectByType<StrandCameraBrain>() == null)
+            if (!Exists<StrandCameraBrain>())
                 EditorGUILayout.HelpBox("No Strand Camera Brain in the scene: add one to the Camera so shots move it.", MessageType.Warning);
 
             if (!Application.isPlaying || targets.Length != 1) return;
