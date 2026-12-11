@@ -354,8 +354,8 @@ public:
     void setColor(const Object& o, const Color& c) override { thing(o).color = c; }
     void keepOnScreen(const Object& o, double margin) override {
         auto& p = thing(o).position;
-        p.x = std::max(margin, std::min(400 - margin, p.x));
-        p.y = std::max(margin, std::min(300 - margin, p.y));
+        p.x = (std::max)(margin, (std::min)(400 - margin, p.x));
+        p.y = (std::max)(margin, (std::min)(300 - margin, p.y));
     }
     bool isActive(const Object& o) override { return thing(o).active; }
     void setActive(const Object& o, bool a) override { thing(o).active = a; }

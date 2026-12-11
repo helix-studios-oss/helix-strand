@@ -103,7 +103,7 @@ std::vector<std::string> runTrace(const Json& c, const Catalog& catalog) {
     const Json* expectJson = c.find("expect");
     const Json::Array expect = expectJson != nullptr ? expectJson->items() : Json::Array{};
     std::vector<std::string> failures;
-    std::size_t n = std::max(observed.size(), expect.size());
+    std::size_t n = (std::max)(observed.size(), expect.size());
     for (std::size_t i = 0; i < n; i++) {
         std::string at = "[" + std::to_string(i) + "] ";
         if (i >= expect.size()) failures.push_back(at + "unexpected " + observed[i].dump());

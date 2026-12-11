@@ -178,8 +178,8 @@ long long NodeContext::integer(std::string_view name) {
     double d = number(name);
     if (std::isnan(d)) return 0;
     double t = std::trunc(d);
-    if (t >= 9.2e18) return std::numeric_limits<long long>::max();
-    if (t <= -9.2e18) return std::numeric_limits<long long>::min();
+    if (t >= 9.2e18) return (std::numeric_limits<long long>::max)();
+    if (t <= -9.2e18) return (std::numeric_limits<long long>::min)();
     return static_cast<long long>(t);
 }
 
@@ -345,7 +345,7 @@ void Run::drive(bool resume) {
 void Run::driveBody(bool resume) {
     if (resume) {
         Frame& frame = *stack_.back();
-        suspendedFrame_ = std::numeric_limits<long long>::max();
+        suspendedFrame_ = (std::numeric_limits<long long>::max)();
         if (frame.current) { // else it was held before a node: start that node now
             InstructionContext ctx(*this, *frame.currentNode, frame.prev);
             Step step = frame.current->tick(ctx);

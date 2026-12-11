@@ -36,7 +36,14 @@
 #define LoadString LoadStringW_
 #define GetCurrentTime() GetTickCount()
 #define Yield()
+// windows.h also defines min and max unless NOMINMAX is set (on Windows this target leaves it
+// unset): the core writes (std::min)(a, b) and (std::numeric_limits<T>::max)(), which work either
+// way. They are not defined here because libstdc++'s own headers do not survive them.
 #endif
+
+// Unreal redefines these after windows.h.
+#undef TEXT
+#undef FORCEINLINE
 
 #define check(expr) do { if (!(expr)) { } } while (0)
 #define checkf(expr, ...) do { if (!(expr)) { } } while (0)

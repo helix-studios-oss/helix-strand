@@ -221,7 +221,7 @@ private:
     bool active_ = true;
     RunStatus status_ = RunStatus::Running;
     std::string reason_, heldAt_, errorAt_, errorMessage_;
-    long long suspendedFrame_ = std::numeric_limits<long long>::max();
+    long long suspendedFrame_ = (std::numeric_limits<long long>::max)();
     std::vector<std::unique_ptr<Frame>> stack_;
     // Frames of a finished run stay alive until the run goes away: a node may still be running.
     std::vector<std::unique_ptr<Frame>> retired_;

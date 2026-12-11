@@ -60,7 +60,7 @@ std::array<double, 2> limit(double x, double y) {
     return {x, y};
 }
 
-double clamp01(double v) { return std::max(0.0, std::min(1.0, v)); }
+double clamp01(double v) { return (std::max)(0.0, (std::min)(1.0, v)); }
 
 Vec3 vec3Of(const std::vector<double>& c) {
     Vec3 v;
@@ -266,7 +266,7 @@ void Tweens::step(double dt, double realDt) {
             continue;
         }
         t->elapsed_ += t->realTime_ ? realDt : dt;
-        double k = t->duration_ <= 0 ? 1 : std::min(1.0, t->elapsed_ / t->duration_);
+        double k = t->duration_ <= 0 ? 1 : (std::min)(1.0, t->elapsed_ / t->duration_);
         try {
             if (t->apply_) t->apply_(ease(t->ease_, k));
         } catch (const std::exception& e) {
@@ -287,7 +287,7 @@ public:
     explicit TweenInstruction(const Begin* begin) : begin_(begin) {}
     Step enter(InstructionContext& ctx) override {
         Object target = ctx.requireObject("target");
-        handle_ = (*begin_)(ctx, engineOf(ctx.host), tweensOf(ctx.host), target, std::max(0.0, ctx.number("duration")), ctx.enumValue("ease"),
+        handle_ = (*begin_)(ctx, engineOf(ctx.host), tweensOf(ctx.host), target, (std::max)(0.0, ctx.number("duration")), ctx.enumValue("ease"),
                             ctx.enumValue("clock") == "real");
         if (!handle_ || handle_->done || ctx.enumValue("mode") == "continue") return Step::next();
         return Step::running();
@@ -597,7 +597,7 @@ void Sounds::step(double realDt) {
         Playing& p = *voices_[i];
         if (p.fadeLength > 0) {
             p.fadeTime += realDt;
-            double k = std::min(1.0, p.fadeTime / p.fadeLength);
+            double k = (std::min)(1.0, p.fadeTime / p.fadeLength);
             p.fade = p.fadeFrom + (p.fadeTo - p.fadeFrom) * k;
             apply(p);
             if (k >= 1) {
@@ -615,7 +615,7 @@ void startFade(Sounds::Playing& p, double from, double to, double seconds, bool 
     p.fadeFrom = from;
     p.fadeTo = to;
     p.fadeTime = 0;
-    p.fadeLength = std::max(0.0001, seconds);
+    p.fadeLength = (std::max)(0.0001, seconds);
     p.stopAfterFade = stop;
     p.fade = from;
 }
