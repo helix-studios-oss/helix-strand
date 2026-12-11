@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Behavior.Core",
+    "rootNamespace": "Strand.Modules.Behavior",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

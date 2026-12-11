@@ -1,7 +1,7 @@
 {
   "name": "com.helixstudios.strand",
   "displayName": "Strand Visual Scripting",
-  "version": "0.5.0-preview.1",
+  "version": "0.6.0-preview.1",
   "unity": "2022.3",
   "description": "Open source visual scripting for games, by Helix Studios. Build behavior in the Inspector with Events, Triggers, Instructions and Conditions. The same Event documents run on every engine that passes the Strand conformance suite.",
   "keywords": ["visual scripting", "no code", "events", "triggers", "gameplay"],

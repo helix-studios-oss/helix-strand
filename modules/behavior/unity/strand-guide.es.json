@@ -1,0 +1,755 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "behavior.state.set@1": {
+      "summary": "Cambia el estado de un agente. Los estados son nombres que elegís vos (patrol, chase, search); los Events del agente reaccionan a ellos.",
+      "use": [
+        "Cambiar lo que hace un enemigo: vio al jugador (chase), lo perdió (search), escuchó algo (investigate).",
+        "Cualquier personaje con humores o fases: un vendedor que está abierto o cerrado, un jefe con tres fases."
+      ],
+      "tips": [
+        "> Salir de un estado **corta las ejecuciones que empezaron sus Triggers** (When a state starts, While in state). Eso es lo que ordena los estados: una patrulla nunca sigue caminando cuando empieza la persecución.",
+        "> Si el agente ya está en ese estado no pasa nada y el paso termina como no cumplido. Prendé *Restart if already in it* para empezarlo de nuevo."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.state.while-in@1",
+        "behavior.state.is@1",
+        "topic:agent-states",
+        "demo:night-watch"
+      ],
+      "examples": [
+        {
+          "title": "Perseguir lo que ves",
+          "context": "En un guardia. Ver al jugador empieza la persecución.",
+          "event": {
+            "name": "Ver al jugador",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-see@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.state.back@1": {
+      "summary": "Vuelve un agente al estado en el que estaba antes.",
+      "use": [
+        "Interrupciones: un guardia que escucha un ruido, mira alrededor y vuelve a lo que estaba haciendo."
+      ],
+      "related": [
+        "behavior.state.set@1"
+      ]
+    },
+    "behavior.state.is@1": {
+      "summary": "Verdadera cuando un agente está en un estado.",
+      "use": [
+        "Reaccionar distinto según el estado: un ruido importa mientras patrulla, no mientras persigue.",
+        "Mirar a otro agente: ¿el guardia de la alarma ya está alerta?"
+      ],
+      "related": [
+        "behavior.state.current@1",
+        "behavior.state.set@1"
+      ]
+    },
+    "behavior.state.current@1": {
+      "summary": "El nombre del estado en el que está un agente.",
+      "use": [
+        "Mostrarlo en pantalla mientras probás, o guardarlo en una variable."
+      ],
+      "tips": [
+        "> El componente **Strand Agent** lo puede mostrar arriba del agente mientras se juega (*Show State*)."
+      ],
+      "related": [
+        "behavior.state.is@1"
+      ]
+    },
+    "behavior.state.seconds@1": {
+      "summary": "Cuántos segundos lleva un agente en su estado actual.",
+      "use": [
+        "Rendirse después de un rato: buscar 8 segundos y volver a patrullar."
+      ],
+      "related": [
+        "behavior.state.while-in@1",
+        "core.compare.number@1"
+      ]
+    },
+    "behavior.state.on-enter@1": {
+      "summary": "Se dispara en los Events del propio agente cuando entra en un estado. Todo lo que hace esta ejecución es del estado: se corta cuando el estado termina.",
+      "use": [
+        "Lo que hace un estado desde que empieza: recorrer la ruta de patrulla, correr al último lugar donde vio al jugador, sonar una alarma."
+      ],
+      "avoid": [
+        "Cosas que tienen que terminar aunque el estado dure poco (un sonido, un puntaje): ponelas en When a state ends, o en un Event sin Trigger de estado."
+      ],
+      "tips": [
+        "> *state* vacío significa cualquier estado. Args: `state` y `previous`."
+      ],
+      "related": [
+        "behavior.state.on-exit@1",
+        "behavior.state.while-in@1",
+        "topic:agent-states"
+      ],
+      "examples": [
+        {
+          "title": "Patrullar",
+          "context": "En un guardia con un Strand Agent que arranca en patrol. La ruta es un objeto cuyos hijos son las paradas.",
+          "event": {
+            "name": "Patrullar",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "patrol"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.patrol@1",
+                "params": {
+                  "route": {
+                    "object": "#1"
+                  },
+                  "speed": 2.5,
+                  "wait": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.state.on-exit@1": {
+      "summary": "Se dispara en los Events del propio agente cuando sale de un estado, después de que se cortaron sus ejecuciones.",
+      "use": [
+        "Ordenar: apagar la luz de alarma, guardar el arma, cortar un sonido."
+      ],
+      "tips": [
+        "> Args: `state` (el que terminó) y `next`."
+      ],
+      "related": [
+        "behavior.state.on-enter@1"
+      ]
+    },
+    "behavior.state.while-in@1": {
+      "summary": "Se dispara una y otra vez mientras el agente está en un estado: cada cuadro, o cada tantos segundos. Sus ejecuciones se cortan cuando termina el estado.",
+      "use": [
+        "Chequeos que deciden cuándo salir de un estado: \"mientras persigo, si no veo al jugador por 3 segundos, buscar\".",
+        "Algo que se repite durante el estado: un centinela que gira cada 4 segundos."
+      ],
+      "tips": [
+        "> Con el reingreso por defecto (*ignore*) una ejecución que sigue andando no se toca, así que una Instruction larga (una persecución) no se reinicia en cada cuadro."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.state.seconds@1",
+        "core.lifecycle.on-tick@1"
+      ],
+      "examples": [
+        {
+          "title": "Dejar de buscar",
+          "context": "En un guardia: después de 8 segundos buscando, vuelve a la patrulla.",
+          "event": {
+            "name": "Tiempo de búsqueda",
+            "triggers": [
+              {
+                "type": "behavior.state.while-in@1",
+                "params": {
+                  "state": "search",
+                  "every": 0.5
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "behavior.state.seconds@1"
+                        },
+                        "op": "ge",
+                        "b": 8
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "behavior.state.set@1",
+                      "params": {
+                        "state": "patrol"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.can-see@1": {
+      "summary": "Verdadera cuando el agente ve al objetivo: lo bastante cerca, dentro de su campo de visión y sin nada en el medio.",
+      "use": [
+        "Chequear en el momento, dentro de otra lógica: \"si veo al jugador, disparo\"."
+      ],
+      "avoid": [
+        "Esperar a que algo aparezca a la vista: When it sees es más simple y chequea cada cuadro por vos."
+      ],
+      "tips": [
+        "> *Range* y *Field of view* en 0 usan la vista del agente (**Strand Agent**: 15 m y 120° por defecto). Las paredes son colliders que no son trigger.",
+        "> Ver algo también recuerda dónde: Last seen position."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.sense.last-seen@1",
+        "topic:senses-and-moving"
+      ]
+    },
+    "behavior.sense.is-near@1": {
+      "summary": "Verdadera cuando el objetivo está a menos de cierta distancia del agente, lo vea o no.",
+      "use": [
+        "Atrapar: \"si el jugador está a menos de 1.2 m, atrapado\". Sentir a alguien atrás. Gallinas que huyen cuando te acercás."
+      ],
+      "related": [
+        "behavior.sense.distance@1",
+        "behavior.sense.can-see@1"
+      ]
+    },
+    "behavior.sense.distance@1": {
+      "summary": "La distancia entre dos objetos, en metros.",
+      "use": [
+        "Puntajes en Do the best option (cuanto más cerca el jugador, mejor parece huir), volumen según distancia, avisos."
+      ],
+      "related": [
+        "behavior.sense.is-near@1",
+        "behavior.decide.option@1"
+      ]
+    },
+    "behavior.sense.last-seen@1": {
+      "summary": "Dónde vio el agente al objetivo por última vez. Antes de verlo, la posición del propio agente.",
+      "use": [
+        "Buscar: caminar hasta donde vio al jugador por última vez y mirar alrededor."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.sense.on-lose-sight@1"
+      ],
+      "examples": [
+        {
+          "title": "Buscar donde estaba",
+          "context": "En un guardia, en su estado de búsqueda.",
+          "event": {
+            "name": "Buscar",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "search"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "behavior.sense.last-seen@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3
+                }
+              },
+              {
+                "type": "unity.transform.rotate-by@1",
+                "params": {
+                  "angles": [
+                    0,
+                    360,
+                    0
+                  ],
+                  "duration": 3
+                }
+              },
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "patrol"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.last-heard@1": {
+      "summary": "Dónde escuchó el agente un ruido por última vez. Antes de escuchar alguno, la posición del propio agente.",
+      "use": [
+        "Investigar: caminar hasta el ruido y mirar alrededor."
+      ],
+      "related": [
+        "behavior.sense.on-hear@1",
+        "behavior.move.to-position@1"
+      ]
+    },
+    "behavior.sense.make-noise@1": {
+      "summary": "Hace un ruido que escuchan los agentes cercanos: se disparan sus Triggers When it hears, con la fuente como Target.",
+      "use": [
+        "Pasos, un silbido para atraer a un guardia, una piedra que cae, una gallina que cacarea, una campana de alarma."
+      ],
+      "tips": [
+        "> El *Hearing* de cada agente (Strand Agent) multiplica el radio. La fuente no se escucha a sí misma. El paso termina como no cumplido si nadie lo escuchó."
+      ],
+      "related": [
+        "behavior.sense.on-hear@1",
+        "behavior.sense.last-heard@1"
+      ],
+      "examples": [
+        {
+          "title": "Silbar",
+          "context": "En el jugador.",
+          "event": {
+            "name": "Silbar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/q"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.sense.make-noise@1",
+                "params": {
+                  "radius": 14,
+                  "kind": "whistle"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.on-see@1": {
+      "summary": "Se dispara cuando un objeto con un tag entra en la vista del agente. Target es ese objeto.",
+      "use": [
+        "Ver al jugador, notar un objeto tirado, una cámara que ve a un intruso."
+      ],
+      "tips": [
+        "> Se chequea cada cuadro y se dispara una vez cada vez que el objeto aparece; When it loses sight se dispara cuando se va."
+      ],
+      "related": [
+        "behavior.sense.on-lose-sight@1",
+        "behavior.sense.can-see@1",
+        "demo:night-watch"
+      ]
+    },
+    "behavior.sense.on-lose-sight@1": {
+      "summary": "Se dispara cuando un objeto con un tag que el agente veía sale de la vista: escondido, muy lejos o desaparecido. Target es ese objeto.",
+      "use": [
+        "Pasar de perseguir a buscar."
+      ],
+      "tips": [
+        "> Arg `position`: dónde lo vio por última vez."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.sense.last-seen@1"
+      ]
+    },
+    "behavior.sense.on-hear@1": {
+      "summary": "Se dispara cuando el agente escucha un ruido (Make a noise). Target es el objeto que lo hizo.",
+      "use": [
+        "Investigar ruidos, despertarse, escaparse de un disparo."
+      ],
+      "tips": [
+        "> *Kind* filtra los ruidos (solo whistle); vacío escucha todos. Args: `kind`, `position`, `distance`."
+      ],
+      "related": [
+        "behavior.sense.make-noise@1",
+        "behavior.sense.last-heard@1"
+      ],
+      "examples": [
+        {
+          "title": "Investigar",
+          "context": "En un guardia. Un ruido solo importa mientras patrulla.",
+          "event": {
+            "name": "Escuchar",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-hear@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "behavior.state.is@1",
+                      "params": {
+                        "state": "patrol"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "behavior.state.set@1",
+                      "params": {
+                        "state": "investigate"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.move.to@1": {
+      "summary": "Hace caminar a un agente hasta un objeto y espera a que llegue. Si el objeto se mueve, el agente lo sigue: eso es una persecución.",
+      "use": [
+        "Perseguir al jugador, ir hasta una puerta, seguir a un líder."
+      ],
+      "tips": [
+        "> Con un **NavMesh Agent** sobre un NavMesh horneado, esquiva obstáculos. Sin eso camina derecho, deslizándose por las paredes con un **Character Controller**.",
+        "> Termina como no cumplido si se traba 2 segundos, no puede llegar o el objetivo desaparece: Try in order puede probar otra cosa."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.move.stop@1",
+        "topic:senses-and-moving"
+      ],
+      "examples": [
+        {
+          "title": "Perseguir y atrapar",
+          "context": "En un guardia, en su estado de persecución.",
+          "event": {
+            "name": "Perseguir",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "chase"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  },
+                  "speed": 4.5,
+                  "stop": 1.2
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "¡Atrapado!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.move.to-position@1": {
+      "summary": "Hace caminar a un agente hasta un punto y espera a que llegue.",
+      "use": [
+        "Ir a donde se vio o escuchó algo (Last seen position, Last heard position), o a un punto de una variable."
+      ],
+      "related": [
+        "behavior.sense.last-seen@1",
+        "behavior.sense.last-heard@1",
+        "behavior.move.to@1"
+      ]
+    },
+    "behavior.move.flee@1": {
+      "summary": "Hace correr a un agente lejos de una amenaza hasta que esté lo bastante lejos.",
+      "use": [
+        "Animales que se escapan del jugador, un ladrón que huye, un enemigo herido que se retira."
+      ],
+      "tips": [
+        "> Si queda acorralado (trabado 2 segundos), termina como no cumplido."
+      ],
+      "related": [
+        "behavior.sense.is-near@1",
+        "behavior.decide.best@1"
+      ]
+    },
+    "behavior.move.patrol@1": {
+      "summary": "Hace caminar a un agente por una ruta, parada tras parada, esperando en cada una. La ruta es un objeto cuyos hijos son las paradas, en orden.",
+      "use": [
+        "Guardias, trabajadores que van de un lugar a otro, un barco que da vueltas a una isla."
+      ],
+      "tips": [
+        "> Empieza por la parada más cercana al agente, así que después de una persecución retoma la ruta desde donde está. Agregá **Strand Route** al objeto de la ruta para verla en la vista Scene.",
+        "> *In a loop* y *back and forth* siguen hasta que se corta la ejecución, normalmente cuando termina el estado."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.move.wander@1",
+        "demo:night-watch"
+      ]
+    },
+    "behavior.move.wander@1": {
+      "summary": "Hace caminar a un agente a puntos al azar alrededor de donde empezó, descansando entre caminata y caminata.",
+      "use": [
+        "Animales en un corral, aldeanos en una plaza, un guardia sin nada que hacer."
+      ],
+      "tips": [
+        "> *For (seconds)* lo termina después de un rato, así un loop puede decidir de nuevo; 0 deambula hasta que se corta la ejecución."
+      ],
+      "related": [
+        "behavior.move.patrol@1",
+        "behavior.decide.best@1"
+      ]
+    },
+    "behavior.move.face@1": {
+      "summary": "Frena a un agente y lo gira para que mire a un objeto.",
+      "use": [
+        "Mirar al jugador antes de hablar o disparar, girar hacia un ruido."
+      ],
+      "related": [
+        "behavior.move.stop@1"
+      ]
+    },
+    "behavior.move.stop@1": {
+      "summary": "Frena a un agente donde está. El movimiento que seguía termina como no cumplido.",
+      "use": [
+        "Congelar enemigos durante una conversación o una escena."
+      ],
+      "related": [
+        "behavior.move.is-moving@1"
+      ]
+    },
+    "behavior.move.is-moving@1": {
+      "summary": "Verdadera mientras un agente sigue una Instruction de movimiento, incluidos los descansos de Patrol y Wander.",
+      "use": [
+        "Reproducir una animación de caminar o pasos solo mientras se mueve."
+      ],
+      "related": [
+        "behavior.move.stop@1"
+      ]
+    },
+    "behavior.decide.best@1": {
+      "summary": "Elige la mejor de las Options que tiene adentro, por puntaje, entre las que cumplen sus Conditions, y la corre.",
+      "use": [
+        "Personajes que sopesan sus necesidades: comer si tienen hambre, huir si el jugador está cerca, deambular si no."
+      ],
+      "tips": [
+        "> Los puntajes pueden ser Signals: una variable (hambre), una distancia, una cuenta. Ponelo en un loop (o en un Event con While in state) para que el agente decida de nuevo después de cada opción."
+      ],
+      "related": [
+        "behavior.decide.option@1",
+        "behavior.decide.first@1",
+        "topic:agent-decisions",
+        "demo:night-watch"
+      ],
+      "examples": [
+        {
+          "title": "Una gallina",
+          "context": "En una gallina: huye si el jugador está cerca, y si no, deambula.",
+          "event": {
+            "name": "Vivir",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "behavior.decide.best@1",
+                      "params": {
+                        "options": [
+                          {
+                            "type": "behavior.decide.option@1",
+                            "params": {
+                              "name": "flee",
+                              "score": 10,
+                              "when": [
+                                {
+                                  "type": "behavior.sense.is-near@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#0"
+                                    },
+                                    "distance": 4
+                                  }
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "behavior.move.flee@1",
+                                  "params": {
+                                    "threat": {
+                                      "object": "#0"
+                                    },
+                                    "distance": 7
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.decide.option@1",
+                            "params": {
+                              "name": "wander",
+                              "score": 1,
+                              "then": [
+                                {
+                                  "type": "behavior.move.wander@1",
+                                  "params": {
+                                    "radius": 3,
+                                    "seconds": 2
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.decide.option@1": {
+      "summary": "Una opción de Do the best option: un nombre, un puntaje, cuándo es posible y qué hace.",
+      "use": [
+        "Cada cosa que un agente podría hacer ahora."
+      ],
+      "tips": [
+        "> Fuera de Do the best option funciona como un If, y termina como no cumplida cuando sus Conditions son falsas, así que Try in order la saltea."
+      ],
+      "related": [
+        "behavior.decide.best@1",
+        "behavior.decide.first@1"
+      ]
+    },
+    "behavior.decide.first@1": {
+      "summary": "Prueba las Instructions que tiene adentro una tras otra y se queda con la primera que funciona.",
+      "use": [
+        "Planes de respaldo: perseguir; si falla, buscar; si falla, volver a casa."
+      ],
+      "tips": [
+        "> \"Funciona\" quiere decir que terminó como cumplida: un movimiento que se trabó, un Remove item sin suficientes ítems o una Option con Conditions falsas cuentan como no cumplidos."
+      ],
+      "related": [
+        "behavior.decide.option@1",
+        "behavior.decide.best@1",
+        "topic:agent-decisions"
+      ]
+    },
+    "behavior.decide.last@1": {
+      "summary": "El nombre de la opción que Do the best option eligió por última vez para el agente.",
+      "use": [
+        "Mostrar qué está pensando el agente mientras probás, o evitar que haga lo mismo dos veces seguidas."
+      ],
+      "related": [
+        "behavior.decide.best@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "agent-states",
+      "title": "Estados sin grafo",
+      "icon": "workflow",
+      "group": "concepts",
+      "order": 43,
+      "summary": "El estado de un agente es un nombre; sus Events reaccionan a él. Cambiar de estado corta lo que hacía el estado anterior.",
+      "body": [
+        "## Un estado son unos pocos Events",
+        "Poné Events en el agente con [[behavior.state.on-enter@1|When a state starts]] (lo que hace el estado), [[behavior.state.while-in@1|While in state]] (chequeos que se repiten) y [[behavior.state.on-exit@1|When a state ends]] (ordenar). Adentro sirve cualquier Instruction.",
+        "## Cambiar de estado",
+        "[[behavior.state.set@1|Change state]] desde cualquier lado: un Trigger de vista, un ruido, un temporizador, otro agente. Las ejecuciones que empezó el estado anterior se cortan en el acto, así que una patrulla nunca sigue caminando durante una persecución.",
+        "## El componente Strand Agent",
+        "Opcional: el estado con el que arranca, su vista (alcance, campo de visión, altura de los ojos) y su oído, y *Show State* para ver el estado arriba mientras se juega. Seleccionalo mientras jugás para ver qué vio y qué escuchó.",
+        "> A un guardia le alcanzan unos cuatro estados: patrol, investigate, chase y search. La demo The Night Watch los tiene todos."
+      ],
+      "related": [
+        "behavior.state.set@1",
+        "behavior.state.on-enter@1",
+        "demo:night-watch"
+      ]
+    },
+    {
+      "id": "senses-and-moving",
+      "title": "Ver, oír y caminar",
+      "icon": "eye",
+      "group": "concepts",
+      "order": 44,
+      "summary": "Los agentes ven objetos con tag, oyen ruidos y caminan con el NavMesh o un Character Controller.",
+      "body": [
+        "## Vista",
+        "[[behavior.sense.on-see@1|When it sees]] y [[behavior.sense.on-lose-sight@1|When it loses sight]] vigilan objetos con un tag (Player). [[behavior.sense.can-see@1|Can see]] pregunta en el momento. Las paredes son colliders que no son trigger; el agente recuerda dónde vio las cosas por última vez ([[behavior.sense.last-seen@1|Last seen position]]).",
+        "## Oído",
+        "[[behavior.sense.make-noise@1|Make a noise]] llega a los agentes dentro de su radio: se dispara su [[behavior.sense.on-hear@1|When it hears]] y recuerdan dónde fue ([[behavior.sense.last-heard@1|Last heard position]]).",
+        "## Caminar",
+        "[[behavior.move.to@1|Move to]], [[behavior.move.patrol@1|Patrol]], [[behavior.move.wander@1|Wander]] y [[behavior.move.flee@1|Flee from]] esperan hasta terminar. Un agente sigue un solo movimiento a la vez: gana el más nuevo. Con un **NavMesh Agent** sobre un NavMesh horneado esquiva obstáculos; si no, camina derecho y un **Character Controller** lo desliza por las paredes.",
+        "> Un movimiento que se traba 2 segundos se rinde y termina como no cumplido."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.move.to@1",
+        "demo:night-watch"
+      ]
+    },
+    {
+      "id": "agent-decisions",
+      "title": "Decisiones",
+      "icon": "brain",
+      "group": "concepts",
+      "order": 45,
+      "summary": "Do the best option le pone puntaje a las opciones; Try in order prueba planes de respaldo hasta que algo funciona.",
+      "body": [
+        "## Puntajes",
+        "[[behavior.decide.best@1|Do the best option]] tiene [[behavior.decide.option@1|Options]] adentro. Cada una tiene Conditions (¿se puede?) y un puntaje (¿qué tan buena es ahora?). Corre la mejor posible. Los puntajes pueden ser Signals, así que las necesidades y las distancias cambian la elección a medida que avanza el juego.",
+        "## Planes de respaldo",
+        "[[behavior.decide.first@1|Try in order]] corre sus Instructions de a una hasta que una termina como cumplida: perseguir, si no buscar, si no volver a casa.",
+        "> Combinalos con estados: los estados dicen qué está haciendo el agente, las decisiones eligen cómo."
+      ],
+      "related": [
+        "behavior.decide.best@1",
+        "behavior.decide.first@1",
+        "demo:night-watch"
+      ]
+    }
+  ]
+}

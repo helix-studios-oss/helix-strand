@@ -208,6 +208,53 @@ namespace Strand.Tests
         }
 
         [Fact]
+        public void TickedIsRaisedAfterTheOnTickTriggers()
+        {
+            var host = new Host();
+            var order = new List<string>();
+            host.LogHandler = (run, text, level) => order.Add(text);
+            host.Ticked += dt => order.Add("ticked " + dt);
+            host.Load("""
+                {"format":"strand.event/0","id":"t","name":"T",
+                 "triggers":[{"type":"core.lifecycle.on-tick@1"}],
+                 "instructions":[{"type":"core.debug.log@1","params":{"text":"on-tick"}}]}
+                """);
+            host.Tick(0.5);
+            Assert.Equal(new[] { "on-tick", "ticked 0.5" }, order);
+        }
+
+        [Fact]
+        public void ChildOkIsTheOkOfTheListsLastNode()
+        {
+            var catalog = NodeCatalog.CreateCore();
+            var seen = new List<bool>();
+            catalog.Add(NodeDescriptor.Instruction("test.list.report@1", "Report", () => new Report(seen), Instructions("body")));
+            var host = new Host(catalog);
+            var ev = host.Load("""
+                {"format":"strand.event/0","id":"c","name":"C",
+                 "triggers":[{"type":"core.event.on-command@1","params":{"command":"go"}}],
+                 "instructions":[
+                   {"type":"test.list.report@1","params":{"body":[{"type":"core.control.if@1","params":{"conditions":[{"type":"core.logic.false@1"}]}}]}},
+                   {"type":"test.list.report@1","params":{"body":[{"type":"core.control.if@1","params":{"conditions":[{"type":"core.logic.true@1"}]}}]}},
+                   {"type":"test.list.report@1","params":{"body":[]}}]}
+                """);
+            ev.SendCommand("go");
+            Assert.Equal(new[] { false, true, true }, seen);
+        }
+
+        sealed class Report : Instruction
+        {
+            readonly List<bool> seen;
+            public Report(List<bool> seen) { this.seen = seen; }
+            protected internal override Step Enter(InstructionContext ctx) => Step.Push("body");
+            protected internal override Step ChildEnded(InstructionContext ctx, ListOutcome outcome)
+            {
+                seen.Add(ctx.ChildOk);
+                return Propagate(outcome);
+            }
+        }
+
+        [Fact]
         public void RequireObjectExplainsWhatIsMissing()
         {
             var catalog = NodeCatalog.CreateCore();

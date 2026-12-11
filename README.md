@@ -58,6 +58,10 @@ Early development. Done so far:
   and [Dialogue](modules/dialogue/unity/) (lines, choices, a dialogue box), with a demo that uses
   the three: The Mushroom Gate. Their logic is portable C# with its own tests, and the MCP
   simulator runs them for real.
+- **M9:** the [Behavior](modules/behavior/unity/) module: agents with states (each state is the
+  Events that listen to it), sight and hearing, movement (NavMesh, Character Controller or
+  Rigidbody), patrol routes and scored decisions, with the demo The Night Watch: sneak past a
+  guard that patrols, hears, chases and searches.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -75,6 +79,7 @@ Add modules the same way, or from **Tools > Strand > Modules** (tab Registry):
 https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/quest/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/behavior/unity
 ```
 
 Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The

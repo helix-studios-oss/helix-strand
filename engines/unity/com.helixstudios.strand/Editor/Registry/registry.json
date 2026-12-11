@@ -62,10 +62,12 @@
       "tags": ["rpg", "health", "buffs"], "engines": {}
     },
     {
-      "id": "behavior", "name": "Behavior", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "AI with states and goals: patrol, chase, flee and react, built from Events.",
+      "id": "behavior", "name": "Behavior", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Agents with states, sight, hearing, movement and scored decisions: patrol, chase, search and flee, built from Events.",
       "icon": "bot", "color": "#2DD4BF", "category": "AI", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["ai", "npc", "state machine"], "engines": {}
+      "tags": ["ai", "npc", "state machine", "senses"],
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/behavior",
+      "engines": { "unity": { "package": "com.helixstudios.strand.behavior", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/behavior/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
       "id": "traversal", "name": "Traversal", "version": "0.1.0", "status": "planned", "verified": true,

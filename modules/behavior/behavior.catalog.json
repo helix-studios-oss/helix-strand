@@ -1,0 +1,798 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.behavior",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "behavior.state.set@1",
+      "kind": "instruction",
+      "title": "Change state",
+      "description": "Changes an agent's state. The runs started by the old state's Triggers stop (this one too, if it is one of them), \"When a state ends\" fires, then \"When a state starts\". Finishes with ok = false when the agent is already in that state.",
+      "icon": "workflow",
+      "summary": "Change state of {agent} to {state}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": true,
+          "description": "The new state: any name, such as patrol, chase or search.",
+          "hint": "behavior-state"
+        },
+        {
+          "name": "again",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Ends and starts the state again when the agent is already in it.",
+          "label": "Restart if already in it"
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.back@1",
+      "kind": "instruction",
+      "title": "Go back to previous state",
+      "description": "Changes an agent back to the state it was in before the current one. Finishes with ok = false when there is none.",
+      "icon": "undo-2",
+      "summary": "Change state of {agent} back to the previous one",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.is@1",
+      "kind": "condition",
+      "title": "State is",
+      "description": "True when an agent is in a state.",
+      "icon": "workflow",
+      "summary": "{agent} is in state {state}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": true,
+          "hint": "behavior-state"
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.current@1",
+      "kind": "signal",
+      "title": "Current state",
+      "description": "The state an agent is in (empty before its first state).",
+      "icon": "tag",
+      "summary": "state of {agent}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.seconds@1",
+      "kind": "signal",
+      "title": "Time in state",
+      "description": "Seconds of game time since an agent's current state started.",
+      "icon": "timer",
+      "summary": "seconds {agent} has been in its state",
+      "returns": "number",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.on-enter@1",
+      "kind": "trigger",
+      "title": "When a state starts",
+      "description": "Fires on the agent's own Events when it enters the state. Its runs stop when the state ends. Args: state, previous.",
+      "icon": "log-in",
+      "summary": "When state {state} starts",
+      "params": [
+        {
+          "name": "state",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The state. Empty means any state.",
+          "hint": "behavior-state"
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.on-exit@1",
+      "kind": "trigger",
+      "title": "When a state ends",
+      "description": "Fires on the agent's own Events when it leaves the state, after the state's runs stopped. Args: state, next.",
+      "icon": "log-out",
+      "summary": "When state {state} ends",
+      "params": [
+        {
+          "name": "state",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The state. Empty means any state.",
+          "hint": "behavior-state"
+        }
+      ]
+    },
+    {
+      "id": "behavior.state.while-in@1",
+      "kind": "trigger",
+      "title": "While in state",
+      "description": "Fires on the agent's own Events again and again while it is in the state, from its first tick. Its runs stop when the state ends. Args: state, seconds.",
+      "icon": "repeat",
+      "summary": "While in state {state}[ every {every} s]",
+      "params": [
+        {
+          "name": "state",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The state. Empty means any state.",
+          "hint": "behavior-state"
+        },
+        {
+          "name": "every",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "0 fires on every tick. With the default reentry (ignore), a run that is still going is left alone.",
+          "label": "Every (seconds)"
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.can-see@1",
+      "kind": "condition",
+      "title": "Can see",
+      "description": "True when the agent sees the target: close enough, inside its field of view and with nothing in between. The agent remembers where it saw it (Last seen position).",
+      "icon": "eye",
+      "summary": "{agent} can see {target}[ within {range} m][ in {angle}°]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it looks for."
+        },
+        {
+          "name": "range",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How far it sees, in meters. 0 uses the agent's sight."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "In degrees: 120 sees 60° to each side, 360 all around. 0 uses the agent's sight.",
+          "label": "Field of view"
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.is-near@1",
+      "kind": "condition",
+      "title": "Is near",
+      "description": "True when the target is within a distance of the agent, seen or not.",
+      "icon": "radar",
+      "summary": "{agent} is within {distance} m of {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "In meters."
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.distance@1",
+      "kind": "signal",
+      "title": "Distance",
+      "description": "The distance between two objects, in meters.",
+      "icon": "ruler",
+      "summary": "distance from {from} to {to}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.last-seen@1",
+      "kind": "signal",
+      "title": "Last seen position",
+      "description": "Where the agent last saw the target (with Can see or a sight Trigger). Its own position if it never saw it. Move there to search.",
+      "icon": "map-pin",
+      "summary": "where {agent} last saw {target}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.last-heard@1",
+      "kind": "signal",
+      "title": "Last heard position",
+      "description": "Where the agent last heard a noise. Its own position if it never heard one.",
+      "icon": "audio-lines",
+      "summary": "where {agent} last heard a noise",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.make-noise@1",
+      "kind": "instruction",
+      "title": "Make a noise",
+      "description": "Makes a noise that agents nearby hear: they remember where it was (Last heard position) and their \"When it hears\" Triggers fire. The source does not hear itself. Finishes with ok = false when nobody heard it.",
+      "icon": "megaphone",
+      "summary": "Make a “{kind}” noise at {at}[ heard up to {radius} m]",
+      "params": [
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Where the noise comes from. It is the Target of the runs it starts."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "How far it is heard, in meters (each agent's hearing multiplies it)."
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false,
+          "default": "noise",
+          "description": "A name for the sound, such as whistle or footsteps. \"When it hears\" can filter by it."
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.on-see@1",
+      "kind": "trigger",
+      "title": "When it sees",
+      "description": "Fires on an agent's Events when an object with the tag comes into view. Target is that object. Checked every tick. Args: tag, position.",
+      "icon": "eye",
+      "summary": "When it sees {tag}[ within {range} m][ in {angle}°]",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "Player",
+          "description": "Objects with this tag are watched."
+        },
+        {
+          "name": "range",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How far it sees, in meters. 0 uses the agent's sight."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "In degrees: 120 sees 60° to each side, 360 all around. 0 uses the agent's sight.",
+          "label": "Field of view"
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.on-lose-sight@1",
+      "kind": "trigger",
+      "title": "When it loses sight",
+      "description": "Fires on an agent's Events when an object with the tag it saw goes out of view (hidden, too far or gone). Target is that object. Args: tag, position (where it last saw it).",
+      "icon": "eye-off",
+      "summary": "When it loses sight of {tag}[ within {range} m][ in {angle}°]",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "Player",
+          "description": "Objects with this tag are watched."
+        },
+        {
+          "name": "range",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How far it sees, in meters. 0 uses the agent's sight."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "In degrees: 120 sees 60° to each side, 360 all around. 0 uses the agent's sight.",
+          "label": "Field of view"
+        }
+      ]
+    },
+    {
+      "id": "behavior.sense.on-hear@1",
+      "kind": "trigger",
+      "title": "When it hears",
+      "description": "Fires on an agent's Events when it hears a noise (Make a noise). Target is the object that made it. Args: kind, position, distance.",
+      "icon": "ear",
+      "summary": "When it hears[ “{kind}”]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only noises of this kind. Empty means any noise."
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.to@1",
+      "kind": "instruction",
+      "title": "Move to",
+      "description": "Walks an agent to an object and waits until it arrives, following it if it moves (a chase). Uses the agent's NavMesh Agent when it has one. Finishes with ok = false when it cannot get there, gets stuck for 2 seconds, or the target disappears.",
+      "icon": "footprints",
+      "summary": "{agent} moves to {target}[ at {speed} m/s]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Where to go. If it moves, the agent follows it."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 3.5,
+          "description": "Meters per second."
+        },
+        {
+          "name": "stop",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "Distance from the target at which it arrives, in meters.",
+          "label": "Stop at"
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.to-position@1",
+      "kind": "instruction",
+      "title": "Move to position",
+      "description": "Walks an agent to a point and waits until it arrives. Finishes with ok = false when it cannot get there or gets stuck for 2 seconds.",
+      "icon": "map-pinned",
+      "summary": "{agent} moves to {position}[ at {speed} m/s]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "position",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "A point in the world, often a Signal such as Last seen position."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 3.5,
+          "description": "Meters per second."
+        },
+        {
+          "name": "stop",
+          "type": "number",
+          "required": false,
+          "default": 0.3,
+          "description": "Distance from the point at which it arrives, in meters.",
+          "label": "Stop at"
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.flee@1",
+      "kind": "instruction",
+      "title": "Flee from",
+      "description": "Runs an agent away from a threat until it is far enough. Finishes with ok = false when it is cornered (stuck for 2 seconds) or the threat disappears.",
+      "icon": "rabbit",
+      "summary": "{agent} flees from {threat} until {distance} m away",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "threat",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 4.5,
+          "description": "Meters per second."
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Stops fleeing at this distance from the threat, in meters.",
+          "label": "Until"
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.patrol@1",
+      "kind": "instruction",
+      "title": "Patrol",
+      "description": "Walks an agent along a route from the stop nearest to it, waiting at each one. In a loop or back and forth it goes on until the run stops (as when its state ends); once finishes at the last stop. Stops it cannot reach are skipped.",
+      "icon": "route",
+      "summary": "{agent} patrols {route}[ {mode}]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "route",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "An object whose children are the stops, in order."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 2.5,
+          "description": "Meters per second."
+        },
+        {
+          "name": "wait",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "Seconds it waits at each stop."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "loop",
+          "values": [
+            "loop",
+            "back-and-forth",
+            "once"
+          ],
+          "optionLabels": {
+            "loop": "in a loop",
+            "back-and-forth": "back and forth",
+            "once": "once"
+          }
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.wander@1",
+      "kind": "instruction",
+      "title": "Wander",
+      "description": "Walks an agent to random points around where it started, resting between walks. Finishes after the seconds given, or never with 0.",
+      "icon": "shuffle",
+      "summary": "{agent} wanders within {radius} m[ for {seconds} s]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": 6,
+          "description": "How far from where it started wandering, in meters."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "Meters per second."
+        },
+        {
+          "name": "wait",
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "About how many seconds it rests between walks."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "0 wanders until the run stops.",
+          "label": "For (seconds)"
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.face@1",
+      "kind": "instruction",
+      "title": "Turn to face",
+      "description": "Stops an agent and turns it to face an object, then goes on. Finishes with ok = false when the target disappears.",
+      "icon": "scan-eye",
+      "summary": "{agent} turns to face {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 360,
+          "description": "0 turns at once.",
+          "label": "Degrees per second"
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.stop@1",
+      "kind": "instruction",
+      "title": "Stop moving",
+      "description": "Stops an agent where it is. The movement Instruction it was following finishes with ok = false.",
+      "icon": "circle-stop",
+      "summary": "{agent} stops moving",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.move.is-moving@1",
+      "kind": "condition",
+      "title": "Is moving",
+      "description": "True while an agent follows a movement Instruction (Move to, Patrol, Wander…), waits included.",
+      "icon": "footprints",
+      "summary": "{agent} is moving",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.decide.best@1",
+      "kind": "instruction",
+      "title": "Do the best option",
+      "description": "Picks one of the Options inside it: among those whose Conditions are true, the one with the highest score (the first on a tie). Runs it and finishes with its result. Scores can be Signals, such as a distance or a variable. Finishes with ok = false when no option is possible. Put it in a loop or a \"While in state\" Event to decide again and again.",
+      "icon": "brain",
+      "summary": "Do the best option",
+      "params": [
+        {
+          "name": "options",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Option nodes. The one with the highest score among those whose Conditions are true runs."
+        }
+      ]
+    },
+    {
+      "id": "behavior.decide.option@1",
+      "kind": "instruction",
+      "title": "Option",
+      "description": "One choice of \"Do the best option\". Elsewhere it runs like an If: when its Conditions are false it finishes with ok = false, so \"Try in order\" goes on to the next one. Finishes with the result of its last Instruction.",
+      "icon": "lightbulb",
+      "summary": "Option {name}[ scored {score}]",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "A name to recognize the choice (Last decision)."
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "How good this option is now. Higher wins."
+        },
+        {
+          "name": "when",
+          "type": "conditions",
+          "required": false,
+          "default": [],
+          "description": "The option is only possible when these are true.",
+          "label": "Possible when"
+        },
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "What the agent does when it picks this option."
+        }
+      ]
+    },
+    {
+      "id": "behavior.decide.first@1",
+      "kind": "instruction",
+      "title": "Try in order",
+      "description": "Runs the Instructions inside it one at a time and stops at the first one that finishes with ok = true (\"chase; if that fails, search; if that fails, patrol\"). Finishes with ok = false when none works.",
+      "icon": "list-ordered",
+      "summary": "Try in order until one works",
+      "params": [
+        {
+          "name": "options",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Instructions tried one after the other."
+        }
+      ]
+    },
+    {
+      "id": "behavior.decide.last@1",
+      "kind": "signal",
+      "title": "Last decision",
+      "description": "The name of the option \"Do the best option\" last picked in the agent's Events.",
+      "icon": "brain",
+      "summary": "last decision of {agent}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    }
+  ]
+}

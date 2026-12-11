@@ -14,5 +14,6 @@
     <ProjectReference Include="../../inventory/core/Strand.Inventory.csproj" />
     <ProjectReference Include="../../quest/core/Strand.Quests.csproj" />
     <ProjectReference Include="../../dialogue/core/Strand.Dialogue.csproj" />
+    <ProjectReference Include="../../behavior/core/Strand.Behavior.csproj" />
   </ItemGroup>
 </Project>

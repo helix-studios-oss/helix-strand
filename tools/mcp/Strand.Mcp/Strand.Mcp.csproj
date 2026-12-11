@@ -31,6 +31,7 @@
     <ProjectReference Include="../../../modules/inventory/core/Strand.Inventory.csproj" />
     <ProjectReference Include="../../../modules/quest/core/Strand.Quests.csproj" />
     <ProjectReference Include="../../../modules/dialogue/core/Strand.Dialogue.csproj" />
+    <ProjectReference Include="../../../modules/behavior/core/Strand.Behavior.csproj" />
     <InternalsVisibleTo Include="Strand.Mcp.Tests" />
   </ItemGroup>
 
@@ -45,6 +46,7 @@
     <EmbeddedResource Include="../../../modules/inventory/unity/strand-guide*.json" LogicalName="guide/inventory/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/quest/unity/strand-guide*.json" LogicalName="guide/quest/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/dialogue/unity/strand-guide*.json" LogicalName="guide/dialogue/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/behavior/unity/strand-guide*.json" LogicalName="guide/behavior/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../conformance/cases/**/*.json" LogicalName="conformance/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

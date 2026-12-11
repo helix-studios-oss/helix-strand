@@ -1,0 +1,755 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "behavior.state.set@1": {
+      "summary": "Changes an agent's state. States are names you choose (patrol, chase, search); the agent's Events react to them.",
+      "use": [
+        "Switching what an enemy does: it saw the player (chase), lost them (search), heard something (investigate).",
+        "Any character with moods or phases: a shopkeeper that is open or closed, a boss with three phases."
+      ],
+      "tips": [
+        "> Leaving a state **stops the runs its Triggers started** (When a state starts, While in state). That is what makes states tidy: a patrol never keeps walking after the chase begins.",
+        "> If the agent is already in that state nothing happens and the step finishes as not done. Turn on *Restart if already in it* to start it again."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.state.while-in@1",
+        "behavior.state.is@1",
+        "topic:agent-states",
+        "demo:night-watch"
+      ],
+      "examples": [
+        {
+          "title": "Chase what you see",
+          "context": "On a guard. Seeing the player starts the chase.",
+          "event": {
+            "name": "Spot the player",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-see@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.state.back@1": {
+      "summary": "Changes an agent back to the state it was in before.",
+      "use": [
+        "Interruptions: a guard that hears a noise, looks around, and goes back to whatever it was doing."
+      ],
+      "related": [
+        "behavior.state.set@1"
+      ]
+    },
+    "behavior.state.is@1": {
+      "summary": "True when an agent is in a state.",
+      "use": [
+        "Reacting differently by state: a noise matters while patrolling, not while chasing.",
+        "Checking another agent: is the alarm guard already alert?"
+      ],
+      "related": [
+        "behavior.state.current@1",
+        "behavior.state.set@1"
+      ]
+    },
+    "behavior.state.current@1": {
+      "summary": "The name of the state an agent is in.",
+      "use": [
+        "Showing it on screen while you test, or saving it in a variable."
+      ],
+      "tips": [
+        "> The **Strand Agent** component can show it above the agent while playing (*Show State*)."
+      ],
+      "related": [
+        "behavior.state.is@1"
+      ]
+    },
+    "behavior.state.seconds@1": {
+      "summary": "How many seconds an agent has been in its current state.",
+      "use": [
+        "Giving up after a while: search for 8 seconds, then go back to patrolling."
+      ],
+      "related": [
+        "behavior.state.while-in@1",
+        "core.compare.number@1"
+      ]
+    },
+    "behavior.state.on-enter@1": {
+      "summary": "Fires on the agent's own Events when it enters a state. Everything this run does belongs to the state: it stops when the state ends.",
+      "use": [
+        "What a state does from its start: walk the patrol route, run to the last place the player was seen, play an alarm."
+      ],
+      "avoid": [
+        "Things that must finish even if the state ends quickly (a sound, a score): put them in When a state ends, or in an Event without a state Trigger."
+      ],
+      "tips": [
+        "> Empty *state* means any state. Args: `state` and `previous`."
+      ],
+      "related": [
+        "behavior.state.on-exit@1",
+        "behavior.state.while-in@1",
+        "topic:agent-states"
+      ],
+      "examples": [
+        {
+          "title": "Patrol",
+          "context": "On a guard with a Strand Agent that starts in patrol. The route is an object whose children are the stops.",
+          "event": {
+            "name": "Patrol",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "patrol"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.patrol@1",
+                "params": {
+                  "route": {
+                    "object": "#1"
+                  },
+                  "speed": 2.5,
+                  "wait": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.state.on-exit@1": {
+      "summary": "Fires on the agent's own Events when it leaves a state, after the state's runs stopped.",
+      "use": [
+        "Cleaning up: turn off the alarm light, put the weapon away, stop a sound."
+      ],
+      "tips": [
+        "> Args: `state` (the one that ended) and `next`."
+      ],
+      "related": [
+        "behavior.state.on-enter@1"
+      ]
+    },
+    "behavior.state.while-in@1": {
+      "summary": "Fires again and again while the agent is in a state: every frame, or every few seconds. Its runs stop when the state ends.",
+      "use": [
+        "Checks that decide when to leave a state: \"while chasing, if I can't see the player for 3 seconds, search\".",
+        "Something that repeats during the state: a sentry that turns every 4 seconds."
+      ],
+      "tips": [
+        "> With the default reentry (*ignore*) a run that is still going is left alone, so a long Instruction (a chase) is not restarted every frame."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.state.seconds@1",
+        "core.lifecycle.on-tick@1"
+      ],
+      "examples": [
+        {
+          "title": "Give up the search",
+          "context": "On a guard: after 8 seconds searching, back to the patrol.",
+          "event": {
+            "name": "Search time",
+            "triggers": [
+              {
+                "type": "behavior.state.while-in@1",
+                "params": {
+                  "state": "search",
+                  "every": 0.5
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.compare.number@1",
+                      "params": {
+                        "a": {
+                          "signal": "behavior.state.seconds@1"
+                        },
+                        "op": "ge",
+                        "b": 8
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "behavior.state.set@1",
+                      "params": {
+                        "state": "patrol"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.can-see@1": {
+      "summary": "True when the agent sees the target: close enough, inside its field of view, and with nothing in between.",
+      "use": [
+        "Checking now, inside other logic: \"if I can see the player, shoot\"."
+      ],
+      "avoid": [
+        "Waiting until something comes into view: When it sees is simpler and checks every frame for you."
+      ],
+      "tips": [
+        "> *Range* and *Field of view* at 0 use the agent's own sight (**Strand Agent**: 15 m and 120° by default). Walls are colliders that are not triggers.",
+        "> Seeing something also remembers where: Last seen position."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.sense.last-seen@1",
+        "topic:senses-and-moving"
+      ]
+    },
+    "behavior.sense.is-near@1": {
+      "summary": "True when the target is within a distance of the agent, whether it sees it or not.",
+      "use": [
+        "Catching: \"if the player is within 1.2 m, caught\". Feeling someone behind you. Hens that flee when you get close."
+      ],
+      "related": [
+        "behavior.sense.distance@1",
+        "behavior.sense.can-see@1"
+      ]
+    },
+    "behavior.sense.distance@1": {
+      "summary": "The distance between two objects, in meters.",
+      "use": [
+        "Scores in Do the best option (the closer the player, the better fleeing looks), volume by distance, warnings."
+      ],
+      "related": [
+        "behavior.sense.is-near@1",
+        "behavior.decide.option@1"
+      ]
+    },
+    "behavior.sense.last-seen@1": {
+      "summary": "Where the agent last saw the target. Before it ever saw it, the agent's own position.",
+      "use": [
+        "Searching: walk to where the player was last seen and look around."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.sense.on-lose-sight@1"
+      ],
+      "examples": [
+        {
+          "title": "Search where they were",
+          "context": "On a guard, in its search state.",
+          "event": {
+            "name": "Search",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "search"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "behavior.sense.last-seen@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3
+                }
+              },
+              {
+                "type": "unity.transform.rotate-by@1",
+                "params": {
+                  "angles": [
+                    0,
+                    360,
+                    0
+                  ],
+                  "duration": 3
+                }
+              },
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "patrol"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.last-heard@1": {
+      "summary": "Where the agent last heard a noise. Before it ever heard one, the agent's own position.",
+      "use": [
+        "Investigating: walk to the noise and look around."
+      ],
+      "related": [
+        "behavior.sense.on-hear@1",
+        "behavior.move.to-position@1"
+      ]
+    },
+    "behavior.sense.make-noise@1": {
+      "summary": "Makes a noise that agents nearby hear: their When it hears Triggers fire, with the source as Target.",
+      "use": [
+        "Footsteps, a whistle to lure a guard, a stone that lands, a hen that clucks, an alarm bell."
+      ],
+      "tips": [
+        "> Each agent's *Hearing* (Strand Agent) multiplies the radius. The source does not hear itself. The step finishes as not done when nobody heard it."
+      ],
+      "related": [
+        "behavior.sense.on-hear@1",
+        "behavior.sense.last-heard@1"
+      ],
+      "examples": [
+        {
+          "title": "Whistle",
+          "context": "On the player.",
+          "event": {
+            "name": "Whistle",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/q"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.sense.make-noise@1",
+                "params": {
+                  "radius": 14,
+                  "kind": "whistle"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.sense.on-see@1": {
+      "summary": "Fires when an object with a tag comes into the agent's view. Target is that object.",
+      "use": [
+        "Spotting the player, noticing a dropped item, a camera that sees an intruder."
+      ],
+      "tips": [
+        "> Checked every frame, it fires once each time the object appears; When it loses sight fires when it goes."
+      ],
+      "related": [
+        "behavior.sense.on-lose-sight@1",
+        "behavior.sense.can-see@1",
+        "demo:night-watch"
+      ]
+    },
+    "behavior.sense.on-lose-sight@1": {
+      "summary": "Fires when an object with a tag that the agent saw goes out of view: hidden, too far, or gone. Target is that object.",
+      "use": [
+        "Switching from chasing to searching."
+      ],
+      "tips": [
+        "> Arg `position`: where it last saw it."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.sense.last-seen@1"
+      ]
+    },
+    "behavior.sense.on-hear@1": {
+      "summary": "Fires when the agent hears a noise (Make a noise). Target is the object that made it.",
+      "use": [
+        "Investigating noises, waking up, running away from a gunshot."
+      ],
+      "tips": [
+        "> *Kind* filters noises (only whistle); empty hears all. Args: `kind`, `position`, `distance`."
+      ],
+      "related": [
+        "behavior.sense.make-noise@1",
+        "behavior.sense.last-heard@1"
+      ],
+      "examples": [
+        {
+          "title": "Investigate",
+          "context": "On a guard. A noise only matters while patrolling.",
+          "event": {
+            "name": "Hear",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-hear@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "behavior.state.is@1",
+                      "params": {
+                        "state": "patrol"
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "behavior.state.set@1",
+                      "params": {
+                        "state": "investigate"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.move.to@1": {
+      "summary": "Walks an agent to an object and waits until it gets there. If the object moves, the agent follows it: that is a chase.",
+      "use": [
+        "Chasing the player, going to a door, following a leader."
+      ],
+      "tips": [
+        "> With a **NavMesh Agent** on a baked NavMesh it walks around obstacles. Without one it walks straight, sliding along walls with a **Character Controller**.",
+        "> It finishes as not done when it gets stuck for 2 seconds, cannot get there, or the target disappears: Try in order can then try something else."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.move.stop@1",
+        "topic:senses-and-moving"
+      ],
+      "examples": [
+        {
+          "title": "Chase and catch",
+          "context": "On a guard, in its chase state.",
+          "event": {
+            "name": "Chase",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "chase"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  },
+                  "speed": 4.5,
+                  "stop": 1.2
+                }
+              },
+              {
+                "type": "unity.ui.show-message@1",
+                "params": {
+                  "text": "Caught!",
+                  "seconds": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.move.to-position@1": {
+      "summary": "Walks an agent to a point and waits until it gets there.",
+      "use": [
+        "Going to where something was seen or heard (Last seen position, Last heard position), or to a point from a variable."
+      ],
+      "related": [
+        "behavior.sense.last-seen@1",
+        "behavior.sense.last-heard@1",
+        "behavior.move.to@1"
+      ]
+    },
+    "behavior.move.flee@1": {
+      "summary": "Runs an agent away from a threat until it is far enough.",
+      "use": [
+        "Animals that run from the player, a thief escaping, a wounded enemy retreating."
+      ],
+      "tips": [
+        "> Cornered (stuck for 2 seconds), it finishes as not done."
+      ],
+      "related": [
+        "behavior.sense.is-near@1",
+        "behavior.decide.best@1"
+      ]
+    },
+    "behavior.move.patrol@1": {
+      "summary": "Walks an agent along a route, stop after stop, waiting at each one. The route is an object whose children are the stops, in order.",
+      "use": [
+        "Guards, workers that walk between places, a boat going around an island."
+      ],
+      "tips": [
+        "> It starts at the stop nearest to the agent, so after a chase it picks up the route where it is. Add **Strand Route** to the route object to see it in the Scene view.",
+        "> *In a loop* and *back and forth* go on until the run stops, usually when the state ends."
+      ],
+      "related": [
+        "behavior.state.on-enter@1",
+        "behavior.move.wander@1",
+        "demo:night-watch"
+      ]
+    },
+    "behavior.move.wander@1": {
+      "summary": "Walks an agent to random points around where it started, resting between walks.",
+      "use": [
+        "Animals in a pen, villagers in a square, an idle guard."
+      ],
+      "tips": [
+        "> *For (seconds)* ends it after a while, so a loop can decide again; 0 wanders until the run stops."
+      ],
+      "related": [
+        "behavior.move.patrol@1",
+        "behavior.decide.best@1"
+      ]
+    },
+    "behavior.move.face@1": {
+      "summary": "Stops an agent and turns it to face an object.",
+      "use": [
+        "Looking at the player before talking or shooting, turning toward a noise."
+      ],
+      "related": [
+        "behavior.move.stop@1"
+      ]
+    },
+    "behavior.move.stop@1": {
+      "summary": "Stops an agent where it is. The movement it was following finishes as not done.",
+      "use": [
+        "Freezing enemies during a conversation or a cutscene."
+      ],
+      "related": [
+        "behavior.move.is-moving@1"
+      ]
+    },
+    "behavior.move.is-moving@1": {
+      "summary": "True while an agent follows a movement Instruction, including the rests of Patrol and Wander.",
+      "use": [
+        "Playing a walking animation or footsteps only while it moves."
+      ],
+      "related": [
+        "behavior.move.stop@1"
+      ]
+    },
+    "behavior.decide.best@1": {
+      "summary": "Picks the best of the Options inside it, by score, among those whose Conditions are true, and runs it.",
+      "use": [
+        "Characters that weigh their needs: eat when hungry, flee when the player is close, wander otherwise."
+      ],
+      "tips": [
+        "> Scores can be Signals: a variable (hunger), a distance, a calculation. Put it in a loop (or a While in state Event) so the agent decides again after each option."
+      ],
+      "related": [
+        "behavior.decide.option@1",
+        "behavior.decide.first@1",
+        "topic:agent-decisions",
+        "demo:night-watch"
+      ],
+      "examples": [
+        {
+          "title": "A hen",
+          "context": "On a hen: it flees from a close player, and wanders otherwise.",
+          "event": {
+            "name": "Live",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "behavior.decide.best@1",
+                      "params": {
+                        "options": [
+                          {
+                            "type": "behavior.decide.option@1",
+                            "params": {
+                              "name": "flee",
+                              "score": 10,
+                              "when": [
+                                {
+                                  "type": "behavior.sense.is-near@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#0"
+                                    },
+                                    "distance": 4
+                                  }
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "behavior.move.flee@1",
+                                  "params": {
+                                    "threat": {
+                                      "object": "#0"
+                                    },
+                                    "distance": 7
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.decide.option@1",
+                            "params": {
+                              "name": "wander",
+                              "score": 1,
+                              "then": [
+                                {
+                                  "type": "behavior.move.wander@1",
+                                  "params": {
+                                    "radius": 3,
+                                    "seconds": 2
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.decide.option@1": {
+      "summary": "One choice of Do the best option: a name, a score, when it is possible and what it does.",
+      "use": [
+        "Each thing an agent could do right now."
+      ],
+      "tips": [
+        "> Outside Do the best option it works like an If, and finishes as not done when its Conditions are false, so Try in order skips it."
+      ],
+      "related": [
+        "behavior.decide.best@1",
+        "behavior.decide.first@1"
+      ]
+    },
+    "behavior.decide.first@1": {
+      "summary": "Tries the Instructions inside it one after the other and stops at the first one that works.",
+      "use": [
+        "Fallbacks: chase; if that fails, search; if that fails, go home."
+      ],
+      "tips": [
+        "> \"Works\" means it finished as done: a movement that got stuck, a Remove item without enough items, or an Option whose Conditions are false count as not done."
+      ],
+      "related": [
+        "behavior.decide.option@1",
+        "behavior.decide.best@1",
+        "topic:agent-decisions"
+      ]
+    },
+    "behavior.decide.last@1": {
+      "summary": "The name of the option Do the best option last picked for the agent.",
+      "use": [
+        "Showing what the agent is thinking while you test, or avoiding doing the same thing twice in a row."
+      ],
+      "related": [
+        "behavior.decide.best@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "agent-states",
+      "title": "States without a graph",
+      "icon": "workflow",
+      "group": "concepts",
+      "order": 43,
+      "summary": "An agent's state is a name; its Events react to it. Changing state stops what the old state was doing.",
+      "body": [
+        "## A state is a few Events",
+        "Put Events on the agent with [[behavior.state.on-enter@1|When a state starts]] (what the state does), [[behavior.state.while-in@1|While in state]] (checks that repeat) and [[behavior.state.on-exit@1|When a state ends]] (cleaning up). Any Instruction works inside them.",
+        "## Changing state",
+        "[[behavior.state.set@1|Change state]] from anywhere: a sight Trigger, a noise, a timer, another agent. The runs the old state started stop at once, so a patrol never keeps walking during a chase.",
+        "## The Strand Agent component",
+        "Optional: the state it starts in, its sight (range, field of view, eye height) and hearing, and *Show State* to see the state above it while playing. Select it while playing to see what it saw and heard.",
+        "> A guard needs about four states: patrol, investigate, chase and search. The Night Watch demo has them all."
+      ],
+      "related": [
+        "behavior.state.set@1",
+        "behavior.state.on-enter@1",
+        "demo:night-watch"
+      ]
+    },
+    {
+      "id": "senses-and-moving",
+      "title": "Seeing, hearing and walking",
+      "icon": "eye",
+      "group": "concepts",
+      "order": 44,
+      "summary": "Agents see tagged objects, hear noises and walk with the NavMesh or a Character Controller.",
+      "body": [
+        "## Sight",
+        "[[behavior.sense.on-see@1|When it sees]] and [[behavior.sense.on-lose-sight@1|When it loses sight]] watch objects with a tag (Player). [[behavior.sense.can-see@1|Can see]] asks right now. Walls are colliders that are not triggers; the agent remembers where it last saw things ([[behavior.sense.last-seen@1|Last seen position]]).",
+        "## Hearing",
+        "[[behavior.sense.make-noise@1|Make a noise]] reaches agents within its radius: their [[behavior.sense.on-hear@1|When it hears]] fires and they remember where ([[behavior.sense.last-heard@1|Last heard position]]).",
+        "## Walking",
+        "[[behavior.move.to@1|Move to]], [[behavior.move.patrol@1|Patrol]], [[behavior.move.wander@1|Wander]] and [[behavior.move.flee@1|Flee from]] wait until they finish. An agent follows one movement at a time: the newest wins. With a **NavMesh Agent** on a baked NavMesh it goes around obstacles; otherwise it walks straight and a **Character Controller** slides it along walls.",
+        "> A movement that gets stuck for 2 seconds gives up and finishes as not done."
+      ],
+      "related": [
+        "behavior.sense.on-see@1",
+        "behavior.move.to@1",
+        "demo:night-watch"
+      ]
+    },
+    {
+      "id": "agent-decisions",
+      "title": "Decisions",
+      "icon": "brain",
+      "group": "concepts",
+      "order": 45,
+      "summary": "Do the best option scores choices; Try in order falls back until something works.",
+      "body": [
+        "## Scores",
+        "[[behavior.decide.best@1|Do the best option]] holds [[behavior.decide.option@1|Options]]. Each one has Conditions (is it possible?) and a score (how good is it now?). The best possible one runs. Scores can be Signals, so needs and distances change the choice as the game goes.",
+        "## Fallbacks",
+        "[[behavior.decide.first@1|Try in order]] runs its Instructions one at a time until one finishes as done: chase, else search, else go home.",
+        "> Combine them with states: states say what the agent is doing, decisions choose how."
+      ],
+      "related": [
+        "behavior.decide.best@1",
+        "behavior.decide.first@1",
+        "demo:night-watch"
+      ]
+    }
+  ]
+}

@@ -354,6 +354,46 @@ public class McpTests
     }
 
     [Fact]
+    public void TheNightWatchDemoRunsWithTheBehaviorModule()
+    {
+        // The guard patrols, hears a whistle, investigates, spots the player and catches them; a hen flees and clucks.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/behavior/unity/Editor/Demo/Data/night-watch.json")))!;
+        var events = demo["events"]!.AsArray();
+        // What the scene builder (DemoNightWatch.cs) places: the route, the guard's senses and start state.
+        const string Setup = """
+            {"world": {
+               "Guard": {"position": [10, 0, 10], "forward": [-1, 0, 0], "state": "patrol", "sight": {"range": 9, "angle": 100}},
+               "Player": {"position": [0, 0, -10], "tag": "Player"},
+               "Guard Route": {"stops": [[-10, 0, -6], [10, 0, -6], [10, 0, 10], [-10, 0, 10]]},
+               "Hen 1": {"position": [-2, 0, 1]}, "Hen 2": {"position": [2, 0, 0]}, "Hen 3": {"position": [0, 0, -2.5]}},
+             "walls": [["Guard", "Player"]]}
+            """;
+        const string Steps = """
+            [{"wait": 3},
+             {"place": "Player", "at": [0, 0, 7]}, {"press": "<Keyboard>/q"}, {"release": "<Keyboard>/q"}, {"wait": 1},
+             {"place": "Player", "at": [-14, 0, -12]}, {"wait": 6},
+             {"place": "Player", "at": [-2, 0, 2]}, {"wait": 0.5},
+             {"unblock": ["Guard", "Player"]}, {"place": "Player", "at": [0, 0, 0]}, {"place": "Guard", "at": [0, 0, 6], "forward": [0, 0, -1]},
+             {"wait": 8}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json(Steps), setup: Json(Setup),
+            globals: Json("""{"has_idol": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
+        var states = r["modules"]!["behavior_states"]!.AsArray().Where(c => c!["agent"]!.GetValue<string>() == "Guard")
+            .Select(c => c!["state"]!.GetValue<string>()).ToArray();
+        // patrol → investigate (the whistle) → patrol → investigate (the hens cluck) → chase → caught
+        Assert.True(states.Length >= 5 && states[0] == "patrol" && states[1] == "investigate" && states[2] == "patrol" &&
+                    states[^3] == "investigate" && states[^2] == "chase" && states[^1] == "caught", r["modules"]!.ToJsonString());
+        var agents = r["modules"]!["behavior"]!;
+        Assert.Equal("caught", agents["Guard"]!["state"]!.GetValue<string>());
+        Assert.Contains(r["engine_calls"]!.AsArray(), c => c!["node"]?.GetValue<string>() == "unity.scene.reload@1");
+        Assert.Contains(r["engine_calls"]!.AsArray(), c => c!["node"]?.GetValue<string>() == "unity.renderer.set-color@1");
+        // Hen 1 fled from the player, farther than it wanders.
+        var hen = agents["Hen 1"]!["position"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
+        Assert.True(Math.Sqrt((hen[0] + 2) * (hen[0] + 2) + (hen[2] - 1) * (hen[2] - 1)) > 3, agents["Hen 1"]!.ToJsonString());
+    }
+
+    [Fact]
     public void WritesOnlyInsideTheRoot()
     {
         var root = Directory.CreateTempSubdirectory("strand-mcp").FullName;

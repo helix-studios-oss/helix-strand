@@ -1,0 +1,32 @@
+{
+  "format": "strand.module/0",
+  "id": "behavior",
+  "name": "Behavior",
+  "version": "0.1.0-preview.1",
+  "summary": "AI from Events: states, sight and hearing, patrols, chases, fleeing and decisions with scores.",
+  "description": "An agent's states are names that its Events react to: When a state starts, While in state and When a state ends. Changing state stops the old state's runs, so each state is just a few Events with the usual Instructions. Agents see (range, field of view, walls) and hear noises, walk with Move to, Patrol, Wander and Flee (with the NavMesh when there is one), and choose with Do the best option (scores) or Try in order. No graph to learn.",
+  "icon": "bot",
+  "color": "#2DD4BF",
+  "category": "AI",
+  "nodes": "behavior.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "ai",
+    "npc",
+    "state machine",
+    "senses",
+    "patrol"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Behavior",
+      "editorAssembly": "HelixStudios.Strand.Behavior.Editor"
+    }
+  },
+  "dependencies": {}
+}

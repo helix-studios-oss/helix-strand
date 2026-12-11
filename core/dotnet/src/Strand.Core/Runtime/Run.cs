@@ -52,6 +52,7 @@ namespace Strand.Runtime
             {
                 Ctx.Bind(run, CurrentNode!);
                 Ctx.Prev = Prev;
+                Ctx.ChildOk = true;
                 return Ctx;
             }
         }
@@ -241,9 +242,12 @@ namespace Strand.Runtime
                 End(outcome == ListOutcome.Stop ? RunStatus.Stopped : RunStatus.Completed, null);
                 return Flow.Yield;
             }
+            bool childOk = frame.Prev.Ok;
             var parent = Top;
             StepBudget();
-            var step = parent.Current!.ChildEnded(parent.Bind(this), outcome);
+            var ctx = parent.Bind(this);
+            ctx.ChildOk = childOk;
+            var step = parent.Current!.ChildEnded(ctx, outcome);
             return Handle(parent, step);
         }
 

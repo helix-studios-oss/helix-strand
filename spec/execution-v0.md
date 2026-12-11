@@ -23,6 +23,8 @@ On each tick the Host MUST, in order:
    A run that suspends during tick N is resumed for the first time in tick N+1.
 3. **Dispatch variable changes** (§13.1): fire `core.variables.on-change@1` Triggers.
 4. Fire `core.lifecycle.on-tick@1` Triggers of enabled Events, in document order.
+5. Let modules do their per-frame work (senses, timers). The C# core raises `Host.Ticked` here.
+   Triggers that modules fire at this point start their runs immediately (§4).
 
 Triggers caused by the engine (collisions, input…) may request runs at any moment; those runs start
 immediately (§4).

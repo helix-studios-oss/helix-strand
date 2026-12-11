@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0-preview.1] - 2026-12-11
+
+The Behavior module, and two hooks it needs from Strand.
+
+### New official module
+- **Behavior** (`com.helixstudios.strand.behavior`): agents with states, sight and hearing,
+  movement (NavMesh Agent, Character Controller, Rigidbody or transform), patrol routes and scored
+  decisions, 29 nodes. Leaving a state stops the runs it started, so each state is just the Events
+  that listen to it. Strand Agent and Strand Route components.
+- Demo **The Night Watch** (Tools > Strand > Demos, Modules level): sneak past a guard that
+  patrols, hears your whistle, chases you and searches where it lost you.
+
+### For module authors
+- `Host.Ticked` is raised once per tick after the on-tick Triggers (spec execution §2 step 5), for
+  per-frame module work such as senses and timers.
+- `InstructionContext.ChildOk` gives a parent Instruction the ok of the last node of the child list
+  that just ended.
+
 ## [0.5.0-preview.1] - 2026-12-10
 
 Official modules: Inventory, Quests and Dialogue, each in its own package, and what modules need

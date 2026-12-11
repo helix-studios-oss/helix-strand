@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Strand.Catalog;
 using Strand.Json;
+using Strand.Modules.Behavior;
 using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
@@ -21,6 +22,7 @@ public class CatalogSnapshotTests
         new object[] { "inventory" },
         new object[] { "quest" },
         new object[] { "dialogue" },
+        new object[] { "behavior" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -28,6 +30,7 @@ public class CatalogSnapshotTests
         "inventory" => InventoryNodes.AddTo(catalog),
         "quest" => QuestNodes.AddTo(catalog),
         "dialogue" => DialogueNodes.AddTo(catalog),
+        "behavior" => BehaviorNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 

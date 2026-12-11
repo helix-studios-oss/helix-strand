@@ -261,10 +261,12 @@ public sealed class StrandTools
         {"wait": 2} seconds · {"ticks": 3} · {"press": "<Keyboard>/space"} (fires On press and holds) · {"release": "<Keyboard>/space"} ·
         {"hold": "<Keyboard>/w"} · {"command": "open", "object": "Door", "params": {…}} · {"fire": "unity.physics.on-trigger-enter@1",
         "object": "Door", "with": {"tag": "Player"}, "target": "Player"} · {"set": "coins", "value": 3, "scope": "global"} ·
-        {"enable": "Door"} · {"disable": "Door"} · {"choose": "Bye"} (the next dialogue menu picks that option; otherwise the first).
-        On start Triggers fire when the Events load. Module nodes (inventory, quest, dialogue) run for real: the result's
-        "modules" shows bags, quests and the conversation. Unknown items and quests are created on the fly; give their
-        real definitions in setup when tasks, stack sizes or starting items matter.
+        {"enable": "Door"} · {"disable": "Door"} · {"choose": "Bye"} (the next dialogue menu picks that option; otherwise the first) ·
+        {"place": "Player", "at": [0, 0, 8]} (moves a Behavior body) · {"block": ["Guard", "Player"]} / {"unblock": [...]} (a wall between them).
+        On start Triggers fire when the Events load. Module nodes (inventory, quest, dialogue, behavior) run for real: the result's
+        "modules" shows bags, quests, the conversation, and each Behavior agent's state and position with the list of state changes.
+        Unknown items and quests are created on the fly; give their real definitions in setup when tasks, stack sizes or starting
+        items matter. Behavior objects are points on flat ground: place them, give routes their stops and agents their senses in setup.world.
         """)]
     public CallToolResult EventSimulate(
         [Description("One Event document (used when events is empty). Runs on an object named Self.")] JsonElement? document = null,
@@ -274,9 +276,9 @@ public sealed class StrandTools
         [Description("Values for engine Conditions and Signals by node id, for example {\"unity.random.chance@1\": true}.")] JsonElement? stubs = null,
         [Description("Engine: unity (default) or core.")] string engine = "unity",
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
-        [Description("Random seed for unity.random nodes.")] int seed = 1,
+        [Description("Random seed for unity.random nodes and Behavior wandering.")] int seed = 1,
         [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,
-        [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}]}.")] JsonElement? setup = null) => Run(() =>
+        [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}], \"world\": {\"Guard\": {\"position\": [0, 0, 0], \"forward\": [0, 0, 1], \"state\": \"patrol\", \"sight\": {\"range\": 12, \"angle\": 120}, \"hearing\": 1}, \"Player\": {\"position\": [0, 0, 20], \"tag\": \"Player\"}, \"Route\": {\"stops\": [[0, 0, 0], [6, 0, 0]]}}, \"walls\": [[\"Guard\", \"Player\"]]}.")] JsonElement? setup = null) => Run(() =>
     {
         var e = k.Engine(engine);
         JsonArray list;
@@ -409,7 +411,7 @@ public sealed class StrandTools
         [Description("UPM package name, for example com.mystudio.strand.inventory.")] string package,
         [Description("One sentence on what the module does.")] string? summary = null,
         [Description("Author name.")] string? author = null) => Run(() =>
-        Scaffold.Module(module_id, name, package, summary, author, "0.5.0-preview.1"));
+        Scaffold.Module(module_id, name, package, summary, author, "0.6.0-preview.1"));
 
     // ------------------------------------------------------------------ helpers
 

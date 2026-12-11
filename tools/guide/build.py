@@ -9,6 +9,7 @@ from core_nodes import CORE_NODES
 from unity_nodes import UNITY_NODES
 from module_nodes import TWEEN_NODES, AUDIO_NODES, INPUT_NODES, SAVE_NODES
 from rpg_nodes import INVENTORY_NODES, QUEST_NODES, DIALOGUE_NODES, INVENTORY_TOPICS, QUEST_TOPICS, DIALOGUE_TOPICS
+from behavior_nodes import BEHAVIOR_NODES, BEHAVIOR_TOPICS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
@@ -17,6 +18,7 @@ MODULE_FILES = {
   "inventory": {"nodes": INVENTORY_NODES, "topics": INVENTORY_TOPICS},
   "quest": {"nodes": QUEST_NODES, "topics": QUEST_TOPICS},
   "dialogue": {"nodes": DIALOGUE_NODES, "topics": DIALOGUE_TOPICS},
+  "behavior": {"nodes": BEHAVIOR_NODES, "topics": BEHAVIOR_TOPICS},
 }
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {
@@ -55,7 +57,7 @@ nodes_all = {}
 for f in files.values(): nodes_all.update(f.get("nodes", {}))
 missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
 topics = {t["id"] for t in TOPICS + RECIPES} | {t["id"] for f in MODULE_FILES.values() for t in f["topics"]}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
-modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate"}
+modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch"}
 problems = []
 def check_page(p, where):
     if ":" not in p:

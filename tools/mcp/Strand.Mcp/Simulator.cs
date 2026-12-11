@@ -5,6 +5,7 @@ using Strand.Diagnostics;
 using Strand.Documents;
 using Strand.Runtime;
 using Strand.Values;
+using Strand.Modules.Behavior;
 using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
@@ -38,9 +39,10 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue) run for real when the engine catalog has their nodes: unknown items and quests are
-/// created on the fly, and conversations play headless (lines go on by themselves, menus pick the
-/// first option or the next <c>choose</c> step).
+/// Quest, Dialogue, Behavior) run for real when the engine catalog has their nodes: unknown items and
+/// quests are created on the fly, conversations play headless (lines go on by themselves, menus pick
+/// the first option or the next <c>choose</c> step), and Behavior agents live in a flat world where
+/// objects are points (setup.world places them; nothing blocks the view unless setup.walls says so).
 /// </summary>
 public sealed class Simulator
 {
@@ -60,8 +62,12 @@ public sealed class Simulator
     readonly JsonArray warnings = new();
     readonly Dictionary<EventInstance, string[]> references = new();
     readonly JsonArray transcript = new();
+    readonly JsonArray stateLog = new();
     readonly HashSet<string> modules = new(StringComparer.Ordinal);
     readonly bool keepTrace;
+    readonly int seed;
+    SimpleWorld? world;
+    readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
 
@@ -70,6 +76,7 @@ public sealed class Simulator
         this.engine = engine;
         this.stubs = stubs ?? new JsonObject();
         random = new Random(seed);
+        this.seed = seed;
         this.keepTrace = keepTrace;
     }
 
@@ -99,6 +106,7 @@ public sealed class Simulator
         ("inventory.", InventoryNodes.AddTo),
         ("quest.", QuestNodes.AddTo),
         ("dialogue.", DialogueNodes.AddTo),
+        ("behavior.", BehaviorNodes.AddTo),
     };
 
     /// <summary>
@@ -118,10 +126,23 @@ public sealed class Simulator
             }),
         };
         host.NodeException += (run, e) => warnings.Add($"{run.Event.Document.Name}: {e.GetType().Name}: {e.Message}");
+        host.RunFailed += run =>
+        {
+            // The run-end trace comes first: add the message to its entry.
+            if (runErrors.Count > 0 && runErrors[^1] is JsonObject last && last["run"]?.GetValue<int>() == run.Id && last["message"] is null)
+            {
+                last["message"] = run.ErrorMessage;
+                if (run.ErrorAt != null) last["at"] = run.ErrorAt;
+            }
+        };
         host.ObjectResolver = Resolve;
         host.ObjectNamer = o => o is SimObject so ? so.Name : o.ToString() ?? "?";
         SetUpModules();
-        if (setup != null) ApplySetup(setup);
+        if (setup != null)
+        {
+            ApplySetup(setup);
+            ApplyWorld(setup);
+        }
 
         if (globals != null)
             foreach (var (name, value) in globals) host.Variables.Set(VariableScope.Global, name, ToValue(value));
@@ -140,7 +161,16 @@ public sealed class Simulator
             try { doc = EventDocument.FromJson(StrandJson.Parse(Documents.Text(docNode))); }
             catch (Exception e) when (e is FormatException or ArgumentException) { throw new ToolError($"events[{i}]: {e.Message}"); }
             var refs = (entry["references"] as JsonArray)?.Select(r => r?.GetValue<string>() ?? "").ToArray() ?? Array.Empty<string>();
-            try { references[host.Load(doc, obj, obj)] = refs; }
+            try
+            {
+                // Register the references before On start runs: load disabled, then enable.
+                bool enabled = doc.Enabled;
+                doc.Enabled = false;
+                var loaded = host.Load(doc, obj, obj);
+                references[loaded] = refs;
+                doc.Enabled = enabled;
+                if (enabled) loaded.Enable();
+            }
             catch (ValidationException e)
             {
                 foreach (var p in e.Problems) problems.Add(new JsonObject { ["event"] = i, ["path"] = p.Path, ["code"] = p.Code, ["message"] = p.Message });
@@ -181,6 +211,23 @@ public sealed class Simulator
     {
         if (modules.Contains("inventory")) InventoryService.Of(host).CreateUnknownItems = true;
         if (modules.Contains("quest")) QuestService.Of(host).CreateUnknown = true;
+        if (modules.Contains("behavior"))
+        {
+            world = new SimpleWorld
+            {
+                TagOf = o => o is SimObject so ? so.Tag : "Untagged",
+                LineOfSight = (viewer, target) => viewer is not SimObject a || target is not SimObject b || !walls.Contains((a, b)),
+            };
+            foreach (var obj in objects.Values) _ = world[obj];
+            var behavior = BehaviorService.Of(host);
+            behavior.World = world;
+            behavior.Random = new Random(seed);
+            behavior.StateChanged += agent => Add(stateLog, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["agent"] = host.NameOf(agent.Object), ["state"] = agent.State,
+                ["from"] = agent.Previous.Length > 0 ? agent.Previous : null,
+            });
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -255,6 +302,48 @@ public sealed class Simulator
         }
     }
 
+    /// <summary>Places Behavior bodies, routes, senses and walls, from setup.world and setup.walls.</summary>
+    void ApplyWorld(JsonObject setup)
+    {
+        if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
+        if (world == null) throw new ToolError("setup.world and setup.walls need the behavior module's nodes in the catalog.");
+        foreach (var (name, node) in setup["world"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.world.{name} must be an object.");
+            var obj = Object(name);
+            var body = world[obj];
+            if (o["position"] is JsonNode p) body.Position = Point(p, $"setup.world.{name}.position");
+            if (o["forward"] is JsonNode f) body.Forward = Point(f, $"setup.world.{name}.forward").Flat.Normalized;
+            if (o["tag"]?.GetValue<string>() is string tag) obj.Tag = tag;
+            if (o["height"] is JsonNode h) body.Height = h.GetValue<double>();
+            if (o["stops"] is JsonArray stops) body.Stops = stops.Select((s, i) => Point(s!, $"setup.world.{name}.stops[{i}]")).ToList();
+            if (o["sight"] is JsonObject sight)
+            {
+                if (sight["range"] is JsonNode r) body.Senses.SightRange = r.GetValue<double>();
+                if (sight["angle"] is JsonNode a) body.Senses.SightAngle = a.GetValue<double>();
+                if (sight["eyes"] is JsonNode e) body.Senses.EyeHeight = e.GetValue<double>();
+            }
+            if (o["hearing"] is JsonNode hearing) body.Senses.Hearing = hearing.GetValue<double>();
+            if (o["state"]?.GetValue<string>() is string state) BehaviorService.Of(host).Agent(obj).StartState = state;
+        }
+        foreach (var pair in setup["walls"] as JsonArray ?? new JsonArray()) Wall(pair, true, "setup.walls");
+    }
+
+    void Wall(JsonNode? pair, bool blocked, string where)
+    {
+        if (pair is not JsonArray two || two.Count != 2) throw new ToolError($"{where}: each wall is a pair of object names, such as [\"Guard\", \"Player\"].");
+        var a = Object(two[0]!.GetValue<string>());
+        var b = Object(two[1]!.GetValue<string>());
+        if (blocked) { walls.Add((a, b)); walls.Add((b, a)); }
+        else { walls.Remove((a, b)); walls.Remove((b, a)); }
+    }
+
+    static Point3 Point(JsonNode node, string where)
+    {
+        if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
+        return Point3.FromVector(a.Select(x => x!.GetValue<double>()).ToArray());
+    }
+
     /// <summary>What the modules hold at the end: bags and their items, quests and tasks, the conversation.</summary>
     JsonObject? ModuleState()
     {
@@ -284,6 +373,23 @@ public sealed class Simulator
                 list[p.Definition.Id] = new JsonObject { ["state"] = QuestNames.Of(p.State), ["tasks"] = tasks };
             }
             state["quests"] = list;
+        }
+        if (modules.Contains("behavior") && host.TryGetService<BehaviorService>(out var behavior) && world != null)
+        {
+            var agents = new JsonObject();
+            foreach (var agent in behavior.Agents)
+            {
+                var a = new JsonObject();
+                if (agent.State.Length > 0) a["state"] = agent.State;
+                world.TryGetPosition(agent.Object, out var at);
+                a["position"] = new JsonArray(Round(at.X), Round(at.Y), Round(at.Z));
+                if (behavior.IsMoving(agent.Object)) a["moving"] = true;
+                if (agent.LastDecision.Length > 0) a["last_decision"] = agent.LastDecision;
+                if (agent.LastHeard is Point3 heard) a["last_heard"] = new JsonArray(Round(heard.X), Round(heard.Y), Round(heard.Z));
+                agents[host.NameOf(agent.Object)] = a;
+            }
+            state["behavior"] = agents;
+            state["behavior_states"] = stateLog;
         }
         if (modules.Contains("dialogue"))
         {
@@ -359,9 +465,26 @@ public sealed class Simulator
             if (!modules.Contains("dialogue")) throw new ToolError($"steps[{index}]: choose needs the dialogue module's nodes in the catalog.");
             DialogueService.Of(host).Script(choose);
         }
+        else if (Str("place") is string place)
+        {
+            if (world == null) throw new ToolError($"steps[{index}]: place needs the behavior module's nodes in the catalog.");
+            var body = world[Object(place)];
+            if (step["at"] is JsonNode at) body.Position = Point(at, $"steps[{index}].at");
+            if (step["forward"] is JsonNode f) body.Forward = Point(f, $"steps[{index}].forward").Flat.Normalized;
+        }
+        else if (step["block"] is JsonNode block)
+        {
+            if (world == null) throw new ToolError($"steps[{index}]: block needs the behavior module's nodes in the catalog.");
+            Wall(block, true, $"steps[{index}].block");
+        }
+        else if (step["unblock"] is JsonNode unblock)
+        {
+            if (world == null) throw new ToolError($"steps[{index}]: unblock needs the behavior module's nodes in the catalog.");
+            Wall(unblock, false, $"steps[{index}].unblock");
+        }
         else if (Str("enable") is string enable) SetActive(Object(enable), true);
         else if (Str("disable") is string disable) SetActive(Object(disable), false);
-        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, choose, enable or disable.");
+        else throw new ToolError($"steps[{index}]: unknown step. Use wait, ticks, command, fire, set, press, release, hold, choose, place, block, unblock, enable or disable.");
     }
 
     void Tick(double dt, ref int ticks)
@@ -412,13 +535,18 @@ public sealed class Simulator
 
     SimObject Object(string name)
     {
-        if (!objects.TryGetValue(name, out var obj)) objects[name] = obj = new SimObject(name);
+        if (!objects.TryGetValue(name, out var obj))
+        {
+            objects[name] = obj = new SimObject(name);
+            if (world != null) _ = world[obj];
+        }
         return obj;
     }
 
     void SetActive(SimObject obj, bool active)
     {
         obj.Active = active;
+        if (world != null) world[obj].Present = active;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray())
         {
             if (active) ev.Enable();
@@ -430,6 +558,7 @@ public sealed class Simulator
     {
         obj.Destroyed = true;
         obj.Active = false;
+        if (world != null) world[obj].Destroyed = true;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray()) host.Unload(ev);
     }
 
@@ -511,6 +640,8 @@ public sealed class Simulator
                 return Value.FromNumber(min + random.NextDouble() * (max - min));
             }
             case "unity.gameobject.name@1": return Value.FromText(ObjectOf(ctx, "target")?.Name ?? "");
+            case "unity.transform.position@1" when world != null && ObjectOf(ctx, "target") is SimObject placed:
+                return world[placed].Position.ToValue();
         }
         return n["returns"]?.GetValue<string>() switch
         {

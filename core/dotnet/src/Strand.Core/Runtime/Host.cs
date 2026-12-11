@@ -145,6 +145,13 @@ namespace Strand.Runtime
 
         internal void ReportEnded(Run run) => RunEnded?.Invoke(run);
 
+        /// <summary>
+        /// Raised at the end of every tick, after the on-tick Triggers (execution §2, step 5). Modules
+        /// use it for work that happens every frame, such as senses and timers, and may fire their own
+        /// Triggers from it. The argument is the tick's game delta time.
+        /// </summary>
+        public event Action<double>? Ticked;
+
         // ---- engine objects
 
         /// <summary>
@@ -260,8 +267,8 @@ namespace Strand.Runtime
 
         /// <summary>
         /// Advances the clocks, resumes the runs suspended before this tick in start order, fires
-        /// on-change Triggers for variables changed since the last tick, then fires on-tick Triggers
-        /// (execution §2).
+        /// on-change Triggers for variables changed since the last tick, fires on-tick Triggers, then
+        /// raises <see cref="Ticked"/> for modules (execution §2).
         /// </summary>
         public void Tick(double deltaTime, double? realDeltaTime = null)
         {
@@ -282,6 +289,8 @@ namespace Strand.Runtime
             eventBuffer.AddRange(events);
             foreach (var ev in eventBuffer) ev.Fire(CoreIds.OnTick, RunArgs.Empty);
             eventBuffer.Clear();
+
+            Ticked?.Invoke(deltaTime);
         }
     }
 }

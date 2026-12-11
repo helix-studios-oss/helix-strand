@@ -198,6 +198,13 @@ namespace Strand.Runtime
         /// <summary>The result of the previous node in the list (how Else and Else If work).</summary>
         public Result Prev { get; internal set; }
 
+        /// <summary>
+        /// In <see cref="Instruction.ChildEnded"/>: whether the list that just ended finished with
+        /// ok = true, that is, the ok of its last node (true for an empty list). Selectors use it to
+        /// know if the child they ran worked.
+        /// </summary>
+        public bool ChildOk { get; internal set; } = true;
+
         /// <summary>Sends a message to the Host's log handler and emits a <c>log</c> trace event.</summary>
         public void Log(string text, string level = "info")
         {

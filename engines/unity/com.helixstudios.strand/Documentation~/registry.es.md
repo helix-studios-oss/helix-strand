@@ -2,8 +2,8 @@
 
 Un **módulo** agrega Triggers, Instructions, Conditions y Signals a Strand, y a veces componentes y
 campos del Inspector. Tween, Audio, Input y Save son módulos que vienen en el
-paquete principal. Dialogue, Quests e Inventory son módulos oficiales en sus propios paquetes
-(`modules/` en el repositorio), y después vendrán Stats, Behavior, Traversal, Shooter, Melee y Camera.
+paquete principal. Dialogue, Quests, Inventory y Behavior son módulos oficiales en sus propios paquetes
+(`modules/` en el repositorio), y después vendrán Stats, Traversal, Shooter, Melee y Camera.
 
 El **Registro de Módulos** es una lista pública de módulos que el Editor de Strand lee para mostrar
 qué existe e instalarlo con un clic. Este documento explica las dos cosas: de qué está hecho un

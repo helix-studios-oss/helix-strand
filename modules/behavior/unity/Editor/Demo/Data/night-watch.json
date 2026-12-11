@@ -1,0 +1,1127 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Steal the idol from the altar and get out unseen. WASD moves · Q whistles to lure the guard · R restarts",
+              "seconds": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/r"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-player-walk",
+        "name": "Walk",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "input.move.with-input@1",
+            "params": {
+              "binding": "wasd|arrows|<Gamepad>/leftStick",
+              "speed": 4.5,
+              "plane": "xz"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Whistle.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-player-whistle",
+        "name": "Whistle",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/q|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "behavior.sense.make-noise@1",
+            "params": {
+              "radius": 12,
+              "kind": "whistle"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Idol",
+      "references": [
+        "@Audio/Pickup.wav",
+        "Idol Gem"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-idol-take",
+        "name": "Take the idol",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "has_idol",
+                        "scope": "global"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "has_idol",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You have the idol! Now back to the gate, unseen.",
+              "seconds": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Way Out",
+      "references": [
+        "Guard",
+        "@Audio/Fanfare.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-escape",
+        "name": "Escape",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "has_idol",
+                        "scope": "global"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "The idol is on the altar at the far end of the courtyard.",
+                    "seconds": 3
+                  }
+                },
+                {
+                  "type": "core.control.stop@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "agent": {
+                "object": "#0"
+              },
+              "state": "off"
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You escaped with the idol! Press R to play again.",
+              "seconds": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Guard Mood",
+        "Guard Route"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-patrol",
+        "name": "Patrol",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#4ADE80"
+            }
+          },
+          {
+            "type": "behavior.move.patrol@1",
+            "params": {
+              "route": {
+                "object": "#1"
+              },
+              "speed": 2.2,
+              "wait": 1.2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Guard Mood"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-investigate",
+        "name": "Investigate",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "investigate"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#FACC15"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The guard heard something…",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": {
+                "signal": "behavior.sense.last-heard@1"
+              },
+              "speed": 2.8,
+              "stop": 0.8
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                100,
+                0
+              ],
+              "duration": 0.9
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                -200,
+                0
+              ],
+              "duration": 1.6
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                100,
+                0
+              ],
+              "duration": 0.9
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.5
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Mood",
+        "@Audio/Alarm.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-chase",
+        "name": "Chase",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "chase"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "color": "#EF4444"
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#2"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Spotted! Run and break the line of sight.",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "behavior.move.to@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "speed": 4,
+              "stop": 1.1
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 1.6
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "caught"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "search"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Mood"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-search",
+        "name": "Search",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "search"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "color": "#FACC15"
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": {
+                "signal": "behavior.sense.last-seen@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  }
+                }
+              },
+              "speed": 3.2,
+              "stop": 0.5
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                100,
+                0
+              ],
+              "duration": 0.9
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                -200,
+                0
+              ],
+              "duration": 1.6
+            }
+          },
+          {
+            "type": "unity.transform.rotate-by@1",
+            "params": {
+              "angles": [
+                0,
+                100,
+                0
+              ],
+              "duration": 0.9
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The guard gave up the search.",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Guard Mood",
+        "@Audio/Caught.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-caught",
+        "name": "Caught",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "caught"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "color": "#EF4444"
+            }
+          },
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Caught! The guard throws you out. Restarting…",
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-see",
+        "name": "Spot the player",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-see@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "chase"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "caught"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "off"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "chase"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-lose",
+        "name": "Lose the player",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-lose-sight@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "chase"
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.can-see@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "search"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-guard-hear",
+        "name": "Hear a noise",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-hear@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.any@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "behavior.state.is@1",
+                        "params": {
+                          "state": "patrol"
+                        }
+                      },
+                      {
+                        "type": "behavior.state.is@1",
+                        "params": {
+                          "state": "investigate"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "investigate",
+                    "again": true
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hen 1",
+      "references": [
+        "Player",
+        "@Audio/Cluck.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-hen-1-live",
+        "name": "Live",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "behavior.decide.best@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "flee",
+                          "score": 10,
+                          "when": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 3.5
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "audio.sound.play@1",
+                              "params": {
+                                "clip": {
+                                  "asset": "#1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "behavior.sense.make-noise@1",
+                              "params": {
+                                "radius": 9,
+                                "kind": "cluck"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.flee@1",
+                              "params": {
+                                "threat": {
+                                  "object": "#0"
+                                },
+                                "speed": 5,
+                                "distance": 6
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "wander",
+                          "score": 1,
+                          "then": [
+                            {
+                              "type": "behavior.move.wander@1",
+                              "params": {
+                                "radius": 2.5,
+                                "speed": 1.2,
+                                "wait": 1.5,
+                                "seconds": 3
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hen 2",
+      "references": [
+        "Player",
+        "@Audio/Cluck.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-hen-2-live",
+        "name": "Live",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "behavior.decide.best@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "flee",
+                          "score": 10,
+                          "when": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 3.5
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "audio.sound.play@1",
+                              "params": {
+                                "clip": {
+                                  "asset": "#1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "behavior.sense.make-noise@1",
+                              "params": {
+                                "radius": 9,
+                                "kind": "cluck"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.flee@1",
+                              "params": {
+                                "threat": {
+                                  "object": "#0"
+                                },
+                                "speed": 5,
+                                "distance": 6
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "wander",
+                          "score": 1,
+                          "then": [
+                            {
+                              "type": "behavior.move.wander@1",
+                              "params": {
+                                "radius": 2.5,
+                                "speed": 1.2,
+                                "wait": 1.5,
+                                "seconds": 3
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hen 3",
+      "references": [
+        "Player",
+        "@Audio/Cluck.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "watch-hen-3-live",
+        "name": "Live",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "behavior.decide.best@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "flee",
+                          "score": 10,
+                          "when": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 3.5
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "audio.sound.play@1",
+                              "params": {
+                                "clip": {
+                                  "asset": "#1"
+                                }
+                              }
+                            },
+                            {
+                              "type": "behavior.sense.make-noise@1",
+                              "params": {
+                                "radius": 9,
+                                "kind": "cluck"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.flee@1",
+                              "params": {
+                                "threat": {
+                                  "object": "#0"
+                                },
+                                "speed": 5,
+                                "distance": 6
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "wander",
+                          "score": 1,
+                          "then": [
+                            {
+                              "type": "behavior.move.wander@1",
+                              "params": {
+                                "radius": 2.5,
+                                "speed": 1.2,
+                                "wait": 1.5,
+                                "seconds": 3
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

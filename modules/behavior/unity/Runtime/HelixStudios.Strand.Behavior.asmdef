@@ -1,0 +1,24 @@
+{
+    "name": "HelixStudios.Strand.Behavior",
+    "rootNamespace": "Strand.Modules.Behavior",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Behavior.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.ai",
+            "expression": "1.0.0",
+            "define": "STRAND_AI"
+        }
+    ],
+    "noEngineReferences": false
+}

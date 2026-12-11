@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/behavior/" />
+  <Folder Name="/behavior/core/">
+    <Project Path="behavior/core/Strand.Behavior.csproj" />
+  </Folder>
   <Folder Name="/dialogue/" />
   <Folder Name="/dialogue/core/">
     <Project Path="dialogue/core/Strand.Dialogue.csproj" />
