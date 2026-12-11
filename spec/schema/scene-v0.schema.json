@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strand/spec/schema/scene-v0.schema.json",
+  "title": "Strand scene file v0",
+  "description": "A flat scene of objects with shapes, colliders, variables and Event documents, for Strand Stage hosts (MonoGame, the web editor). See spec/scene-v0.md.",
+  "type": "object",
+  "required": ["format"],
+  "properties": {
+    "format": { "const": "strand.scene/0" },
+    "name": { "type": "string" },
+    "size": { "$ref": "#/$defs/vec2", "description": "Logical size of the view in pixels. Default [960, 540]." },
+    "background": { "$ref": "#/$defs/color" },
+    "variables": { "$ref": "#/$defs/values", "description": "Global variables, defined when they are not defined yet." },
+    "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+  },
+  "patternProperties": { "^x-": true },
+  "additionalProperties": false,
+  "$defs": {
+    "vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "color": { "type": "string", "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$" },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": ["number", "string", "boolean"] },
+          { "type": "array", "items": { "type": "number" } }
+        ]
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "pattern": "^[^/]+$" },
+        "position": { "$ref": "#/$defs/vec2", "description": "Center, relative to the parent, in pixels with y down." },
+        "size": { "$ref": "#/$defs/vec2" },
+        "rotation": { "type": "number", "description": "Degrees, clockwise on screen." },
+        "scale": { "$ref": "#/$defs/vec2" },
+        "shape": { "enum": ["rect", "ellipse", "sprite", "none"] },
+        "sprite": { "type": "string", "description": "An image file relative to the scene file." },
+        "color": { "$ref": "#/$defs/color" },
+        "text": { "type": "string" },
+        "textColor": { "$ref": "#/$defs/color" },
+        "textSize": { "type": "number", "exclusiveMinimum": 0 },
+        "layer": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "visible": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "collider": { "enum": ["none", "area", "solid"] },
+        "locals": { "$ref": "#/$defs/values" },
+        "save": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "locals": { "type": "boolean" },
+            "transform": { "type": "boolean" },
+            "active": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "document": { "$ref": "event-v0.schema.json" },
+        "file": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string" } }
+      },
+      "oneOf": [{ "required": ["document"] }, { "required": ["file"] }],
+      "additionalProperties": false
+    }
+  }
+}

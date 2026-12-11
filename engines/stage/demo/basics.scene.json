@@ -1,0 +1,630 @@
+{
+  "format": "strand.scene/0",
+  "name": "Basics",
+  "size": [
+    960,
+    540
+  ],
+  "background": "#9EBFE6",
+  "variables": {
+    "hasKey": false
+  },
+  "objects": [
+    {
+      "name": "Ground",
+      "position": [
+        480,
+        500
+      ],
+      "size": [
+        960,
+        80
+      ],
+      "color": "#8C9199"
+    },
+    {
+      "name": "Wall Left",
+      "position": [
+        270,
+        290
+      ],
+      "size": [
+        300,
+        340
+      ],
+      "color": "#C7C2B8",
+      "layer": 1
+    },
+    {
+      "name": "Wall Right",
+      "position": [
+        690,
+        290
+      ],
+      "size": [
+        300,
+        340
+      ],
+      "color": "#C7C2B8",
+      "layer": 1
+    },
+    {
+      "name": "Wall Top",
+      "position": [
+        480,
+        205
+      ],
+      "size": [
+        120,
+        170
+      ],
+      "color": "#C7C2B8",
+      "layer": 1
+    },
+    {
+      "name": "Door",
+      "position": [
+        480,
+        375
+      ],
+      "size": [
+        120,
+        170
+      ],
+      "color": "#8C5433",
+      "tags": [
+        "door"
+      ],
+      "events": [
+        {
+          "document": {
+            "format": "strand.event/0",
+            "id": "demo-open-door",
+            "name": "Open the door",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/space"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hasKey"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "audio.sound.play@1",
+                      "params": {
+                        "clip": {
+                          "asset": "#0"
+                        }
+                      }
+                    },
+                    {
+                      "type": "stage.ui.show-message@1",
+                      "params": {
+                        "text": "The door opens!",
+                        "seconds": 2
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          -169.0,
+                          0
+                        ],
+                        "duration": 1.2,
+                        "ease": "out-cubic"
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 2
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          169.0,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "out-bounce"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "audio.sound.play@1",
+                      "params": {
+                        "clip": {
+                          "asset": "#1"
+                        }
+                      }
+                    },
+                    {
+                      "type": "stage.ui.show-message@1",
+                      "params": {
+                        "text": "Locked. Press K to pick up the key first.",
+                        "seconds": 2.5
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          7.8,
+                          0,
+                          0
+                        ],
+                        "duration": 0.05,
+                        "ease": "linear"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          -15.6,
+                          0,
+                          0
+                        ],
+                        "duration": 0.1,
+                        "ease": "linear"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          7.8,
+                          0,
+                          0
+                        ],
+                        "duration": 0.05,
+                        "ease": "linear"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "references": [
+            "sounds/door.wav",
+            "sounds/locked.wav"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lamp",
+      "position": [
+        480,
+        255
+      ],
+      "size": [
+        30,
+        30
+      ],
+      "shape": "ellipse",
+      "color": "#E5383B",
+      "layer": 2,
+      "events": [
+        {
+          "document": {
+            "format": "strand.event/0",
+            "id": "demo-lamp",
+            "name": "Lamp shows the key",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              },
+              {
+                "type": "core.variables.on-change@1",
+                "params": {
+                  "scope": "global",
+                  "name": "hasKey"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.is-true@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "name": "hasKey"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "tween.renderer.color-to@1",
+                      "params": {
+                        "color": "#3BD16F",
+                        "duration": 0.4
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "core.control.else@1",
+                "params": {
+                  "then": [
+                    {
+                      "type": "tween.renderer.color-to@1",
+                      "params": {
+                        "color": "#E5383B",
+                        "duration": 0.4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Key",
+      "position": [
+        150,
+        380
+      ],
+      "size": [
+        70,
+        22
+      ],
+      "color": "#FFCC26",
+      "layer": 3,
+      "tags": [
+        "key"
+      ],
+      "save": {
+        "id": "demo-key",
+        "active": true,
+        "transform": true
+      },
+      "events": [
+        {
+          "document": {
+            "format": "strand.event/0",
+            "id": "demo-spin",
+            "name": "Spin",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "note": "No Conditions means always: spin forever.",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.rotate-by@1",
+                      "params": {
+                        "angles": [
+                          0,
+                          0,
+                          360
+                        ],
+                        "duration": 2,
+                        "ease": "linear",
+                        "space": "world"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "document": {
+            "format": "strand.event/0",
+            "id": "demo-float",
+            "name": "Float",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          -16.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    },
+                    {
+                      "type": "tween.transform.move-by@1",
+                      "params": {
+                        "offset": [
+                          0,
+                          16.25,
+                          0
+                        ],
+                        "duration": 1,
+                        "ease": "in-out-sine"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "document": {
+            "format": "strand.event/0",
+            "id": "demo-pick-up",
+            "name": "Pick up the key",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/k"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "name": "hasKey",
+                  "value": true
+                }
+              },
+              {
+                "type": "audio.sound.play@1",
+                "params": {
+                  "clip": {
+                    "asset": "#0"
+                  }
+                }
+              },
+              {
+                "type": "stage.ui.show-message@1",
+                "params": {
+                  "text": "You picked up the key! Now press Space.",
+                  "seconds": 3
+                }
+              },
+              {
+                "type": "tween.transform.scale-to@1",
+                "params": {
+                  "scale": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "duration": 0.35,
+                  "ease": "in-back"
+                }
+              },
+              {
+                "type": "stage.object.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          },
+          "references": [
+            "sounds/pickup.wav"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "position": [
+        480,
+        50
+      ],
+      "size": [
+        900,
+        40
+      ],
+      "shape": "none",
+      "text": "Strand Stage: Basics",
+      "textColor": "#1E2433",
+      "textSize": 30,
+      "layer": 5
+    },
+    {
+      "name": "Game",
+      "shape": "none",
+      "children": [
+        {
+          "name": "Welcome",
+          "shape": "none",
+          "events": [
+            {
+              "document": {
+                "format": "strand.event/0",
+                "id": "demo-welcome",
+                "name": "Welcome",
+                "triggers": [
+                  {
+                    "type": "core.lifecycle.on-start@1"
+                  }
+                ],
+                "instructions": [
+                  {
+                    "type": "stage.ui.show-message@1",
+                    "params": {
+                      "text": "Welcome to Strand!  K: pick up the key   Space: open the door   F5: save   F9: load",
+                      "seconds": 7
+                    }
+                  },
+                  {
+                    "type": "core.debug.log@1",
+                    "params": {
+                      "text": "Strand demo started"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save",
+          "shape": "none",
+          "events": [
+            {
+              "document": {
+                "format": "strand.event/0",
+                "id": "demo-save",
+                "name": "Save with F5",
+                "triggers": [
+                  {
+                    "type": "input.button.on-press@1",
+                    "params": {
+                      "binding": "<Keyboard>/f5"
+                    }
+                  }
+                ],
+                "instructions": [
+                  {
+                    "type": "save.game.save@1"
+                  },
+                  {
+                    "type": "audio.sound.play@1",
+                    "params": {
+                      "clip": {
+                        "asset": "#0"
+                      },
+                      "channel": "ui"
+                    }
+                  },
+                  {
+                    "type": "stage.ui.show-message@1",
+                    "params": {
+                      "text": "Game saved. Press F9 to load it.",
+                      "seconds": 2
+                    }
+                  }
+                ]
+              },
+              "references": [
+                "sounds/chime.wav"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Load",
+          "shape": "none",
+          "events": [
+            {
+              "document": {
+                "format": "strand.event/0",
+                "id": "demo-load",
+                "name": "Load with F9",
+                "triggers": [
+                  {
+                    "type": "input.button.on-press@1",
+                    "params": {
+                      "binding": "<Keyboard>/f9"
+                    }
+                  }
+                ],
+                "instructions": [
+                  {
+                    "type": "save.game.load@1"
+                  },
+                  {
+                    "type": "core.control.else@1",
+                    "params": {
+                      "then": [
+                        {
+                          "type": "stage.ui.show-message@1",
+                          "params": {
+                            "text": "No save yet. Press F5 first.",
+                            "seconds": 2
+                          }
+                        },
+                        {
+                          "type": "core.control.stop@1"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "audio.sound.play@1",
+                    "params": {
+                      "clip": {
+                        "asset": "#0"
+                      },
+                      "channel": "ui",
+                      "pitch": 0.8
+                    }
+                  },
+                  {
+                    "type": "stage.ui.show-message@1",
+                    "params": {
+                      "text": "Game loaded.",
+                      "seconds": 2
+                    }
+                  }
+                ]
+              },
+              "references": [
+                "sounds/chime.wav"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

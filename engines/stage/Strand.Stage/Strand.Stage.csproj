@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Strand Stage: the engine-free runtime of scene files (strand.scene/0) for engines without an
+       editor of their own, such as MonoGame. Hosts add drawing, sound and input devices. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Stage</RootNamespace>
+    <AssemblyName>Strand.Stage</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <!-- The easing curves are shared with the Unity and Godot Tween modules. -->
+    <Compile Include="../../unity/com.helixstudios.strand/Modules/Tween/Runtime/Easing.cs" Link="Modules/Easing.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Strand.Stage.Tests" />
+  </ItemGroup>
+</Project>

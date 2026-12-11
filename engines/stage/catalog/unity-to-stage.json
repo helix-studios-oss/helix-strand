@@ -1,0 +1,29 @@
+{
+  "format": "strand.port/0",
+  "from": "unity",
+  "to": "stage",
+  "notes": "Node ids that change when a document moves from Unity to Strand Stage. Core, Tween, Audio, Input and Save nodes keep their ids. Params renamed per node; values stay as they are. Stage scenes are flat, in pixels with y down: offsets, velocities and angles usually need new values.",
+  "nodes": {
+    "unity.physics.on-trigger-enter@1": { "id": "stage.physics.on-enter@1" },
+    "unity.physics.on-trigger-exit@1": { "id": "stage.physics.on-exit@1" },
+    "unity.physics.on-collision-enter@1": { "id": "stage.physics.on-enter@1", "check": "On collision: Stage has no physics bodies; colliders fire On enter when they start to overlap" },
+    "unity.ui.on-click@1": { "id": "stage.pointer.on-click@1" },
+    "unity.gameobject.set-active@1": { "id": "stage.object.set-active@1" },
+    "unity.renderer.set-color@1": { "id": "stage.object.set-color@1" },
+    "unity.ui.show-message@1": { "id": "stage.ui.show-message@1" },
+    "unity.ui.set-text@1": { "id": "stage.ui.set-text@1" },
+    "unity.event.send-command@1": { "id": "stage.event.send-command@1" },
+    "unity.gameobject.destroy@1": { "id": "stage.object.destroy@1" },
+    "unity.gameobject.spawn@1": { "id": "stage.object.spawn@1", "params": { "prefab": "template" }, "check": "template: Stage copies an object of the scene; point it at an inactive template object" },
+    "unity.scene.load@1": { "id": "stage.scene.load@1", "check": "scene: Unity takes a scene name, Stage a scene file such as level-2.scene.json" },
+    "unity.scene.reload@1": { "id": "stage.scene.reload@1" },
+    "unity.transform.keep-moving@1": { "id": "stage.object.keep-moving@1", "check": "velocity: Stage moves in pixels per second with y down" },
+    "unity.gameobject.is-active@1": { "id": "stage.object.is-active@1" },
+    "unity.gameobject.has-tag@1": { "id": "stage.object.has-tag@1" },
+    "unity.random.chance@1": { "id": "stage.random.chance@1" },
+    "unity.transform.position@1": { "id": "stage.object.position@1", "check": "position: Stage positions are pixels with y down" },
+    "unity.gameobject.name@1": { "id": "stage.object.name@1" },
+    "unity.random.number@1": { "id": "stage.random.number@1" },
+    "unity.math.vector@1": { "id": "stage.math.vector@1" }
+  }
+}
