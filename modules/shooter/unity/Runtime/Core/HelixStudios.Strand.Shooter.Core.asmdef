@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Core",
+    "rootNamespace": "Strand.Modules.Shooter",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Stats.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

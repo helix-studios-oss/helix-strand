@@ -6,7 +6,7 @@
 - Registry entries can list `dependencies` (module id → minimum version). Install adds the missing
   ones from the same index in the same Package Manager request, and the button says which
   ("Install (also Character)").
-- The bundled index lists **Character**, **Traversal** and **Stats** as available (M11).
+- The bundled index lists **Character**, **Traversal**, **Stats** and **Shooter** as available (M11).
 
 ## [0.6.0-preview.1] - 2026-12-11
 

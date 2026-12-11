@@ -89,10 +89,13 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "shooter", "name": "Shooter", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Weapons, ammo, reloading, aiming and hits.",
+      "id": "shooter", "name": "Shooter", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Guns with ammo, reloading, spread, projectiles and blasts that deal damage through Stats.",
       "icon": "crosshair", "color": "#FB7185", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["guns", "combat"], "engines": {}
+      "tags": ["guns", "combat", "shooter", "turret"],
+      "dependencies": { "stats": "0.1.0-preview.1" },
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/shooter",
+      "engines": { "unity": { "package": "com.helixstudios.strand.shooter", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/shooter/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
       "id": "melee", "name": "Melee", "version": "0.1.0", "status": "planned", "verified": true,

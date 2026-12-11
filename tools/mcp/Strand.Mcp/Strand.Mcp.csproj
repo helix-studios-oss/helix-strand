@@ -35,6 +35,7 @@
     <ProjectReference Include="../../../modules/character/core/Strand.Character.csproj" />
     <ProjectReference Include="../../../modules/traversal/core/Strand.Traversal.csproj" />
     <ProjectReference Include="../../../modules/stats/core/Strand.Stats.csproj" />
+    <ProjectReference Include="../../../modules/shooter/core/Strand.Shooter.csproj" />
     <InternalsVisibleTo Include="Strand.Mcp.Tests" />
   </ItemGroup>
 
@@ -53,6 +54,7 @@
     <EmbeddedResource Include="../../../modules/character/unity/strand-guide*.json" LogicalName="guide/character/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/traversal/unity/strand-guide*.json" LogicalName="guide/traversal/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/stats/unity/strand-guide*.json" LogicalName="guide/stats/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/shooter/unity/strand-guide*.json" LogicalName="guide/shooter/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../conformance/cases/**/*.json" LogicalName="conformance/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Editor",
+    "rootNamespace": "Strand.Modules.Shooter",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Shooter"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

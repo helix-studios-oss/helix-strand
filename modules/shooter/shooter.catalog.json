@@ -1,0 +1,273 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.shooter",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "shooter.gun.fire@1",
+      "kind": "instruction",
+      "title": "Fire",
+      "description": "Pulls a gun's trigger: it shoots when it is ready (not reloading, past its fire rate, with bullets). Waits for a burst to end. Finishes with ok = false when it could not shoot at all.",
+      "icon": "crosshair",
+      "summary": "{gun} fires[ {shots} shots]",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "shots",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many shots, as fast as the gun fires (a burst)."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.reload@1",
+      "kind": "instruction",
+      "title": "Reload",
+      "description": "Reloads a gun from its spare bullets. Finishes with ok = false when it cannot: full, no spare bullets or already reloading.",
+      "icon": "refresh-cw",
+      "summary": "Reload {gun}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until the magazine is full again.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.add-ammo@1",
+      "kind": "instruction",
+      "title": "Add ammo",
+      "description": "Gives a gun spare bullets: ammo pickups, supply crates. Finishes with ok = false when it was already full.",
+      "icon": "package-plus",
+      "summary": "Add {amount} bullets to {gun}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 24,
+          "description": "Spare bullets to add, up to the gun's Max Reserve."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.set-ammo@1",
+      "kind": "instruction",
+      "title": "Set ammo",
+      "description": "Sets how many bullets a gun has: a new round, a refill at a checkpoint.",
+      "icon": "package",
+      "summary": "Set ammo of {gun}[: magazine {magazine}][, reserve {reserve}]",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "magazine",
+          "type": "integer",
+          "required": false,
+          "default": -1,
+          "description": "Bullets in the magazine. -1 keeps it."
+        },
+        {
+          "name": "reserve",
+          "type": "integer",
+          "required": false,
+          "default": -1,
+          "description": "Spare bullets. -1 keeps them."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.aim-at@1",
+      "kind": "instruction",
+      "title": "Aim at",
+      "description": "Makes a gun aim its shots at an object instead of where its muzzle points: enemies and turrets shooting at the player.",
+      "icon": "locate-fixed",
+      "summary": "{gun} aims at {at}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What to aim at: its middle. None: aim where the muzzle points again."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.set-damage@1",
+      "kind": "instruction",
+      "title": "Set gun damage",
+      "description": "Changes how hard and how fast a gun shoots: upgrades, power-ups.",
+      "icon": "zap",
+      "summary": "{gun} deals {damage}[ at {fireRate}/s]",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "damage",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Damage of each bullet, before the target's defense."
+        },
+        {
+          "name": "fireRate",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Shots per second. 0 keeps it.",
+          "label": "Fire rate"
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.is-reloading@1",
+      "kind": "condition",
+      "title": "Is reloading",
+      "description": "True while a gun reloads.",
+      "icon": "refresh-cw",
+      "summary": "{gun} is reloading",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.has-ammo@1",
+      "kind": "condition",
+      "title": "Has ammo",
+      "description": "True when a gun has a bullet for its next shot (in the magazine; in the reserve for guns without one).",
+      "icon": "package",
+      "summary": "{gun} has ammo",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.ammo@1",
+      "kind": "signal",
+      "title": "Ammo",
+      "description": "Bullets in a gun's magazine.",
+      "icon": "package",
+      "summary": "ammo of {gun}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.reserve@1",
+      "kind": "signal",
+      "title": "Spare ammo",
+      "description": "A gun's spare bullets, for reloading.",
+      "icon": "package-plus",
+      "summary": "spare ammo of {gun}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.event.on-fire@1",
+      "kind": "trigger",
+      "title": "When it fires",
+      "description": "Fires on a gun's own Events each time it shoots. Args: ammo (left in the magazine). Play the shot sound and the muzzle flash here.",
+      "icon": "crosshair",
+      "summary": "When it fires",
+      "params": []
+    },
+    {
+      "id": "shooter.event.on-hit@1",
+      "kind": "trigger",
+      "title": "When a shot hits",
+      "description": "Fires on a gun's own Events when one of its bullets hits something. Target is what it hit (none for walls and floors). Args: damage, distance, point.",
+      "icon": "target",
+      "summary": "When a shot hits",
+      "params": []
+    },
+    {
+      "id": "shooter.event.on-reload@1",
+      "kind": "trigger",
+      "title": "When it reloads",
+      "description": "Fires on a gun's own Events when a reload starts. Args: seconds (how long it takes).",
+      "icon": "refresh-cw",
+      "summary": "When it reloads",
+      "params": []
+    },
+    {
+      "id": "shooter.event.on-empty@1",
+      "kind": "trigger",
+      "title": "When it is empty",
+      "description": "Fires on a gun's own Events when its trigger is pulled with no bullets: the dry click.",
+      "icon": "circle-off",
+      "summary": "When it is empty",
+      "params": []
+    }
+  ]
+}

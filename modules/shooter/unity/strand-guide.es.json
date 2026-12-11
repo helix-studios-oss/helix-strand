@@ -1,0 +1,278 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "shooter.gun.fire@1": {
+      "summary": "Aprieta el gatillo de un arma: dispara cuando está lista.",
+      "use": [
+        "Enemigos y torretas que le disparan al jugador.",
+        "Ráfagas: tres disparos seguidos."
+      ],
+      "tips": [
+        "> Las armas del jugador disparan con sus botones sin ningún Event. La cadencia, la recarga y la munición se respetan igual acá.",
+        "> Usá antes [[shooter.gun.aim-at@1|Aim at]] para que los disparos vayan al jugador."
+      ],
+      "related": [
+        "shooter.gun.aim-at@1",
+        "shooter.event.on-fire@1",
+        "topic:guns-and-shooting"
+      ],
+      "examples": [
+        {
+          "title": "Torreta",
+          "context": "En el arma de la torreta, con Player Controlled apagado.",
+          "event": {
+            "name": "Disparar",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "shooter.gun.aim-at@1",
+                "params": {
+                  "at": {
+                    "object": "Player"
+                  }
+                }
+              },
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "shooter.gun.fire@1",
+                      "params": {
+                        "shots": 3
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1.5
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "shooter.gun.reload@1": {
+      "summary": "Recarga un arma con sus balas de repuesto.",
+      "use": [
+        "Enemigos que recargan detrás de una cobertura."
+      ],
+      "tips": [
+        "> Las armas del jugador recargan con su botón de recarga, y solas después de la última bala si *Auto Reload* está prendido."
+      ],
+      "related": [
+        "shooter.event.on-reload@1",
+        "shooter.gun.is-reloading@1"
+      ]
+    },
+    "shooter.gun.add-ammo@1": {
+      "summary": "Le da balas de repuesto a un arma.",
+      "use": [
+        "Cajas de munición y suministros."
+      ],
+      "related": [
+        "shooter.gun.reserve@1",
+        "shooter.gun.set-ammo@1"
+      ],
+      "examples": [
+        {
+          "title": "Caja de munición",
+          "context": "En la caja, con un collider trigger. El arma del jugador es un hijo llamado Pistol.",
+          "event": {
+            "name": "Tomar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "shooter.gun.add-ammo@1",
+                "params": {
+                  "gun": {
+                    "object": "Pistol"
+                  },
+                  "amount": 24
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "shooter.gun.set-ammo@1": {
+      "summary": "Pone cuántas balas tiene un arma.",
+      "use": [
+        "Recargar todo en un checkpoint; armas vacías al empezar un nivel."
+      ],
+      "related": [
+        "shooter.gun.add-ammo@1"
+      ]
+    },
+    "shooter.gun.aim-at@1": {
+      "summary": "Hace que un arma apunte sus disparos a un objeto.",
+      "use": [
+        "Enemigos, torretas y jefes disparándole al jugador."
+      ],
+      "tips": [
+        "> Apunta al medio del objeto. Dejá *at* vacío para volver a apuntar con el cañón."
+      ],
+      "related": [
+        "shooter.gun.fire@1"
+      ]
+    },
+    "shooter.gun.set-damage@1": {
+      "summary": "Cambia cuánto daño hace y qué tan rápido dispara un arma.",
+      "use": [
+        "Mejoras y potenciadores."
+      ],
+      "related": [
+        "shooter.gun.fire@1"
+      ]
+    },
+    "shooter.gun.is-reloading@1": {
+      "summary": "Verdadera mientras un arma recarga.",
+      "use": [
+        "Mostrar una barra de recarga; no correr mientras recarga."
+      ],
+      "related": [
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.gun.has-ammo@1": {
+      "summary": "Verdadera cuando un arma tiene bala para el próximo disparo.",
+      "use": [
+        "Enemigos que pasan al cuerpo a cuerpo cuando se quedan sin balas."
+      ],
+      "related": [
+        "shooter.gun.ammo@1"
+      ]
+    },
+    "shooter.gun.ammo@1": {
+      "summary": "Balas en el cargador de un arma.",
+      "use": [
+        "Un contador de balas en pantalla."
+      ],
+      "related": [
+        "shooter.gun.reserve@1"
+      ]
+    },
+    "shooter.gun.reserve@1": {
+      "summary": "Las balas de repuesto de un arma.",
+      "use": [
+        "Mostrar 12 / 48 en pantalla."
+      ],
+      "related": [
+        "shooter.gun.ammo@1"
+      ]
+    },
+    "shooter.event.on-fire@1": {
+      "summary": "Se dispara en los Events de la propia arma cada vez que dispara.",
+      "use": [
+        "El sonido del disparo, un fogonazo, temblor de cámara."
+      ],
+      "tips": [
+        "> Args: `ammo`, las balas que quedan en el cargador."
+      ],
+      "related": [
+        "shooter.event.on-hit@1"
+      ],
+      "examples": [
+        {
+          "title": "Sonido de disparo",
+          "context": "En el arma, con un Audio Source.",
+          "event": {
+            "name": "Bang",
+            "triggers": [
+              {
+                "type": "shooter.event.on-fire@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "shooter.event.on-hit@1": {
+      "summary": "Se dispara en los Events de la propia arma cuando una de sus balas pega en algo.",
+      "use": [
+        "Chispas de impacto, una marca de acierto, puntos para el que dispara."
+      ],
+      "tips": [
+        "> Target es lo que golpeó. Args: `damage`, `distance`, `point`. Lo golpeado también recibe When it is damaged (kind bullet)."
+      ],
+      "related": [
+        "stats.damage.on-damage@1",
+        "shooter.event.on-fire@1"
+      ]
+    },
+    "shooter.event.on-reload@1": {
+      "summary": "Se dispara en los Events de la propia arma cuando empieza una recarga.",
+      "use": [
+        "El sonido y la animación de recarga."
+      ],
+      "tips": [
+        "> Args: `seconds` que tarda."
+      ],
+      "related": [
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.event.on-empty@1": {
+      "summary": "Se dispara en los Events de la propia arma cuando se aprieta el gatillo sin balas.",
+      "use": [
+        "El clic en seco; un mensaje de 'sin munición'."
+      ],
+      "related": [
+        "shooter.gun.add-ammo@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "guns-and-shooting",
+      "title": "Armas y disparos",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 50,
+      "summary": "Agregá armas al jugador y a los enemigos; el daño pasa por Stats.",
+      "body": [
+        "## Un arma para el jugador",
+        "Agregá **Strand Gun** a un hijo del jugador a la altura de la mano, mirando hacia adelante. Con *Player Controlled* prendido dispara con el botón izquierdo del mouse o el gatillo derecho y recarga con R. *Aim* elige a dónde van los disparos: a donde mira la cámara, al cursor del mouse (juegos con vista de arriba) o a donde apunta el cañón.",
+        "## Ajustes",
+        "*Damage*, *Fire Rate* y *Automatic*; *Magazine*, *Reserve* y *Reload Seconds*; *Spread* y *Pellets* (una escopeta); *Range*. *Projectile Speed* en 0 pega al instante; más hace que las balas vuelen, con *Projectile Gravity* para granadas y *Blast Radius* para explosiones.",
+        "## Enemigos y torretas",
+        "Apagá *Player Controlled* y disparale desde Events: [[shooter.gun.aim-at@1|Aim at]] al jugador y después [[shooter.gun.fire@1|Fire]].",
+        "> Las balas dañan todo lo que tiene **Strand Stats** (ver [[topic:health-and-damage|Vida, daño y estadísticas]]) y empujan Rigidbodies. Los sonidos y efectos van en [[shooter.event.on-fire@1|When it fires]] y [[shooter.event.on-hit@1|When a shot hits]]."
+      ],
+      "related": [
+        "shooter.gun.fire@1",
+        "shooter.gun.aim-at@1",
+        "shooter.event.on-hit@1",
+        "topic:health-and-damage"
+      ]
+    }
+  ]
+}

@@ -16,6 +16,6 @@ M5, M6, M8 and M10. Unity comes first; the other engines follow once the modules
 | **M8** | LÖVE port (Lua) | Passes the suite |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
 | **M10** | Unreal port (C++) | Passes the suite |
-| **M11** 🚧 | Open-source gameplay modules: [Character](../modules/character/) ✅ and [Traversal](../modules/traversal/) ✅ (demo Cloud Climb), [Stats](../modules/stats/) ✅, then Shooter and Melee | Playable demo |
+| **M11** 🚧 | Open-source gameplay modules: [Character](../modules/character/) ✅ and [Traversal](../modules/traversal/) ✅ (demo Cloud Climb), [Stats](../modules/stats/) ✅, [Shooter](../modules/shooter/) ✅, then Melee | Playable demo |
 
 Future: a web adapter (TypeScript) for visual scripting in web apps.

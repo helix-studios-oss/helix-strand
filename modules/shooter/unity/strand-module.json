@@ -1,0 +1,33 @@
+{
+  "format": "strand.module/0",
+  "id": "shooter",
+  "name": "Shooter",
+  "version": "0.1.0-preview.1",
+  "summary": "Guns with ammo, reloading, spread, hitscan and flying bullets, and Triggers for shots and hits.",
+  "description": "Add a Strand Gun to a weapon: its holder shoots with the mouse or a gamepad, aiming with the camera, the mouse cursor or the muzzle. Guns have damage, fire rate, automatic or single shots, magazines, spare ammo and reloading, spread and pellets for shotguns, range, and bullets that hit at once or fly with gravity and blast on landing. Damage goes through Strand Stats, so When it is damaged and health work the same as for melee. Enemies and turrets fire with the Fire and Aim at Instructions. When it fires, When a shot hits, When it reloads and When it is empty fire on the gun's own Events for sounds and effects.",
+  "icon": "crosshair",
+  "color": "#FB7185",
+  "category": "Combat",
+  "nodes": "shooter.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "guns",
+    "combat",
+    "fps",
+    "third person"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Shooter",
+      "editorAssembly": "HelixStudios.Strand.Shooter.Editor"
+    }
+  },
+  "dependencies": {
+    "stats": "0.1.0-preview.1"
+  }
+}

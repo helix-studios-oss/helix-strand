@@ -454,6 +454,32 @@ public class McpTests
     }
 
     [Fact]
+    public void TurretsAimFireReloadAndHurtThroughStats()
+    {
+        const string Events = """
+            [{"object": "Turret Gun", "document": {"format": "strand.event/0", "id": "shoot", "name": "Shoot",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "shooter.gun.aim-at@1", "params": {"at": {"object": "Hero"}}},
+                                {"type": "shooter.gun.fire@1", "params": {"shots": 8}}]}},
+             {"object": "Hero", "document": {"format": "strand.event/0", "id": "die", "name": "Die",
+               "triggers": [{"type": "stats.attribute.on-empty@1", "params": {"attribute": "health"}}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "dead", "scope": "global", "value": true}}]}}]
+            """;
+        const string Setup = """
+            {"stats": {"Hero": {"max-health": 60}},
+             "guns": {"Turret Gun": {"position": [0, 1, 0], "direction": [1, 0, 0], "damage": 10, "fire_rate": 5, "magazine": 4, "reserve": 10, "reload": 0.5}},
+             "targets": {"Hero": {"position": [0, 1, 12], "radius": 0.5}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 4}]"""), setup: Json(Setup), globals: Json("""{"dead": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal(0, r["modules"]!["stats"]!["Hero"]!["health"]!.GetValue<double>(), 3);   // 6 of 8 shots kill it
+        Assert.True(r["variables"]!["global"]!["dead"]!.GetValue<bool>());
+        var gun = r["modules"]!["guns"]!["Turret Gun"]!;
+        Assert.Equal(8, gun["shots"]!.GetValue<int>());
+        Assert.Equal(4 + 10 - 8, gun["ammo"]!.GetValue<int>() + gun["reserve"]!.GetValue<int>());
+    }
+
+    [Fact]
     public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
     {
         // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone

@@ -12,6 +12,9 @@ using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
 using Strand.Modules.Stats;
+using ShooterVec = Strand.Modules.Shooter.Vec3;
+using Vec3 = Strand.Modules.Character.Vec3;
+using Strand.Modules.Shooter;
 using StrandJson = Strand.Json.JsonValue;
 
 namespace Strand.Mcp;
@@ -42,7 +45,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -75,6 +78,7 @@ public sealed class Simulator
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
     SimpleStatsWorld? statsWorld;
+    SimpleShooterWorld? shooterWorld;
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -118,6 +122,7 @@ public sealed class Simulator
         ("character.", CharacterNodes.AddTo),
         ("traversal.", TraversalNodes.AddTo),
         ("stats.", StatsNodes.AddTo),
+        ("shooter.", ShooterNodes.AddTo),
     };
 
     /// <summary>
@@ -255,6 +260,11 @@ public sealed class Simulator
             statsWorld = new SimpleStatsWorld();
             StatsService.Of(host).World = statsWorld;
         }
+        if (modules.Contains("shooter"))
+        {
+            shooterWorld = new SimpleShooterWorld();
+            ShooterService.Of(host).World = shooterWorld;
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -337,6 +347,7 @@ public sealed class Simulator
     {
         ApplyStats(setup);
         ApplyCharacters(setup);
+        ApplyGuns(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
         if (world == null && setup["walls"] is not null) throw new ToolError("setup.walls needs the behavior module's nodes in the catalog.");
@@ -458,6 +469,50 @@ public sealed class Simulator
         }
     }
 
+    /// <summary>
+    /// Guns (setup.guns: {"Pistol": {"holder": "Hero", "position": [0, 1, 0], "direction": [0, 0, 1], "player": true,
+    /// "damage": 10, "fire_rate": 6, "automatic": false, "magazine": 12, "reserve": 48, "reload": 1.2, "spread": 0,
+    /// "pellets": 1, "range": 100, "speed": 0, "gravity": 0, "blast": 0, "kind": "bullet"}}), what they can hit
+    /// (setup.targets: {"Orc": {"position": [0, 1, 10], "radius": 0.5}}) and setup.boxes as walls.
+    /// </summary>
+    void ApplyGuns(JsonObject setup)
+    {
+        if (setup["guns"] is null && setup["targets"] is null) return;
+        if (shooterWorld == null) throw new ToolError("setup.guns and setup.targets need the shooter module's nodes in the catalog.");
+        ShooterVec SV(JsonNode? node, string where, ShooterVec fallback)
+        {
+            if (node == null) return fallback;
+            var v = Vec(node, where);
+            return new ShooterVec(v.X, v.Y, v.Z);
+        }
+        foreach (var (name, node) in setup["guns"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.guns.{name} must be an object.");
+            double D(string key, double fallback) => o[key]?.GetValue<double>() ?? fallback;
+            var s = new GunSettings
+            {
+                Damage = D("damage", 10), FireRate = D("fire_rate", 6), Automatic = o["automatic"]?.GetValue<bool>() ?? false,
+                Magazine = (int)D("magazine", 12), Reserve = (int)D("reserve", 48), ReloadSeconds = D("reload", 1.2), Spread = D("spread", 0),
+                Pellets = (int)D("pellets", 1), Range = D("range", 100), ProjectileSpeed = D("speed", 0), ProjectileGravity = D("gravity", 0),
+                BlastRadius = D("blast", 0), Kind = o["kind"]?.GetValue<string>() ?? "bullet", InfiniteReserve = o["infinite"]?.GetValue<bool>() ?? false,
+            };
+            object? holder = o["holder"]?.GetValue<string>() is string h ? Object(h) : null;
+            shooterWorld.AddGun(Object(name), SV(o["position"], $"setup.guns.{name}.position", new ShooterVec(0, 1, 0)),
+                SV(o["direction"], $"setup.guns.{name}.direction", ShooterVec.Forward), s, holder, o["player"]?.GetValue<bool>() ?? false);
+        }
+        foreach (var (name, node) in setup["targets"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.targets.{name} must be an object.");
+            shooterWorld.AddTarget(Object(name), SV(o["position"], $"setup.targets.{name}.position", ShooterVec.Zero), o["radius"]?.GetValue<double>() ?? 0.5);
+        }
+        foreach (var box in setup["boxes"] as JsonArray ?? new JsonArray())
+            if (box is JsonArray six && six.Count == 6)
+            {
+                var v = six.Select(x => x!.GetValue<double>()).ToArray();
+                shooterWorld.Walls.Add((new ShooterVec(v[0], v[1], v[2]), new ShooterVec(v[3], v[4], v[5])));
+            }
+    }
+
     static Vec3 Vec(JsonNode node, string where)
     {
         if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
@@ -568,6 +623,17 @@ public sealed class Simulator
                 list[host.NameOf(block.Object)] = o;
             }
             state["stats"] = list;
+        }
+        if (modules.Contains("shooter") && host.TryGetService<ShooterService>(out var shooter))
+        {
+            var list = new JsonObject();
+            foreach (var g in shooter.Guns)
+            {
+                var o = new JsonObject { ["ammo"] = g.Ammo, ["reserve"] = g.Reserve, ["shots"] = g.ShotsFired };
+                if (g.Reloading) o["reloading"] = true;
+                list[host.NameOf(g.Object)] = o;
+            }
+            state["guns"] = list;
         }
         if (modules.Contains("dialogue"))
         {
@@ -684,6 +750,11 @@ public sealed class Simulator
             var input = HeldInput();
             foreach (var body in characterWorld.Bodies.Values) body.Input = input;
         }
+        if (shooterWorld != null)
+        {
+            var guns = new GunInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/rightTrigger"), IsHeld("<Keyboard>/r"));
+            foreach (var g in shooterWorld.Guns.Values) g.Input = guns;
+        }
         host.Tick(dt);
         if (characterWorld != null && world != null)
         {
@@ -754,6 +825,8 @@ public sealed class Simulator
         if (world != null) world[obj].Present = active;
         if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Present = active;
         if (statsWorld != null) { if (active) statsWorld.Absent.Remove(obj); else statsWorld.Absent.Add(obj); }
+        if (shooterWorld != null && shooterWorld.Targets.TryGetValue(obj, out var target)) target.Present = active;
+        if (shooterWorld != null && shooterWorld.Guns.TryGetValue(obj, out var gun)) gun.Present = active;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray())
         {
             if (active) ev.Enable();
@@ -768,6 +841,8 @@ public sealed class Simulator
         if (world != null) world[obj].Destroyed = true;
         if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Destroyed = true;
         statsWorld?.Destroyed.Add(obj);
+        if (shooterWorld != null && shooterWorld.Targets.TryGetValue(obj, out var target)) target.Present = false;
+        if (shooterWorld != null && shooterWorld.Guns.TryGetValue(obj, out var gun)) gun.Present = false;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray()) host.Unload(ev);
     }
 
