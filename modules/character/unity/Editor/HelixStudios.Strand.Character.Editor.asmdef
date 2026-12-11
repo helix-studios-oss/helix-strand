@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Character.Editor",
+    "rootNamespace": "Strand.Modules.Character",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Character"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

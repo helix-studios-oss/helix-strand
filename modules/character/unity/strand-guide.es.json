@@ -1,0 +1,511 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "character.control.set-player@1": {
+      "summary": "Le da al jugador el control de un personaje, o se lo saca.",
+      "use": [
+        "Cinemáticas y diálogos: sacar el control, llevar al personaje caminando a algún lado, devolverlo.",
+        "Muerte y menús: el personaje deja de responder al stick."
+      ],
+      "tips": [
+        "> Sin control no deja de caer: la gravedad y las Instructions lo siguen moviendo."
+      ],
+      "related": [
+        "character.action.walk-to@1",
+        "character.control.is-player@1",
+        "topic:character-movement"
+      ]
+    },
+    "character.control.is-player@1": {
+      "summary": "Verdadera mientras el input del jugador mueve al personaje.",
+      "use": [
+        "Ignorar botones durante cinemáticas: atacar solo si el jugador tiene el control."
+      ],
+      "related": [
+        "character.control.set-player@1"
+      ]
+    },
+    "character.action.jump@1": {
+      "summary": "Hace saltar a un personaje, si puede: desde el piso, justo después de salirse de un borde, o en el aire si le queda un salto aéreo.",
+      "use": [
+        "Personajes que no controla el jugador: un enemigo que salta, una rana.",
+        "Un botón de salto distinto del input de salto del personaje."
+      ],
+      "avoid": [
+        "El salto del propio jugador: el Strand Character ya salta con su input de salto (Espacio o el botón sur del gamepad)."
+      ],
+      "tips": [
+        "> Termina como no cumplido cuando no puede saltar. *height* 0 usa la altura de salto del personaje."
+      ],
+      "related": [
+        "character.settings.jump@1",
+        "character.event.on-jump@1",
+        "character.action.launch@1"
+      ]
+    },
+    "character.action.dash@1": {
+      "summary": "Mueve a un personaje rápido en línea recta por un momento, sin gravedad, y sigue.",
+      "use": [
+        "Un dash o una esquiva en un botón.",
+        "Un enemigo que se abalanza hacia adelante."
+      ],
+      "tips": [
+        "> *Where the player points* sale hacia donde apunta el stick, o hacia adelante si está centrado. Las paredes lo frenan.",
+        "> Limitalo con Conditions (una variable de enfriamiento, Is on the ground) para que no se pueda abusar."
+      ],
+      "related": [
+        "character.action.push@1"
+      ],
+      "examples": [
+        {
+          "title": "Dash con la tecla Q",
+          "context": "En el jugador. El Wait de la ejecución hace de enfriamiento: apretar de nuevo mientras corre se ignora.",
+          "event": {
+            "name": "Dash",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/q"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.dash@1",
+                "params": {
+                  "distance": 4,
+                  "seconds": 0.2,
+                  "direction": "input"
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.launch@1": {
+      "summary": "Lanza a un personaje por el aire.",
+      "use": [
+        "Trampolines, resortes, géiseres, un cañón."
+      ],
+      "tips": [
+        "> Recupera sus saltos aéreos, y el jugador no puede dirigirlo por un cuarto de segundo."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.action.push@1"
+      ],
+      "examples": [
+        {
+          "title": "Trampolín",
+          "context": "En un trampolín con un collider trigger.",
+          "event": {
+            "name": "Rebotar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.launch@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "height": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.push@1": {
+      "summary": "Empuja a un personaje hacia atrás, lejos de un objeto.",
+      "use": [
+        "Recibir un golpe de un enemigo, una explosión, un paragolpes."
+      ],
+      "tips": [
+        "> *from* es lo que empuja; el personaje sale despedido lejos de eso y un poco para arriba."
+      ],
+      "related": [
+        "character.action.launch@1"
+      ],
+      "examples": [
+        {
+          "title": "Paragolpes con pinchos",
+          "context": "En un paragolpes con collider trigger: empuja al jugador lejos de sí mismo.",
+          "event": {
+            "name": "Rebotar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.push@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "force": 10,
+                  "up": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.teleport@1": {
+      "summary": "Mueve a un personaje a algún lado al instante, mirando hacia donde mira ese objeto, y lo frena.",
+      "use": [
+        "Reaparecer en un checkpoint después de una caída.",
+        "Puertas y portales a otra parte del nivel."
+      ],
+      "related": [
+        "character.action.walk-to@1"
+      ],
+      "examples": [
+        {
+          "title": "Volver al checkpoint al caerse",
+          "context": "En un trigger grande debajo del nivel (una zona de muerte).",
+          "event": {
+            "name": "Se cayó",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.teleport@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "to": {
+                    "object": "#0"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.walk-to@1": {
+      "summary": "Lleva caminando a un personaje hasta un objeto en línea recta y espera a que llegue.",
+      "use": [
+        "Cinemáticas: llevar al héroe hasta la puerta y después abrirla.",
+        "Seguidores simples que caminan hasta un punto."
+      ],
+      "avoid": [
+        "Enemigos que tienen que rodear paredes: usá Move to de Behavior con un NavMesh."
+      ],
+      "tips": [
+        "> Funciona aunque el jugador controle al personaje: la caminata manda hasta que termina. Termina como no cumplido si se traba 2 segundos."
+      ],
+      "related": [
+        "character.control.set-player@1",
+        "character.action.teleport@1"
+      ]
+    },
+    "character.action.crouch@1": {
+      "summary": "Hace que un personaje se agache, más bajo y más lento, o que se pare de nuevo.",
+      "use": [
+        "Zonas para agacharse, partes de sigilo, personajes que se esconden."
+      ],
+      "tips": [
+        "> El input de agacharse del jugador (C, Ctrl o el botón este del gamepad) también lo agacha. Bajo un techo bajo sigue agachado hasta que hay lugar."
+      ],
+      "related": [
+        "character.state.is-crouching@1"
+      ]
+    },
+    "character.settings.speeds@1": {
+      "summary": "Cambia qué tan rápido camina y corre un personaje.",
+      "use": [
+        "Barro, nieve, agua: más lento. Pociones y mejoras: más rápido."
+      ],
+      "related": [
+        "character.settings.jump@1",
+        "character.state.speed@1"
+      ]
+    },
+    "character.settings.jump@1": {
+      "summary": "Cambia qué tan alto salta un personaje y cuántas veces puede saltar en el aire.",
+      "use": [
+        "Desbloquear el doble salto (air jumps 1) con un objeto.",
+        "Una armadura pesada que salta menos."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.event.on-jump@1"
+      ],
+      "examples": [
+        {
+          "title": "Pluma de doble salto",
+          "context": "En un objeto para agarrar con collider trigger.",
+          "event": {
+            "name": "Agarrar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.settings.jump@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "height": 1.5,
+                  "airJumps": 1
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.settings.gravity@1": {
+      "summary": "Cambia la gravedad de un personaje.",
+      "use": [
+        "Zonas de baja gravedad, la luna, partes bajo el agua más flotantes."
+      ],
+      "tips": [
+        "> El 25 de fábrica se siente más ágil que la gravedad real (9,8). Los saltos mantienen su altura: solo tardan más."
+      ],
+      "related": [
+        "character.settings.jump@1"
+      ]
+    },
+    "character.state.is-grounded@1": {
+      "summary": "Verdadera mientras el personaje está parado sobre algo.",
+      "use": [
+        "Acciones solo desde el piso: ataques, dashes, interactuar."
+      ],
+      "related": [
+        "character.state.is-falling@1",
+        "character.event.on-land@1"
+      ]
+    },
+    "character.state.is-crouching@1": {
+      "summary": "Verdadera mientras el personaje está agachado.",
+      "use": [
+        "Sigilo: los guardias no notan tan de lejos a un jugador agachado."
+      ],
+      "related": [
+        "character.action.crouch@1"
+      ]
+    },
+    "character.state.is-running@1": {
+      "summary": "Verdadera mientras el personaje corre.",
+      "use": [
+        "Energía que se gasta al correr; ruido que escuchan los guardias."
+      ],
+      "related": [
+        "character.settings.speeds@1"
+      ]
+    },
+    "character.state.is-moving@1": {
+      "summary": "Verdadera mientras el personaje se mueve de costado.",
+      "use": [
+        "Chequeos de quietud: hacer algo después de estar un rato quieto."
+      ],
+      "related": [
+        "character.state.speed@1"
+      ]
+    },
+    "character.state.is-falling@1": {
+      "summary": "Verdadera mientras el personaje está en el aire y bajando.",
+      "use": [
+        "Pisotones: lastimar enemigos solo al caerles encima."
+      ],
+      "related": [
+        "character.state.is-grounded@1"
+      ]
+    },
+    "character.state.speed@1": {
+      "summary": "Qué tan rápido se mueve el personaje de costado, en metros por segundo.",
+      "use": [
+        "Efectos que crecen con la velocidad: líneas de viento, vibración de cámara, el tono de un sonido."
+      ],
+      "related": [
+        "character.state.velocity@1"
+      ]
+    },
+    "character.state.velocity@1": {
+      "summary": "La velocidad del personaje, con Y para arriba.",
+      "use": [
+        "Leer qué tan rápido cae, o apuntar algo hacia donde va."
+      ],
+      "related": [
+        "character.state.speed@1"
+      ]
+    },
+    "character.event.on-jump@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando salta.",
+      "use": [
+        "Sonidos y polvo de salto; contar saltos para un logro."
+      ],
+      "tips": [
+        "> Args: `air` es true en un salto aéreo, así el doble salto puede sonar distinto."
+      ],
+      "related": [
+        "character.event.on-land@1",
+        "topic:jumps-and-landings"
+      ]
+    },
+    "character.event.on-land@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando aterriza, con la altura de la caída.",
+      "use": [
+        "Sonidos y polvo al aterrizar; daño por caídas altas."
+      ],
+      "tips": [
+        "> *Fell at least* filtra los saltitos: con 4 solo se dispara después de caer 4 metros o más. Args: `height`, `speed`."
+      ],
+      "related": [
+        "character.event.on-jump@1",
+        "character.state.is-grounded@1",
+        "topic:jumps-and-landings"
+      ],
+      "examples": [
+        {
+          "title": "Aterrizaje fuerte",
+          "context": "En el jugador: un golpe después de caídas altas.",
+          "event": {
+            "name": "Golpe",
+            "triggers": [
+              {
+                "type": "character.event.on-land@1",
+                "params": {
+                  "height": 4
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.event.on-leave-ground@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando deja el piso, saltando o no.",
+      "use": [
+        "Empezar un temporizador de caída; pasar a una pose de aire."
+      ],
+      "tips": [
+        "> Args: `jumped` es false cuando se salió de un borde caminando."
+      ],
+      "related": [
+        "character.event.on-land@1"
+      ]
+    },
+    "character.event.on-step@1": {
+      "summary": "Se dispara en los Events del propio personaje en cada paso sobre el piso.",
+      "use": [
+        "Sonidos de pasos, polvo, ruido para los guardias (Make a noise de Behavior)."
+      ],
+      "tips": [
+        "> Los pasos llegan cada *Step Length* metros (Strand Character, 1,6 de fábrica), así que corriendo llegan más seguido. Args: `foot` (left o right), `speed`."
+      ],
+      "related": [
+        "character.event.on-jump@1",
+        "topic:jumps-and-landings"
+      ],
+      "examples": [
+        {
+          "title": "Pasos",
+          "context": "En el jugador, con un Audio Source.",
+          "event": {
+            "name": "Paso",
+            "triggers": [
+              {
+                "type": "character.event.on-step@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "character-movement",
+      "title": "Personajes que se mueven",
+      "icon": "person-standing",
+      "group": "concepts",
+      "order": 46,
+      "summary": "Agregá un Strand Character y el jugador puede caminar, correr, saltar y agacharse. Las Instructions hacen el resto.",
+      "body": [
+        "## El Strand Character",
+        "Agregá **Strand Character** a un GameObject (agrega un Character Controller). Con *Player Controlled* prendido, WASD o el stick izquierdo caminan respecto de la cámara, Shift corre, Espacio salta y C agacha. Los inputs y todas las velocidades se cambian en sus ajustes de *Movement*.",
+        "## Una cámara que sigue",
+        "Agregá **Strand Follow Camera** a la cámara. Sigue al jugador desde atrás, gira con el botón derecho del mouse o el stick derecho, y se acerca cuando una pared se interpone.",
+        "## Instructions",
+        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve.",
+        "> Se sube solo a plataformas móviles: lo que pisa lo lleva."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.action.walk-to@1",
+        "character.control.set-player@1"
+      ]
+    },
+    {
+      "id": "jumps-and-landings",
+      "title": "Saltos, aterrizajes y pasos",
+      "icon": "arrow-big-up",
+      "group": "concepts",
+      "order": 47,
+      "summary": "Los saltos perdonan los botones tarde y temprano; los Events del propio personaje escuchan sus saltos, aterrizajes y pasos.",
+      "body": [
+        "## Saltos que se sienten bien",
+        "Mantener el salto llega a la *Jump Height* completa; un toque llega a la mitad. *Coyote Time* deja saltar justo después de salirse de un borde, y *Jump Buffer* recuerda un botón apretado justo antes de aterrizar. *Air Jumps* 1 es doble salto.",
+        "## Respuesta",
+        "Poné Events en el personaje con [[character.event.on-jump@1|When it jumps]], [[character.event.on-land@1|When it lands]] y [[character.event.on-step@1|When it takes a step]] para sonidos, polvo y daño por caída.",
+        "> Estos Triggers solo se disparan en los Events del propio personaje, así cada personaje puede sonar distinto."
+      ],
+      "related": [
+        "character.event.on-land@1",
+        "character.settings.jump@1"
+      ]
+    }
+  ]
+}

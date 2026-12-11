@@ -1,0 +1,173 @@
+"""Guide pages of the official Character module (written to modules/character/unity)."""
+from common import *
+from core_nodes import N
+from core_topics import T
+
+TARGET = {"object": "target"}
+SPAWN = {"object": "#0"}
+
+def sound(): return n("audio.sound.play@1")
+def on_enter(): return n("unity.physics.on-trigger-enter@1", tag="Player")
+
+CHARACTER_NODES = {
+# ---------------------------------------------------------------- control
+"character.control.set-player@1": N(
+  ("Gives the player control of a character, or takes it away.", "Le da al jugador el control de un personaje, o se lo saca."),
+  [("Cutscenes and dialogues: take control away, walk the character somewhere, give it back.", "Cinemáticas y diálogos: sacar el control, llevar al personaje caminando a algún lado, devolverlo."),
+   ("Death and menus: the character stops answering to the stick.", "Muerte y menús: el personaje deja de responder al stick.")],
+  tips=[("> Without control it does not stop falling: gravity and Instructions still move it.", "> Sin control no deja de caer: la gravedad y las Instructions lo siguen moviendo.")],
+  related=["character.action.walk-to@1", "character.control.is-player@1", "topic:character-movement"]),
+"character.control.is-player@1": N(
+  ("True while the player's input moves the character.", "Verdadera mientras el input del jugador mueve al personaje."),
+  [("Ignoring buttons during cutscenes: only attack if the player is in control.", "Ignorar botones durante cinemáticas: atacar solo si el jugador tiene el control.")],
+  related=["character.control.set-player@1"]),
+# ---------------------------------------------------------------- actions
+"character.action.jump@1": N(
+  ("Makes a character jump, if it can: from the ground, just after walking off a ledge, or in the air with an air jump left.", "Hace saltar a un personaje, si puede: desde el piso, justo después de salirse de un borde, o en el aire si le queda un salto aéreo."),
+  [("Characters that the player does not control: an enemy that hops, a frog.", "Personajes que no controla el jugador: un enemigo que salta, una rana."),
+   ("A jump button different from the character's jump input.", "Un botón de salto distinto del input de salto del personaje.")],
+  [("The player's own jump: the Strand Character already jumps with its jump input (Space or the gamepad's south button).", "El salto del propio jugador: el Strand Character ya salta con su input de salto (Espacio o el botón sur del gamepad).")],
+  tips=[("> Finishes as not done when it cannot jump. *height* 0 uses the character's jump height.", "> Termina como no cumplido cuando no puede saltar. *height* 0 usa la altura de salto del personaje.")],
+  related=["character.settings.jump@1", "character.event.on-jump@1", "character.action.launch@1"]),
+"character.action.dash@1": N(
+  ("Moves a character fast in a straight line for a moment, without gravity, then goes on.", "Mueve a un personaje rápido en línea recta por un momento, sin gravedad, y sigue."),
+  [("A dash or a dodge roll on a button.", "Un dash o una esquiva en un botón."),
+   ("An enemy that lunges forward.", "Un enemigo que se abalanza hacia adelante.")],
+  tips=[("> *Where the player points* dashes toward the stick, or forward when it is centered. Walls stop it.", "> *Where the player points* sale hacia donde apunta el stick, o hacia adelante si está centrado. Las paredes lo frenan."),
+        ("> Gate it with Conditions (a cooldown variable, Is on the ground) so it cannot be spammed.", "> Limitalo con Conditions (una variable de enfriamiento, Is on the ground) para que no se pueda abusar.")],
+  related=["character.action.push@1"],
+  examples=[ex(("Dash on Q", "Dash con la tecla Q"), ("On the player. The run's Wait makes it a cooldown: pressing again while it runs is ignored.", "En el jugador. El Wait de la ejecución hace de enfriamiento: apretar de nuevo mientras corre se ignora."),
+     ev(("Dash", "Dash"), [n("input.button.on-press@1", binding="<Keyboard>/q")], [n("character.action.dash@1", distance=4, seconds=0.2, direction="input"), n("core.control.wait-seconds@1", seconds=0.5)]))]),
+"character.action.launch@1": N(
+  ("Throws a character up into the air.", "Lanza a un personaje por el aire."),
+  [("Jump pads, springs, geysers, a cannon.", "Trampolines, resortes, géiseres, un cañón.")],
+  tips=[("> It gets its air jumps back, and the player cannot steer for a quarter of a second.", "> Recupera sus saltos aéreos, y el jugador no puede dirigirlo por un cuarto de segundo.")],
+  related=["character.action.jump@1", "character.action.push@1"],
+  examples=[ex(("Jump pad", "Trampolín"), ("On a pad with a trigger collider.", "En un trampolín con un collider trigger."),
+     ev(("Bounce", "Rebotar"), [on_enter()], [n("character.action.launch@1", character=TARGET, height=6)]))]),
+"character.action.push@1": N(
+  ("Knocks a character back, away from an object.", "Empuja a un personaje hacia atrás, lejos de un objeto."),
+  [("Getting hit by an enemy, an explosion, a bumper.", "Recibir un golpe de un enemigo, una explosión, un paragolpes.")],
+  tips=[("> *from* is what pushes; the character flies away from it and a bit up.", "> *from* es lo que empuja; el personaje sale despedido lejos de eso y un poco para arriba.")],
+  related=["character.action.launch@1"],
+  examples=[ex(("Spiky bumper", "Paragolpes con pinchos"), ("On a bumper with a trigger collider: pushes the player away from itself.", "En un paragolpes con collider trigger: empuja al jugador lejos de sí mismo."),
+     ev(("Bump", "Rebotar"), [on_enter()], [n("character.action.push@1", character=TARGET, force=10, up=4)]))]),
+"character.action.teleport@1": N(
+  ("Moves a character somewhere at once, facing where that object faces, and stops it.", "Mueve a un personaje a algún lado al instante, mirando hacia donde mira ese objeto, y lo frena."),
+  [("Respawning at a checkpoint after a fall.", "Reaparecer en un checkpoint después de una caída."),
+   ("Doors and portals to another part of the level.", "Puertas y portales a otra parte del nivel.")],
+  related=["character.action.walk-to@1"],
+  examples=[ex(("Fall back to the checkpoint", "Volver al checkpoint al caerse"), ("On a big trigger below the level (a kill zone).", "En un trigger grande debajo del nivel (una zona de muerte)."),
+     ev(("Fell", "Se cayó"), [on_enter()], [n("character.action.teleport@1", character=TARGET, to=SPAWN)]))]),
+"character.action.walk-to@1": N(
+  ("Walks a character to an object in a straight line and waits until it arrives.", "Lleva caminando a un personaje hasta un objeto en línea recta y espera a que llegue."),
+  [("Cutscenes: walk the hero to the door, then open it.", "Cinemáticas: llevar al héroe hasta la puerta y después abrirla."),
+   ("Simple followers that walk to a point.", "Seguidores simples que caminan hasta un punto.")],
+  [("Enemies that must go around walls: use Behavior's Move to with a NavMesh.", "Enemigos que tienen que rodear paredes: usá Move to de Behavior con un NavMesh.")],
+  tips=[("> It works even while the player controls the character: the walk wins until it ends. Finishes as not done when it gets stuck for 2 seconds.", "> Funciona aunque el jugador controle al personaje: la caminata manda hasta que termina. Termina como no cumplido si se traba 2 segundos.")],
+  related=["character.control.set-player@1", "character.action.teleport@1"]),
+"character.action.crouch@1": N(
+  ("Makes a character crouch, lower and slower, or stand up again.", "Hace que un personaje se agache, más bajo y más lento, o que se pare de nuevo."),
+  [("Crouch zones, sneaking sections, scripted characters that hide.", "Zonas para agacharse, partes de sigilo, personajes que se esconden.")],
+  tips=[("> The player's crouch input (C, Ctrl or the gamepad's east button) crouches too. Under a low ceiling it stays crouched until there is room.", "> El input de agacharse del jugador (C, Ctrl o el botón este del gamepad) también lo agacha. Bajo un techo bajo sigue agachado hasta que hay lugar.")],
+  related=["character.state.is-crouching@1"]),
+# ---------------------------------------------------------------- settings
+"character.settings.speeds@1": N(
+  ("Changes how fast a character walks and runs.", "Cambia qué tan rápido camina y corre un personaje."),
+  [("Mud, snow, water: slower. Potions and boosts: faster.", "Barro, nieve, agua: más lento. Pociones y mejoras: más rápido.")],
+  related=["character.settings.jump@1", "character.state.speed@1"]),
+"character.settings.jump@1": N(
+  ("Changes how high a character jumps and how many times it can jump in the air.", "Cambia qué tan alto salta un personaje y cuántas veces puede saltar en el aire."),
+  [("Unlocking a double jump (air jumps 1) with a pickup.", "Desbloquear el doble salto (air jumps 1) con un objeto."),
+   ("Heavy armor that jumps lower.", "Una armadura pesada que salta menos.")],
+  related=["character.action.jump@1", "character.event.on-jump@1"],
+  examples=[ex(("Double jump feather", "Pluma de doble salto"), ("On a pickup with a trigger collider.", "En un objeto para agarrar con collider trigger."),
+     ev(("Take", "Agarrar"), [on_enter()], [n("character.settings.jump@1", character=TARGET, height=1.5, airJumps=1), n("unity.gameobject.destroy@1")]))]),
+"character.settings.gravity@1": N(
+  ("Changes the gravity of a character.", "Cambia la gravedad de un personaje."),
+  [("Low gravity zones, the moon, floaty underwater sections.", "Zonas de baja gravedad, la luna, partes bajo el agua más flotantes.")],
+  tips=[("> The default 25 feels snappier than real gravity (9.8). Jumps keep their height: they just take longer.", "> El 25 de fábrica se siente más ágil que la gravedad real (9,8). Los saltos mantienen su altura: solo tardan más.")],
+  related=["character.settings.jump@1"]),
+# ---------------------------------------------------------------- state
+"character.state.is-grounded@1": N(
+  ("True while the character stands on something.", "Verdadera mientras el personaje está parado sobre algo."),
+  [("Ground-only actions: attacks, dashes, interacting.", "Acciones solo desde el piso: ataques, dashes, interactuar.")],
+  related=["character.state.is-falling@1", "character.event.on-land@1"]),
+"character.state.is-crouching@1": N(
+  ("True while the character crouches.", "Verdadera mientras el personaje está agachado."),
+  [("Stealth: guards do not notice crouching players as far away.", "Sigilo: los guardias no notan tan de lejos a un jugador agachado.")],
+  related=["character.action.crouch@1"]),
+"character.state.is-running@1": N(
+  ("True while the character runs.", "Verdadera mientras el personaje corre."),
+  [("Stamina that drains while running; noise that guards hear.", "Energía que se gasta al correr; ruido que escuchan los guardias.")],
+  related=["character.settings.speeds@1"]),
+"character.state.is-moving@1": N(
+  ("True while the character moves sideways.", "Verdadera mientras el personaje se mueve de costado."),
+  [("Idle checks: do something after standing still for a while.", "Chequeos de quietud: hacer algo después de estar un rato quieto.")],
+  related=["character.state.speed@1"]),
+"character.state.is-falling@1": N(
+  ("True while the character is in the air and going down.", "Verdadera mientras el personaje está en el aire y bajando."),
+  [("Stomps: hurting enemies only when landing on them from above.", "Pisotones: lastimar enemigos solo al caerles encima.")],
+  related=["character.state.is-grounded@1"]),
+"character.state.speed@1": N(
+  ("How fast the character moves sideways, in meters per second.", "Qué tan rápido se mueve el personaje de costado, en metros por segundo."),
+  [("Effects that scale with speed: wind lines, camera shake, the pitch of a sound.", "Efectos que crecen con la velocidad: líneas de viento, vibración de cámara, el tono de un sonido.")],
+  related=["character.state.velocity@1"]),
+"character.state.velocity@1": N(
+  ("The character's velocity, Y up.", "La velocidad del personaje, con Y para arriba."),
+  [("Reading how fast it falls, or aiming something where it is going.", "Leer qué tan rápido cae, o apuntar algo hacia donde va.")],
+  related=["character.state.speed@1"]),
+# ---------------------------------------------------------------- events
+"character.event.on-jump@1": N(
+  ("Fires on a character's own Events when it jumps.", "Se dispara en los Events del propio personaje cuando salta."),
+  [("Jump sounds and dust; counting jumps for an achievement.", "Sonidos y polvo de salto; contar saltos para un logro.")],
+  tips=[("> Args: `air` is true for an air jump, so a double jump can sound different.", "> Args: `air` es true en un salto aéreo, así el doble salto puede sonar distinto.")],
+  related=["character.event.on-land@1", "topic:jumps-and-landings"]),
+"character.event.on-land@1": N(
+  ("Fires on a character's own Events when it lands, with the height it fell.", "Se dispara en los Events del propio personaje cuando aterriza, con la altura de la caída."),
+  [("Landing sounds and dust; fall damage from high falls.", "Sonidos y polvo al aterrizar; daño por caídas altas.")],
+  tips=[("> *Fell at least* filters small hops: 4 only fires after falls of 4 meters or more. Args: `height`, `speed`.", "> *Fell at least* filtra los saltitos: con 4 solo se dispara después de caer 4 metros o más. Args: `height`, `speed`.")],
+  related=["character.event.on-jump@1", "character.state.is-grounded@1", "topic:jumps-and-landings"],
+  examples=[ex(("Hard landing", "Aterrizaje fuerte"), ("On the player: a thud after high falls.", "En el jugador: un golpe después de caídas altas."),
+     ev(("Thud", "Golpe"), [n("character.event.on-land@1", height=4)], [sound()]))]),
+"character.event.on-leave-ground@1": N(
+  ("Fires on a character's own Events when it leaves the ground, jumping or not.", "Se dispara en los Events del propio personaje cuando deja el piso, saltando o no."),
+  [("Starting a fall timer; switching to an in-air pose.", "Empezar un temporizador de caída; pasar a una pose de aire.")],
+  tips=[("> Args: `jumped` is false when it walked off a ledge.", "> Args: `jumped` es false cuando se salió de un borde caminando.")],
+  related=["character.event.on-land@1"]),
+"character.event.on-step@1": N(
+  ("Fires on a character's own Events at each footstep on the ground.", "Se dispara en los Events del propio personaje en cada paso sobre el piso."),
+  [("Footstep sounds, dust puffs, noise for guards (Behavior's Make a noise).", "Sonidos de pasos, polvo, ruido para los guardias (Make a noise de Behavior).")],
+  tips=[("> Steps come every *Step Length* meters (Strand Character, 1.6 by default), so running steps come faster. Args: `foot` (left or right), `speed`.", "> Los pasos llegan cada *Step Length* metros (Strand Character, 1,6 de fábrica), así que corriendo llegan más seguido. Args: `foot` (left o right), `speed`.")],
+  related=["character.event.on-jump@1", "topic:jumps-and-landings"],
+  examples=[ex(("Footsteps", "Pasos"), ("On the player, with an Audio Source.", "En el jugador, con un Audio Source."),
+     ev(("Step", "Paso"), [n("character.event.on-step@1")], [sound()]))]),
+}
+
+def topic(id_, title, icon, order, summary, body, related): return T(id_, title, icon, order, summary, body, related=related)
+
+CHARACTER_TOPICS = [
+topic("character-movement", ("Characters that move", "Personajes que se mueven"), "person-standing", 46,
+  ("Add a Strand Character and the player can walk, run, jump and crouch. Instructions do the rest.", "Agregá un Strand Character y el jugador puede caminar, correr, saltar y agacharse. Las Instructions hacen el resto."),
+  [("## The Strand Character", "## El Strand Character"),
+   ("Add **Strand Character** to a GameObject (it adds a Character Controller). With *Player Controlled* on, WASD or the left stick walk relative to the camera, Shift runs, Space jumps and C crouches. Change the inputs and every speed in its *Movement* settings.",
+    "Agregá **Strand Character** a un GameObject (agrega un Character Controller). Con *Player Controlled* prendido, WASD o el stick izquierdo caminan respecto de la cámara, Shift corre, Espacio salta y C agacha. Los inputs y todas las velocidades se cambian en sus ajustes de *Movement*."),
+   ("## A camera that follows", "## Una cámara que sigue"),
+   ("Add **Strand Follow Camera** to the camera. It follows the player from behind, orbits with the right mouse button or the right stick, and moves in when a wall is in the way.",
+    "Agregá **Strand Follow Camera** a la cámara. Sigue al jugador desde atrás, gira con el botón derecho del mouse o el stick derecho, y se acerca cuando una pared se interpone."),
+   ("## Instructions", "## Instructions"),
+   ("[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back.",
+    "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve."),
+   ("> It rides moving platforms by itself: anything it stands on carries it.", "> Se sube solo a plataformas móviles: lo que pisa lo lleva.")],
+  ["character.action.jump@1", "character.action.walk-to@1", "character.control.set-player@1"]),
+topic("jumps-and-landings", ("Jumps, landings and steps", "Saltos, aterrizajes y pasos"), "arrow-big-up", 47,
+  ("Jumps forgive late and early presses; the character's own Events hear its jumps, landings and steps.", "Los saltos perdonan los botones tarde y temprano; los Events del propio personaje escuchan sus saltos, aterrizajes y pasos."),
+  [("## Jumps that feel good", "## Saltos que se sienten bien"),
+   ("Holding jump goes to the full *Jump Height*; a tap goes about half. *Coyote Time* still lets the player jump just after walking off a ledge, and *Jump Buffer* remembers a press just before landing. *Air Jumps* 1 is a double jump.",
+    "Mantener el salto llega a la *Jump Height* completa; un toque llega a la mitad. *Coyote Time* deja saltar justo después de salirse de un borde, y *Jump Buffer* recuerda un botón apretado justo antes de aterrizar. *Air Jumps* 1 es doble salto."),
+   ("## Feedback", "## Respuesta"),
+   ("Put Events on the character with [[character.event.on-jump@1|When it jumps]], [[character.event.on-land@1|When it lands]] and [[character.event.on-step@1|When it takes a step]] for sounds, dust and fall damage.",
+    "Poné Events en el personaje con [[character.event.on-jump@1|When it jumps]], [[character.event.on-land@1|When it lands]] y [[character.event.on-step@1|When it takes a step]] para sonidos, polvo y daño por caída."),
+   ("> These Triggers only fire on the character's own Events, so each character can sound different.", "> Estos Triggers solo se disparan en los Events del propio personaje, así cada personaje puede sonar distinto.")],
+  ["character.event.on-land@1", "character.settings.jump@1"]),
+]

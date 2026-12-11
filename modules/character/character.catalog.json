@@ -1,0 +1,528 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.character",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "character.control.set-player@1",
+      "kind": "instruction",
+      "title": "Set player control",
+      "description": "Gives the player control of a character, or takes it away.",
+      "icon": "gamepad-2",
+      "summary": "Player controls {character}: {on}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "on",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: the player's input moves it. Off: it stands still until an Instruction moves it (cutscenes, menus, death).",
+          "label": "Player controls it"
+        }
+      ]
+    },
+    {
+      "id": "character.control.is-player@1",
+      "kind": "condition",
+      "title": "Is player controlled",
+      "description": "True while the player's input moves the character.",
+      "icon": "user-check",
+      "summary": "{character} is player controlled",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.action.jump@1",
+      "kind": "instruction",
+      "title": "Jump",
+      "description": "Makes a character jump: from the ground, just after walking off a ledge, or in the air if it has air jumps left. Finishes with ok = false when it cannot jump.",
+      "icon": "arrow-big-up",
+      "summary": "{character} jumps[ {height} m]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "In meters. 0 uses the character's jump height."
+        }
+      ]
+    },
+    {
+      "id": "character.action.dash@1",
+      "kind": "instruction",
+      "title": "Dash",
+      "description": "Moves a character fast in a straight line, then goes on when the dash ends. Walls stop it.",
+      "icon": "wind",
+      "summary": "{character} dashes {distance} m",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "In meters."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0.2,
+          "description": "How long the dash takes. Gravity is off meanwhile."
+        },
+        {
+          "name": "direction",
+          "type": "enum",
+          "required": false,
+          "default": "facing",
+          "values": [
+            "facing",
+            "input"
+          ],
+          "optionLabels": {
+            "facing": "Where it faces",
+            "input": "Where the player points (else where it faces)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "character.action.launch@1",
+      "kind": "instruction",
+      "title": "Launch",
+      "description": "Throws a character up into the air: jump pads, springs, geysers. It gets its air jumps back.",
+      "icon": "rocket",
+      "summary": "Launch {character} {height} m up[, {forward} m/s forward]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "How high it goes, in meters."
+        },
+        {
+          "name": "forward",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Speed forward (where it faces), in meters per second."
+        }
+      ]
+    },
+    {
+      "id": "character.action.push@1",
+      "kind": "instruction",
+      "title": "Push",
+      "description": "Knocks a character back, away from an object (a hit, an explosion, a bumper). The player cannot steer for a moment.",
+      "icon": "move-right",
+      "summary": "Push {character} away from {from}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What pushes it: the character is pushed away from it. Self by default."
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 8,
+          "description": "Speed away, in meters per second."
+        },
+        {
+          "name": "up",
+          "type": "number",
+          "required": false,
+          "default": 3,
+          "description": "Speed up, in meters per second."
+        }
+      ]
+    },
+    {
+      "id": "character.action.teleport@1",
+      "kind": "instruction",
+      "title": "Teleport",
+      "description": "Moves a character somewhere at once and stops it.",
+      "icon": "sparkles",
+      "summary": "Teleport {character} to {to}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Where to: the character takes its position and faces where it faces (a checkpoint, a spawn point)."
+        }
+      ]
+    },
+    {
+      "id": "character.action.walk-to@1",
+      "kind": "instruction",
+      "title": "Walk to",
+      "description": "Walks a character to an object in a straight line and waits until it arrives, even if the player controls it (cutscenes). Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.",
+      "icon": "footprints",
+      "summary": "{character} walks to {to}[, running: {run}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Where to walk. If it moves, the character follows it."
+        },
+        {
+          "name": "stop",
+          "type": "number",
+          "required": false,
+          "default": 0.3,
+          "description": "Arrives this close, in meters.",
+          "label": "Stop distance"
+        },
+        {
+          "name": "run",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Runs instead of walking."
+        }
+      ]
+    },
+    {
+      "id": "character.action.crouch@1",
+      "kind": "instruction",
+      "title": "Crouch",
+      "description": "Makes a character crouch (lower and slower) or stand up. The player's crouch input also crouches it.",
+      "icon": "chevrons-down",
+      "summary": "{character} crouches: {crouch}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "crouch",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: crouches. Off: stands up again when there is room.",
+          "label": "Crouch"
+        }
+      ]
+    },
+    {
+      "id": "character.settings.speeds@1",
+      "kind": "instruction",
+      "title": "Set speeds",
+      "description": "Changes how fast a character walks and runs: slowed by mud, hasted by a potion.",
+      "icon": "gauge",
+      "summary": "{character} walks at {walk} and runs at {run}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "walk",
+          "type": "number",
+          "required": false,
+          "default": 4.5,
+          "description": "Meters per second."
+        },
+        {
+          "name": "run",
+          "type": "number",
+          "required": false,
+          "default": 7.5,
+          "description": "Meters per second while the run input is held."
+        }
+      ]
+    },
+    {
+      "id": "character.settings.jump@1",
+      "kind": "instruction",
+      "title": "Set jump",
+      "description": "Changes how high a character jumps and how many times it can jump in the air.",
+      "icon": "chevrons-up",
+      "summary": "{character} jumps {height} m[ with {airJumps} air jumps]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": 1.5,
+          "description": "In meters."
+        },
+        {
+          "name": "airJumps",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "description": "Jumps in the air before landing: 1 is a double jump.",
+          "label": "Air jumps"
+        }
+      ]
+    },
+    {
+      "id": "character.settings.gravity@1",
+      "kind": "instruction",
+      "title": "Set gravity",
+      "description": "Changes the gravity of a character: low gravity zones, water, the moon.",
+      "icon": "weight",
+      "summary": "Gravity of {character}: {gravity}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "gravity",
+          "type": "number",
+          "required": false,
+          "default": 25,
+          "description": "Meters per second per second. Earth is about 9.8; games feel better higher."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-grounded@1",
+      "kind": "condition",
+      "title": "Is on the ground",
+      "description": "True while the character stands on something.",
+      "icon": "arrow-down-to-dot",
+      "summary": "{character} is on the ground",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-crouching@1",
+      "kind": "condition",
+      "title": "Is crouching",
+      "description": "True while the character crouches.",
+      "icon": "chevrons-down",
+      "summary": "{character} is crouching",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-running@1",
+      "kind": "condition",
+      "title": "Is running",
+      "description": "True while the character runs (the run input held while moving).",
+      "icon": "gauge",
+      "summary": "{character} is running",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-moving@1",
+      "kind": "condition",
+      "title": "Is moving",
+      "description": "True while the character moves sideways (walking, running, sliding through the air).",
+      "icon": "footprints",
+      "summary": "{character} is moving",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-falling@1",
+      "kind": "condition",
+      "title": "Is falling",
+      "description": "True while the character is in the air and going down.",
+      "icon": "arrow-down",
+      "summary": "{character} is falling",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.speed@1",
+      "kind": "signal",
+      "title": "Speed",
+      "description": "How fast the character moves sideways, in meters per second (falling not counted).",
+      "icon": "gauge",
+      "summary": "speed of {character}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.velocity@1",
+      "kind": "signal",
+      "title": "Velocity",
+      "description": "The character's velocity in meters per second; Y is up.",
+      "icon": "move-3d",
+      "summary": "velocity of {character}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-jump@1",
+      "kind": "trigger",
+      "title": "When it jumps",
+      "description": "Fires on a character's own Events when it jumps. Args: air (true for an air jump).",
+      "icon": "arrow-big-up",
+      "summary": "When it jumps",
+      "params": []
+    },
+    {
+      "id": "character.event.on-land@1",
+      "kind": "trigger",
+      "title": "When it lands",
+      "description": "Fires on a character's own Events when it lands. Args: height (meters fallen from the highest point), speed (falling speed).",
+      "icon": "arrow-down-to-dot",
+      "summary": "When it lands[ from {height} m or more]",
+      "params": [
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Only falls from this many meters or more. 0: every landing.",
+          "label": "Fell at least"
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-leave-ground@1",
+      "kind": "trigger",
+      "title": "When it leaves the ground",
+      "description": "Fires on a character's own Events when it leaves the ground: a jump, a launch or walking off a ledge. Args: jumped.",
+      "icon": "arrow-up-from-line",
+      "summary": "When it leaves the ground",
+      "params": []
+    },
+    {
+      "id": "character.event.on-step@1",
+      "kind": "trigger",
+      "title": "When it takes a step",
+      "description": "Fires on a character's own Events at each footstep while it walks or runs on the ground (every Step Length meters). Args: foot (left or right), speed. Play footstep sounds here.",
+      "icon": "footprints",
+      "summary": "When it takes a step",
+      "params": []
+    }
+  ]
+}

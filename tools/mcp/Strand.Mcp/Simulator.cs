@@ -6,6 +6,7 @@ using Strand.Documents;
 using Strand.Runtime;
 using Strand.Values;
 using Strand.Modules.Behavior;
+using Strand.Modules.Character;
 using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
@@ -39,10 +40,12 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior) run for real when the engine catalog has their nodes: unknown items and
-/// quests are created on the fly, conversations play headless (lines go on by themselves, menus pick
-/// the first option or the next <c>choose</c> step), and Behavior agents live in a flat world where
-/// objects are points (setup.world places them; nothing blocks the view unless setup.walls says so).
+/// Quest, Dialogue, Behavior, Character) run for real when the engine catalog has their nodes: unknown
+/// items and quests are created on the fly, conversations play headless (lines go on by themselves,
+/// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
+/// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
+/// so), and characters (setup.characters) walk on a floor among solid boxes (setup.boxes), moved by the
+/// held keys (WASD or arrows, Space jumps, Left Shift runs, C crouches).
 /// </summary>
 public sealed class Simulator
 {
@@ -67,6 +70,7 @@ public sealed class Simulator
     readonly bool keepTrace;
     readonly int seed;
     SimpleWorld? world;
+    SimpleCharacterWorld? characterWorld;
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -107,6 +111,7 @@ public sealed class Simulator
         ("quest.", QuestNodes.AddTo),
         ("dialogue.", DialogueNodes.AddTo),
         ("behavior.", BehaviorNodes.AddTo),
+        ("character.", CharacterNodes.AddTo),
     };
 
     /// <summary>
@@ -228,6 +233,12 @@ public sealed class Simulator
                 ["from"] = agent.Previous.Length > 0 ? agent.Previous : null,
             });
         }
+        if (modules.Contains("character"))
+        {
+            characterWorld = new SimpleCharacterWorld();
+            foreach (var obj in objects.Values) characterWorld.Add(obj, Vec3.Zero);
+            CharacterService.Of(host).World = characterWorld;
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -302,15 +313,30 @@ public sealed class Simulator
         }
     }
 
-    /// <summary>Places Behavior bodies, routes, senses and walls, from setup.world and setup.walls.</summary>
+    /// <summary>
+    /// Places Behavior bodies, routes, senses and walls (setup.world, setup.walls), and characters and
+    /// solid boxes (setup.characters, setup.boxes, setup.floor).
+    /// </summary>
     void ApplyWorld(JsonObject setup)
     {
+        ApplyCharacters(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
-        if (world == null) throw new ToolError("setup.world and setup.walls need the behavior module's nodes in the catalog.");
+        if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
+        if (world == null && setup["walls"] is not null) throw new ToolError("setup.walls needs the behavior module's nodes in the catalog.");
         foreach (var (name, node) in setup["world"] as JsonObject ?? new JsonObject())
         {
             var o = node as JsonObject ?? throw new ToolError($"setup.world.{name} must be an object.");
             var obj = Object(name);
+            if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body placed)
+            {
+                if (o["position"] is JsonNode cp) placed.Position = Vec(cp, $"setup.world.{name}.position");
+                if (o["forward"] is JsonNode cf) placed.Forward = Vec(cf, $"setup.world.{name}.forward").Flat.Normalized;
+            }
+            if (world == null)
+            {
+                if (o["tag"]?.GetValue<string>() is string t) obj.Tag = t;
+                continue;
+            }
             var body = world[obj];
             if (o["position"] is JsonNode p) body.Position = Point(p, $"setup.world.{name}.position");
             if (o["forward"] is JsonNode f) body.Forward = Point(f, $"setup.world.{name}.forward").Flat.Normalized;
@@ -327,6 +353,50 @@ public sealed class Simulator
             if (o["state"]?.GetValue<string>() is string state) BehaviorService.Of(host).Agent(obj).StartState = state;
         }
         foreach (var pair in setup["walls"] as JsonArray ?? new JsonArray()) Wall(pair, true, "setup.walls");
+    }
+
+    void ApplyCharacters(JsonObject setup)
+    {
+        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null) return;
+        if (characterWorld == null) throw new ToolError("setup.characters, setup.boxes and setup.floor need the character module's nodes in the catalog.");
+        foreach (var (name, node) in setup["characters"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.characters.{name} must be an object.");
+            var body = characterWorld.MakeCharacter(Object(name), null, o["player"]?.GetValue<bool>() ?? true);
+            var s = body.Settings!;
+            if (o["position"] is JsonNode p) body.Position = Vec(p, $"setup.characters.{name}.position");
+            if (o["forward"] is JsonNode f) body.Forward = Vec(f, $"setup.characters.{name}.forward").Flat.Normalized;
+            if (o["walk"] is JsonNode walk) s.WalkSpeed = walk.GetValue<double>();
+            if (o["run"] is JsonNode run) s.RunSpeed = run.GetValue<double>();
+            if (o["jump_height"] is JsonNode jump) s.JumpHeight = jump.GetValue<double>();
+            if (o["air_jumps"] is JsonNode air) s.AirJumps = air.GetValue<int>();
+            if (o["gravity"] is JsonNode g) s.Gravity = g.GetValue<double>();
+            if (o["height"] is JsonNode h) s.Height = h.GetValue<double>();
+            if (o["radius"] is JsonNode r) s.Radius = r.GetValue<double>();
+        }
+        foreach (var (box, i) in (setup["boxes"] as JsonArray ?? new JsonArray()).Select((b, i) => (b, i)))
+        {
+            if (box is not JsonArray six || six.Count != 6) throw new ToolError($"setup.boxes[{i}] must be [minX, minY, minZ, maxX, maxY, maxZ].");
+            var v = six.Select(x => x!.GetValue<double>()).ToArray();
+            characterWorld.Boxes.Add(new SimpleCharacterWorld.Box(new Vec3(v[0], v[1], v[2]), new Vec3(v[3], v[4], v[5])));
+        }
+        if (setup.ContainsKey("floor")) characterWorld.Floor = setup["floor"]?.GetValue<double>();
+    }
+
+    static Vec3 Vec(JsonNode node, string where)
+    {
+        if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
+        return Vec3.FromVector(a.Select(x => x!.GetValue<double>()).ToArray());
+    }
+
+    /// <summary>The player's input from the held keys: WASD or arrows walk (W is +Z), Space jumps, Left Shift runs, C or Left Ctrl crouches.</summary>
+    CharacterInput HeldInput()
+    {
+        bool H(params string[] keys) => keys.Any(k => held.Contains("<Keyboard>/" + k) || held.Contains(k));
+        double x = (H("d", "rightArrow") ? 1 : 0) - (H("a", "leftArrow") ? 1 : 0);
+        double z = (H("w", "upArrow") ? 1 : 0) - (H("s", "downArrow") ? 1 : 0);
+        return new CharacterInput(new Vec3(x, 0, z), H("space", "<Gamepad>/buttonSouth"), H("leftShift", "<Gamepad>/leftStickPress"),
+            H("c", "leftCtrl", "<Gamepad>/buttonEast"));
     }
 
     void Wall(JsonNode? pair, bool blocked, string where)
@@ -390,6 +460,25 @@ public sealed class Simulator
             }
             state["behavior"] = agents;
             state["behavior_states"] = stateLog;
+        }
+        if (modules.Contains("character") && host.TryGetService<CharacterService>(out var characters) && characterWorld != null)
+        {
+            var list = new JsonObject();
+            foreach (var c in characters.Characters)
+            {
+                characterWorld.TryGetPosition(c.Object, out var at);
+                var o = new JsonObject
+                {
+                    ["position"] = new JsonArray(Round(at.X), Round(at.Y), Round(at.Z)),
+                    ["grounded"] = c.Grounded,
+                    ["speed"] = Round(c.HorizontalSpeed),
+                };
+                if (c.Crouching) o["crouching"] = true;
+                if (!c.Player) o["player"] = false;
+                if (c.Walk != null) o["walking"] = true;
+                list[host.NameOf(c.Object)] = o;
+            }
+            state["characters"] = list;
         }
         if (modules.Contains("dialogue"))
         {
@@ -467,10 +556,21 @@ public sealed class Simulator
         }
         else if (Str("place") is string place)
         {
-            if (world == null) throw new ToolError($"steps[{index}]: place needs the behavior module's nodes in the catalog.");
-            var body = world[Object(place)];
-            if (step["at"] is JsonNode at) body.Position = Point(at, $"steps[{index}].at");
-            if (step["forward"] is JsonNode f) body.Forward = Point(f, $"steps[{index}].forward").Flat.Normalized;
+            if (world == null && characterWorld == null) throw new ToolError($"steps[{index}]: place needs the behavior or character module's nodes in the catalog.");
+            var obj = Object(place);
+            if (world != null)
+            {
+                var body = world[obj];
+                if (step["at"] is JsonNode at) body.Position = Point(at, $"steps[{index}].at");
+                if (step["forward"] is JsonNode f) body.Forward = Point(f, $"steps[{index}].forward").Flat.Normalized;
+            }
+            if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb)
+            {
+                var to = step["at"] is JsonNode at ? Vec(at, $"steps[{index}].at") : cb.Position;
+                var forward = step["forward"] is JsonNode f ? Vec(f, $"steps[{index}].forward") : cb.Forward;
+                if (cb.Settings != null) CharacterService.Of(host).Teleport(obj, to, forward);
+                else { cb.Position = to; cb.Forward = forward.Flat.Normalized; }
+            }
         }
         else if (step["block"] is JsonNode block)
         {
@@ -490,7 +590,22 @@ public sealed class Simulator
     void Tick(double dt, ref int ticks)
     {
         if (++ticks > MaxTicks) throw new ToolError($"The simulation is limited to {MaxTicks} ticks. Use a larger dt or shorter waits.");
+        if (characterWorld != null)
+        {
+            var input = HeldInput();
+            foreach (var body in characterWorld.Bodies.Values) body.Input = input;
+        }
         host.Tick(dt);
+        if (characterWorld != null && world != null)
+        {
+            // Behavior senses see characters where the character module moved them.
+            foreach (var (obj, body) in characterWorld.Bodies)
+                if (body.Settings != null && obj is SimObject so)
+                {
+                    world[so].Position = new Point3(body.Position.X, body.Position.Y, body.Position.Z);
+                    world[so].Forward = new Point3(body.Forward.X, body.Forward.Y, body.Forward.Z);
+                }
+        }
         for (int i = pendingDestroy.Count - 1; i >= 0; i--)
         {
             if (pendingDestroy[i].At > host.Time + 1e-9) continue;
@@ -539,6 +654,7 @@ public sealed class Simulator
         {
             objects[name] = obj = new SimObject(name);
             if (world != null) _ = world[obj];
+            characterWorld?.Add(obj, Vec3.Zero);
         }
         return obj;
     }
@@ -547,6 +663,7 @@ public sealed class Simulator
     {
         obj.Active = active;
         if (world != null) world[obj].Present = active;
+        if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Present = active;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray())
         {
             if (active) ev.Enable();
@@ -559,6 +676,7 @@ public sealed class Simulator
         obj.Destroyed = true;
         obj.Active = false;
         if (world != null) world[obj].Destroyed = true;
+        if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Destroyed = true;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray()) host.Unload(ev);
     }
 
@@ -640,6 +758,8 @@ public sealed class Simulator
                 return Value.FromNumber(min + random.NextDouble() * (max - min));
             }
             case "unity.gameobject.name@1": return Value.FromText(ObjectOf(ctx, "target")?.Name ?? "");
+            case "unity.transform.position@1" when characterWorld != null && ObjectOf(ctx, "target") is SimObject c && characterWorld.Find(c) is { } cb:
+                return cb.Position.ToValue();
             case "unity.transform.position@1" when world != null && ObjectOf(ctx, "target") is SimObject placed:
                 return world[placed].Position.ToValue();
         }

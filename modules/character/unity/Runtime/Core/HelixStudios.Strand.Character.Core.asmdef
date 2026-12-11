@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Character.Core",
+    "rootNamespace": "Strand.Modules.Character",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

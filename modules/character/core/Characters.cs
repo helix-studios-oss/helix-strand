@@ -1,0 +1,396 @@
+using System;
+using System.Collections.Generic;
+
+namespace Strand.Modules.Character
+{
+    /// <summary>Something a character did during a tick, which the module turns into Triggers.</summary>
+    public enum CharacterEventKind
+    {
+        Jumped,
+        Landed,
+        LeftGround,
+        Step,
+    }
+
+    /// <summary>One thing a character did: a jump (in the air or not), a landing (from a height), a footstep.</summary>
+    public readonly struct CharacterEvent
+    {
+        public CharacterEvent(CharacterEventKind kind, bool air = false, double height = 0, double speed = 0, string foot = "")
+        {
+            Kind = kind;
+            Air = air;
+            Height = height;
+            Speed = speed;
+            Foot = foot;
+        }
+
+        public CharacterEventKind Kind { get; }
+
+        /// <summary>Jumped: it was an air jump. LeftGround: it left the ground by jumping.</summary>
+        public bool Air { get; }
+
+        /// <summary>Landed: meters fallen from the highest point.</summary>
+        public double Height { get; }
+
+        /// <summary>Landed: falling speed. Step: walking speed.</summary>
+        public double Speed { get; }
+
+        /// <summary>Step: "left" or "right".</summary>
+        public string Foot { get; }
+    }
+
+    /// <summary>A scripted walk ("Walk to"): where to, and how it ended.</summary>
+    public sealed class WalkOrder
+    {
+        internal WalkOrder(Func<Vec3?> destination, double stop, bool run)
+        {
+            Destination = destination;
+            Stop = stop;
+            Run = run;
+        }
+
+        /// <summary>Where to walk now; null when the destination is gone.</summary>
+        public Func<Vec3?> Destination { get; }
+
+        public double Stop { get; }
+        public bool Run { get; }
+
+        /// <summary>It arrived, failed or was replaced.</summary>
+        public bool Ended { get; internal set; }
+
+        /// <summary>It ended within the stop distance.</summary>
+        public bool Arrived { get; internal set; }
+    }
+
+    /// <summary>
+    /// The state of one character: velocity, ground, stance, jumps, the player or a script in control.
+    /// Its <see cref="Step"/> is the movement model of spec character-v0 §3.
+    /// </summary>
+    public sealed class CharacterState
+    {
+        const double StickDown = 2;
+        const double StuckSeconds = 2;
+
+        internal CharacterState(object obj, CharacterSettings settings, bool player)
+        {
+            Object = obj;
+            Settings = settings;
+            Player = player;
+        }
+
+        public object Object { get; }
+        public CharacterSettings Settings { get; }
+
+        /// <summary>The player's input moves it.</summary>
+        public bool Player { get; set; }
+
+        /// <summary>Velocity in meters per second; Y is up.</summary>
+        public Vec3 Velocity { get; set; }
+
+        public bool Grounded { get; private set; }
+        public bool Crouching { get; private set; }
+        public bool Sprinting { get; private set; }
+
+        /// <summary>Crouch even without the crouch input ("Crouch" Instruction).</summary>
+        public bool ForceCrouch { get; set; }
+
+        /// <summary>Seconds since it last stood on the ground.</summary>
+        public double AirTime { get; private set; }
+
+        public int AirJumpsUsed { get; private set; }
+
+        /// <summary>The scripted walk it follows, if any. It overrides the player's input.</summary>
+        public WalkOrder? Walk { get; private set; }
+
+        /// <summary>
+        /// Another module moves it (a ladder, a zip line): the movement model is off until it lets go.
+        /// See <see cref="CharacterService.TakeControl"/>.
+        /// </summary>
+        public object? Controller { get; internal set; }
+
+        /// <summary>The input it used in its last tick (the player's, a walk's or none).</summary>
+        public CharacterInput LastInput { get; private set; }
+
+        public double Height => Crouching ? Settings.CrouchHeight : Settings.Height;
+
+        public double HorizontalSpeed => Velocity.Flat.Length;
+
+        public bool IsMoving => HorizontalSpeed > 0.1;
+
+        public bool IsFalling => !Grounded && Velocity.Y < 0;
+
+        bool jumpHeld;
+        bool jumpedThisAir;
+        bool cutJump;
+        double jumpBuffer;
+        double highest;
+        double dashLeft;
+        Vec3 dashVelocity;
+        double pushLeft;
+        double stride;
+        bool leftFoot;
+        Vec3 walkAnchor;
+        double walkAnchorTime;
+        double time;
+        bool settled;
+
+        // ---- actions
+
+        /// <summary>
+        /// Jumps now if it can: on the ground, within coyote time after leaving it, or with an air jump left.
+        /// <paramref name="height"/> 0 uses the settings. Returns false when it cannot.
+        /// </summary>
+        public bool Jump(double height, List<CharacterEvent> events)
+        {
+            if (Controller != null) return false;
+            bool fromGround = Grounded || (!jumpedThisAir && AirTime <= Settings.CoyoteTime);
+            bool air = false;
+            if (!fromGround)
+            {
+                if (AirJumpsUsed >= Settings.AirJumps) return false;
+                AirJumpsUsed++;
+                air = true;
+            }
+            if (height <= 0) height = Settings.JumpHeight;
+            Velocity = Velocity.WithY(Math.Sqrt(2 * Math.Max(0.01, Settings.Gravity) * height));
+            jumpedThisAir = true;
+            cutJump = false;
+            dashLeft = 0;
+            if (Grounded)
+            {
+                Grounded = false;
+                highest = double.NegativeInfinity;
+                events.Add(new CharacterEvent(CharacterEventKind.LeftGround, air: true));
+            }
+            events.Add(new CharacterEvent(CharacterEventKind.Jumped, air: air));
+            return true;
+        }
+
+        /// <summary>Throws it up to reach <paramref name="height"/> meters, plus a horizontal velocity. Input has no effect for a moment.</summary>
+        public void Launch(double height, Vec3 horizontal, List<CharacterEvent> events)
+        {
+            double vy = height > 0 ? Math.Sqrt(2 * Math.Max(0.01, Settings.Gravity) * height) : 0;
+            Knock(horizontal.Flat + Vec3.Up * vy, events);
+            if (vy > 0) AirJumpsUsed = 0;
+        }
+
+        /// <summary>Sets its velocity at once (a hit, a bumper). The player cannot steer for a quarter of a second.</summary>
+        public void Knock(Vec3 velocity, List<CharacterEvent> events)
+        {
+            if (Controller != null) return;
+            Velocity = velocity;
+            pushLeft = 0.25;
+            dashLeft = 0;
+            cutJump = true; // releasing the jump input does not cut it short
+            if (Grounded && velocity.Y > 0)
+            {
+                Grounded = false;
+                highest = double.NegativeInfinity;
+                events.Add(new CharacterEvent(CharacterEventKind.LeftGround));
+            }
+        }
+
+        /// <summary>Moves it fast in a direction for some seconds, ignoring gravity.</summary>
+        public void Dash(Vec3 direction, double distance, double seconds)
+        {
+            if (Controller != null) return;
+            seconds = Math.Max(0.02, seconds);
+            dashVelocity = direction.Flat.Normalized * (distance / seconds);
+            dashLeft = seconds;
+            Velocity = dashVelocity;
+        }
+
+        public bool IsDashing => dashLeft > 0;
+
+        internal WalkOrder BeginWalk(Func<Vec3?> destination, double stop, bool run)
+        {
+            EndWalk(false);
+            Walk = new WalkOrder(destination, stop, run);
+            walkAnchorTime = time;
+            walkAnchor = new Vec3(double.NaN, 0, 0);
+            return Walk;
+        }
+
+        internal void EndWalk(bool arrived)
+        {
+            if (Walk == null) return;
+            Walk.Arrived = arrived;
+            Walk.Ended = true;
+            Walk = null;
+        }
+
+        internal void ResetMotion()
+        {
+            Velocity = Vec3.Zero;
+            dashLeft = 0;
+            pushLeft = 0;
+            jumpBuffer = 0;
+        }
+
+        // ---- the movement model
+
+        /// <summary>One tick of movement: input, stance, speed, jumps, gravity, collisions and events.</summary>
+        public void Step(ICharacterWorld world, CharacterInput playerInput, double dt, List<CharacterEvent> events)
+        {
+            time += dt;
+            if (Controller != null || dt <= 0) return;
+            var s = Settings;
+            world.TryGetPosition(Object, out var position);
+
+            var input = Walk != null ? WalkInput(position) : Player ? playerInput : CharacterInput.None;
+            LastInput = input;
+
+            // Stance.
+            bool wantCrouch = input.Crouch || ForceCrouch;
+            if (wantCrouch && !Crouching && Grounded) Crouching = true;
+            else if (!wantCrouch && Crouching && world.HasRoom(Object, s.Height)) Crouching = false;
+            Sprinting = input.Sprint && !Crouching && input.Move.Length > 0.1;
+
+            // Horizontal speed.
+            var horizontal = Velocity.Flat;
+            if (dashLeft > 0)
+            {
+                horizontal = dashVelocity;
+                dashLeft -= dt;
+                // At the end of the dash, keep going no faster than walking.
+                if (dashLeft <= 0) horizontal = dashVelocity.Normalized * Math.Min(dashVelocity.Length, s.WalkSpeed);
+            }
+            else if (pushLeft > 0)
+            {
+                pushLeft -= dt;
+            }
+            else
+            {
+                double speed = Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed : s.WalkSpeed;
+                var desired = input.Move * speed;
+                double rate = input.Move.Length > 0.01 ? s.Acceleration : s.Deceleration;
+                if (!Grounded) rate *= Math.Max(0, s.AirControl);
+                horizontal = Vec3.MoveTowards(horizontal, desired, rate * dt);
+            }
+
+            // Jumps: buffered presses, coyote time, a short hop when the input is let go early.
+            bool pressed = input.Jump && !jumpHeld;
+            jumpHeld = input.Jump;
+            Velocity = horizontal + Vec3.Up * Velocity.Y;
+            if (pressed) jumpBuffer = Math.Max(s.JumpBuffer, 1e-6);
+            if (jumpBuffer > 0)
+            {
+                if (Jump(0, events)) jumpBuffer = 0;
+                else jumpBuffer -= dt;
+            }
+            if (!jumpHeld && !cutJump && !Grounded && Velocity.Y > 0 && jumpedThisAir)
+            {
+                Velocity = Velocity.WithY(Velocity.Y * 0.5);
+                cutJump = true;
+            }
+
+            // Gravity.
+            double vy = Velocity.Y;
+            if (dashLeft > 0) vy = 0;
+            else if (Grounded && vy <= 0) vy = -StickDown;
+            else
+            {
+                vy -= s.Gravity * (vy < 0 ? Math.Max(1, s.FallMultiplier) : 1) * dt;
+                vy = Math.Max(vy, -Math.Abs(s.MaxFallSpeed));
+            }
+            Velocity = horizontal + Vec3.Up * vy;
+
+            // Move and collide.
+            bool wasGrounded = Grounded;
+            var result = world.Move(Object, Velocity * dt, Height, dt);
+            world.TryGetPosition(Object, out var after);
+            Grounded = result.Grounded && Velocity.Y <= 0;
+            if (result.HitCeiling && Velocity.Y > 0) Velocity = Velocity.WithY(0);
+            if (result.HitWall)
+            {
+                // Keep only the part of the velocity that the move kept (slides along walls).
+                var moved = (after - position).Flat;
+                var keep = dt > 0 ? moved * (1 / dt) : Vec3.Zero;
+                if (keep.Length < Velocity.Flat.Length) Velocity = keep + Vec3.Up * Velocity.Y;
+            }
+
+            bool first = !settled;
+            settled = true;
+            if (Grounded)
+            {
+                if (!wasGrounded && !first)
+                {
+                    double fall = double.IsNegativeInfinity(highest) ? 0 : Math.Max(0, highest - after.Y);
+                    events.Add(new CharacterEvent(CharacterEventKind.Landed, height: fall, speed: Math.Max(0, -vy)));
+                }
+                AirTime = 0;
+                AirJumpsUsed = 0;
+                jumpedThisAir = false;
+                Velocity = Velocity.WithY(0);
+            }
+            else
+            {
+                if (wasGrounded || first)
+                {
+                    highest = after.Y;
+                }
+                if (wasGrounded)
+                {
+                    events.Add(new CharacterEvent(CharacterEventKind.LeftGround));
+                }
+                AirTime += dt;
+                highest = Math.Max(highest, after.Y);
+            }
+
+            // Face where it goes.
+            var flat = Velocity.Flat;
+            if (s.TurnSpeed > 0 && flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0))
+                world.Face(Object, Vec3.RotateTowards(world.Forward(Object), dashLeft > 0 ? flat : input.Move, s.TurnSpeed * dt));
+
+            // Footsteps.
+            if (Grounded && flat.Length > 0.5 && s.StepLength > 0)
+            {
+                stride += flat.Length * dt;
+                if (stride >= s.StepLength)
+                {
+                    stride -= s.StepLength;
+                    leftFoot = !leftFoot;
+                    events.Add(new CharacterEvent(CharacterEventKind.Step, speed: flat.Length, foot: leftFoot ? "left" : "right"));
+                }
+            }
+            else if (!Grounded) stride = s.StepLength * 0.5;
+
+            CheckWalk(after);
+        }
+
+        CharacterInput WalkInput(Vec3 position)
+        {
+            var walk = Walk!;
+            var target = walk.Destination();
+            if (target == null)
+            {
+                EndWalk(false);
+                return CharacterInput.None;
+            }
+            var to = (target.Value - position).Flat;
+            if (to.Length <= walk.Stop) return CharacterInput.None;
+            // Slow down over the last meter so it does not overshoot.
+            double scale = Math.Min(1, Math.Max(0.3, (to.Length - walk.Stop) / 1.0));
+            return new CharacterInput(to.Normalized * scale, false, walk.Run, false);
+        }
+
+        void CheckWalk(Vec3 position)
+        {
+            var walk = Walk;
+            if (walk == null) return;
+            var target = walk.Destination();
+            if (target == null) { EndWalk(false); return; }
+            if (Vec3.FlatDistance(position, target.Value) <= walk.Stop + 1e-6)
+            {
+                EndWalk(true);
+                return;
+            }
+            if (double.IsNaN(walkAnchor.X) || Vec3.FlatDistance(position, walkAnchor) >= 0.25)
+            {
+                walkAnchor = position;
+                walkAnchorTime = time;
+            }
+            else if (time - walkAnchorTime >= StuckSeconds) EndWalk(false);
+        }
+    }
+}

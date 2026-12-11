@@ -394,6 +394,36 @@ public class McpTests
     }
 
     [Fact]
+    public void CharactersWalkJumpAndLandWithTheHeldKeys()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "land", "name": "Land",
+               "triggers": [{"type": "character.event.on-land@1", "params": {"height": 0.5}}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "height"}}}}]}},
+             {"object": "Hero", "document": {"format": "strand.event/0", "id": "step", "name": "Step",
+               "triggers": [{"type": "character.event.on-step@1"}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "steps", "scope": "global", "value": {"signal": "core.math.add@1", "params": {"a": {"signal": "core.variables.get@1", "params": {"name": "steps", "scope": "global"}}, "b": 1}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0]}}, "boxes": [[-2, 0, 4, 2, 1, 6]]}
+            """;
+        // Walk forward into a 1 m step, jump onto it, walk off the far side.
+        const string Steps = """
+            [{"hold": "<Keyboard>/w"}, {"wait": 0.6}, {"press": "<Keyboard>/space"}, {"wait": 0.3}, {"release": "<Keyboard>/space"}, {"wait": 2}, {"release": "<Keyboard>/w"}, {"wait": 1}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), globals: Json("""{"steps": 0}"""), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.True(hero["grounded"]!.GetValue<bool>());
+        var at = hero["position"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
+        Assert.True(at[2] > 6, hero.ToJsonString());
+        Assert.Equal(0, at[1], 3);
+        // It landed on the step (a short fall from the jump's top) and then fell 1 m off its far side.
+        Assert.True(r["log"]!.AsArray().Count >= 1, r["log"]!.ToJsonString());
+        Assert.True(r["variables"]!["global"]!["steps"]!.GetValue<double>() >= 3, r["variables"]!.ToJsonString());
+    }
+
+    [Fact]
     public void WritesOnlyInsideTheRoot()
     {
         var root = Directory.CreateTempSubdirectory("strand-mcp").FullName;

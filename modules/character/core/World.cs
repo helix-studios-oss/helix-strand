@@ -1,0 +1,338 @@
+using System;
+using System.Collections.Generic;
+
+namespace Strand.Modules.Character
+{
+    /// <summary>
+    /// How a character moves. Engines show them on the character component; the Set speeds, Set jump and
+    /// Set gravity Instructions change them while playing. Public fields so engines can serialize them.
+    /// </summary>
+    [Serializable]
+    public sealed class CharacterSettings
+    {
+        /// <summary>Meters per second when walking.</summary>
+        public double WalkSpeed = 4.5;
+
+        /// <summary>Meters per second when running (the sprint input held).</summary>
+        public double RunSpeed = 7.5;
+
+        /// <summary>Meters per second when crouching.</summary>
+        public double CrouchSpeed = 2;
+
+        /// <summary>How fast it speeds up on the ground, in meters per second per second.</summary>
+        public double Acceleration = 50;
+
+        /// <summary>How fast it stops on the ground when there is no input.</summary>
+        public double Deceleration = 60;
+
+        /// <summary>How much it can steer in the air: 0 none, 1 as on the ground.</summary>
+        public double AirControl = 0.4;
+
+        /// <summary>Meters per second per second, down.</summary>
+        public double Gravity = 25;
+
+        /// <summary>Gravity is multiplied by this while falling, for snappier jumps. 1 keeps it the same.</summary>
+        public double FallMultiplier = 1.5;
+
+        /// <summary>The fastest it falls, in meters per second.</summary>
+        public double MaxFallSpeed = 30;
+
+        /// <summary>How high a jump goes, in meters (holding the jump input; a tap goes about half).</summary>
+        public double JumpHeight = 1.5;
+
+        /// <summary>Jumps it can do in the air: 1 is a double jump.</summary>
+        public int AirJumps = 0;
+
+        /// <summary>Seconds after walking off a ledge during which it can still jump.</summary>
+        public double CoyoteTime = 0.12;
+
+        /// <summary>Seconds a jump input is remembered before landing.</summary>
+        public double JumpBuffer = 0.12;
+
+        /// <summary>Degrees per second it turns toward where it moves. 0 never turns.</summary>
+        public double TurnSpeed = 720;
+
+        /// <summary>Its height standing, in meters.</summary>
+        public double Height = 1.8;
+
+        /// <summary>Its height crouching, in meters.</summary>
+        public double CrouchHeight = 1.1;
+
+        /// <summary>Its radius, in meters (headless worlds; engines use their collider).</summary>
+        public double Radius = 0.35;
+
+        /// <summary>Meters between footsteps ("When it takes a step").</summary>
+        public double StepLength = 1.6;
+
+        public CharacterSettings Clone() => (CharacterSettings)MemberwiseClone();
+    }
+
+    /// <summary>What the player asks a character to do this tick.</summary>
+    public readonly struct CharacterInput
+    {
+        public CharacterInput(Vec3 move, bool jump, bool sprint, bool crouch)
+        {
+            Move = move.Flat.ClampLength(1);
+            Jump = jump;
+            Sprint = sprint;
+            Crouch = crouch;
+        }
+
+        public static readonly CharacterInput None = default;
+
+        /// <summary>Where to walk, on the ground plane in world space, at most 1 long (engines turn the stick by the camera).</summary>
+        public Vec3 Move { get; }
+
+        /// <summary>The jump input is held.</summary>
+        public bool Jump { get; }
+
+        /// <summary>The run input is held.</summary>
+        public bool Sprint { get; }
+
+        /// <summary>The crouch input is held.</summary>
+        public bool Crouch { get; }
+    }
+
+    /// <summary>What happened when a character moved.</summary>
+    public readonly struct MoveResult
+    {
+        public MoveResult(bool grounded, bool hitCeiling, bool hitWall)
+        {
+            Grounded = grounded;
+            HitCeiling = hitCeiling;
+            HitWall = hitWall;
+        }
+
+        /// <summary>It stands on something.</summary>
+        public bool Grounded { get; }
+
+        /// <summary>Its head hit something.</summary>
+        public bool HitCeiling { get; }
+
+        /// <summary>A wall stopped it.</summary>
+        public bool HitWall { get; }
+    }
+
+    /// <summary>
+    /// What the Character module needs from an engine: which objects are characters, their input and
+    /// collisions. Engines implement it (Unity: the Strand Character component, a Character Controller and
+    /// the Input System); without one, the module uses a <see cref="SimpleCharacterWorld"/>.
+    /// </summary>
+    public interface ICharacterWorld
+    {
+        /// <summary>The characters in the scene, in a stable order. Each is moved every tick while present.</summary>
+        IEnumerable<object> Characters { get; }
+
+        /// <summary>False when the object no longer exists (destroyed).</summary>
+        bool Exists(object obj);
+
+        /// <summary>True when the object exists and is active.</summary>
+        bool IsPresent(object obj);
+
+        /// <summary>True when the object is a character (Unity: it has a Strand Character).</summary>
+        bool IsCharacter(object obj);
+
+        /// <summary>A character's settings. The module changes them in place.</summary>
+        CharacterSettings SettingsOf(object character);
+
+        /// <summary>True when the character starts controlled by the player.</summary>
+        bool StartsAsPlayer(object character);
+
+        /// <summary>The player's input for a character this tick, already turned to world space.</summary>
+        CharacterInput ReadPlayerInput(object character);
+
+        /// <summary>Where any object is (its feet, for a character).</summary>
+        bool TryGetPosition(object obj, out Vec3 position);
+
+        /// <summary>The direction an object faces.</summary>
+        Vec3 Forward(object obj);
+
+        /// <summary>
+        /// Moves a character by <paramref name="delta"/>, stopping at what it collides with and sliding along
+        /// it, with the given height (it changes when crouching). Engines also carry it with moving ground.
+        /// </summary>
+        MoveResult Move(object character, Vec3 delta, double height, double dt);
+
+        /// <summary>Turns a character to face a horizontal direction.</summary>
+        void Face(object character, Vec3 direction);
+
+        /// <summary>Puts a character somewhere at once, facing a direction.</summary>
+        void Teleport(object character, Vec3 position, Vec3 forward);
+
+        /// <summary>True when there is room above the character to be this tall (to stand up).</summary>
+        bool HasRoom(object character, double height);
+    }
+
+    /// <summary>
+    /// A world without an engine, for tests, servers and the MCP simulator: characters are boxes that move
+    /// on a floor at height 0 and among solid <see cref="Boxes"/>.
+    /// </summary>
+    public sealed class SimpleCharacterWorld : ICharacterWorld
+    {
+        const double Skin = 1e-6;
+
+        public sealed class Body
+        {
+            public Vec3 Position { get; set; }
+            public Vec3 Forward { get; set; } = Vec3.Forward;
+            public bool Present { get; set; } = true;
+            public bool Destroyed { get; set; }
+
+            /// <summary>Null for an object that is not a character (a target, a marker).</summary>
+            public CharacterSettings? Settings { get; set; }
+
+            public bool Player { get; set; }
+
+            /// <summary>The player's input; tests and simulators set it.</summary>
+            public CharacterInput Input { get; set; }
+        }
+
+        /// <summary>A solid box between two corners.</summary>
+        public readonly struct Box
+        {
+            public Box(Vec3 min, Vec3 max)
+            {
+                Min = new Vec3(Math.Min(min.X, max.X), Math.Min(min.Y, max.Y), Math.Min(min.Z, max.Z));
+                Max = new Vec3(Math.Max(min.X, max.X), Math.Max(min.Y, max.Y), Math.Max(min.Z, max.Z));
+            }
+
+            public Vec3 Min { get; }
+            public Vec3 Max { get; }
+        }
+
+        public Dictionary<object, Body> Bodies { get; } = new Dictionary<object, Body>();
+        readonly List<object> characters = new List<object>();
+
+        public List<Box> Boxes { get; } = new List<Box>();
+
+        /// <summary>The height of the floor. Null: no floor (characters fall forever).</summary>
+        public double? Floor { get; set; } = 0;
+
+        public Body Add(object obj, Vec3 position, CharacterSettings? character = null, bool player = false)
+        {
+            var body = new Body { Position = position, Settings = character, Player = player };
+            Bodies[obj] = body;
+            if (character != null && !characters.Contains(obj)) characters.Add(obj);
+            return body;
+        }
+
+        /// <summary>Makes an object of this world a character (adding it if needed).</summary>
+        public Body MakeCharacter(object obj, CharacterSettings? settings = null, bool player = true)
+        {
+            var body = Find(obj) ?? Add(obj, Vec3.Zero);
+            body.Settings = settings ?? body.Settings ?? new CharacterSettings();
+            body.Player = player;
+            if (!characters.Contains(obj)) characters.Add(obj);
+            return body;
+        }
+
+        public Body? Find(object obj) => obj != null && Bodies.TryGetValue(obj, out var b) ? b : null;
+
+        public IEnumerable<object> Characters => characters;
+
+        public bool Exists(object obj) => Find(obj) is Body b && !b.Destroyed;
+
+        public bool IsPresent(object obj) => Find(obj) is Body b && !b.Destroyed && b.Present;
+
+        public bool IsCharacter(object obj) => Find(obj)?.Settings != null;
+
+        public CharacterSettings SettingsOf(object character)
+        {
+            var body = Find(character) ?? throw new ArgumentException("not in this world", nameof(character));
+            return body.Settings ??= new CharacterSettings();
+        }
+
+        public bool StartsAsPlayer(object character) => Find(character)?.Player ?? false;
+
+        public CharacterInput ReadPlayerInput(object character) => Find(character)?.Input ?? CharacterInput.None;
+
+        public bool TryGetPosition(object obj, out Vec3 position)
+        {
+            var body = Find(obj);
+            position = body?.Position ?? Vec3.Zero;
+            return body != null && !body.Destroyed;
+        }
+
+        public Vec3 Forward(object obj) => Find(obj)?.Forward ?? Vec3.Forward;
+
+        public void Face(object character, Vec3 direction)
+        {
+            if (Find(character) is Body b && direction.Flat.Length > 1e-9) b.Forward = direction.Flat.Normalized;
+        }
+
+        public void Teleport(object character, Vec3 position, Vec3 forward)
+        {
+            if (Find(character) is not Body b) return;
+            b.Position = position;
+            if (forward.Flat.Length > 1e-9) b.Forward = forward.Flat.Normalized;
+        }
+
+        public bool HasRoom(object character, double height)
+        {
+            if (Find(character) is not Body b) return true;
+            double r = b.Settings?.Radius ?? 0.35;
+            var p = b.Position;
+            foreach (var box in Boxes)
+                if (OverlapsXZ(box, p.X, p.Z, r) && p.Y + height > box.Min.Y + Skin && p.Y < box.Max.Y - Skin) return false;
+            return true;
+        }
+
+        /// <summary>Moves one axis at a time (up or down first, then X, then Z) and stops at boxes and the floor.</summary>
+        public MoveResult Move(object character, Vec3 delta, double height, double dt)
+        {
+            if (Find(character) is not Body b) return default;
+            double r = b.Settings?.Radius ?? 0.35;
+            double x = b.Position.X, y = b.Position.Y, z = b.Position.Z;
+            bool grounded = false, ceiling = false, wall = false;
+
+            // Vertical.
+            double ny = y + delta.Y;
+            if (delta.Y <= 0 && Floor is double floor && ny <= floor && y >= floor - 0.01)
+            {
+                ny = floor;
+                grounded = true;
+            }
+            foreach (var box in Boxes)
+            {
+                if (!OverlapsXZ(box, x, z, r)) continue;
+                if (delta.Y <= 0 && y >= box.Max.Y - 0.01 && ny <= box.Max.Y)
+                {
+                    ny = box.Max.Y;
+                    grounded = true;
+                }
+                else if (delta.Y > 0 && y + height <= box.Min.Y + Skin && ny + height > box.Min.Y)
+                {
+                    ny = box.Min.Y - height;
+                    ceiling = true;
+                }
+            }
+            y = ny;
+
+            // Horizontal, one axis at a time.
+            double nx = x + delta.X;
+            foreach (var box in Boxes)
+            {
+                if (!OverlapsY(box, y, height) || z + r <= box.Min.Z + Skin || z - r >= box.Max.Z - Skin) continue;
+                if (delta.X > 0 && x + r <= box.Min.X + Skin && nx + r > box.Min.X) { nx = box.Min.X - r; wall = true; }
+                else if (delta.X < 0 && x - r >= box.Max.X - Skin && nx - r < box.Max.X) { nx = box.Max.X + r; wall = true; }
+            }
+            x = nx;
+            double nz = z + delta.Z;
+            foreach (var box in Boxes)
+            {
+                if (!OverlapsY(box, y, height) || x + r <= box.Min.X + Skin || x - r >= box.Max.X - Skin) continue;
+                if (delta.Z > 0 && z + r <= box.Min.Z + Skin && nz + r > box.Min.Z) { nz = box.Min.Z - r; wall = true; }
+                else if (delta.Z < 0 && z - r >= box.Max.Z - Skin && nz - r < box.Max.Z) { nz = box.Max.Z + r; wall = true; }
+            }
+            z = nz;
+
+            b.Position = new Vec3(x, y, z);
+            return new MoveResult(grounded, ceiling, wall);
+        }
+
+        static bool OverlapsXZ(Box box, double x, double z, double r) =>
+            x + r > box.Min.X + Skin && x - r < box.Max.X - Skin && z + r > box.Min.Z + Skin && z - r < box.Max.Z - Skin;
+
+        static bool OverlapsY(Box box, double y, double height) => y + height > box.Min.Y + Skin && y < box.Max.Y - Skin;
+    }
+}

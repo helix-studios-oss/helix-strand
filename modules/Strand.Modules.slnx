@@ -3,6 +3,10 @@
   <Folder Name="/behavior/core/">
     <Project Path="behavior/core/Strand.Behavior.csproj" />
   </Folder>
+  <Folder Name="/character/" />
+  <Folder Name="/character/core/">
+    <Project Path="character/core/Strand.Character.csproj" />
+  </Folder>
   <Folder Name="/dialogue/" />
   <Folder Name="/dialogue/core/">
     <Project Path="dialogue/core/Strand.Dialogue.csproj" />

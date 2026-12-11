@@ -1,0 +1,32 @@
+{
+  "format": "strand.module/0",
+  "id": "character",
+  "name": "Character",
+  "version": "0.1.0-preview.1",
+  "summary": "Player and scripted characters: walk, run, jump, crouch, dash, a follow camera, and Triggers for jumps, landings and footsteps.",
+  "description": "Add a Strand Character to a GameObject and it moves with the player's input, relative to the camera: walking, running, jumps with coyote time and a jump buffer, air jumps, crouching under low ceilings, riding moving platforms. Instructions make it jump, dash, launch, get pushed, teleport or walk somewhere for a cutscene, and change its speeds, jump and gravity. Its own Events hear When it jumps, When it lands (with the height of the fall) and When it takes a step, for sounds and effects. A Strand Follow Camera follows it.",
+  "icon": "person-standing",
+  "color": "#38BDF8",
+  "category": "Gameplay",
+  "nodes": "character.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "character controller",
+    "platformer",
+    "third person",
+    "movement",
+    "camera"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Character",
+      "editorAssembly": "HelixStudios.Strand.Character.Editor"
+    }
+  },
+  "dependencies": {}
+}

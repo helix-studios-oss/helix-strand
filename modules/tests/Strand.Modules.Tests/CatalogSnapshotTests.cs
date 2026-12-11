@@ -23,6 +23,7 @@ public class CatalogSnapshotTests
         new object[] { "quest" },
         new object[] { "dialogue" },
         new object[] { "behavior" },
+        new object[] { "character" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -31,6 +32,7 @@ public class CatalogSnapshotTests
         "quest" => QuestNodes.AddTo(catalog),
         "dialogue" => DialogueNodes.AddTo(catalog),
         "behavior" => BehaviorNodes.AddTo(catalog),
+        "character" => Strand.Modules.Character.CharacterNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 

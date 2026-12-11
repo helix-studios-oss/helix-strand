@@ -1,0 +1,511 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "character.control.set-player@1": {
+      "summary": "Gives the player control of a character, or takes it away.",
+      "use": [
+        "Cutscenes and dialogues: take control away, walk the character somewhere, give it back.",
+        "Death and menus: the character stops answering to the stick."
+      ],
+      "tips": [
+        "> Without control it does not stop falling: gravity and Instructions still move it."
+      ],
+      "related": [
+        "character.action.walk-to@1",
+        "character.control.is-player@1",
+        "topic:character-movement"
+      ]
+    },
+    "character.control.is-player@1": {
+      "summary": "True while the player's input moves the character.",
+      "use": [
+        "Ignoring buttons during cutscenes: only attack if the player is in control."
+      ],
+      "related": [
+        "character.control.set-player@1"
+      ]
+    },
+    "character.action.jump@1": {
+      "summary": "Makes a character jump, if it can: from the ground, just after walking off a ledge, or in the air with an air jump left.",
+      "use": [
+        "Characters that the player does not control: an enemy that hops, a frog.",
+        "A jump button different from the character's jump input."
+      ],
+      "avoid": [
+        "The player's own jump: the Strand Character already jumps with its jump input (Space or the gamepad's south button)."
+      ],
+      "tips": [
+        "> Finishes as not done when it cannot jump. *height* 0 uses the character's jump height."
+      ],
+      "related": [
+        "character.settings.jump@1",
+        "character.event.on-jump@1",
+        "character.action.launch@1"
+      ]
+    },
+    "character.action.dash@1": {
+      "summary": "Moves a character fast in a straight line for a moment, without gravity, then goes on.",
+      "use": [
+        "A dash or a dodge roll on a button.",
+        "An enemy that lunges forward."
+      ],
+      "tips": [
+        "> *Where the player points* dashes toward the stick, or forward when it is centered. Walls stop it.",
+        "> Gate it with Conditions (a cooldown variable, Is on the ground) so it cannot be spammed."
+      ],
+      "related": [
+        "character.action.push@1"
+      ],
+      "examples": [
+        {
+          "title": "Dash on Q",
+          "context": "On the player. The run's Wait makes it a cooldown: pressing again while it runs is ignored.",
+          "event": {
+            "name": "Dash",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/q"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.dash@1",
+                "params": {
+                  "distance": 4,
+                  "seconds": 0.2,
+                  "direction": "input"
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.launch@1": {
+      "summary": "Throws a character up into the air.",
+      "use": [
+        "Jump pads, springs, geysers, a cannon."
+      ],
+      "tips": [
+        "> It gets its air jumps back, and the player cannot steer for a quarter of a second."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.action.push@1"
+      ],
+      "examples": [
+        {
+          "title": "Jump pad",
+          "context": "On a pad with a trigger collider.",
+          "event": {
+            "name": "Bounce",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.launch@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "height": 6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.push@1": {
+      "summary": "Knocks a character back, away from an object.",
+      "use": [
+        "Getting hit by an enemy, an explosion, a bumper."
+      ],
+      "tips": [
+        "> *from* is what pushes; the character flies away from it and a bit up."
+      ],
+      "related": [
+        "character.action.launch@1"
+      ],
+      "examples": [
+        {
+          "title": "Spiky bumper",
+          "context": "On a bumper with a trigger collider: pushes the player away from itself.",
+          "event": {
+            "name": "Bump",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.push@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "force": 10,
+                  "up": 4
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.teleport@1": {
+      "summary": "Moves a character somewhere at once, facing where that object faces, and stops it.",
+      "use": [
+        "Respawning at a checkpoint after a fall.",
+        "Doors and portals to another part of the level."
+      ],
+      "related": [
+        "character.action.walk-to@1"
+      ],
+      "examples": [
+        {
+          "title": "Fall back to the checkpoint",
+          "context": "On a big trigger below the level (a kill zone).",
+          "event": {
+            "name": "Fell",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.teleport@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "to": {
+                    "object": "#0"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.walk-to@1": {
+      "summary": "Walks a character to an object in a straight line and waits until it arrives.",
+      "use": [
+        "Cutscenes: walk the hero to the door, then open it.",
+        "Simple followers that walk to a point."
+      ],
+      "avoid": [
+        "Enemies that must go around walls: use Behavior's Move to with a NavMesh."
+      ],
+      "tips": [
+        "> It works even while the player controls the character: the walk wins until it ends. Finishes as not done when it gets stuck for 2 seconds."
+      ],
+      "related": [
+        "character.control.set-player@1",
+        "character.action.teleport@1"
+      ]
+    },
+    "character.action.crouch@1": {
+      "summary": "Makes a character crouch, lower and slower, or stand up again.",
+      "use": [
+        "Crouch zones, sneaking sections, scripted characters that hide."
+      ],
+      "tips": [
+        "> The player's crouch input (C, Ctrl or the gamepad's east button) crouches too. Under a low ceiling it stays crouched until there is room."
+      ],
+      "related": [
+        "character.state.is-crouching@1"
+      ]
+    },
+    "character.settings.speeds@1": {
+      "summary": "Changes how fast a character walks and runs.",
+      "use": [
+        "Mud, snow, water: slower. Potions and boosts: faster."
+      ],
+      "related": [
+        "character.settings.jump@1",
+        "character.state.speed@1"
+      ]
+    },
+    "character.settings.jump@1": {
+      "summary": "Changes how high a character jumps and how many times it can jump in the air.",
+      "use": [
+        "Unlocking a double jump (air jumps 1) with a pickup.",
+        "Heavy armor that jumps lower."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.event.on-jump@1"
+      ],
+      "examples": [
+        {
+          "title": "Double jump feather",
+          "context": "On a pickup with a trigger collider.",
+          "event": {
+            "name": "Take",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.settings.jump@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "height": 1.5,
+                  "airJumps": 1
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.settings.gravity@1": {
+      "summary": "Changes the gravity of a character.",
+      "use": [
+        "Low gravity zones, the moon, floaty underwater sections."
+      ],
+      "tips": [
+        "> The default 25 feels snappier than real gravity (9.8). Jumps keep their height: they just take longer."
+      ],
+      "related": [
+        "character.settings.jump@1"
+      ]
+    },
+    "character.state.is-grounded@1": {
+      "summary": "True while the character stands on something.",
+      "use": [
+        "Ground-only actions: attacks, dashes, interacting."
+      ],
+      "related": [
+        "character.state.is-falling@1",
+        "character.event.on-land@1"
+      ]
+    },
+    "character.state.is-crouching@1": {
+      "summary": "True while the character crouches.",
+      "use": [
+        "Stealth: guards do not notice crouching players as far away."
+      ],
+      "related": [
+        "character.action.crouch@1"
+      ]
+    },
+    "character.state.is-running@1": {
+      "summary": "True while the character runs.",
+      "use": [
+        "Stamina that drains while running; noise that guards hear."
+      ],
+      "related": [
+        "character.settings.speeds@1"
+      ]
+    },
+    "character.state.is-moving@1": {
+      "summary": "True while the character moves sideways.",
+      "use": [
+        "Idle checks: do something after standing still for a while."
+      ],
+      "related": [
+        "character.state.speed@1"
+      ]
+    },
+    "character.state.is-falling@1": {
+      "summary": "True while the character is in the air and going down.",
+      "use": [
+        "Stomps: hurting enemies only when landing on them from above."
+      ],
+      "related": [
+        "character.state.is-grounded@1"
+      ]
+    },
+    "character.state.speed@1": {
+      "summary": "How fast the character moves sideways, in meters per second.",
+      "use": [
+        "Effects that scale with speed: wind lines, camera shake, the pitch of a sound."
+      ],
+      "related": [
+        "character.state.velocity@1"
+      ]
+    },
+    "character.state.velocity@1": {
+      "summary": "The character's velocity, Y up.",
+      "use": [
+        "Reading how fast it falls, or aiming something where it is going."
+      ],
+      "related": [
+        "character.state.speed@1"
+      ]
+    },
+    "character.event.on-jump@1": {
+      "summary": "Fires on a character's own Events when it jumps.",
+      "use": [
+        "Jump sounds and dust; counting jumps for an achievement."
+      ],
+      "tips": [
+        "> Args: `air` is true for an air jump, so a double jump can sound different."
+      ],
+      "related": [
+        "character.event.on-land@1",
+        "topic:jumps-and-landings"
+      ]
+    },
+    "character.event.on-land@1": {
+      "summary": "Fires on a character's own Events when it lands, with the height it fell.",
+      "use": [
+        "Landing sounds and dust; fall damage from high falls."
+      ],
+      "tips": [
+        "> *Fell at least* filters small hops: 4 only fires after falls of 4 meters or more. Args: `height`, `speed`."
+      ],
+      "related": [
+        "character.event.on-jump@1",
+        "character.state.is-grounded@1",
+        "topic:jumps-and-landings"
+      ],
+      "examples": [
+        {
+          "title": "Hard landing",
+          "context": "On the player: a thud after high falls.",
+          "event": {
+            "name": "Thud",
+            "triggers": [
+              {
+                "type": "character.event.on-land@1",
+                "params": {
+                  "height": 4
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.event.on-leave-ground@1": {
+      "summary": "Fires on a character's own Events when it leaves the ground, jumping or not.",
+      "use": [
+        "Starting a fall timer; switching to an in-air pose."
+      ],
+      "tips": [
+        "> Args: `jumped` is false when it walked off a ledge."
+      ],
+      "related": [
+        "character.event.on-land@1"
+      ]
+    },
+    "character.event.on-step@1": {
+      "summary": "Fires on a character's own Events at each footstep on the ground.",
+      "use": [
+        "Footstep sounds, dust puffs, noise for guards (Behavior's Make a noise)."
+      ],
+      "tips": [
+        "> Steps come every *Step Length* meters (Strand Character, 1.6 by default), so running steps come faster. Args: `foot` (left or right), `speed`."
+      ],
+      "related": [
+        "character.event.on-jump@1",
+        "topic:jumps-and-landings"
+      ],
+      "examples": [
+        {
+          "title": "Footsteps",
+          "context": "On the player, with an Audio Source.",
+          "event": {
+            "name": "Step",
+            "triggers": [
+              {
+                "type": "character.event.on-step@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "character-movement",
+      "title": "Characters that move",
+      "icon": "person-standing",
+      "group": "concepts",
+      "order": 46,
+      "summary": "Add a Strand Character and the player can walk, run, jump and crouch. Instructions do the rest.",
+      "body": [
+        "## The Strand Character",
+        "Add **Strand Character** to a GameObject (it adds a Character Controller). With *Player Controlled* on, WASD or the left stick walk relative to the camera, Shift runs, Space jumps and C crouches. Change the inputs and every speed in its *Movement* settings.",
+        "## A camera that follows",
+        "Add **Strand Follow Camera** to the camera. It follows the player from behind, orbits with the right mouse button or the right stick, and moves in when a wall is in the way.",
+        "## Instructions",
+        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back.",
+        "> It rides moving platforms by itself: anything it stands on carries it."
+      ],
+      "related": [
+        "character.action.jump@1",
+        "character.action.walk-to@1",
+        "character.control.set-player@1"
+      ]
+    },
+    {
+      "id": "jumps-and-landings",
+      "title": "Jumps, landings and steps",
+      "icon": "arrow-big-up",
+      "group": "concepts",
+      "order": 47,
+      "summary": "Jumps forgive late and early presses; the character's own Events hear its jumps, landings and steps.",
+      "body": [
+        "## Jumps that feel good",
+        "Holding jump goes to the full *Jump Height*; a tap goes about half. *Coyote Time* still lets the player jump just after walking off a ledge, and *Jump Buffer* remembers a press just before landing. *Air Jumps* 1 is a double jump.",
+        "## Feedback",
+        "Put Events on the character with [[character.event.on-jump@1|When it jumps]], [[character.event.on-land@1|When it lands]] and [[character.event.on-step@1|When it takes a step]] for sounds, dust and fall damage.",
+        "> These Triggers only fire on the character's own Events, so each character can sound different."
+      ],
+      "related": [
+        "character.event.on-land@1",
+        "character.settings.jump@1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Strand Character
+
+Player and scripted characters, written as Strand Events: walk, run, jump, crouch, dash, a follow camera. An official [Strand](../../../README.md) module by Helix Studios.
+
+## Install (Unity)
+
+Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+package from git URL**:
+
+```
+https://github.com/maxshdev/helix-strand.git?path=/modules/character/unity
+```
+
+Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.
+
+## What it adds
+
+- **Strand Character**: add it to a GameObject and the player moves it with WASD or the left stick,
+  relative to the camera; Shift runs, Space jumps, C crouches (all changeable). Jumps have coyote
+  time, a jump buffer, short hops on a tap and optional air jumps. It rides moving platforms.
+- **Strand Follow Camera**: a third-person camera that follows, orbits with the right mouse button
+  or the right stick, and moves in when a wall is in the way.
+- Instructions: Jump, Dash, Launch, Push, Teleport, Walk to, Crouch, Set player control, Set
+  speeds, Set jump, Set gravity. Conditions and Signals: Is on the ground, Is crouching, Is running,
+  Is moving, Is falling, Speed, Velocity.
+- Triggers on the character's own Events: When it jumps, When it lands (with the height of the
+  fall), When it leaves the ground, When it takes a step.
+
+Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with `character.action.jump@1`, `character.event.on-land@1`, `character.action.walk-to@1`.
+
+> Behavior agents move with their own Character Controller: give them a Strand Character only if
+> they should be moved by this module (Walk to) instead.
+
+## Spec
+
+The rules every engine follows and the node list: [`spec/character-v0.md`](../spec/character-v0.md). The portable
+C# logic is in [`core/`](../core/); `Runtime/Core` in this package is a copy made by
+`tools/unity/sync-modules.py`.
+
+## License
+
+MIT or Apache-2.0, at your option.
