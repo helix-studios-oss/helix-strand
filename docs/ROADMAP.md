@@ -1,6 +1,6 @@
 # Roadmap
 
-Every milestone is published when done. Order from here (December 2026): M8 and M10.
+Every milestone is published when done. Order from here (December 2026): M10.
 Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
@@ -13,7 +13,7 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M5** ✅ | [Godot adapter](../engines/godot/): runtime, Godot nodes, Tween/Audio/Input/Save, Inspector editor, MCP engine `godot` | Same documents run in Godot: the suite passes inside Godot and the Basics demo plays |
 | **M6** ✅ | [Web editor](../tools/editor-web/) + [Strand Stage](../engines/stage/) (scene files) + [MonoGame](../engines/monogame/) | Edit and run without Unity or Godot: the Basics scene is edited in the browser and plays in MonoGame |
 | **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
-| **M8** | LÖVE port (Lua) | Passes the suite |
+| **M8** ✅ | [LÖVE port](../engines/love/): [Lua core](../core/lua/) (LuaJIT, Lua 5.1 to 5.4), Strand Stage in Lua, LÖVE player | Passes the suite: 79/79 on every Lua, inside LÖVE too, and the Basics demo plays |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
 | **M10** | Unreal port (C++) | Passes the suite |
 | **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity: Cloud Climb and Arena Trial |

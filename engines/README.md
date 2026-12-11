@@ -6,7 +6,7 @@
 | [Godot (.NET)](godot/) | C# | `core/dotnet` | M5 ✅ |
 | [Strand Stage](stage/) (scene files, no engine) | C# | `core/dotnet` | M6 ✅ |
 | [MonoGame](monogame/) | C# | `core/dotnet` + Stage | M6 ✅ |
-| LÖVE | Lua | native port of the spec | M8 |
+| [LÖVE](love/) | Lua | [`core/lua`](../core/lua/) (native port) + Stage in Lua | M8 ✅ |
 | Unreal | C++ | native port of the spec | M10 |
 
 An adapter provides: lifecycle and Triggers, object references, time, saving and the editor.

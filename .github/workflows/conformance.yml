@@ -23,7 +23,7 @@ jobs:
         run: python3 tools/schema-check/check.py
       - name: Run the suite on the reference interpreter
         run: node tools/reference-js/run-conformance.mjs
-      - name: Generated files are up to date (guide, demo data and scenes, Unity and Godot copies of the cores)
+      - name: Generated files are up to date (guide, demo data and scenes, Unity, Godot and LÖVE copies of the cores)
         run: |
           python3 tools/guide/build.py
           python3 tools/guide/demo_village.py
@@ -35,6 +35,7 @@ jobs:
           python3 tools/godot/sync-core.py
           python3 tools/godot/demo_basics.py
           python3 tools/stage/demo_basics.py
+          python3 tools/lua/sync.py
           git status --porcelain
           git diff --exit-code
 
@@ -94,6 +95,30 @@ jobs:
           sudo apt-get install -y -q xvfb libgl1-mesa-dri > /dev/null
           xvfb-run -a dotnet engines/monogame/Strand.MonoGame.Player/bin/Debug/net8.0/strand-play.dll engines/stage/demo/basics.scene.json \
             --fixed --mute --strict --frames 120 --press k@30 --capture "$RUNNER_TEMP/basics.png"
+          test -s "$RUNNER_TEMP/basics.png"
+
+  love:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua and LÖVE
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q luajit lua5.1 lua5.4 love xvfb libgl1-mesa-dri > /dev/null
+      - name: Conformance suite on the Lua core (LuaJIT, Lua 5.1, Lua 5.4)
+        run: |
+          luajit core/lua/run-conformance.lua
+          lua5.1 core/lua/run-conformance.lua
+          lua5.4 core/lua/run-conformance.lua
+      - name: Strand Stage for Lua tests (catalog, conformance with the stage catalog, scenes, modules, the Basics demo)
+        run: |
+          luajit engines/love/tests/run.lua
+          lua5.4 engines/love/tests/run.lua
+      - name: Tests and the Basics demo in LÖVE
+        run: |
+          love --version
+          xvfb-run -a love engines/love --test
+          xvfb-run -a love engines/love --fixed --mute --strict --frames 120 --press k@30 --capture "$RUNNER_TEMP/basics.png"
           test -s "$RUNNER_TEMP/basics.png"
 
   editor-web:

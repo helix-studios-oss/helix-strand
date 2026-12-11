@@ -60,4 +60,6 @@ documents may be invalid on purpose, so they are not checked against the event s
 node tools/reference-js/run-conformance.mjs          # all cases
 VERBOSE=1 node tools/reference-js/run-conformance.mjs  # also print the observed trace of failures
 python3 tools/schema-check/check.py                  # validate cases against the JSON Schemas
+dotnet test core/dotnet/Strand.sln                    # the C# core
+luajit core/lua/run-conformance.lua                   # the Lua core (also lua5.1 to lua5.4)
 ```

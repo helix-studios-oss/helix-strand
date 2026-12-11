@@ -77,6 +77,9 @@ Early development. Done so far:
   (a small JSON format for 2D scenes with objects, colliders and Events), [Strand for MonoGame](engines/monogame/)
   draws and plays them, and the [web editor](tools/editor-web/) edits scenes and single Event
   documents (for Stage, Unity or Godot) in the browser, in one HTML file.
+- **M8:** [Strand for LÖVE](engines/love/): a [Lua core](core/lua/) that passes the conformance
+  suite on LuaJIT and Lua 5.1 to 5.4, Strand Stage ported to Lua, and a LÖVE 11.5 player that plays
+  the same scene files as MonoGame (the Basics demo is bundled).
 
 See the [roadmap](docs/ROADMAP.md).
 
