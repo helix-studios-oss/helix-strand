@@ -1,0 +1,19 @@
+{
+    "name": "HelixStudios.Strand.Traversal",
+    "rootNamespace": "Strand.Modules.Traversal",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Traversal.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

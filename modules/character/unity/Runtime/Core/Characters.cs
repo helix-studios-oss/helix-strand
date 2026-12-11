@@ -221,6 +221,19 @@ namespace Strand.Modules.Character
             Walk = null;
         }
 
+        /// <summary>Another module let go: it starts in the air from here, with its air jumps back.</summary>
+        internal void AfterControl(Vec3 position, Vec3 velocity, bool grounded)
+        {
+            ResetMotion();
+            Velocity = grounded ? velocity.Flat : velocity;
+            Grounded = grounded;
+            AirTime = 0;
+            AirJumpsUsed = 0;
+            jumpedThisAir = velocity.Y > 0;
+            cutJump = true;
+            highest = position.Y;
+        }
+
         internal void ResetMotion()
         {
             Velocity = Vec3.Zero;

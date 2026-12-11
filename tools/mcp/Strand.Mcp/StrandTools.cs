@@ -263,13 +263,13 @@ public sealed class StrandTools
         "object": "Door", "with": {"tag": "Player"}, "target": "Player"} · {"set": "coins", "value": 3, "scope": "global"} ·
         {"enable": "Door"} · {"disable": "Door"} · {"choose": "Bye"} (the next dialogue menu picks that option; otherwise the first) ·
         {"place": "Player", "at": [0, 0, 8]} (moves an object; a character is teleported) · {"block": ["Guard", "Player"]} / {"unblock": [...]} (a wall between them).
-        On start Triggers fire when the Events load. Module nodes (inventory, quest, dialogue, behavior, character) run for real: the result's
+        On start Triggers fire when the Events load. Module nodes (inventory, quest, dialogue, behavior, character, traversal) run for real: the result's
         "modules" shows bags, quests, the conversation, each Behavior agent's state and position with the list of state changes, and
         each character's position, ground and speed. Unknown items and quests are created on the fly; give their real definitions in
         setup when tasks, stack sizes or starting items matter. Behavior objects are points on flat ground: place them, give routes
         their stops and agents their senses in setup.world. Characters (setup.characters) stand on a floor at height 0 among solid
         boxes (setup.boxes) and move with the held keys: hold <Keyboard>/w (W is +Z, D is +X), <Keyboard>/space jumps,
-        <Keyboard>/leftShift runs, <Keyboard>/c crouches.
+        <Keyboard>/leftShift runs, <Keyboard>/c crouches. Ladders, ledges and zip lines go in setup.traversables.
         """)]
     public CallToolResult EventSimulate(
         [Description("One Event document (used when events is empty). Runs on an object named Self.")] JsonElement? document = null,
@@ -281,7 +281,7 @@ public sealed class StrandTools
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
         [Description("Random seed for unity.random nodes and Behavior wandering.")] int seed = 1,
         [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,
-        [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}], \"world\": {\"Guard\": {\"position\": [0, 0, 0], \"forward\": [0, 0, 1], \"state\": \"patrol\", \"sight\": {\"range\": 12, \"angle\": 120}, \"hearing\": 1}, \"Player\": {\"position\": [0, 0, 20], \"tag\": \"Player\"}, \"Route\": {\"stops\": [[0, 0, 0], [6, 0, 0]]}}, \"walls\": [[\"Guard\", \"Player\"]], \"characters\": {\"Hero\": {\"position\": [0, 0, 0], \"player\": true, \"walk\": 4.5, \"jump_height\": 1.5, \"air_jumps\": 1}}, \"boxes\": [[-2, 0, 4, 2, 1, 6]], \"floor\": 0}.")] JsonElement? setup = null) => Run(() =>
+        [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}], \"world\": {\"Guard\": {\"position\": [0, 0, 0], \"forward\": [0, 0, 1], \"state\": \"patrol\", \"sight\": {\"range\": 12, \"angle\": 120}, \"hearing\": 1}, \"Player\": {\"position\": [0, 0, 20], \"tag\": \"Player\"}, \"Route\": {\"stops\": [[0, 0, 0], [6, 0, 0]]}}, \"walls\": [[\"Guard\", \"Player\"]], \"characters\": {\"Hero\": {\"position\": [0, 0, 0], \"player\": true, \"walk\": 4.5, \"jump_height\": 1.5, \"air_jumps\": 1}}, \"boxes\": [[-2, 0, 4, 2, 1, 6]], \"floor\": 0, \"traversables\": {\"Ladder\": {\"kind\": \"climb\", \"from\": [0, 0, 6], \"to\": [0, 4, 6], \"out\": [0, 0, -1]}, \"Line\": {\"kind\": \"zipline\", \"from\": [0, 8, 0], \"to\": [20, 3, 0], \"speed\": 10}}}.")] JsonElement? setup = null) => Run(() =>
     {
         var e = k.Engine(engine);
         JsonArray list;

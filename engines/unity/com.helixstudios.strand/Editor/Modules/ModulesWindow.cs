@@ -33,8 +33,9 @@ namespace Strand.Unity.Editing
         string registryName = "";
         string registryStatus = "";
         UnityWebRequest? download;
-        AddRequest? install;
-        string installing = "";
+        Request? install;
+        /// <summary>The ids being installed: the module asked for and the dependencies it was missing.</summary>
+        readonly List<string> installing = new List<string>();
 
         [MenuItem("Tools/Strand/Modules", false, 2)]
         public static void Open()
@@ -254,12 +255,18 @@ namespace Strand.Unity.Editing
                     buttons.Add(S.Chip("✓ Installed " + installedModule.Version, S.Running));
                 else if (m.Status == "planned")
                     buttons.Add(S.Chip("Coming soon", S.Muted));
-                else if (installing == m.Id)
+                else if (installing.Contains(m.Id))
                     buttons.Add(S.Chip("Installing…", S.BrandLight));
                 else if (m.UnityGitUrl.Length > 0 && !SupportsThisStrand(m))
                     buttons.Add(S.Chip("Needs Strand " + m.MinStrand + " or newer", S.Problem));
+                else if (m.UnityGitUrl.Length > 0 && MissingDependency(m) is string missing)
+                    buttons.Add(S.Chip("Needs " + missing + ", which this index does not have", S.Problem));
                 else if (m.UnityGitUrl.Length > 0)
-                    buttons.Add(SmallButton("download", "Install", () => Install(m), primary: true));
+                {
+                    var plan = InstallPlan(m);
+                    string also = plan.Count > 1 ? " (also " + string.Join(", ", plan.GetRange(0, plan.Count - 1).ConvertAll(d => d.Name)) + ")" : "";
+                    buttons.Add(SmallButton("download", "Install" + also, () => Install(m), primary: true));
+                }
                 else
                     buttons.Add(S.Chip("Not available for Unity yet", S.Muted));
                 if (m.Repository.Length > 0) buttons.Add(SmallButton("external-link", "Repository", () => Application.OpenURL(m.Repository)));
@@ -329,11 +336,59 @@ namespace Strand.Unity.Editing
             return Version.TryParse(dash >= 0 ? text.Substring(0, dash) : text, out version!);
         }
 
+        /// <summary>The registry entry with this id that Unity can install, or null.</summary>
+        StrandModuleInfo? Entry(string id)
+        {
+            if (registry == null) return null;
+            foreach (var e in registry) if (e.Id == id && e.Status != "planned" && e.UnityGitUrl.Length > 0) return e;
+            return null;
+        }
+
+        /// <summary>A dependency that is neither installed nor in the index, or null when they all are.</summary>
+        string? MissingDependency(StrandModuleInfo m)
+        {
+            InstallPlan(m, out var missing);
+            return missing;
+        }
+
+        List<StrandModuleInfo> InstallPlan(StrandModuleInfo m) => InstallPlan(m, out _);
+
+        /// <summary>The modules to install for <paramref name="m"/>, dependencies first, without the ones already installed.</summary>
+        List<StrandModuleInfo> InstallPlan(StrandModuleInfo m, out string? missing)
+        {
+            var plan = new List<StrandModuleInfo>();
+            string? notFound = null;
+            void Visit(StrandModuleInfo module, int depth)
+            {
+                if (depth > 8 || plan.Contains(module)) return;
+                foreach (var d in module.Dependencies)
+                {
+                    if (StrandModules.Find(d.Key) != null) continue;
+                    var entry = Entry(d.Key);
+                    if (entry == null) { notFound ??= d.Key; continue; }
+                    Visit(entry, depth + 1);
+                }
+                if (!plan.Contains(module)) plan.Add(module);
+            }
+            Visit(m, 0);
+            missing = notFound;
+            return plan;
+        }
+
+        /// <summary>Installs a module and the dependencies it is missing in one Package Manager request.</summary>
         void Install(StrandModuleInfo m)
         {
             if (install != null) { Debug.LogWarning("[Strand] Another module is installing."); return; }
-            installing = m.Id;
-            install = Client.Add(m.UnityGitUrl);
+            var plan = InstallPlan(m);
+            installing.Clear();
+#if UNITY_2021_2_OR_NEWER
+            installing.AddRange(plan.ConvertAll(p => p.Id));
+            install = Client.AddAndRemove(plan.ConvertAll(p => p.UnityGitUrl).ToArray(), null);
+#else
+            // Older editors add one package per request: the first missing dependency, then the rest on the next click.
+            installing.Add(plan[0].Id);
+            install = Client.Add(plan[0].UnityGitUrl);
+#endif
             EditorApplication.update += PollInstall;
             Draw();
         }
@@ -342,10 +397,11 @@ namespace Strand.Unity.Editing
         {
             if (install == null || !install.IsCompleted) return;
             EditorApplication.update -= PollInstall;
-            if (install.Status == StatusCode.Success) Debug.Log($"[Strand] Installed {install.Result.displayName} {install.Result.version}.");
-            else Debug.LogError($"[Strand] Could not install {installing}: {install.Error?.message}");
+            var names = installing.ConvertAll(id => Entry(id)?.Name ?? id);
+            if (install.Status == StatusCode.Success) Debug.Log($"[Strand] Installed {string.Join(", ", names)}.");
+            else Debug.LogError($"[Strand] Could not install {string.Join(", ", names)}: {install.Error?.message}");
             install = null;
-            installing = "";
+            installing.Clear();
             StrandModules.Refresh();
             StrandCatalog.Reset();
             Draw();

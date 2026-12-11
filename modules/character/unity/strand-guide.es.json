@@ -101,7 +101,8 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.action.push@1"
+        "character.action.push@1",
+        "demo:cloud-climb"
       ],
       "examples": [
         {
@@ -180,7 +181,8 @@
         "Puertas y portales a otra parte del nivel."
       ],
       "related": [
-        "character.action.walk-to@1"
+        "character.action.walk-to@1",
+        "demo:cloud-climb"
       ],
       "examples": [
         {
@@ -260,7 +262,8 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.event.on-jump@1"
+        "character.event.on-jump@1",
+        "demo:cloud-climb"
       ],
       "examples": [
         {

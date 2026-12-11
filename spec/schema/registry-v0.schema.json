@@ -37,6 +37,12 @@
         "repository": { "type": "string", "format": "uri" },
         "docs": { "type": "string" },
         "replacedBy": { "$ref": "module-v0.schema.json#/$defs/moduleId" },
+        "dependencies": {
+          "description": "Other modules this one needs: module id -> minimum version. Installers add them first.",
+          "type": "object",
+          "propertyNames": { "$ref": "module-v0.schema.json#/$defs/moduleId" },
+          "additionalProperties": { "$ref": "module-v0.schema.json#/$defs/semver" }
+        },
         "engines": {
           "type": "object",
           "properties": {

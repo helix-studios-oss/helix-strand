@@ -424,6 +424,50 @@ public class McpTests
     }
 
     [Fact]
+    public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
+    {
+        // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone
+        // and comes back at the checkpoint, takes two coins and reaches the goal, which takes control away.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/traversal/unity/Editor/Demo/Data/cloud-climb.json")))!;
+        var events = demo["events"]!.AsArray();
+        const string Setup = """
+            {"world": {"Spawn": {"position": [0, 0, 0]}, "Checkpoint 2": {"position": [0, 6, 12]}},
+             "characters": {"Player": {"position": [0, 0, 6], "forward": [0, 0, 1]}},
+             "floor": 0, "boxes": [[-3, 0, 10, 3, 6, 40]],
+             "traversables": {"Ladder": {"kind": "climb", "from": [0, 0, 10], "to": [0, 6, 10], "out": [0, 0, -1]}}}
+            """;
+        const string Enter = "unity.physics.on-trigger-enter@1";
+        const string Steps = $$"""
+            [{"hold": "<Keyboard>/w"}, {"wait": 4}, {"release": "<Keyboard>/w"}, {"wait": 0.5},
+             {"fire": "{{Enter}}", "object": "Feather", "with": {"tag": "Player"}, "target": "Player"},
+             {"press": "<Keyboard>/space"}, {"wait": 0.25}, {"release": "<Keyboard>/space"}, {"wait": 0.05},
+             {"press": "<Keyboard>/space"}, {"wait": 0.1}, {"release": "<Keyboard>/space"}, {"wait": 2},
+             {"fire": "{{Enter}}", "object": "Checkpoint 2", "with": {"tag": "Player"}, "target": "Player"},
+             {"fire": "{{Enter}}", "object": "Kill Zone", "with": {"tag": "Player"}, "target": "Player"}, {"wait": 0.5},
+             {"fire": "{{Enter}}", "object": "Coin 1", "with": {"tag": "Player"}, "target": "Player"},
+             {"fire": "{{Enter}}", "object": "Coin 2", "with": {"tag": "Player"}, "target": "Player"},
+             {"fire": "{{Enter}}", "object": "Goal", "with": {"tag": "Player"}, "target": "Player"}, {"wait": 0.5}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json(Steps), setup: Json(Setup),
+            globals: Json("""{"coins": 0, "checkpoint": 1, "won": false}"""), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r["runs"]!.ToJsonString());
+        // Sounds, by the Event that played them.
+        var sounds = r["engine_calls"]!.AsArray().Where(c => c!["node"]?.GetValue<string>() == "audio.sound.play@1")
+            .Select(c => (Event: c!["event"]!.GetValue<string>(), Pitch: c["params"]!["pitch"]!.GetValue<double>())).ToArray();
+        Assert.Contains(sounds, s => s.Event == "Grab");                            // the ladder
+        Assert.Contains(sounds, s => s.Event == "Jump sound" && s.Pitch == 1.35);   // the air jump the feather gave
+        Assert.Contains(sounds, s => s.Event == "Win");
+        var globals = r["variables"]!["global"]!;
+        Assert.Equal(2, globals["coins"]!.GetValue<double>());
+        Assert.Equal(2, globals["checkpoint"]!.GetValue<double>());
+        Assert.True(globals["won"]!.GetValue<bool>());
+        var player = r["modules"]!["characters"]!["Player"]!;
+        Assert.False(player["player"]!.GetValue<bool>(), player.ToJsonString());
+        var at = player["position"]!.AsArray().Select(v => v!.GetValue<double>()).ToArray();
+        Assert.True(Math.Abs(at[1] - 6) < 0.01 && Math.Abs(at[2] - 12) < 0.01, player.ToJsonString());
+    }
+
+    [Fact]
     public void WritesOnlyInsideTheRoot()
     {
         var root = Directory.CreateTempSubdirectory("strand-mcp").FullName;

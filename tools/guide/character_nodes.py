@@ -42,7 +42,7 @@ CHARACTER_NODES = {
   ("Throws a character up into the air.", "Lanza a un personaje por el aire."),
   [("Jump pads, springs, geysers, a cannon.", "Trampolines, resortes, géiseres, un cañón.")],
   tips=[("> It gets its air jumps back, and the player cannot steer for a quarter of a second.", "> Recupera sus saltos aéreos, y el jugador no puede dirigirlo por un cuarto de segundo.")],
-  related=["character.action.jump@1", "character.action.push@1"],
+  related=["character.action.jump@1", "character.action.push@1", "demo:cloud-climb"],
   examples=[ex(("Jump pad", "Trampolín"), ("On a pad with a trigger collider.", "En un trampolín con un collider trigger."),
      ev(("Bounce", "Rebotar"), [on_enter()], [n("character.action.launch@1", character=TARGET, height=6)]))]),
 "character.action.push@1": N(
@@ -56,7 +56,7 @@ CHARACTER_NODES = {
   ("Moves a character somewhere at once, facing where that object faces, and stops it.", "Mueve a un personaje a algún lado al instante, mirando hacia donde mira ese objeto, y lo frena."),
   [("Respawning at a checkpoint after a fall.", "Reaparecer en un checkpoint después de una caída."),
    ("Doors and portals to another part of the level.", "Puertas y portales a otra parte del nivel.")],
-  related=["character.action.walk-to@1"],
+  related=["character.action.walk-to@1", "demo:cloud-climb"],
   examples=[ex(("Fall back to the checkpoint", "Volver al checkpoint al caerse"), ("On a big trigger below the level (a kill zone).", "En un trigger grande debajo del nivel (una zona de muerte)."),
      ev(("Fell", "Se cayó"), [on_enter()], [n("character.action.teleport@1", character=TARGET, to=SPAWN)]))]),
 "character.action.walk-to@1": N(
@@ -80,7 +80,7 @@ CHARACTER_NODES = {
   ("Changes how high a character jumps and how many times it can jump in the air.", "Cambia qué tan alto salta un personaje y cuántas veces puede saltar en el aire."),
   [("Unlocking a double jump (air jumps 1) with a pickup.", "Desbloquear el doble salto (air jumps 1) con un objeto."),
    ("Heavy armor that jumps lower.", "Una armadura pesada que salta menos.")],
-  related=["character.action.jump@1", "character.event.on-jump@1"],
+  related=["character.action.jump@1", "character.event.on-jump@1", "demo:cloud-climb"],
   examples=[ex(("Double jump feather", "Pluma de doble salto"), ("On a pickup with a trigger collider.", "En un objeto para agarrar con collider trigger."),
      ev(("Take", "Agarrar"), [on_enter()], [n("character.settings.jump@1", character=TARGET, height=1.5, airJumps=1), n("unity.gameobject.destroy@1")]))]),
 "character.settings.gravity@1": N(

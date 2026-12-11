@@ -7,6 +7,7 @@ using Strand.Runtime;
 using Strand.Values;
 using Strand.Modules.Behavior;
 using Strand.Modules.Character;
+using Strand.Modules.Traversal;
 using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
@@ -40,7 +41,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -71,6 +72,7 @@ public sealed class Simulator
     readonly int seed;
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
+    SimpleTraversalWorld? traversalWorld;
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -112,6 +114,7 @@ public sealed class Simulator
         ("dialogue.", DialogueNodes.AddTo),
         ("behavior.", BehaviorNodes.AddTo),
         ("character.", CharacterNodes.AddTo),
+        ("traversal.", TraversalNodes.AddTo),
     };
 
     /// <summary>
@@ -239,6 +242,11 @@ public sealed class Simulator
             foreach (var obj in objects.Values) characterWorld.Add(obj, Vec3.Zero);
             CharacterService.Of(host).World = characterWorld;
         }
+        if (modules.Contains("traversal"))
+        {
+            traversalWorld = new SimpleTraversalWorld();
+            TraversalService.Of(host).World = traversalWorld;
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -357,7 +365,7 @@ public sealed class Simulator
 
     void ApplyCharacters(JsonObject setup)
     {
-        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null) return;
+        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null && setup["traversables"] is null) return;
         if (characterWorld == null) throw new ToolError("setup.characters, setup.boxes and setup.floor need the character module's nodes in the catalog.");
         foreach (var (name, node) in setup["characters"] as JsonObject ?? new JsonObject())
         {
@@ -381,6 +389,30 @@ public sealed class Simulator
             characterWorld.Boxes.Add(new SimpleCharacterWorld.Box(new Vec3(v[0], v[1], v[2]), new Vec3(v[3], v[4], v[5])));
         }
         if (setup.ContainsKey("floor")) characterWorld.Floor = setup["floor"]?.GetValue<double>();
+        foreach (var (name, node) in setup["traversables"] as JsonObject ?? new JsonObject())
+        {
+            if (traversalWorld == null) throw new ToolError("setup.traversables needs the traversal module's nodes in the catalog.");
+            var o = node as JsonObject ?? throw new ToolError($"setup.traversables.{name} must be an object.");
+            var kind = (o["kind"]?.GetValue<string>() ?? "") switch
+            {
+                "climb" => TraversalKind.Climb,
+                "hang" => TraversalKind.Hang,
+                "zipline" => TraversalKind.Zipline,
+                var k => throw new ToolError($"setup.traversables.{name}.kind must be climb, hang or zipline, not '{k}'."),
+            };
+            var from = Vec(o["from"] ?? throw new ToolError($"setup.traversables.{name} needs from."), $"setup.traversables.{name}.from");
+            var to = Vec(o["to"] ?? throw new ToolError($"setup.traversables.{name} needs to."), $"setup.traversables.{name}.to");
+            var outward = o["out"] is JsonNode n ? Vec(n, $"setup.traversables.{name}.out") : to - from;
+            var t = new Traversable(Object(name), kind, from, to, outward)
+            {
+                Width = o["width"]?.GetValue<double>() ?? 0,
+                AutoGrab = o["auto"]?.GetValue<bool>() ?? true,
+            };
+            if (o["speed"] is JsonNode speed) t.Speed = speed.GetValue<double>();
+            else if (kind == TraversalKind.Zipline) t.Speed = 10;
+            else if (kind == TraversalKind.Hang) t.Speed = 1.5;
+            traversalWorld.Items.Add(t);
+        }
     }
 
     static Vec3 Vec(JsonNode node, string where)
@@ -476,6 +508,7 @@ public sealed class Simulator
                 if (c.Crouching) o["crouching"] = true;
                 if (!c.Player) o["player"] = false;
                 if (c.Walk != null) o["walking"] = true;
+                if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }
             state["characters"] = list;

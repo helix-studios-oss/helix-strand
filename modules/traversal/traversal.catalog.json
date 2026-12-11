@@ -1,0 +1,157 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.traversal",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "traversal.action.grab@1",
+      "kind": "instruction",
+      "title": "Grab",
+      "description": "Makes a character hold on to a climbable, a ledge or a zip line, at the point nearest to it. Most of the time characters grab them by themselves; use this when they should only grab on a button. Finishes with ok = false when the object is none of them.",
+      "icon": "hand-grab",
+      "summary": "{character} grabs {on}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "on",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "A climbable, a ledge or a zip line."
+        }
+      ]
+    },
+    {
+      "id": "traversal.action.let-go@1",
+      "kind": "instruction",
+      "title": "Let go",
+      "description": "Makes a character let go of what it climbs, hangs from or rides. Finishes with ok = false when it holds nothing.",
+      "icon": "hand",
+      "summary": "{character} lets go",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "traversal.state.is@1",
+      "kind": "condition",
+      "title": "Is traversing",
+      "description": "True while a character climbs, hangs from a ledge or rides a zip line.",
+      "icon": "mountain",
+      "summary": "{character} is traversing[ ({kind})]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "climb",
+            "hang",
+            "zipline"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "climb": "Climbing",
+            "hang": "Hanging from a ledge",
+            "zipline": "Riding a zip line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "traversal.state.current@1",
+      "kind": "signal",
+      "title": "Traversing what",
+      "description": "climb, hang or zipline while the character holds on to one; empty otherwise.",
+      "icon": "mountain",
+      "summary": "what {character} is traversing",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "traversal.event.on-start@1",
+      "kind": "trigger",
+      "title": "When it grabs",
+      "description": "Fires on a character's own Events when it starts climbing, hanging or riding. Target is what it grabbed. Args: kind.",
+      "icon": "hand-grab",
+      "summary": "When it grabs[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "climb",
+            "hang",
+            "zipline"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "climb": "Climbing",
+            "hang": "Hanging from a ledge",
+            "zipline": "Riding a zip line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "traversal.event.on-end@1",
+      "kind": "trigger",
+      "title": "When it lets go",
+      "description": "Fires on a character's own Events when it stops climbing, hanging or riding. Target is what it let go of. Args: kind, how (top, bottom, jump, drop, end, let-go or gone).",
+      "icon": "hand",
+      "summary": "When it lets go[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "climb",
+            "hang",
+            "zipline"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "climb": "Climbing",
+            "hang": "Hanging from a ledge",
+            "zipline": "Riding a zip line"
+          }
+        }
+      ]
+    }
+  ]
+}

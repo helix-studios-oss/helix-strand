@@ -1,0 +1,1514 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Climb to the island in the clouds and grab the coins. WASD moves · Space jumps (hold it to go higher) · Shift runs · C crouches · Q dashes · hold the right mouse button to turn the camera · R restarts",
+              "seconds": 9
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/r"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-dash",
+        "name": "Dash",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/q|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "traversal.state.is@1",
+                  "params": {
+                    "kind": "any"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.dash@1",
+            "params": {
+              "distance": 4,
+              "seconds": 0.18,
+              "direction": "input"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Step.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-step",
+        "name": "Footsteps",
+        "triggers": [
+          {
+            "type": "character.event.on-step@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.35,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.15
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Jump.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-jump",
+        "name": "Jump sound",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "air"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#0"
+                    },
+                    "pitch": 1.35
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "audio.sound.play@1",
+                  "params": {
+                    "clip": {
+                      "asset": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Thud.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-land",
+        "name": "Hard landing",
+        "triggers": [
+          {
+            "type": "character.event.on-land@1",
+            "params": {
+              "height": 2.5
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Grab.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-grab",
+        "name": "Grab",
+        "triggers": [
+          {
+            "type": "traversal.event.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Zip.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-player-zip",
+        "name": "Zip",
+        "triggers": [
+          {
+            "type": "traversal.event.on-start@1",
+            "params": {
+              "kind": "zipline"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-1-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 1",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-1-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-2-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 2",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-2-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-3-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 3",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-3-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-4-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 4",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-4-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 5",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-5-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 5",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-5-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 6",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-6-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 6",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-6-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 7",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-7-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 7",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-7-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 8",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-8-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 1.6,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin 8",
+      "references": [
+        "@Audio/Coin.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-coin-8-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "coins",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "coins",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Feather",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-feather-spin",
+        "name": "Spin",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "tween.transform.rotate-by@1",
+                  "params": {
+                    "angles": [
+                      0,
+                      360,
+                      0
+                    ],
+                    "duration": 2.4,
+                    "ease": "linear"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Feather",
+      "references": [
+        "@Audio/PowerUp.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-feather-take",
+        "name": "Take",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.settings.jump@1",
+            "params": {
+              "character": {
+                "object": "target"
+              },
+              "height": 1.5,
+              "airJumps": 1
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Double jump! Press Space again in the air.",
+              "seconds": 4
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Jump Pad",
+      "references": [
+        "@Audio/Boing.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-jump-pad",
+        "name": "Bounce",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.launch@1",
+            "params": {
+              "character": {
+                "object": "target"
+              },
+              "height": 6
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Lift",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-lift",
+        "name": "Move",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                },
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      0,
+                      0,
+                      10
+                    ],
+                    "duration": 3,
+                    "ease": "in-out-sine"
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                },
+                {
+                  "type": "tween.transform.move-by@1",
+                  "params": {
+                    "offset": [
+                      0,
+                      0,
+                      -10
+                    ],
+                    "duration": 3,
+                    "ease": "in-out-sine"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Checkpoint 2",
+      "references": [
+        "@Audio/Chime.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-checkpoint-2",
+        "name": "Reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "checkpoint",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "checkpoint",
+              "value": 2
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Checkpoint!",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Checkpoint 3",
+      "references": [
+        "@Audio/Chime.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-checkpoint-3",
+        "name": "Reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "checkpoint",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 3
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "checkpoint",
+              "value": 3
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Checkpoint!",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Kill Zone",
+      "references": [
+        "Checkpoint 3",
+        "Checkpoint 2",
+        "Spawn"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-fall",
+        "name": "Fall",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Whoops! Back to the last checkpoint.",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "checkpoint",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "eq",
+                    "b": 3
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.teleport@1",
+                  "params": {
+                    "character": {
+                      "object": "target"
+                    },
+                    "to": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "checkpoint",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "eq",
+                    "b": 2
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.teleport@1",
+                  "params": {
+                    "character": {
+                      "object": "target"
+                    },
+                    "to": {
+                      "object": "#1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "character.action.teleport@1",
+                  "params": {
+                    "character": {
+                      "object": "target"
+                    },
+                    "to": {
+                      "object": "#2"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goal",
+      "references": [
+        "@Audio/Fanfare.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "cloud-goal",
+        "name": "Win",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "won",
+                        "scope": "global"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "won",
+              "value": true
+            }
+          },
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "target"
+              },
+              "on": false
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "You reached the cloud island with ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "coins",
+                        "scope": "global"
+                      }
+                    },
+                    " of 8 coins! Press R to play again."
+                  ]
+                }
+              },
+              "seconds": 12
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

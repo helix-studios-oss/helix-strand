@@ -125,12 +125,16 @@ namespace Strand.Modules.Character
             return true;
         }
 
-        /// <summary>Gives the character back its movement model, with a starting velocity.</summary>
-        public void ReleaseControl(object obj, object controller, Vec3 velocity)
+        /// <summary>
+        /// Gives the character back its movement model, with a starting velocity. <paramref name="grounded"/>:
+        /// it was put down on the ground (climbing out on top), so no landing fires.
+        /// </summary>
+        public void ReleaseControl(object obj, object controller, Vec3 velocity, bool grounded = false)
         {
             if (!states.TryGetValue(obj, out var state) || !ReferenceEquals(state.Controller, controller)) return;
+            World.TryGetPosition(obj, out var at);
             state.Controller = null;
-            state.Velocity = velocity;
+            state.AfterControl(at, velocity, grounded);
         }
 
         /// <summary>The player's input for a character this tick, or none when the player does not control it.</summary>

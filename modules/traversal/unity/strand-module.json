@@ -1,0 +1,32 @@
+{
+  "format": "strand.module/0",
+  "id": "traversal",
+  "name": "Traversal",
+  "version": "0.1.0-preview.1",
+  "summary": "Climbing, ledges and zip lines for Strand Characters.",
+  "description": "Mark ladders and climbing walls with Strand Climbable, edges with Strand Ledge and cables with Strand Zip Line. Characters walk into ladders and climb out on top, catch ledges as they fall past them, shimmy, climb up or drop, and ride zip lines to the end; jump lets go. The Grab and Let go Instructions do it on a button instead, and When it grabs and When it lets go fire on the character's own Events for sounds and effects.",
+  "icon": "mountain",
+  "color": "#FB923C",
+  "category": "Gameplay",
+  "nodes": "traversal.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "climbing",
+    "ledge",
+    "zip line",
+    "platformer"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Traversal"
+    }
+  },
+  "dependencies": {
+    "character": "0.1.0-preview.1"
+  }
+}

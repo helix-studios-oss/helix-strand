@@ -26,6 +26,8 @@ namespace Strand.Unity.Editing
         public bool Verified;
         public List<string> Authors = new List<string>();
         public List<string> Tags = new List<string>();
+        /// <summary>Other modules it needs: module id to minimum version.</summary>
+        public List<KeyValuePair<string, string>> Dependencies = new List<KeyValuePair<string, string>>();
         /// <summary>Unity install data: package name and git URL, for registry entries.</summary>
         public string UnityPackage = "";
         public string UnityGitUrl = "";
@@ -55,6 +57,9 @@ namespace Strand.Unity.Editing
             };
             if (json.TryGet("authors", out var authors)) foreach (var a in authors.Items) if (a.Kind == JsonKind.String) m.Authors.Add(a.AsString);
             if (json.TryGet("tags", out var tags)) foreach (var t in tags.Items) if (t.Kind == JsonKind.String) m.Tags.Add(t.AsString);
+            if (json.TryGet("dependencies", out var dependencies))
+                foreach (var d in dependencies.Properties)
+                    m.Dependencies.Add(new KeyValuePair<string, string>(d.Key, d.Value.Kind == JsonKind.String ? d.Value.AsString : ""));
             if (json.TryGet("engines", out var engines) && engines.TryGet("unity", out var unity))
             {
                 m.UnityPackage = unity.GetString("package") ?? "";

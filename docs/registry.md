@@ -2,8 +2,8 @@
 
 A **module** adds Triggers, Instructions, Conditions and Signals to Strand, and sometimes
 components and Inspector fields. Tween, Audio, Input and Save are modules built into the
-main package. Dialogue, Quests, Inventory and Behavior are official modules in their own packages
-(`modules/` in the repository), and Stats, Traversal, Shooter, Melee and Camera will follow.
+main package. Dialogue, Quests, Inventory, Behavior, Character and Traversal are official modules in
+their own packages (`modules/` in the repository), and Stats, Shooter, Melee and Camera will follow.
 
 The **Module Registry** is a public list of modules that the Strand Editor reads to show what
 exists and install it in one click. This document describes both: what a module is made of, the
@@ -136,6 +136,7 @@ installed) and adds:
 | `status` | yes | `available` (can be installed), `planned` (announced, shows "Coming soon") or `deprecated` (still installable, shows a warning; see `replacedBy`) |
 | `verified` | no | `true` when the registry maintainers reviewed this version (section 8) |
 | `replacedBy` | no | For `deprecated`: the id of the module to use instead |
+| `dependencies` | no | Other modules it needs, as module id → minimum version (`{"character": "0.1.0-preview.1"}`). The window installs the missing ones from the same index first |
 | `engines.unity.package` | yes, for Unity | The UPM package name, `com.<owner>.strand.<id>` by convention |
 | `engines.unity.git` | yes, to install | A Git URL the Package Manager can add. Use `?path=` when the package is in a subfolder, and `#tag` to pin the version |
 | `engines.unity.minStrand` | no | Oldest Strand version it works with. The window shows "Needs Strand X or newer" instead of Install when the project's Strand is older |

@@ -2,8 +2,8 @@
 
 Un **módulo** agrega Triggers, Instructions, Conditions y Signals a Strand, y a veces componentes y
 campos del Inspector. Tween, Audio, Input y Save son módulos que vienen en el
-paquete principal. Dialogue, Quests, Inventory y Behavior son módulos oficiales en sus propios paquetes
-(`modules/` en el repositorio), y después vendrán Stats, Traversal, Shooter, Melee y Camera.
+paquete principal. Dialogue, Quests, Inventory, Behavior, Character y Traversal son módulos oficiales en
+sus propios paquetes (`modules/` en el repositorio), y después vendrán Stats, Shooter, Melee y Camera.
 
 El **Registro de Módulos** es una lista pública de módulos que el Editor de Strand lee para mostrar
 qué existe e instalarlo con un clic. Este documento explica las dos cosas: de qué está hecho un
@@ -135,6 +135,7 @@ de instalarlo) y agrega:
 | `status` | sí | `available` (se puede instalar), `planned` (anunciado, muestra "Coming soon") o `deprecated` (todavía se instala, muestra un aviso; ver `replacedBy`) |
 | `verified` | no | `true` cuando los mantenedores del registro revisaron esta versión (sección 8) |
 | `replacedBy` | no | Para `deprecated`: el id del módulo que hay que usar en su lugar |
+| `dependencies` | no | Otros módulos que necesita, como id de módulo → versión mínima (`{"character": "0.1.0-preview.1"}`). La ventana instala antes los que falten, desde el mismo índice |
 | `engines.unity.package` | sí, para Unity | El nombre del paquete UPM, `com.<dueño>.strand.<id>` por convención |
 | `engines.unity.git` | sí, para instalar | Una URL de Git que el Package Manager pueda agregar. `?path=` si el paquete está en una subcarpeta y `#tag` para fijar la versión |
 | `engines.unity.minStrand` | no | La versión más vieja de Strand con la que funciona. Si el Strand del proyecto es más viejo, la ventana muestra "Needs Strand X or newer" en vez de Install |

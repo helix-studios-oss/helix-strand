@@ -62,6 +62,9 @@ Early development. Done so far:
   Events that listen to it), sight and hearing, movement (NavMesh, Character Controller or
   Rigidbody), patrol routes and scored decisions, with the demo The Night Watch: sneak past a
   guard that patrols, hears, chases and searches.
+- **M11** (in progress): [Character](modules/character/unity/) (player and scripted characters
+  that walk, run, jump, crouch and dash, and a follow camera) and [Traversal](modules/traversal/unity/)
+  (ladders, ledges and zip lines), with the platformer demo Cloud Climb. Shooter and Melee come next.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -80,7 +83,12 @@ https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/quest/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/behavior/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/character/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/traversal/unity
 ```
+
+Traversal needs Character: install Character first, or install Traversal from the Modules window,
+which adds Character with it.
 
 Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The
 [Quick Start](engines/unity/com.helixstudios.strand/Documentation~/tutorial.md) shows the other

@@ -1,0 +1,24 @@
+{
+    "name": "HelixStudios.Strand.Traversal.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Traversal.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Traversal",
+        "HelixStudios.Strand.Traversal.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

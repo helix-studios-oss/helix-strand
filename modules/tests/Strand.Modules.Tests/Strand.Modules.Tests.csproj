@@ -16,5 +16,6 @@
     <ProjectReference Include="../../dialogue/core/Strand.Dialogue.csproj" />
     <ProjectReference Include="../../behavior/core/Strand.Behavior.csproj" />
     <ProjectReference Include="../../character/core/Strand.Character.csproj" />
+    <ProjectReference Include="../../traversal/core/Strand.Traversal.csproj" />
   </ItemGroup>
 </Project>

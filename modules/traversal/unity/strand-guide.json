@@ -1,0 +1,125 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "traversal.action.grab@1": {
+      "summary": "Makes a character hold on to a climbable, a ledge or a zip line.",
+      "use": [
+        "Grabbing on a button instead of by touch: turn off *Auto Grab* on the climbable and grab it from an Event.",
+        "Cutscenes that put a character on a ladder."
+      ],
+      "tips": [
+        "> It grabs at the point nearest to the character. Finishes as not done when the object has no Strand Climbable, Ledge or Zip Line."
+      ],
+      "related": [
+        "traversal.action.let-go@1",
+        "traversal.event.on-start@1",
+        "topic:climbing-and-ledges",
+        "demo:cloud-climb"
+      ]
+    },
+    "traversal.action.let-go@1": {
+      "summary": "Makes a character let go of what it climbs, hangs from or rides.",
+      "use": [
+        "Getting hit while climbing; a rope that breaks."
+      ],
+      "tips": [
+        "> The player lets go with jump (and down or crouch on ledges and lines) without any Event."
+      ],
+      "related": [
+        "traversal.action.grab@1",
+        "traversal.event.on-end@1"
+      ]
+    },
+    "traversal.state.is@1": {
+      "summary": "True while a character climbs, hangs from a ledge or rides a zip line.",
+      "use": [
+        "No attacks or dashes while climbing."
+      ],
+      "related": [
+        "traversal.state.current@1"
+      ]
+    },
+    "traversal.state.current@1": {
+      "summary": "What the character is traversing: climb, hang or zipline, or empty.",
+      "use": [
+        "Showing a hint for the controls of each one."
+      ],
+      "related": [
+        "traversal.state.is@1"
+      ]
+    },
+    "traversal.event.on-start@1": {
+      "summary": "Fires on a character's own Events when it grabs something. Target is what it grabbed.",
+      "use": [
+        "Grab sounds, the zip line's whirr, a hint on screen."
+      ],
+      "tips": [
+        "> *kind* filters: climb, hang or zipline. Args: `kind`."
+      ],
+      "related": [
+        "traversal.event.on-end@1",
+        "topic:climbing-and-ledges",
+        "demo:cloud-climb"
+      ],
+      "examples": [
+        {
+          "title": "Zip line sound",
+          "context": "On the player, with an Audio Source.",
+          "event": {
+            "name": "Whirr",
+            "triggers": [
+              {
+                "type": "traversal.event.on-start@1",
+                "params": {
+                  "kind": "zipline"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "traversal.event.on-end@1": {
+      "summary": "Fires on a character's own Events when it lets go. Target is what it let go of.",
+      "use": [
+        "Stopping a sound; counting ladders climbed; a checkpoint at the top."
+      ],
+      "tips": [
+        "> Args: `kind` and `how`: top (climbed out), bottom, jump, drop, end (of a zip line), let-go (the Instruction) or gone."
+      ],
+      "related": [
+        "traversal.event.on-start@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "climbing-and-ledges",
+      "title": "Ladders, ledges and zip lines",
+      "icon": "mountain",
+      "group": "concepts",
+      "order": 48,
+      "summary": "Mark what can be climbed, hung from or ridden; Strand Characters do the rest.",
+      "body": [
+        "## Climbables",
+        "Add **Strand Climbable** to an object at the bottom of a ladder or a climbing wall: its up axis is the way up, its blue axis points out toward the climber, *Height* is how high it goes and *Width* lets the character move sideways. Walking into it climbs it; at the top the character climbs out onto what it leans on.",
+        "## Ledges",
+        "Add **Strand Ledge** on the edge of a platform, blue axis out over the drop. A character falling past it grabs it and hangs: left and right shimmy, up or jump climbs up, down or crouch drops.",
+        "## Zip lines",
+        "Add **Strand Zip Line** at the start and point *End* to where it ends. Jump into it to ride it to the end; jump again to let go with a hop.",
+        "> [[traversal.event.on-start@1|When it grabs]] and [[traversal.event.on-end@1|When it lets go]] fire on the character's own Events for sounds and effects. Turn off *Auto Grab* to grab only with [[traversal.action.grab@1|Grab]]."
+      ],
+      "related": [
+        "traversal.action.grab@1",
+        "traversal.event.on-start@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}
