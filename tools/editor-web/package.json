@@ -1,0 +1,32 @@
+{
+  "name": "strand-editor-web",
+  "private": true,
+  "version": "0.1.0-preview.1",
+  "description": "Strand web editor: scene files and Event documents in the browser.",
+  "license": "(MIT OR Apache-2.0)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "data": "node scripts/gen-data.mjs",
+    "dev": "npm run data && vite",
+    "build": "npm run data && tsc --noEmit && vite build && node scripts/single-file.mjs",
+    "preview": "vite preview",
+    "test": "npm run data && vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "capture": "node scripts/capture.mjs docs"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@preact/preset-vite": "^2.10.6",
+    "lucide-static": "^1.89.0",
+    "playwright": "^1.63.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

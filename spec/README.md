@@ -10,12 +10,14 @@ The specification is the source of truth for Strand. Engine adapters and ports i
 | [nodes/core-v0.md](nodes/core-v0.md) | The `core` node catalog for v0 |
 | [catalog-v0.md](catalog-v0.md) | The machine-readable catalog: node and param fields, icons, summary templates, hints |
 | [trace-file-v0.md](trace-file-v0.md) | Recordings of a play session (`strand.trace/0`), saved by debuggers and read by tools |
+| [scene-v0.md](scene-v0.md) | Scene files (`strand.scene/0`): 2D objects with their Events, for engines without an editor |
 | [schema/event-v0.schema.json](schema/event-v0.schema.json) | JSON Schema of an Event document |
 | [schema/conformance-case-v0.schema.json](schema/conformance-case-v0.schema.json) | JSON Schema of a conformance case |
 | [schema/module-v0.schema.json](schema/module-v0.schema.json) | JSON Schema of a module manifest (`strand-module.json`), see [docs/registry.md](../docs/registry.md) |
 | [schema/registry-v0.schema.json](schema/registry-v0.schema.json) | JSON Schema of a module registry index |
 | [schema/catalog-v0.schema.json](schema/catalog-v0.schema.json) | JSON Schema of a node catalog (`strand.catalog/0`) |
 | [schema/guide-v0.schema.json](schema/guide-v0.schema.json) | JSON Schema of a guide file (`strand-guide.json`) |
+| [schema/scene-v0.schema.json](schema/scene-v0.schema.json) | JSON Schema of a scene file (`strand.scene/0`) |
 | [rfcs/](rfcs/) | Proposals for changes |
 
 ## Status

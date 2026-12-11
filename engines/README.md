@@ -4,7 +4,8 @@
 |---|---|---|---|
 | [Unity](unity/com.helixstudios.strand/) | C# | `core/dotnet` | M2 ✅ |
 | [Godot (.NET)](godot/) | C# | `core/dotnet` | M5 ✅ |
-| MonoGame | C# | `core/dotnet` | M6 |
+| [Strand Stage](stage/) (scene files, no engine) | C# | `core/dotnet` | M6 ✅ |
+| [MonoGame](monogame/) | C# | `core/dotnet` + Stage | M6 ✅ |
 | LÖVE | Lua | native port of the spec | M8 |
 | Unreal | C++ | native port of the spec | M10 |
 

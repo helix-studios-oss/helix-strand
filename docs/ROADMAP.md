@@ -1,6 +1,6 @@
 # Roadmap
 
-Every milestone is published when done. Order from here (December 2026): M6, M8 and M10.
+Every milestone is published when done. Order from here (December 2026): M8 and M10.
 Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
@@ -11,7 +11,7 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M3** ✅ | [MCP server](../tools/mcp/) v1: catalog, guide, create/edit, validate, simulate, scaffold | An agent builds a working Event |
 | **M4** ✅ | Signals, Variables (global, local, on change), Save, [debugger](../engines/unity/com.helixstudios.strand/CHANGELOG.md) with traces, breakpoints and stepping | Basic samples |
 | **M5** ✅ | [Godot adapter](../engines/godot/): runtime, Godot nodes, Tween/Audio/Input/Save, Inspector editor, MCP engine `godot` | Same documents run in Godot: the suite passes inside Godot and the Basics demo plays |
-| **M6** | Standalone web editor + MonoGame | Edit and run without Unity or Godot |
+| **M6** ✅ | [Web editor](../tools/editor-web/) + [Strand Stage](../engines/stage/) (scene files) + [MonoGame](../engines/monogame/) | Edit and run without Unity or Godot: the Basics scene is edited in the browser and plays in MonoGame |
 | **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
 | **M8** | LÖVE port (Lua) | Passes the suite |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |

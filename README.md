@@ -73,6 +73,10 @@ Early development. Done so far:
   addon passes the conformance suite inside Godot, has its own Godot nodes (areas, signals,
   properties, scenes), the Tween, Audio, Input and Save modules, the sentence-card Inspector and
   the door-and-key demo. The MCP server knows the `godot` engine and ports Unity Events to it.
+- **M6:** edit and play without Unity or Godot. [Strand Stage](engines/stage/) runs **scene files**
+  (a small JSON format for 2D scenes with objects, colliders and Events), [Strand for MonoGame](engines/monogame/)
+  draws and plays them, and the [web editor](tools/editor-web/) edits scenes and single Event
+  documents (for Stage, Unity or Godot) in the browser, in one HTML file.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -111,6 +115,15 @@ Godot 4.8 .NET: copy [`engines/godot/addons/strand`](engines/godot/addons/strand
 `addons/` folder, build the C# project and enable **Strand** in **Project Settings > Plugins**. See
 [Strand for Godot](engines/godot/).
 
+## Edit and play without an engine
+
+Open the [web editor](tools/editor-web/) (`strand-editor.html`, one file) to edit a scene file, then
+play it with the MonoGame player (.NET 8 or later):
+
+```
+dotnet run --project engines/monogame/Strand.MonoGame.Player -- engines/stage/demo/basics.scene.json
+```
+
 ## Use it with AI agents
 
 The [Strand MCP server](tools/mcp/) connects Claude Code, Claude Desktop and other MCP clients to
@@ -130,10 +143,9 @@ For a Godot project use `--godot-project /path/to/your/game`.
 spec/          format, execution semantics, JSON Schemas, RFCs
 conformance/   test cases with expected traces
 core/dotnet/   C# core (no engine dependencies)
-tools/         CLI, MCP server, reference interpreter
-engines/       unity, godot, monogame, love, unreal adapters
-editor-web/    standalone editor
-modules/       separate modules (an example today; Dialogue, Quests, Inventory… later)
+tools/         CLI, MCP server, reference interpreter, web editor (tools/editor-web)
+engines/       unity, godot, stage (engine-free runtime), monogame; love and unreal later
+modules/       separate modules: Inventory, Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee
 docs/          documentation
 branding/      logos
 ```

@@ -95,3 +95,29 @@ jobs:
           xvfb-run -a dotnet engines/monogame/Strand.MonoGame.Player/bin/Debug/net8.0/strand-play.dll engines/stage/demo/basics.scene.json \
             --fixed --mute --strict --frames 120 --press k@30 --capture "$RUNNER_TEMP/basics.png"
           test -s "$RUNNER_TEMP/basics.png"
+
+  editor-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/editor-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/editor-web/package-lock.json
+      - run: npm ci
+      - name: Model tests (validation like the core, every node of every catalog, the demos)
+        run: npm test
+      - name: Type check and build (dist/index.html and the one-file dist/strand-editor.html)
+        run: npm run build
+      - name: Drive the built editor in Chromium
+        run: |
+          npx playwright install --with-deps chromium > /dev/null
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strand-editor
+          path: tools/editor-web/dist/strand-editor.html
