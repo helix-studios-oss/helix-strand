@@ -179,7 +179,7 @@ def background(w, h, uid):
 
 def watermark(x, y, size, uid):
     k = size / 64
-    return (f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.3f})" opacity=".09">'
+    return (f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.3f})" opacity=".08">'
             f'{mark_group("on-dark", uid=f"{uid}-wm", )}</g>')
 
 
@@ -228,7 +228,7 @@ def post_square(w, h, uid):
     """Instagram / LinkedIn / Facebook square and portrait posts."""
     pad = w * 0.074
     body = background(w, h, uid)
-    body += watermark(w * 0.48, h - w * 0.8, w * 0.9, uid)
+    body += watermark(w * 0.426, h - w * 0.63, w * 0.7, uid)
     body += lockup(pad, pad, w * 0.074, uid)[0]
     top = h * 0.42 if h > w else h * 0.36
     body += headline(["Logic you can read", "in the Inspector."], pad, top, w * 0.083)
@@ -244,7 +244,7 @@ def post_story(w, h, uid):
     """Instagram / Facebook story, 9:16. Keeps 250 px clear at the top and bottom for the app UI."""
     pad = w * 0.083
     body = background(w, h, uid)
-    body += watermark(w * 0.30, h * 0.50, w * 1.0, uid)
+    body += watermark(w * 0.262, h - w * 0.81 - 120, w * 0.9, uid)
     body += lockup(w / 2, 290, w * 0.09, uid, anchor="middle")[0]
     body += headline(["Logic you", "can read in", "the Inspector."], w / 2, h * 0.40, w * 0.105, anchor="middle")
     body += subline("Open-source visual scripting", w / 2, h * 0.40 + w * 0.105 * 2.16 + w * 0.1, w * 0.04, anchor="middle")
@@ -261,7 +261,7 @@ def post_landscape(w, h, uid):
     """Link / feed images, about 1.91:1 (LinkedIn 1200x627, Facebook 1200x630)."""
     pad = h * 0.1
     body = background(w, h, uid)
-    body += watermark(w - h * 0.98, h * 0.02, h * 1.1, uid)
+    body += watermark(w - h * 0.9, -h * 0.05, h * 1.1, uid)
     body += lockup(pad, pad, h * 0.085, uid)[0]
     body += headline(["Logic you can read", "in the Inspector."], pad, h * 0.42, h * 0.1)
     body += subline(TAGLINE, pad, h * 0.42 + h * 0.108 + h * 0.09, h * 0.038)
@@ -273,8 +273,8 @@ def post_landscape(w, h, uid):
 def cover(w, h, uid, safe_w):
     """Page or profile cover. Content stays in a centred box `safe_w` wide (phones crop the sides)."""
     body = background(w, h, uid)
-    body += watermark(w * 0.78, -h * 0.25, h * 1.5, uid)
-    body += watermark(w * 0.05 - h * 0.5, h * 0.2, h * 1.2, uid + "b")
+    body += watermark(w - h * 0.93, -h * 0.05, h * 1.1, uid)
+    body += watermark(-h * 0.17, -h * 0.05, h * 1.1, uid + "b")
     lk, _ = lockup(w / 2, h * 0.2, h * 0.2, uid, anchor="middle")
     body += lk
     body += subline(TAGLINE, w / 2, h * 0.58, h * 0.06, anchor="middle")
@@ -287,12 +287,12 @@ def cover(w, h, uid, safe_w):
 def banner(w, h, uid):
     """LinkedIn profile banner 1584x396: the profile photo covers the lower left, so content sits right."""
     body = background(w, h, uid)
-    body += watermark(w * 0.06, -h * 0.35, h * 1.6, uid)
+    body += watermark(w - h * 0.95, -h * 0.05, h * 1.1, uid)
     x = w * 0.36
     body += lockup(x, h * 0.2, h * 0.2, uid)[0]
     body += subline(TAGLINE, x, h * 0.58, h * 0.058)
     body += chips(x, h * 0.75, h * 0.04)[0]
-    by, _ = byline(w - h * 0.12, h * 0.9, h * 0.042, TAGLINE_DARK, anchor="end")
+    by, _ = byline(x, h * 0.93, h * 0.042, TAGLINE_DARK)
     body += by
     return body
 

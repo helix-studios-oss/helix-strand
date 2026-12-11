@@ -1,64 +1,73 @@
-"""The Strand mark: an S drawn as one strand of a helix, carrying the three node kinds.
+"""The Strand mark: the Inspector list drawn as an S.
 
-Top end   = Event (circle): where a run starts.
-Center    = Condition (diamond): the check in the middle.
-Bottom end= Instruction (rounded square): what the run does.
-The paler back strand is the other half of the helix; the front strand weaves over it.
+Three rows (the list you read in the Inspector) are joined by one strand into an S, and each
+row carries one node kind, in the order a run flows:
+  top row    = Event (circle): where a run starts.
+  middle row = Condition (diamond): the check in the middle.
+  bottom row = Instruction (rounded square): what the run does.
 All geometry is on a 64 x 64 grid.
 """
 
-FRONT = "M44.5 17.5C41 11.2 19.5 10.8 19.5 23C19.5 33 44.5 31 44.5 41C44.5 53.2 23 52.8 19.5 46.5"
-BACK = "M44.5 24.5C44.5 33 19.5 31 19.5 39.5"
+# The strand that joins the rows (square turns with rounded corners) and the three rows on top of it.
+STRAND = "M45 13H22Q16 13 16 19V26Q16 32 22 32H42Q48 32 48 38V45Q48 51 42 51H19"
+ROWS = "M45 13H24M24 32H40M40 51H19"
+EVENT, CONDITION, INSTRUCTION = (45, 13), (32, 32), (19, 51)
+NODE_R = 5.4
 
 PALETTES = {
-    # name: background gradient, front strand, back strand, back opacity, node fill (diamond centre)
-    "brand": dict(bg=("#7C5CF5", "#4A2CA8"), front="#FFFFFF", back="#C4B5FD", back_op=0.62, hole="#5A3BC4"),
-    "on-light": dict(bg=None, front="#5B3FB0", back="#A78BFA", back_op=0.75, hole="#FFFFFF"),
-    "on-dark": dict(bg=None, front="#FFFFFF", back="#A78BFA", back_op=0.75, hole="#16121F"),
-    "mono": dict(bg=None, front="currentColor", back="currentColor", back_op=0.4, hole="none"),
+    # name: background gradient, rows and nodes, strand, node centre
+    "brand": dict(bg=("#7C5CF5", "#4A2CA8"), front="#FFFFFF", back="#C9BBFF", hole="#5A3BC4"),
+    "on-light": dict(bg=None, front="#5B3FB0", back="#A78BFA", hole="#FFFFFF"),
+    "on-dark": dict(bg=None, front="#FFFFFF", back="#8B6CF6", hole="#120D22"),
+    "mono": dict(bg=None, front="currentColor", back="currentColor", hole="none"),
 }
 
 
-def mark_group(p="brand", uid="s", front_w=6.2, back_w=4.6, inner_scale=0.86):
-    pal = PALETTES[p]
+def _nodes(f, hole, r=NODE_R):
     out = []
-    defs = []
-    # Weave: the back strand gets a gap where the front strand crosses it (masked out).
-    defs.append(
-        f'<mask id="{uid}-weave" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">'
-        f'<rect width="64" height="64" fill="#fff"/>'
-        f'<path d="{FRONT}" fill="none" stroke="#000" stroke-width="{front_w + 3.6}" stroke-linecap="round"/>'
-        f'</mask>'
-    )
-    if pal["bg"]:
-        a, b = pal["bg"]
-        defs.append(
-            f'<linearGradient id="{uid}-bg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">'
-            f'<stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
-            f'<radialGradient id="{uid}-glow" cx="20" cy="10" r="40" gradientUnits="userSpaceOnUse">'
-            f'<stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-        )
-        out.append(f'<rect width="64" height="64" rx="15" fill="url(#{uid}-bg)"/>')
-        out.append(f'<rect width="64" height="64" rx="15" fill="url(#{uid}-glow)"/>')
-    out.append(
-        f'<g mask="url(#{uid}-weave)">'
-        f'<path d="{BACK}" fill="none" stroke="{pal["back"]}" stroke-opacity="{pal["back_op"]}" stroke-width="{back_w}" stroke-linecap="round"/>'
-        f'</g>'
-    )
-    f = pal["front"]
-    out.append(f'<path d="{FRONT}" fill="none" stroke="{f}" stroke-width="{front_w}" stroke-linecap="round"/>')
-    # Event: circle at the start.
-    out.append(f'<circle cx="44.5" cy="17.5" r="5" fill="{f}"/>')
-    # Condition: diamond in the middle, hollow.
-    hole = pal["hole"]
-    out.append(f'<path d="M32 26.2L37.8 32L32 37.8L26.2 32Z" fill="{f}"/>')
+    # Event: circle.
+    x, y = EVENT
+    out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}"/>')
+    # Condition: diamond.
+    x, y = CONDITION
+    a = round(r * 1.16, 2)
+    out.append(f'<path d="M{x} {y - a}L{x + a} {y}L{x} {y + a}L{x - a} {y}Z" fill="{f}"/>')
+    # Instruction: rounded square.
+    x, y = INSTRUCTION
+    s = round(r * 0.98, 2)
+    out.append(f'<rect x="{x - s}" y="{y - s}" width="{2 * s}" height="{2 * s}" rx="{s * 0.53:.2f}" fill="{f}"/>')
     if hole != "none":
-        out.append(f'<path d="M32 29.4L34.6 32L32 34.6L29.4 32Z" fill="{hole}"/>')
-    # Instruction: rounded square at the end.
-    out.append(f'<rect x="14.6" y="41.6" width="9.8" height="9.8" rx="2.6" fill="{f}"/>')
-    if hole != "none":
-        out.append(f'<rect x="17.6" y="44.6" width="3.8" height="3.8" rx=".9" fill="{hole}"/>')
-    body = "".join(out[2:]) if pal["bg"] else "".join(out)
-    if pal["bg"]:
-        body = "".join(out[:2]) + f'<g transform="translate(32 32) scale({inner_scale}) translate(-32 -32)">{body}</g>'
-    return "<defs>" + "".join(defs) + "</defs>" + body
+        # Every node is hollow, so the three read as one family.
+        x, y = EVENT
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r * 0.43:.2f}" fill="{hole}"/>')
+        x, y = CONDITION
+        b = round(r * 0.52, 2)
+        out.append(f'<path d="M{x} {y - b}L{x + b} {y}L{x} {y + b}L{x - b} {y}Z" fill="{hole}"/>')
+        x, y = INSTRUCTION
+        h = round(r * 0.38, 2)
+        out.append(f'<rect x="{x - h}" y="{y - h}" width="{2 * h}" height="{2 * h}" rx="{h * 0.45:.2f}" fill="{hole}"/>')
+    return "".join(out)
+
+
+def mark_group(p="brand", uid="s", inner_scale=0.95):
+    """SVG for the mark on a 64 x 64 box. `uid` keeps gradient ids unique when several marks share a file."""
+    pal = PALETTES[p]
+    f, b = pal["front"], pal["back"]
+    back_op = ' stroke-opacity=".45"' if p == "mono" else ""
+    glyph = (
+        f'<path d="{STRAND}" fill="none" stroke="{b}"{back_op} stroke-width="6.2" stroke-linecap="round"/>'
+        f'<path d="{ROWS}" fill="none" stroke="{f}" stroke-width="6.6" stroke-linecap="round"/>'
+        + _nodes(f, pal["hole"])
+    )
+    if not pal["bg"]:
+        return glyph
+    a, c = pal["bg"]
+    return (
+        f'<defs><linearGradient id="{uid}-bg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{c}"/></linearGradient>'
+        f'<radialGradient id="{uid}-glow" cx="20" cy="10" r="40" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+        f'<rect width="64" height="64" rx="15" fill="url(#{uid}-bg)"/>'
+        f'<rect width="64" height="64" rx="15" fill="url(#{uid}-glow)"/>'
+        f'<g transform="translate(32 32) scale({inner_scale}) translate(-32 -32)">{glyph}</g>'
+    )
