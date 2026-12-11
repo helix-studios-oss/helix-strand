@@ -1,0 +1,19 @@
+{
+    "name": "HelixStudios.Strand.Camera",
+    "rootNamespace": "Strand.Modules.Camera",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Input"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
