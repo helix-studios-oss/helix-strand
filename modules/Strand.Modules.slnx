@@ -15,6 +15,10 @@
   <Folder Name="/inventory/core/">
     <Project Path="inventory/core/Strand.Inventory.csproj" />
   </Folder>
+  <Folder Name="/melee/" />
+  <Folder Name="/melee/core/">
+    <Project Path="melee/core/Strand.Melee.csproj" />
+  </Folder>
   <Folder Name="/quest/" />
   <Folder Name="/quest/core/">
     <Project Path="quest/core/Strand.Quests.csproj" />

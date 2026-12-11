@@ -67,7 +67,7 @@ Early development. Done so far:
   (ladders, ledges and zip lines), with the platformer demo Cloud Climb, and [Stats](modules/stats/unity/)
   (health, stamina and stats with modifiers, damage with defense, timed effects), and
   [Shooter](modules/shooter/unity/) (guns with ammo, reloading, spread, projectiles and blasts that
-  hurt through Stats). Melee comes next.
+  hurt through Stats) and [Melee](modules/melee/unity/) (combos, blocks, parries and staggers).
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -90,9 +90,10 @@ https://github.com/maxshdev/helix-strand.git?path=/modules/character/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/traversal/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/stats/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/shooter/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/melee/unity
 ```
 
-Traversal needs Character and Shooter needs Stats: install those first, or install from the
+Traversal needs Character, and Shooter and Melee need Stats: install those first, or install from the
 Modules window, which adds them in the same step.
 
 Then open **Tools > Strand > Guide** and **Tools > Strand > Demos**. The

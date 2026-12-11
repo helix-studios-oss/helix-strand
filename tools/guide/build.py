@@ -14,6 +14,7 @@ from character_nodes import CHARACTER_NODES, CHARACTER_TOPICS
 from traversal_nodes import TRAVERSAL_NODES, TRAVERSAL_TOPICS
 from stats_nodes import STATS_NODES, STATS_TOPICS
 from shooter_nodes import SHOOTER_NODES, SHOOTER_TOPICS
+from melee_nodes import MELEE_NODES, MELEE_TOPICS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
@@ -27,6 +28,7 @@ MODULE_FILES = {
   "traversal": {"nodes": TRAVERSAL_NODES, "topics": TRAVERSAL_TOPICS},
   "stats": {"nodes": STATS_NODES, "topics": STATS_TOPICS},
   "shooter": {"nodes": SHOOTER_NODES, "topics": SHOOTER_TOPICS},
+  "melee": {"nodes": MELEE_NODES, "topics": MELEE_TOPICS},
 }
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {

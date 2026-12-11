@@ -1,0 +1,320 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.melee",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "melee.fighter.attack@1",
+      "kind": "instruction",
+      "title": "Attack",
+      "description": "Makes a fighter attack: wind-up, strike, recovery. During an attack it queues the next one, like pressing the button again. Finishes with ok = false when it cannot attack (staggered, dead) or the attack was dropped.",
+      "icon": "sword",
+      "summary": "{fighter} attacks[ with {attack}]",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The attack's name. Empty: the next attack of the combo.",
+          "hint": "melee-attack"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until the attack is over (its recovery too).",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.block@1",
+      "kind": "instruction",
+      "title": "Block",
+      "description": "Raises a fighter's guard: hits from the front do less damage, and hits right after raising it are parried. Finishes with ok = false when it cannot block (mid-attack, staggered, dead).",
+      "icon": "shield",
+      "summary": "{fighter} blocks[ for {seconds} s]",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How long to hold the guard up, then lower it. 0: until Stop blocking."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.stop-blocking@1",
+      "kind": "instruction",
+      "title": "Stop blocking",
+      "description": "Lowers a fighter's guard. Finishes with ok = false when it was not blocking.",
+      "icon": "shield-off",
+      "summary": "{fighter} stops blocking",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.cancel@1",
+      "kind": "instruction",
+      "title": "Cancel attack",
+      "description": "Stops a fighter's attack at once, and the one queued after it. Finishes with ok = false when it was not attacking.",
+      "icon": "circle-x",
+      "summary": "{fighter} cancels its attack",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.stagger@1",
+      "kind": "instruction",
+      "title": "Stagger",
+      "description": "Staggers a fighter: its attack stops and it cannot attack or block for a while. Hits do this by themselves; use it for stuns, explosions, traps.",
+      "icon": "orbit",
+      "summary": "Stagger {fighter} for {seconds} s",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "How long it cannot attack or block."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.set-power@1",
+      "kind": "instruction",
+      "title": "Set melee power",
+      "description": "Changes how hard a fighter hits: upgrades, rage, power-ups.",
+      "icon": "zap",
+      "summary": "{fighter} hits ×{multiplier}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "multiplier",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "Multiplies the damage of every attack: 1 is normal, 2 is double."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-attacking@1",
+      "kind": "condition",
+      "title": "Is attacking",
+      "description": "True from an attack's wind-up to the end of its recovery.",
+      "icon": "sword",
+      "summary": "{fighter} is attacking",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-blocking@1",
+      "kind": "condition",
+      "title": "Is blocking",
+      "description": "True while a fighter's guard is up.",
+      "icon": "shield",
+      "summary": "{fighter} is blocking",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-staggered@1",
+      "kind": "condition",
+      "title": "Is staggered",
+      "description": "True while a fighter is staggered (hit, parried or stunned) and cannot act.",
+      "icon": "orbit",
+      "summary": "{fighter} is staggered",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.in-reach@1",
+      "kind": "condition",
+      "title": "In reach",
+      "description": "True when an object is close enough and in front of a fighter for its next attack to hit it. Enemies use it to know when to swing.",
+      "icon": "ruler",
+      "summary": "{target} is in reach of {fighter}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it would hit."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.combo@1",
+      "kind": "signal",
+      "title": "Combo step",
+      "description": "The current attack's place in the combo, from 1; 0 when not attacking.",
+      "icon": "list-ordered",
+      "summary": "combo step of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-attack@1",
+      "kind": "trigger",
+      "title": "When it attacks",
+      "description": "Fires on a fighter's own Events when an attack starts (its wind-up). Args: attack, combo (its place, from 1). Play the swing animation here.",
+      "icon": "sword",
+      "summary": "When it attacks[ with {attack}]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-strike@1",
+      "kind": "trigger",
+      "title": "When it strikes",
+      "description": "Fires on a fighter's own Events when an attack's strike begins, hit or miss. Args: attack, combo. Play the swoosh here.",
+      "icon": "wind",
+      "summary": "When it strikes[ with {attack}]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-hit@1",
+      "kind": "trigger",
+      "title": "When its attack hits",
+      "description": "Fires on a fighter's own Events for each object one of its attacks hits. Target is what it hit. Args: damage, attack, blocked, parried.",
+      "icon": "target",
+      "summary": "When its attack hits[ with {attack}]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-block@1",
+      "kind": "trigger",
+      "title": "When it blocks",
+      "description": "Fires on a fighter's own Events when its guard stops a hit. Target is the attacker. Args: damage (what got through), attack.",
+      "icon": "shield",
+      "summary": "When it blocks",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-parry@1",
+      "kind": "trigger",
+      "title": "When it parries",
+      "description": "Fires on a fighter's own Events when it parries a hit (guard raised just in time): no damage, and the attacker is staggered. Target is the attacker. Args: attack.",
+      "icon": "shield-check",
+      "summary": "When it parries",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-stagger@1",
+      "kind": "trigger",
+      "title": "When it is staggered",
+      "description": "Fires on a fighter's own Events when it is staggered. Target is who caused it (none for the Stagger Instruction). Args: seconds. Play the hit reaction here.",
+      "icon": "orbit",
+      "summary": "When it is staggered",
+      "params": []
+    }
+  ]
+}

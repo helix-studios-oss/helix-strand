@@ -1,0 +1,348 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "melee.fighter.attack@1": {
+      "summary": "Hace que un luchador ataque: preparación, golpe, recuperación.",
+      "use": [
+        "Enemigos que golpean cuando el jugador está cerca.",
+        "Un ataque fuerte en otro botón."
+      ],
+      "tips": [
+        "> Los luchadores del jugador atacan con su botón sin ningún Event. Dejá *attack* vacío para el siguiente ataque del combo, o poné el nombre de uno.",
+        "> Si se llama durante un ataque, deja el siguiente en cola, como apretar el botón otra vez."
+      ],
+      "related": [
+        "melee.fighter.in-reach@1",
+        "melee.event.on-attack@1",
+        "topic:melee-combat"
+      ],
+      "examples": [
+        {
+          "title": "Enemigo que golpea cuando está cerca",
+          "context": "En el enemigo, con un Strand Melee (Player Controlled apagado).",
+          "event": {
+            "name": "Pelear",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.if@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "melee.fighter.in-reach@1",
+                            "params": {
+                              "target": {
+                                "object": "Player"
+                              }
+                            }
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "melee.fighter.attack@1"
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.6
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-frames@1",
+                      "params": {
+                        "frames": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.block@1": {
+      "summary": "Levanta la guardia de un luchador.",
+      "use": [
+        "Enemigos que se cubren después de recibir un golpe.",
+        "Jefes que esperan detrás de su escudo."
+      ],
+      "tips": [
+        "> Los golpes de frente pierden *Block Reduction* por ciento del daño. Un golpe dentro de *Parry Window* segundos de levantar la guardia se repele: no hace daño y el atacante queda aturdido.",
+        "> Con *seconds* en 0 la guardia queda arriba hasta [[melee.fighter.stop-blocking@1|Stop blocking]]."
+      ],
+      "related": [
+        "melee.event.on-block@1",
+        "melee.event.on-parry@1"
+      ],
+      "examples": [
+        {
+          "title": "Cubrirse después de un golpe",
+          "context": "En el enemigo.",
+          "event": {
+            "name": "Cubrirse",
+            "triggers": [
+              {
+                "type": "stats.damage.on-damage@1",
+                "params": {
+                  "kind": "melee"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.3
+                }
+              },
+              {
+                "type": "melee.fighter.block@1",
+                "params": {
+                  "seconds": 1.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.stop-blocking@1": {
+      "summary": "Baja la guardia de un luchador.",
+      "use": [
+        "Terminar una guardia levantada con Block (seconds en 0)."
+      ],
+      "related": [
+        "melee.fighter.block@1"
+      ]
+    },
+    "melee.fighter.cancel@1": {
+      "summary": "Corta el ataque de un luchador en el acto.",
+      "use": [
+        "Esquivar en medio de un ataque; empieza una escena."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.stagger@1": {
+      "summary": "Aturde a un luchador: no puede atacar ni cubrirse por un rato.",
+      "use": [
+        "Aturdimientos de explosiones, trampas y hechizos."
+      ],
+      "tips": [
+        "> Los golpes aturden solos a los luchadores (el *Stagger* de cada ataque)."
+      ],
+      "related": [
+        "melee.event.on-stagger@1",
+        "melee.fighter.is-staggered@1"
+      ]
+    },
+    "melee.fighter.set-power@1": {
+      "summary": "Cambia qué tan fuerte pega un luchador.",
+      "use": [
+        "Mejoras, un modo furia, potenciadores."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.is-attacking@1": {
+      "summary": "Verdadera desde la preparación de un ataque hasta el final de su recuperación.",
+      "use": [
+        "No caminar mientras ataca."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.is-blocking@1": {
+      "summary": "Verdadera mientras un luchador tiene la guardia arriba.",
+      "use": [
+        "Enemigos que esperan mientras el jugador se cubre."
+      ],
+      "related": [
+        "melee.fighter.block@1"
+      ]
+    },
+    "melee.fighter.is-staggered@1": {
+      "summary": "Verdadera mientras un luchador está aturdido.",
+      "use": [
+        "Daño extra contra enemigos aturdidos."
+      ],
+      "related": [
+        "melee.fighter.stagger@1"
+      ]
+    },
+    "melee.fighter.in-reach@1": {
+      "summary": "Verdadera cuando un objeto está lo bastante cerca y adelante de un luchador para que su próximo ataque le pegue.",
+      "use": [
+        "Enemigos que saben cuándo golpear."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.combo@1": {
+      "summary": "El lugar del ataque actual en el combo.",
+      "use": [
+        "Mostrar el paso del combo; efectos extra en el remate."
+      ],
+      "related": [
+        "melee.event.on-attack@1"
+      ]
+    },
+    "melee.event.on-attack@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza un ataque.",
+      "use": [
+        "Reproducir la animación del golpe; un quejido."
+      ],
+      "tips": [
+        "> Args: `attack` (su nombre), `combo` (su lugar, desde 1). Poné *attack* para escuchar un solo ataque."
+      ],
+      "related": [
+        "melee.event.on-strike@1"
+      ]
+    },
+    "melee.event.on-strike@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza el golpe de un ataque.",
+      "use": [
+        "El sonido del golpe en el aire, una estela del arma."
+      ],
+      "related": [
+        "melee.event.on-hit@1"
+      ],
+      "examples": [
+        {
+          "title": "Zumbido",
+          "context": "En el luchador, con un Audio Source.",
+          "event": {
+            "name": "Zumbido",
+            "triggers": [
+              {
+                "type": "melee.event.on-strike@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-hit@1": {
+      "summary": "Se dispara en los Events del propio luchador por cada objeto que golpea uno de sus ataques.",
+      "use": [
+        "Chispas de impacto, una pausa corta, puntos."
+      ],
+      "tips": [
+        "> Target es lo que golpeó. Args: `damage`, `attack`, `blocked`, `parried`. Lo golpeado también recibe When it is damaged (kind melee)."
+      ],
+      "related": [
+        "stats.damage.on-damage@1"
+      ]
+    },
+    "melee.event.on-block@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando su guardia frena un golpe.",
+      "use": [
+        "El ruido metálico; gastar aguante por cada bloqueo."
+      ],
+      "tips": [
+        "> Target es el atacante. Args: `damage` (lo que pasó), `attack`."
+      ],
+      "related": [
+        "melee.fighter.block@1",
+        "stats.attribute.change@1"
+      ],
+      "examples": [
+        {
+          "title": "Cubrirse gasta aguante",
+          "context": "En el jugador, con un atributo stamina en su Strand Stats.",
+          "event": {
+            "name": "Cansarse",
+            "triggers": [
+              {
+                "type": "melee.event.on-block@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.attribute.change@1",
+                "params": {
+                  "attribute": "stamina",
+                  "amount": -15
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-parry@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando repele un golpe.",
+      "use": [
+        "Un destello y un sonido; un contraataque."
+      ],
+      "tips": [
+        "> Target es el atacante, ahora aturdido por *Parry Stagger* segundos."
+      ],
+      "related": [
+        "melee.fighter.block@1",
+        "melee.event.on-stagger@1"
+      ]
+    },
+    "melee.event.on-stagger@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando queda aturdido.",
+      "use": [
+        "La animación de reacción al golpe; estrellitas sobre la cabeza."
+      ],
+      "tips": [
+        "> Target es quien lo causó. Args: `seconds`."
+      ],
+      "related": [
+        "melee.fighter.is-staggered@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "melee-combat",
+      "title": "Combate cuerpo a cuerpo",
+      "icon": "swords",
+      "group": "concepts",
+      "order": 51,
+      "summary": "Espadas y puños: combos, bloqueos, contraataques y aturdimientos.",
+      "body": [
+        "## Un luchador para el jugador",
+        "Agregá **Strand Melee** al jugador (con un **Strand Stats** para la vida). Con *Player Controlled* prendido, el botón izquierdo del mouse ataca y el derecho cubre. Apretar otra vez durante un ataque sigue el combo.",
+        "## Ataques",
+        "Cada ataque tiene *Windup* (antes del golpe, cuando un golpe lo puede interrumpir), *Active* (el golpe), *Recovery*, *Reach* en metros y *Arc* en grados. Por defecto es un combo de tres golpes: dos cortes y un remate.",
+        "## Bloqueos y contraataques",
+        "La guardia arriba frena *Block Reduction* por ciento de un golpe de frente. Levantala justo antes del golpe (*Parry Window*) para repelerlo: no hace daño y el atacante queda aturdido.",
+        "## Enemigos",
+        "Apagá *Player Controlled* y peleá desde Events: acercate con el módulo Behavior y después [[melee.fighter.attack@1|Attack]] cuando esté [[melee.fighter.in-reach@1|In reach]].",
+        "> Los golpes dañan todo lo que tiene **Strand Stats** (ver [[topic:health-and-damage|Vida, daño y estadísticas]]). Sin animaciones, poné un pivote en *Weapon* y se mueve solo."
+      ],
+      "related": [
+        "melee.fighter.attack@1",
+        "melee.fighter.block@1",
+        "melee.event.on-hit@1",
+        "topic:health-and-damage"
+      ]
+    }
+  ]
+}

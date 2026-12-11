@@ -1,0 +1,21 @@
+{
+    "name": "HelixStudios.Strand.Melee",
+    "rootNamespace": "Strand.Modules.Melee",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Input",
+        "HelixStudios.Strand.Stats"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,348 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "melee.fighter.attack@1": {
+      "summary": "Makes a fighter attack: wind-up, strike, recovery.",
+      "use": [
+        "Enemies that swing when the player is close.",
+        "A heavy attack on another button."
+      ],
+      "tips": [
+        "> Player fighters attack with their button without any Event. Leave *attack* empty for the next attack of the combo, or name one.",
+        "> Called during an attack it queues the next one, like pressing the button again."
+      ],
+      "related": [
+        "melee.fighter.in-reach@1",
+        "melee.event.on-attack@1",
+        "topic:melee-combat"
+      ],
+      "examples": [
+        {
+          "title": "Enemy that swings when close",
+          "context": "On the enemy, with a Strand Melee (Player Controlled off).",
+          "event": {
+            "name": "Fight",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "body": [
+                    {
+                      "type": "core.control.if@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "melee.fighter.in-reach@1",
+                            "params": {
+                              "target": {
+                                "object": "Player"
+                              }
+                            }
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "melee.fighter.attack@1"
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.6
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-frames@1",
+                      "params": {
+                        "frames": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.block@1": {
+      "summary": "Raises a fighter's guard.",
+      "use": [
+        "Enemies that block after being hit.",
+        "Bosses that wait behind their shield."
+      ],
+      "tips": [
+        "> Hits from the front lose *Block Reduction* percent of their damage. A hit within *Parry Window* seconds of raising the guard is parried: no damage, and the attacker is staggered.",
+        "> With *seconds* 0 the guard stays up until [[melee.fighter.stop-blocking@1|Stop blocking]]."
+      ],
+      "related": [
+        "melee.event.on-block@1",
+        "melee.event.on-parry@1"
+      ],
+      "examples": [
+        {
+          "title": "Guard after a hit",
+          "context": "On the enemy.",
+          "event": {
+            "name": "Guard",
+            "triggers": [
+              {
+                "type": "stats.damage.on-damage@1",
+                "params": {
+                  "kind": "melee"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.3
+                }
+              },
+              {
+                "type": "melee.fighter.block@1",
+                "params": {
+                  "seconds": 1.5
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.stop-blocking@1": {
+      "summary": "Lowers a fighter's guard.",
+      "use": [
+        "Ending a guard raised with Block (seconds 0)."
+      ],
+      "related": [
+        "melee.fighter.block@1"
+      ]
+    },
+    "melee.fighter.cancel@1": {
+      "summary": "Stops a fighter's attack at once.",
+      "use": [
+        "Dodging out of an attack; a cutscene starting."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.stagger@1": {
+      "summary": "Staggers a fighter: it cannot attack or block for a while.",
+      "use": [
+        "Stuns from explosions, traps and spells."
+      ],
+      "tips": [
+        "> Hits stagger fighters by themselves (each attack's *Stagger*)."
+      ],
+      "related": [
+        "melee.event.on-stagger@1",
+        "melee.fighter.is-staggered@1"
+      ]
+    },
+    "melee.fighter.set-power@1": {
+      "summary": "Changes how hard a fighter hits.",
+      "use": [
+        "Upgrades, a rage mode, power-ups."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.is-attacking@1": {
+      "summary": "True from an attack's wind-up to the end of its recovery.",
+      "use": [
+        "No walking while attacking."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.is-blocking@1": {
+      "summary": "True while a fighter's guard is up.",
+      "use": [
+        "Enemies that wait while the player blocks."
+      ],
+      "related": [
+        "melee.fighter.block@1"
+      ]
+    },
+    "melee.fighter.is-staggered@1": {
+      "summary": "True while a fighter is staggered.",
+      "use": [
+        "Bonus damage on staggered enemies."
+      ],
+      "related": [
+        "melee.fighter.stagger@1"
+      ]
+    },
+    "melee.fighter.in-reach@1": {
+      "summary": "True when an object is close enough and in front of a fighter for its next attack to hit it.",
+      "use": [
+        "Enemies that know when to swing."
+      ],
+      "related": [
+        "melee.fighter.attack@1"
+      ]
+    },
+    "melee.fighter.combo@1": {
+      "summary": "The current attack's place in the combo.",
+      "use": [
+        "Showing the combo step; extra effects on the finisher."
+      ],
+      "related": [
+        "melee.event.on-attack@1"
+      ]
+    },
+    "melee.event.on-attack@1": {
+      "summary": "Fires on a fighter's own Events when an attack starts.",
+      "use": [
+        "Playing the swing animation; a grunt."
+      ],
+      "tips": [
+        "> Args: `attack` (its name), `combo` (its place, from 1). Set *attack* to listen to one attack only."
+      ],
+      "related": [
+        "melee.event.on-strike@1"
+      ]
+    },
+    "melee.event.on-strike@1": {
+      "summary": "Fires on a fighter's own Events when an attack's strike begins.",
+      "use": [
+        "The swoosh sound, a weapon trail."
+      ],
+      "related": [
+        "melee.event.on-hit@1"
+      ],
+      "examples": [
+        {
+          "title": "Swoosh",
+          "context": "On the fighter, with an Audio Source.",
+          "event": {
+            "name": "Swoosh",
+            "triggers": [
+              {
+                "type": "melee.event.on-strike@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-hit@1": {
+      "summary": "Fires on a fighter's own Events for each object one of its attacks hits.",
+      "use": [
+        "Hit sparks, a short freeze, points."
+      ],
+      "tips": [
+        "> Target is what it hit. Args: `damage`, `attack`, `blocked`, `parried`. The thing hit also gets When it is damaged (kind melee)."
+      ],
+      "related": [
+        "stats.damage.on-damage@1"
+      ]
+    },
+    "melee.event.on-block@1": {
+      "summary": "Fires on a fighter's own Events when its guard stops a hit.",
+      "use": [
+        "The clang; using stamina for each block."
+      ],
+      "tips": [
+        "> Target is the attacker. Args: `damage` (what got through), `attack`."
+      ],
+      "related": [
+        "melee.fighter.block@1",
+        "stats.attribute.change@1"
+      ],
+      "examples": [
+        {
+          "title": "Blocking costs stamina",
+          "context": "On the player, with a stamina attribute in its Strand Stats.",
+          "event": {
+            "name": "Tire",
+            "triggers": [
+              {
+                "type": "melee.event.on-block@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.attribute.change@1",
+                "params": {
+                  "attribute": "stamina",
+                  "amount": -15
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-parry@1": {
+      "summary": "Fires on a fighter's own Events when it parries a hit.",
+      "use": [
+        "A bright flash and a sound; a counterattack."
+      ],
+      "tips": [
+        "> Target is the attacker, now staggered for *Parry Stagger* seconds."
+      ],
+      "related": [
+        "melee.fighter.block@1",
+        "melee.event.on-stagger@1"
+      ]
+    },
+    "melee.event.on-stagger@1": {
+      "summary": "Fires on a fighter's own Events when it is staggered.",
+      "use": [
+        "The hit reaction animation; stars over the head."
+      ],
+      "tips": [
+        "> Target is who caused it. Args: `seconds`."
+      ],
+      "related": [
+        "melee.fighter.is-staggered@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "melee-combat",
+      "title": "Melee combat",
+      "icon": "swords",
+      "group": "concepts",
+      "order": 51,
+      "summary": "Swords and fists: combos, blocks, parries and staggers.",
+      "body": [
+        "## A fighter for the player",
+        "Add **Strand Melee** to the player (with a **Strand Stats** for health). With *Player Controlled* on, the left mouse button attacks and the right one blocks. Pressing again during an attack goes on with the combo.",
+        "## Attacks",
+        "Each attack has a *Windup* (before the strike, when a hit can interrupt it), an *Active* time (the strike), a *Recovery*, a *Reach* in meters and an *Arc* in degrees. The defaults are a three-hit combo: two slashes and a finisher.",
+        "## Blocks and parries",
+        "A raised guard stops *Block Reduction* percent of a hit from the front. Raise it just before the hit (*Parry Window*) to parry: no damage, and the attacker is staggered.",
+        "## Enemies",
+        "Turn *Player Controlled* off and fight from Events: walk up with the Behavior module, then [[melee.fighter.attack@1|Attack]] when [[melee.fighter.in-reach@1|In reach]].",
+        "> Hits damage anything with a **Strand Stats** (see [[topic:health-and-damage|Health, damage and stats]]). Without animations, set *Weapon* to a pivot and it swings by itself."
+      ],
+      "related": [
+        "melee.fighter.attack@1",
+        "melee.fighter.block@1",
+        "melee.event.on-hit@1",
+        "topic:health-and-damage"
+      ]
+    }
+  ]
+}

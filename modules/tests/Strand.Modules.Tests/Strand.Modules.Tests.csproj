@@ -19,5 +19,6 @@
     <ProjectReference Include="../../traversal/core/Strand.Traversal.csproj" />
     <ProjectReference Include="../../stats/core/Strand.Stats.csproj" />
     <ProjectReference Include="../../shooter/core/Strand.Shooter.csproj" />
+    <ProjectReference Include="../../melee/core/Strand.Melee.csproj" />
   </ItemGroup>
 </Project>

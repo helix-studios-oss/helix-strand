@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Melee.Editor",
+    "rootNamespace": "Strand.Modules.Melee",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Melee"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

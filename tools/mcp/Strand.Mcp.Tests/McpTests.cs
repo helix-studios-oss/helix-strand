@@ -480,6 +480,42 @@ public class McpTests
     }
 
     [Fact]
+    public void FightersParryAndFinishACombo()
+    {
+        // The orc slams; the knight raises the guard just in time (a parry), then a three-hit combo kills the orc.
+        const string Events = """
+            [{"object": "Orc", "document": {"format": "strand.event/0", "id": "fight", "name": "Fight",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "core.control.wait-seconds@1", "params": {"seconds": 0.5}},
+                                {"type": "melee.fighter.attack@1", "params": {"attack": "Slam"}}]}},
+             {"object": "Orc", "document": {"format": "strand.event/0", "id": "die", "name": "Die",
+               "triggers": [{"type": "stats.attribute.on-empty@1", "params": {"attribute": "health"}}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "won", "scope": "global", "value": true}}]}},
+             {"object": "Knight", "document": {"format": "strand.event/0", "id": "parry", "name": "Parry",
+               "triggers": [{"type": "melee.event.on-parry@1"}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "parried", "scope": "global", "value": true}}]}}]
+            """;
+        const string Setup = """
+            {"stats": {"Knight": {"max-health": 100}, "Orc": {"max-health": 40}},
+             "fighters": {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true},
+                          "Orc": {"position": [0, 1, 1.2], "forward": [0, 0, -1],
+                                  "attacks": [{"name": "Slam", "damage": 15, "windup": 0.4, "reach": 2}]}}}
+            """;
+        const string Steps = """
+            [{"wait": 0.75}, {"hold": "<Mouse>/rightButton"}, {"wait": 0.3}, {"release": "<Mouse>/rightButton"},
+             {"hold": "<Mouse>/leftButton"}, {"wait": 0.05}, {"release": "<Mouse>/leftButton"}, {"wait": 0.2},
+             {"hold": "<Mouse>/leftButton"}, {"wait": 0.05}, {"release": "<Mouse>/leftButton"}, {"wait": 0.2},
+             {"hold": "<Mouse>/leftButton"}, {"wait": 0.05}, {"release": "<Mouse>/leftButton"}, {"wait": 1.5}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), globals: Json("""{"won": false, "parried": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.True(r["variables"]!["global"]!["parried"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["global"]!["won"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.Equal(100, r["modules"]!["stats"]!["Knight"]!["health"]!.GetValue<double>(), 3);
+        Assert.Equal(3, r["modules"]!["fighters"]!["Knight"]!["attacks"]!.GetValue<int>());
+    }
+
+    [Fact]
     public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
     {
         // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone

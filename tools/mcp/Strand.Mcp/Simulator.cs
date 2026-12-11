@@ -13,8 +13,10 @@ using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
 using Strand.Modules.Stats;
 using ShooterVec = Strand.Modules.Shooter.Vec3;
+using MeleeVec = Strand.Modules.Melee.Vec3;
 using Vec3 = Strand.Modules.Character.Vec3;
 using Strand.Modules.Shooter;
+using Strand.Modules.Melee;
 using StrandJson = Strand.Json.JsonValue;
 
 namespace Strand.Mcp;
@@ -45,7 +47,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -79,6 +81,7 @@ public sealed class Simulator
     SimpleTraversalWorld? traversalWorld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
+    SimpleMeleeWorld? meleeWorld;
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -123,6 +126,7 @@ public sealed class Simulator
         ("traversal.", TraversalNodes.AddTo),
         ("stats.", StatsNodes.AddTo),
         ("shooter.", ShooterNodes.AddTo),
+        ("melee.", MeleeNodes.AddTo),
     };
 
     /// <summary>
@@ -265,6 +269,11 @@ public sealed class Simulator
             shooterWorld = new SimpleShooterWorld();
             ShooterService.Of(host).World = shooterWorld;
         }
+        if (modules.Contains("melee"))
+        {
+            meleeWorld = new SimpleMeleeWorld();
+            MeleeService.Of(host).World = meleeWorld;
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -348,6 +357,7 @@ public sealed class Simulator
         ApplyStats(setup);
         ApplyCharacters(setup);
         ApplyGuns(setup);
+        ApplyFighters(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
         if (world == null && setup["walls"] is not null) throw new ToolError("setup.walls needs the behavior module's nodes in the catalog.");
@@ -513,6 +523,61 @@ public sealed class Simulator
             }
     }
 
+    /// <summary>
+    /// Melee fighters (setup.fighters: {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true,
+    /// "attacks": [{"name": "Slash", "damage": 10, "windup": 0.15, "active": 0.12, "recovery": 0.3, "reach": 1.8,
+    /// "arc": 100, "force": 2, "stagger": 0.25}], "combo_window": 0.5, "block_reduction": 80, "block_arc": 120,
+    /// "parry_window": 0.2, "parry_stagger": 1, "kind": "melee"}}). Positions are the fighters' middles; fighters that
+    /// are also characters follow them. setup.targets are also things attacks can hit.
+    /// </summary>
+    void ApplyFighters(JsonObject setup)
+    {
+        if (setup["fighters"] is null && (setup["targets"] is null || meleeWorld == null)) return;
+        if (meleeWorld == null) throw new ToolError("setup.fighters needs the melee module's nodes in the catalog.");
+        MeleeVec MV(JsonNode? node, string where, MeleeVec fallback)
+        {
+            if (node == null) return fallback;
+            var v = Vec(node, where);
+            return new MeleeVec(v.X, v.Y, v.Z);
+        }
+        foreach (var (name, node) in setup["fighters"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.fighters.{name} must be an object.");
+            double D(JsonObject from, string key, double fallback) => from[key]?.GetValue<double>() ?? fallback;
+            var s = new MeleeSettings
+            {
+                ComboWindow = D(o, "combo_window", 0.5), BlockReduction = D(o, "block_reduction", 80), BlockArc = D(o, "block_arc", 120),
+                ParryWindow = D(o, "parry_window", 0.2), ParryStagger = D(o, "parry_stagger", 1), Kind = o["kind"]?.GetValue<string>() ?? "melee",
+            };
+            if (o["attacks"] is JsonArray attacks)
+            {
+                s.Attacks.Clear();
+                int i = 0;
+                foreach (var a in attacks)
+                {
+                    var ao = a as JsonObject ?? throw new ToolError($"setup.fighters.{name}.attacks[{i}] must be an object.");
+                    var d = new MeleeAttack();
+                    s.Attacks.Add(new MeleeAttack
+                    {
+                        Name = ao["name"]?.GetValue<string>() ?? $"Attack {i + 1}", Damage = D(ao, "damage", d.Damage), Windup = D(ao, "windup", d.Windup),
+                        Active = D(ao, "active", d.Active), Recovery = D(ao, "recovery", d.Recovery), Reach = D(ao, "reach", d.Reach),
+                        Arc = D(ao, "arc", d.Arc), Force = D(ao, "force", d.Force), Stagger = D(ao, "stagger", d.Stagger),
+                    });
+                    i++;
+                }
+            }
+            var body = meleeWorld.AddFighter(Object(name), MV(o["position"], $"setup.fighters.{name}.position", new MeleeVec(0, 1, 0)),
+                MV(o["forward"], $"setup.fighters.{name}.forward", MeleeVec.Forward), s, o["player"]?.GetValue<bool>() ?? false);
+            body.Radius = D(o, "radius", 0.4);
+        }
+        foreach (var (name, node) in setup["targets"] as JsonObject ?? new JsonObject())
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.targets.{name} must be an object.");
+            if (!meleeWorld.Bodies.ContainsKey(Object(name)))
+                meleeWorld.AddTarget(Object(name), MV(o["position"], $"setup.targets.{name}.position", MeleeVec.Zero), o["radius"]?.GetValue<double>() ?? 0.5);
+        }
+    }
+
     static Vec3 Vec(JsonNode node, string where)
     {
         if (node is not JsonArray a || a.Count < 2 || a.Count > 3) throw new ToolError($"{where} must be [x, y, z].");
@@ -635,6 +700,18 @@ public sealed class Simulator
             }
             state["guns"] = list;
         }
+        if (modules.Contains("melee") && host.TryGetService<MeleeService>(out var melee))
+        {
+            var list = new JsonObject();
+            foreach (var f in melee.Fighters)
+            {
+                var o = new JsonObject { ["phase"] = f.Phase.ToString().ToLowerInvariant(), ["attacks"] = f.Swings };
+                if (f.Attacking) { o["attack"] = f.Current?.Name; o["combo"] = f.Combo; }
+                if (f.Blocking) o["blocking"] = true;
+                list[host.NameOf(f.Object)] = o;
+            }
+            state["fighters"] = list;
+        }
         if (modules.Contains("dialogue"))
         {
             state["dialogue"] = transcript;
@@ -711,7 +788,7 @@ public sealed class Simulator
         }
         else if (Str("place") is string place)
         {
-            if (world == null && characterWorld == null) throw new ToolError($"steps[{index}]: place needs the behavior or character module's nodes in the catalog.");
+            if (world == null && characterWorld == null && meleeWorld == null) throw new ToolError($"steps[{index}]: place needs the behavior, character or melee module's nodes in the catalog.");
             var obj = Object(place);
             if (world != null)
             {
@@ -725,6 +802,11 @@ public sealed class Simulator
                 var forward = step["forward"] is JsonNode f ? Vec(f, $"steps[{index}].forward") : cb.Forward;
                 if (cb.Settings != null) CharacterService.Of(host).Teleport(obj, to, forward);
                 else { cb.Position = to; cb.Forward = forward.Flat.Normalized; }
+            }
+            if (meleeWorld != null && meleeWorld.Bodies.TryGetValue(obj, out var mb))
+            {
+                if (step["at"] is JsonNode at) { var v = Vec(at, $"steps[{index}].at"); mb.Position = new MeleeVec(v.X, v.Y, v.Z); }
+                if (step["forward"] is JsonNode f) { var v = Vec(f, $"steps[{index}].forward"); mb.Forward = new MeleeVec(v.X, 0, v.Z).Normalized; }
             }
         }
         else if (step["block"] is JsonNode block)
@@ -754,6 +836,20 @@ public sealed class Simulator
         {
             var guns = new GunInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/rightTrigger"), IsHeld("<Keyboard>/r"));
             foreach (var g in shooterWorld.Guns.Values) g.Input = guns;
+        }
+        if (meleeWorld != null)
+        {
+            var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"));
+            foreach (var (obj, b) in meleeWorld.Bodies)
+            {
+                b.Input = buttons;
+                // Fighters that are characters stand where the character module moved them (middle 0.9 m up).
+                if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb && cb.Settings != null)
+                {
+                    b.Position = new MeleeVec(cb.Position.X, cb.Position.Y + 0.9, cb.Position.Z);
+                    b.Forward = new MeleeVec(cb.Forward.X, 0, cb.Forward.Z);
+                }
+            }
         }
         host.Tick(dt);
         if (characterWorld != null && world != null)
@@ -827,6 +923,7 @@ public sealed class Simulator
         if (statsWorld != null) { if (active) statsWorld.Absent.Remove(obj); else statsWorld.Absent.Add(obj); }
         if (shooterWorld != null && shooterWorld.Targets.TryGetValue(obj, out var target)) target.Present = active;
         if (shooterWorld != null && shooterWorld.Guns.TryGetValue(obj, out var gun)) gun.Present = active;
+        if (meleeWorld != null && meleeWorld.Bodies.TryGetValue(obj, out var fighter)) fighter.Present = active;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray())
         {
             if (active) ev.Enable();
@@ -843,6 +940,7 @@ public sealed class Simulator
         statsWorld?.Destroyed.Add(obj);
         if (shooterWorld != null && shooterWorld.Targets.TryGetValue(obj, out var target)) target.Present = false;
         if (shooterWorld != null && shooterWorld.Guns.TryGetValue(obj, out var gun)) gun.Present = false;
+        if (meleeWorld != null && meleeWorld.Bodies.TryGetValue(obj, out var fighter)) fighter.Present = false;
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray()) host.Unload(ev);
     }
 

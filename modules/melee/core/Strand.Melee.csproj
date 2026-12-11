@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Melee module: attacks with windup, strike and recovery, combos, blocks, parries and staggers, and their nodes. Damage goes through the Stats module. Engines add positions, nearby objects and visuals. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Melee</RootNamespace>
+    <AssemblyName>Strand.Melee</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../stats/core/Strand.Stats.csproj" />
+  </ItemGroup>
+</Project>
