@@ -36,8 +36,11 @@ public sealed class StrandTools
         6. When something does not work in the game, trace_read shows what really ran in the last Play session:
            which steps finished, which Conditions were false, logs and errors with where they happened.
         The default engine is unity; engine "godot" is the Godot addon (godot.* nodes instead of unity.*; core, tween,
-        audio, input and save nodes are the same), and engine "core" means nodes every engine has. event_port moves a
-        Unity Event to Godot. In Godot an Event is a Strand Event node whose Document property holds the JSON.
+        audio, input and save nodes are the same), engine "stage" is Strand Stage, which plays scene files
+        (strand.scene/0, read spec_read scene) in MonoGame and the web editor (stage.* nodes, pixels with y down), and
+        engine "core" means nodes every engine has. event_port moves a Unity Event to Godot or Stage. In Godot an Event
+        is a Strand Event node whose Document property holds the JSON; in a scene file it is an entry of an object's
+        events list. scene_validate checks a whole scene file.
         """;
 
     // One validation catalog per loaded engine catalog; a reloaded project catalog gets a new one.
@@ -50,7 +53,7 @@ public sealed class StrandTools
 
     [McpServerTool(Name = "catalog_overview", ReadOnly = true, Idempotent = true)]
     [Description("Lists the engines and, for one engine, its modules and categories with node counts. Start here.")]
-    public CallToolResult CatalogOverview([Description("Engine: unity (default), godot or core.")] string engine = "unity") => Run(() =>
+    public CallToolResult CatalogOverview([Description("Engine: unity (default), godot, stage or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var modules = new JsonObject();
@@ -81,7 +84,7 @@ public sealed class StrandTools
         [Description("Words to look for. Empty lists every node (filtered by kind and module).")] string query = "",
         [Description("Only this kind: trigger, instruction, condition or signal.")] string kind = "",
         [Description("Only this module, the first part of the id: core, unity, tween, audio, input, save…")] string module = "",
-        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
         [Description("Include deprecated nodes.")] bool include_deprecated = false,
         [Description("Maximum results.")] int limit = 25) => Run(() =>
     {
@@ -118,7 +121,7 @@ public sealed class StrandTools
     [Description("Everything about one node: params with types and defaults, the sentence the Inspector shows, which engines have it, when to use it, when not to, and complete example Events.")]
     public CallToolResult CatalogDescribe(
         [Description("Node id, for example audio.sound.play@1.")] string id,
-        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
         [Description("Guide language: en (default) or es.")] string language = "en") => Run(() =>
     {
         var e = k.Engine(engine);
@@ -219,8 +222,8 @@ public sealed class StrandTools
     });
 
     [McpServerTool(Name = "spec_read", ReadOnly = true, Idempotent = true)]
-    [Description("Reads the Strand specification: format (the Event JSON), execution (how runs, waits and reentry work), catalog, core-nodes, event-schema (JSON Schema) or trace-file (what trace_read reads).")]
-    public CallToolResult SpecRead([Description("format, execution, catalog, core-nodes, event-schema or trace-file.")] string name = "format") => RunText(() =>
+    [Description("Reads the Strand specification: format (the Event JSON), execution (how runs, waits and reentry work), catalog, core-nodes, event-schema (JSON Schema), trace-file (what trace_read reads), scene (scene files of Strand Stage) or scene-schema.")]
+    public CallToolResult SpecRead([Description("format, execution, catalog, core-nodes, event-schema, trace-file, scene or scene-schema.")] string name = "format") => RunText(() =>
     {
         string resource = name switch
         {
@@ -230,8 +233,10 @@ public sealed class StrandTools
             "core-nodes" => "spec/nodes/core-v0.md",
             "event-schema" => "spec/schema/event-v0.schema.json",
             "trace-file" => "spec/trace-file-v0.md",
+            "scene" => "spec/scene-v0.md",
+            "scene-schema" => "spec/schema/scene-v0.schema.json",
             "readme" => "spec/README.md",
-            _ => throw new ToolError("Specs: format, execution, catalog, core-nodes, event-schema, trace-file."),
+            _ => throw new ToolError("Specs: format, execution, catalog, core-nodes, event-schema, trace-file, scene, scene-schema."),
         };
         return Knowledge.Resource(resource) ?? throw new ToolError(resource + " is missing from this build.");
     });
@@ -242,7 +247,7 @@ public sealed class StrandTools
     [Description("Checks an Event document against the engine's catalog (unknown nodes, missing or wrong params, bad references) and shows it as the Inspector would.")]
     public CallToolResult EventValidate(
         [Description("The Event: a JSON object, or a string holding one.")] JsonElement document,
-        [Description("Engine: unity (default), godot or core.")] string engine = "unity") => Run(() =>
+        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var doc = Documents.Object(document);
@@ -257,7 +262,7 @@ public sealed class StrandTools
     });
 
     [McpServerTool(Name = "event_port", ReadOnly = true, Idempotent = true)]
-    [Description("Moves an Event document to another engine (unity to godot): renames engine nodes and their renamed params, then validates the result against that engine's catalog. Core and module nodes keep their ids. Read checks: values that may need a human edit (scene names become paths, tags become groups).")]
+    [Description("Moves an Event document to another engine (unity to godot or stage): renames engine nodes and their renamed params, then validates the result against that engine's catalog. Core and module nodes keep their ids. Read checks: values that may need a human edit (scene names become paths, tags become groups).")]
     public CallToolResult EventPort(
         [Description("The Event: a JSON object, or a string holding one.")] JsonElement document,
         [Description("Engine the document comes from.")] string from = "unity",
@@ -305,9 +310,9 @@ public sealed class StrandTools
         [Description("The steps to run, in order (see the tool description).")] JsonElement? steps = null,
         [Description("Starting global variables, for example {\"hasKey\": false}.")] JsonElement? globals = null,
         [Description("Values for engine Conditions and Signals by node id, for example {\"unity.random.chance@1\": true}.")] JsonElement? stubs = null,
-        [Description("Engine: unity (default), godot or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
-        [Description("Random seed for unity.random and godot.random nodes and Behavior wandering.")] int seed = 1,
+        [Description("Random seed for unity.random, godot.random and stage.random nodes and Behavior wandering.")] int seed = 1,
         [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,
         [Description("Module data: {\"items\": [{\"id\": \"potion\", \"name\": \"Potion\", \"maxStack\": 10, \"consumeOnUse\": true, \"properties\": {\"heal\": 25}}], \"bags\": {\"Chest\": {\"slots\": 8, \"items\": {\"potion\": 2}}}, \"quests\": [{\"id\": \"lost-ring\", \"title\": \"The lost ring\", \"order\": \"in-order\", \"automatic\": true, \"tasks\": [{\"id\": \"find\", \"title\": \"Find the ring\", \"required\": 1}]}], \"world\": {\"Guard\": {\"position\": [0, 0, 0], \"forward\": [0, 0, 1], \"state\": \"patrol\", \"sight\": {\"range\": 12, \"angle\": 120}, \"hearing\": 1}, \"Player\": {\"position\": [0, 0, 20], \"tag\": \"Player\"}, \"Route\": {\"stops\": [[0, 0, 0], [6, 0, 0]]}}, \"walls\": [[\"Guard\", \"Player\"]], \"characters\": {\"Hero\": {\"position\": [0, 0, 0], \"player\": true, \"walk\": 4.5, \"jump_height\": 1.5, \"air_jumps\": 1}}, \"boxes\": [[-2, 0, 4, 2, 1, 6]], \"floor\": 0, \"traversables\": {\"Ladder\": {\"kind\": \"climb\", \"from\": [0, 0, 6], \"to\": [0, 4, 6], \"out\": [0, 0, -1]}, \"Line\": {\"kind\": \"zipline\", \"from\": [0, 8, 0], \"to\": [20, 3, 0], \"speed\": 10}}, \"stats\": {\"Orc\": {\"max-health\": 50, \"defense\": 10, \"attack\": 8}, \"Hero\": {\"max-health\": 100, \"max-stamina\": 50, \"attributes\": {\"stamina\": {\"max\": \"max-stamina\", \"regen\": 10, \"delay\": 1}}}}, \"guns\": {\"Turret Gun\": {\"position\": [0, 1, 0], \"direction\": [0, 0, 1], \"damage\": 8, \"fire_rate\": 4, \"magazine\": 6, \"reserve\": 30}}, \"targets\": {\"Orc\": {\"position\": [0, 1, 10], \"radius\": 0.5}}, \"fighters\": {\"Knight\": {\"position\": [0, 1, 0], \"forward\": [0, 0, 1], \"player\": true, \"attacks\": [{\"name\": \"Slash\", \"damage\": 10, \"windup\": 0.15, \"reach\": 1.8}], \"parry_window\": 0.2}}}.")] JsonElement? setup = null) => Run(() =>
     {
@@ -394,6 +399,68 @@ public sealed class StrandTools
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         File.WriteAllText(full, Documents.Format(doc) + "\n");
         return new JsonObject { ["written"] = true, ["path"] = path, ["valid"] = problems.Count == 0, ["problems"] = problems };
+    });
+
+    [McpServerTool(Name = "scene_validate", ReadOnly = true, Idempotent = true)]
+    [Description("Checks a scene file (strand.scene/0, read spec_read scene): its objects and fields, then every Event document of every object against the stage catalog. Give the scene as JSON or a path under the root folder (then Events in files are checked too).")]
+    public CallToolResult SceneValidate(
+        [Description("The scene: a JSON object, or a string holding one.")] JsonElement? scene = null,
+        [Description("Or a scene file under the root folder, such as levels/level-1.scene.json.")] string path = "") => Run(() =>
+    {
+        string text;
+        string? folder = null;
+        if (path.Length > 0)
+        {
+            var full = SafePath(path);
+            if (!File.Exists(full)) throw new ToolError($"There is no file at {path}.");
+            text = File.ReadAllText(full);
+            folder = Path.GetDirectoryName(full);
+        }
+        else if (scene is JsonElement s && s.ValueKind != JsonValueKind.Null && s.ValueKind != JsonValueKind.Undefined) text = Documents.Text(s);
+        else throw new ToolError("Give a scene or a path.");
+        var problems = new JsonArray();
+        var tree = new JsonArray();
+        int objects = 0, events = 0;
+        try { Strand.Stage.SceneDocument.Parse(text); }
+        catch (FormatException e) { problems.Add(new JsonObject { ["path"] = "", ["message"] = e.Message }); }
+        var root = JsonNode.Parse(text) as JsonObject ?? throw new ToolError("A scene must be a JSON object.");
+        var catalog = ValidationCatalog(k.Engine("stage"));
+
+        void Walk(JsonArray? list, string at, int depth)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] is not JsonObject o) continue;
+                objects++;
+                string where = $"{at}/{i}";
+                var evs = o["events"] as JsonArray;
+                tree.Add($"{new string(' ', depth * 2)}{o["name"]}" + (evs is { Count: > 0 } ? $" ({evs.Count} Event{(evs.Count == 1 ? "" : "s")})" : ""));
+                for (int j = 0; evs != null && j < evs.Count; j++)
+                {
+                    events++;
+                    string evAt = $"{where}/events/{j}";
+                    JsonObject? doc = evs[j]?["document"] as JsonObject;
+                    if (doc == null && evs[j]?["file"]?.GetValue<string>() is string file && folder != null)
+                    {
+                        string full = Path.GetFullPath(Path.Combine(folder, file));
+                        if (!File.Exists(full)) { problems.Add(new JsonObject { ["path"] = evAt + "/file", ["message"] = $"there is no file at {file}" }); continue; }
+                        doc = JsonNode.Parse(File.ReadAllText(full)) as JsonObject;
+                    }
+                    if (doc == null) continue;
+                    foreach (var problem in Documents.Validate(doc, catalog))
+                    {
+                        var copy = problem!.DeepClone().AsObject();
+                        copy["path"] = evAt + "/document" + (copy["path"]?.GetValue<string>() is string p && p.Length > 0 ? (p.StartsWith('/') ? p : "/" + p) : "");
+                        problems.Add(copy);
+                    }
+                }
+                Walk(o["children"] as JsonArray, where + "/children", depth + 1);
+            }
+        }
+
+        Walk(root["objects"] as JsonArray, "/objects", 0);
+        return new JsonObject { ["valid"] = problems.Count == 0, ["problems"] = problems, ["objects"] = objects, ["events"] = events, ["tree"] = tree };
     });
 
     // ------------------------------------------------------------------ conformance and scaffolding

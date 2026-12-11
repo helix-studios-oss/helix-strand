@@ -62,6 +62,18 @@
       "layer": 1
     },
     {
+      "name": "Doorway",
+      "position": [
+        480,
+        372
+      ],
+      "size": [
+        130,
+        176
+      ],
+      "color": "#2B2420"
+    },
+    {
       "name": "Door",
       "position": [
         480,
@@ -220,7 +232,59 @@
             "sounds/locked.wav"
           ]
         }
+      ],
+      "children": [
+        {
+          "name": "Panel Top",
+          "position": [
+            0,
+            -40
+          ],
+          "size": [
+            90,
+            60
+          ],
+          "color": "#7A4A2D"
+        },
+        {
+          "name": "Panel Bottom",
+          "position": [
+            0,
+            40
+          ],
+          "size": [
+            90,
+            60
+          ],
+          "color": "#7A4A2D"
+        },
+        {
+          "name": "Knob",
+          "position": [
+            42,
+            4
+          ],
+          "size": [
+            12,
+            12
+          ],
+          "shape": "ellipse",
+          "color": "#E8C15A"
+        }
       ]
+    },
+    {
+      "name": "Lamp Fixture",
+      "position": [
+        480,
+        232
+      ],
+      "size": [
+        12,
+        20
+      ],
+      "color": "#4A4F5C",
+      "layer": 2
     },
     {
       "name": "Lamp",
@@ -307,8 +371,8 @@
         380
       ],
       "size": [
-        70,
-        22
+        52,
+        10
       ],
       "color": "#FFCC26",
       "layer": 3,
@@ -461,7 +525,71 @@
             "sounds/pickup.wav"
           ]
         }
+      ],
+      "children": [
+        {
+          "name": "Ring",
+          "position": [
+            -30,
+            0
+          ],
+          "size": [
+            26,
+            26
+          ],
+          "shape": "ellipse",
+          "color": "#FFCC26"
+        },
+        {
+          "name": "Hole",
+          "position": [
+            -30,
+            0
+          ],
+          "size": [
+            10,
+            10
+          ],
+          "shape": "ellipse",
+          "color": "#C7C2B8"
+        },
+        {
+          "name": "Tooth 1",
+          "position": [
+            14,
+            9
+          ],
+          "size": [
+            6,
+            10
+          ],
+          "color": "#FFCC26"
+        },
+        {
+          "name": "Tooth 2",
+          "position": [
+            22,
+            9
+          ],
+          "size": [
+            6,
+            7
+          ],
+          "color": "#FFCC26"
+        }
       ]
+    },
+    {
+      "name": "Grass",
+      "position": [
+        480,
+        463
+      ],
+      "size": [
+        960,
+        6
+      ],
+      "color": "#6E9E5A"
     },
     {
       "name": "Title",

@@ -34,8 +34,10 @@ the first build).
 Without `--unity-project` the server uses the Unity catalog snapshot it was built with
 ([`engines/unity/catalog/unity.catalog.json`](../../engines/unity/catalog/unity.catalog.json)), and
 without `--godot-project` the snapshot of the [Godot addon](../../engines/godot/)
-([`engines/godot/catalog/godot.catalog.json`](../../engines/godot/catalog/godot.catalog.json)). Every tool
-that takes an `engine` accepts `unity` (the default), `godot` or `core`.
+([`engines/godot/catalog/godot.catalog.json`](../../engines/godot/catalog/godot.catalog.json)). Engine
+`stage` is [Strand Stage](../../engines/stage/), the runtime of scene files that the MonoGame player and the
+web editor use ([`engines/stage/catalog/stage.catalog.json`](../../engines/stage/catalog/stage.catalog.json)).
+Every tool that takes an `engine` accepts `unity` (the default), `godot`, `stage` or `core`.
 
 ## Connect a client
 
@@ -70,10 +72,11 @@ Assets/Events/door.strand.json."*
 | `catalog_search` | Finds nodes by words ("wait", "play sound", "key pressed"), with kind and module filters. |
 | `catalog_describe` | One node: params with types and defaults, its Inspector sentence, which engines have it, when to use it and when not, and complete example Events. |
 | `guide_read`, `guide_search` | The guide in English or Spanish: topics, glossary, lessons and a page per node. |
-| `spec_read` | The specification: format, execution, catalog, core nodes and the Event JSON Schema. |
+| `spec_read` | The specification: format, execution, catalog, core nodes, scene files and the JSON Schemas. |
 | `event_validate` | Checks an Event against the engine's catalog and shows it as the Inspector would. Gives advice for common mistakes. |
 | `event_simulate` | Runs one or more Events without an engine: wait, press and release keys, send commands, fire Triggers, set variables, enable and disable objects. Reports logs, engine calls, variables, runs and errors. |
-| `event_port` | Moves an Event from Unity to Godot: renames the Unity nodes to their Godot twins (tags become groups, prefabs scenes), validates the result and lists values to check by hand (scene names become `res://` paths). |
+| `event_port` | Moves an Event from Unity to Godot or Stage: renames the Unity nodes to their twins (tags become groups and prefabs scenes in Godot; prefabs become template objects in Stage), validates the result and lists values to check by hand (scene names become paths). |
+| `scene_validate` | Checks a scene file (`strand.scene/0`): its objects and fields, then every Event of every object against the `stage` catalog, with the path of each problem. |
 | `event_read`, `event_write` | Read and write `.json` files under the root folder. Writing validates first and needs `overwrite` to replace a file. |
 | `trace_read` | What really ran in the last Play session in Unity (`Library/Strand/trace.json`, saved by the Debugger, Strand 0.4 or later): runs, each step's result, Condition checks, logs and errors with where they happened, each step as its Inspector sentence. Filters by object, Event, run or errors only. |
 | `conformance_run` | Runs the conformance suite on the C# core. |
@@ -87,7 +90,7 @@ The scaffold tools return code; they never write it.
 Core nodes (control flow, variables, math, timing, logic, debug) run on the real C# core. Engine
 nodes are recorded in `engine_calls` in order; Instructions with a duration (tweens) wait for it.
 A few run for real because the flow depends on them: Send command, Set active and Destroy (Free in
-Godot), in their `unity.*` and `godot.*` forms. Engine
+Godot), in their `unity.*`, `godot.*` and `stage.*` forms. Engine
 Conditions and Signals return a default unless you give a value in `stubs`, for example
 `{"unity.random.chance@1": true}`. Simulations stop after 200,000 ticks.
 
@@ -103,4 +106,7 @@ in the simulator, compile the scaffolded code with Roslyn and talk to the server
 After changing Unity nodes, refresh the snapshot: open a project with the package, then copy its
 `Library/Strand/catalog.json` over `engines/unity/catalog/unity.catalog.json` (keep the `engine`,
 `package` and `version` fields). For Godot, export the catalog with the Godot test runner and
-`python3 tools/godot/catalog.py` (see [engines/godot](../../engines/godot/)); CI checks it.
+`python3 tools/godot/catalog.py` (see [engines/godot](../../engines/godot/)); CI checks it. The Stage
+snapshot is rewritten by `STRAND_UPDATE_SNAPSHOTS=1 dotnet test engines/stage/Strand.Stage.Tests`. A test
+checks that a node id shared by several engines takes the same params everywhere, and that every node a
+port map renames keeps its twin's params.

@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
     <ProjectReference Include="../../../core/dotnet/src/Strand.Conformance/Strand.Conformance.csproj" />
+    <ProjectReference Include="../../../engines/stage/Strand.Stage/Strand.Stage.csproj" />
     <!-- Module cores run for real in simulations. -->
     <ProjectReference Include="../../../modules/inventory/core/Strand.Inventory.csproj" />
     <ProjectReference Include="../../../modules/quest/core/Strand.Quests.csproj" />
@@ -48,6 +49,9 @@
     <EmbeddedResource Include="../../../engines/unity/catalog/unity.catalog.json" LogicalName="catalog/unity.catalog.json" />
     <EmbeddedResource Include="../../../engines/godot/catalog/godot.catalog.json" LogicalName="catalog/godot.catalog.json" />
     <EmbeddedResource Include="../../../engines/godot/catalog/unity-to-godot.json" LogicalName="port/unity-to-godot.json" />
+    <EmbeddedResource Include="../../../engines/stage/catalog/stage.catalog.json" LogicalName="catalog/stage.catalog.json" />
+    <EmbeddedResource Include="../../../engines/stage/catalog/unity-to-stage.json" LogicalName="port/unity-to-stage.json" />
+    <EmbeddedResource Include="../../../spec/schema/scene-v0.schema.json" LogicalName="spec/schema/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../engines/unity/com.helixstudios.strand/Modules/**/strand-guide*.json" LogicalName="guide/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/*/*.catalog.json" LogicalName="catalog/modules/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/inventory/unity/strand-guide*.json" LogicalName="guide/inventory/%(Filename)%(Extension)" />

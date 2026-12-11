@@ -23,7 +23,7 @@ jobs:
         run: python3 tools/schema-check/check.py
       - name: Run the suite on the reference interpreter
         run: node tools/reference-js/run-conformance.mjs
-      - name: Generated files are up to date (guide, demo data, Unity and Godot copies of the cores)
+      - name: Generated files are up to date (guide, demo data and scenes, Unity and Godot copies of the cores)
         run: |
           python3 tools/guide/build.py
           python3 tools/guide/demo_village.py
@@ -34,6 +34,7 @@ jobs:
           python3 tools/unity/sync-modules.py
           python3 tools/godot/sync-core.py
           python3 tools/godot/demo_basics.py
+          python3 tools/stage/demo_basics.py
           git status --porcelain
           git diff --exit-code
 
@@ -76,3 +77,21 @@ jobs:
         run: timeout 900 "$GODOT" --headless --path . res://tests/run_tests.tscn -- --conformance --adapter --export-catalog "$RUNNER_TEMP/godot.catalog.json"
       - name: The catalog snapshot is up to date
         run: python3 tools/godot/catalog.py "$RUNNER_TEMP/godot.catalog.json" --check
+
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Strand Stage tests (conformance with the stage catalog, scenes, modules, the Basics demo)
+        run: dotnet test engines/stage/Strand.Stage.Tests
+      - name: Build the MonoGame player
+        run: dotnet build engines/monogame/Strand.MonoGame.Player
+      - name: Play the Basics demo in the MonoGame player
+        run: |
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a dotnet engines/monogame/Strand.MonoGame.Player/bin/Debug/net8.0/strand-play.dll engines/stage/demo/basics.scene.json \
+            --fixed --mute --strict --frames 120 --press k@30 --capture "$RUNNER_TEMP/basics.png"
+          test -s "$RUNNER_TEMP/basics.png"

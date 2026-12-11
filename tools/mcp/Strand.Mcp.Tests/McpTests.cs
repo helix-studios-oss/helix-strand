@@ -309,6 +309,105 @@ public class McpTests
     }
 
     [Fact]
+    public void StageEngineValidatesAndSimulatesStageNodes()
+    {
+        Assert.True(K.Engine("stage").ById.ContainsKey("stage.physics.on-enter@1"));
+        Assert.True(K.Engine("stage").ById.ContainsKey("input.move.with-input@1"));
+        var gate = """
+            {"format":"strand.event/0","id":"gate","name":"Gate",
+             "triggers":[{"type":"stage.physics.on-enter@1","params":{"tag":"player"}}],
+             "instructions":[{"type":"core.control.if@1","params":{
+                 "conditions":[{"type":"stage.object.has-tag@1","params":{"target":{"object":"target"},"tag":"Player"}}],
+                 "then":[{"type":"stage.event.send-command@1","params":{"target":{"object":"#0"},"command":"open"}},
+                         {"type":"stage.object.set-active@1","params":{"active":false}}]}}]}
+            """;
+        Assert.True(Result(Tools.EventValidate(Json(gate), "stage"))["valid"]!.GetValue<bool>());
+        Assert.False(Result(Tools.EventValidate(Json(gate), "godot"))["valid"]!.GetValue<bool>());
+        var door = """
+            {"format":"strand.event/0","id":"door","name":"Door","triggers":[{"type":"core.event.on-command@1","params":{"command":"open"}}],
+             "instructions":[{"type":"core.variables.set@1","params":{"scope":"local","name":"open","value":true}}]}
+            """;
+        var events = $$"""[{"object":"Gate","document":{{gate}},"references":["Door"]},{"object":"Door","document":{{door}}},{"object":"Hero","document":{"format":"strand.event/0","id":"h","triggers":[],"instructions":[]},"tag":"player"}]""";
+        var steps = """[{"fire":"stage.physics.on-enter@1","object":"Gate","with":{"tag":"player"},"target":"Hero"},{"ticks":2}]""";
+        var r = Result(Tools.EventSimulate(events: Json(events), steps: Json(steps), engine: "stage"));
+        Assert.True(r["ok"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["local"]!["Door"]!["open"]!.GetValue<bool>());
+        var calls = r["engine_calls"]!.AsArray().Select(c => c!["node"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "stage.event.send-command@1", "stage.object.set-active@1" }, calls);
+    }
+
+    [Fact]
+    public void UnityEventsPortToStage()
+    {
+        var unity = """
+            {"format":"strand.event/0","id":"shoot","name":"Shoot",
+             "triggers":[{"type":"input.button.on-press@1","params":{"binding":"<Keyboard>/space"}}],
+             "instructions":[{"type":"unity.gameobject.spawn@1","params":{"prefab":{"asset":"#0"},"at":{"object":"self"}}},
+                             {"type":"unity.scene.load@1","params":{"scene":"Level2"}}]}
+            """;
+        var r = Result(Tools.EventPort(Json(unity), "unity", "stage"));
+        var doc = r["document"]!;
+        Assert.Equal("input.button.on-press@1", doc["triggers"]![0]!["type"]!.GetValue<string>());
+        Assert.Equal("stage.object.spawn@1", doc["instructions"]![0]!["type"]!.GetValue<string>());
+        Assert.NotNull(doc["instructions"]![0]!["params"]!["template"]);
+        Assert.Equal("stage.scene.load@1", doc["instructions"]![1]!["type"]!.GetValue<string>());
+        Assert.Contains(r["checks"]!.AsArray(), c => c!.GetValue<string>().Contains("template"));
+        // The prefab was an asset; a Stage template is an object, so the ported document needs that edit.
+        Assert.False(r["valid"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void SceneFilesAreValidatedWithTheirEvents()
+    {
+        string demo = Path.Combine(RepoRoot(), "engines", "stage", "demo", "basics.scene.json");
+        var r = Result(Tools.SceneValidate(Json(File.ReadAllText(demo))));
+        Assert.True(r["valid"]!.GetValue<bool>(), r["problems"]!.ToJsonString());
+        Assert.True(r["events"]!.GetValue<int>() >= 8);
+        Assert.Contains(r["tree"]!.AsArray(), t => t!.GetValue<string>().StartsWith("Key (3 Events)", StringComparison.Ordinal));
+        var bad = """
+            {"format":"strand.scene/0","objects":[{"name":"A","children":[{"name":"B","events":[{"document":
+              {"format":"strand.event/0","id":"x","triggers":[],"instructions":[{"type":"unity.ui.show-message@1"}]}}]}]}]}
+            """;
+        r = Result(Tools.SceneValidate(Json(bad)));
+        Assert.False(r["valid"]!.GetValue<bool>());
+        Assert.StartsWith("/objects/0/children/0/events/0/document", r["problems"]![0]!["path"]!.GetValue<string>());
+        r = Result(Tools.SceneValidate(Json("""{"format":"strand.scene/0","objects":[{"name":"A","colour":"#FFF"}]}""")));
+        Assert.Contains("colour", r["problems"]![0]!["message"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void EnginesAgreeOnTheParamsOfSharedAndPortedNodes()
+    {
+        // Documents move between engines, so a node id every engine has must take the same params,
+        // and a node a port map renames must take the params of its twin (after renamed params).
+        var engines = new[] { "unity", "godot", "stage" };
+        var problems = new List<string>();
+        static string Shape(JsonNode node) => string.Join(", ", (node["params"] as JsonArray ?? new JsonArray())
+            .Select(p => $"{p!["name"]}:{p["type"]}" + (p["values"] is JsonArray v ? "[" + string.Join("|", v.Select(x => x!.GetValue<string>())) + "]" : "")));
+        foreach (var id in K.Engine("unity").ById.Keys.Concat(K.Engine("godot").ById.Keys).Concat(K.Engine("stage").ById.Keys).Distinct())
+        {
+            var shapes = engines.Where(e => K.Engine(e).ById.ContainsKey(id)).Select(e => (e, Shape(K.Engine(e).ById[id]))).ToList();
+            if (shapes.Select(x => x.Item2).Distinct().Count() > 1)
+                problems.Add(id + ": " + string.Join(" / ", shapes.Select(x => $"{x.e}({x.Item2})")));
+        }
+        foreach (var to in new[] { "godot", "stage" })
+        {
+            var map = JsonNode.Parse(Knowledge.Resource($"port/unity-to-{to}.json")!)!["nodes"]!.AsObject();
+            foreach (var (from, rule) in map)
+            {
+                var source = K.Engine("unity").ById[from];
+                var target = K.Engine(to).ById.GetValueOrDefault(rule!["id"]!.GetValue<string>());
+                if (target == null) { problems.Add($"{from} -> {rule["id"]}: missing in {to}"); continue; }
+                var renames = rule["params"] as JsonObject;
+                var expected = (source["params"] as JsonArray ?? new JsonArray()).Select(p => (renames?[p!["name"]!.GetValue<string>()]?.GetValue<string>() ?? p!["name"]!.GetValue<string>())).OrderBy(x => x);
+                var actual = (target["params"] as JsonArray ?? new JsonArray()).Select(p => p!["name"]!.GetValue<string>()).OrderBy(x => x);
+                if (!expected.SequenceEqual(actual)) problems.Add($"{from} -> {rule["id"]}: ({string.Join(", ", expected)}) vs ({string.Join(", ", actual)})");
+            }
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    [Fact]
     public void GodotProjectCatalogIsUsed()
     {
         string project = Path.Combine(Path.GetTempPath(), "strand-mcp-godot-" + Guid.NewGuid().ToString("N"));
@@ -755,7 +854,7 @@ public class McpTests
         }));
         Assert.Contains("Strand builds game behavior", client.ServerInstructions);
         var tools = (await client.ListToolsAsync()).Select(t => t.Name).ToList();
-        foreach (var name in new[] { "catalog_overview", "catalog_search", "catalog_describe", "guide_read", "guide_search", "spec_read", "event_validate", "event_simulate", "event_read", "event_write", "conformance_run", "node_scaffold", "module_scaffold" })
+        foreach (var name in new[] { "catalog_overview", "catalog_search", "catalog_describe", "guide_read", "guide_search", "spec_read", "event_validate", "event_port", "event_simulate", "event_read", "event_write", "scene_validate", "conformance_run", "node_scaffold", "module_scaffold" })
             Assert.Contains(name, tools);
         var result = await client.CallToolAsync("event_validate", new Dictionary<string, object?> { ["document"] = JsonNode.Parse(Door) });
         Assert.Contains("\"valid\": true", ((TextContentBlock)result.Content[0]).Text);

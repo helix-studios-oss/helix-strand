@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Strand for MonoGame: draws, plays and drives Strand Stage scenes (strand.scene/0) in a
+       MonoGame game. No content pipeline: sprites (PNG) and sounds (WAV) load from files. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Strand.MonoGame</RootNamespace>
+    <AssemblyName>Strand.MonoGame</AssemblyName>
+    <Version>0.1.0-preview.1</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../stage/Strand.Stage/Strand.Stage.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Font/strand-font.png" LogicalName="strand-font.png" />
+    <EmbeddedResource Include="Font/strand-font.json" LogicalName="strand-font.json" />
+  </ItemGroup>
+</Project>

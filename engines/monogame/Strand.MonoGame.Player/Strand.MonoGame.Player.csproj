@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- strand-play: opens a scene file (strand.scene/0) in a window. Also a dotnet tool. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <RootNamespace>Strand.MonoGame.Player</RootNamespace>
+    <AssemblyName>strand-play</AssemblyName>
+    <Version>0.1.0-preview.1</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>strand-play</ToolCommandName>
+    <PackageId>Strand.MonoGame.Player</PackageId>
+    <Authors>Helix Studios</Authors>
+    <Description>Plays Strand scene files (strand.scene/0) with MonoGame.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Strand.MonoGame/Strand.MonoGame.csproj" />
+  </ItemGroup>
+</Project>
