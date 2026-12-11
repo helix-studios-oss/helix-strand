@@ -104,6 +104,10 @@ def build_logos():
     p = write("strand-glyph-dark.svg", svg_doc(64, 64, mark_group("on-dark", "glyphd"), "Strand", (256, 256)))
     png(p, "png/strand-glyph-dark-512.png", 512, 512)
     write("strand-glyph-mono.svg", svg_doc(64, 64, mark_group("mono", "mono"), "Strand", (256, 256)))
+    # Full-bleed square for avatars (GitHub organization, profiles): the site rounds or circles it itself.
+    avatar = mark_group("brand", "avatar").replace(' rx="15"', "").replace("scale(0.95)", "scale(0.78)")
+    p = write("strand-avatar.svg", svg_doc(64, 64, avatar, "Strand", (256, 256)))
+    png(p, "png/strand-avatar-500.png", 500, 500)
 
     for theme in ("light", "dark"):
         w, body = logo_horizontal(theme)
@@ -306,6 +310,7 @@ SOCIAL = [
     ("linkedin-banner", 1584, 396, banner, "LinkedIn personal profile banner"),
     ("facebook-post", 1200, 630, post_landscape, "Facebook feed and link image, 1.91:1"),
     ("facebook-cover", 1702, 630, None, "Facebook page cover (851x315 at 2x; phones crop the sides)"),
+    ("github-social", 1280, 640, None, "GitHub repository social preview (Settings > General > Social preview)"),
 ]
 
 

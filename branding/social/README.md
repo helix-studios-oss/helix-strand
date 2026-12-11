@@ -14,5 +14,6 @@ ready-to-post export (`python3 tools/branding/build.py && node tools/branding/re
 | `linkedin-banner.svg` | 1584 x 396 | LinkedIn personal profile banner |
 | `facebook-post.svg` | 1200 x 630 | Facebook feed and link image, 1.91:1 |
 | `facebook-cover.svg` | 1702 x 630 | Facebook page cover (851x315 at 2x; phones crop the sides) |
+| `github-social.svg` | 1280 x 640 | GitHub repository social preview (Settings > General > Social preview) |
 
 Install Inter (https://rsms.me/inter, SIL Open Font License) before editing, or the text falls back to a system font.
