@@ -1,0 +1,53 @@
+{
+  "id": "loop/repeat-zero",
+  "spec": "0",
+  "title": "Repeat with a count of 0 runs no iterations",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/repeat-zero",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.repeat@1",
+        "params": {
+          "count": 0,
+          "body": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "body"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "end"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "end"
+    }
+  ]
+}

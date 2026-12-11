@@ -37,7 +37,8 @@ public sealed class StrandTools
            which steps finished, which Conditions were false, logs and errors with where they happened.
         The default engine is unity; engine "godot" is the Godot addon (godot.* nodes instead of unity.*; core, tween,
         audio, input and save nodes are the same), engine "stage" is Strand Stage, which plays scene files
-        (strand.scene/0, read spec_read scene) in MonoGame, LÖVE and the web editor (stage.* nodes, pixels with y down), and
+        (strand.scene/0, read spec_read scene) in MonoGame, LÖVE and the web editor (stage.* nodes, pixels with y down),
+        engine "unreal" is the Unreal Engine plugin (unreal.* nodes, centimeters with Z up; a preview), and
         engine "core" means nodes every engine has. event_port moves a Unity Event to Godot or Stage. In Godot an Event
         is a Strand Event node whose Document property holds the JSON; in a scene file it is an entry of an object's
         events list. scene_validate checks a whole scene file.
@@ -53,7 +54,7 @@ public sealed class StrandTools
 
     [McpServerTool(Name = "catalog_overview", ReadOnly = true, Idempotent = true)]
     [Description("Lists the engines and, for one engine, its modules and categories with node counts. Start here.")]
-    public CallToolResult CatalogOverview([Description("Engine: unity (default), godot, stage or core.")] string engine = "unity") => Run(() =>
+    public CallToolResult CatalogOverview([Description("Engine: unity (default), godot, stage, unreal or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var modules = new JsonObject();
@@ -84,7 +85,7 @@ public sealed class StrandTools
         [Description("Words to look for. Empty lists every node (filtered by kind and module).")] string query = "",
         [Description("Only this kind: trigger, instruction, condition or signal.")] string kind = "",
         [Description("Only this module, the first part of the id: core, unity, tween, audio, input, save…")] string module = "",
-        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage, unreal or core.")] string engine = "unity",
         [Description("Include deprecated nodes.")] bool include_deprecated = false,
         [Description("Maximum results.")] int limit = 25) => Run(() =>
     {
@@ -121,7 +122,7 @@ public sealed class StrandTools
     [Description("Everything about one node: params with types and defaults, the sentence the Inspector shows, which engines have it, when to use it, when not to, and complete example Events.")]
     public CallToolResult CatalogDescribe(
         [Description("Node id, for example audio.sound.play@1.")] string id,
-        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage, unreal or core.")] string engine = "unity",
         [Description("Guide language: en (default) or es.")] string language = "en") => Run(() =>
     {
         var e = k.Engine(engine);
@@ -247,7 +248,7 @@ public sealed class StrandTools
     [Description("Checks an Event document against the engine's catalog (unknown nodes, missing or wrong params, bad references) and shows it as the Inspector would.")]
     public CallToolResult EventValidate(
         [Description("The Event: a JSON object, or a string holding one.")] JsonElement document,
-        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity") => Run(() =>
+        [Description("Engine: unity (default), godot, stage, unreal or core.")] string engine = "unity") => Run(() =>
     {
         var e = k.Engine(engine);
         var doc = Documents.Object(document);
@@ -310,7 +311,7 @@ public sealed class StrandTools
         [Description("The steps to run, in order (see the tool description).")] JsonElement? steps = null,
         [Description("Starting global variables, for example {\"hasKey\": false}.")] JsonElement? globals = null,
         [Description("Values for engine Conditions and Signals by node id, for example {\"unity.random.chance@1\": true}.")] JsonElement? stubs = null,
-        [Description("Engine: unity (default), godot, stage or core.")] string engine = "unity",
+        [Description("Engine: unity (default), godot, stage, unreal or core.")] string engine = "unity",
         [Description("Seconds per tick.")] double dt = 1.0 / 60,
         [Description("Random seed for unity.random, godot.random and stage.random nodes and Behavior wandering.")] int seed = 1,
         [Description("Include the full execution trace (up to 500 entries).")] bool trace = false,

@@ -1,0 +1,46 @@
+{
+  "id": "loop/budget-empty-body",
+  "spec": "0",
+  "title": "A loop with an empty body still hits the budget",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/budget-empty-body",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.while@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "body": []
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-end",
+      "status": "error",
+      "run": 1,
+      "reason": "budget-exceeded"
+    }
+  ]
+}

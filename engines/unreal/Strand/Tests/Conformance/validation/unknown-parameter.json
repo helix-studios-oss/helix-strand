@@ -1,0 +1,31 @@
+{
+  "id": "validation/unknown-parameter",
+  "spec": "0",
+  "title": "Unknown parameters are rejected",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/unknown-parameter",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "txt": "a"
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/txt",
+      "code": "unknown-parameter"
+    }
+  ]
+}

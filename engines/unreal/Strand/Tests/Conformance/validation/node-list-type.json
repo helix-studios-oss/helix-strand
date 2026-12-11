@@ -1,0 +1,36 @@
+{
+  "id": "validation/node-list-type",
+  "spec": "0",
+  "title": "List parameters need arrays of nodes",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/node-list-type",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "then": {
+            "type": "core.debug.log@1",
+            "params": {
+              "text": "a"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/then",
+      "code": "invalid-value"
+    }
+  ]
+}

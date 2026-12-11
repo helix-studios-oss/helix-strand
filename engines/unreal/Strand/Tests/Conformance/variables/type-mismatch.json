@@ -1,0 +1,54 @@
+{
+  "id": "variables/type-mismatch",
+  "spec": "0",
+  "title": "Assigning another type ends the run with an error",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:variables/type-mismatch",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "name": "n",
+          "value": "text"
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "never"
+        }
+      }
+    ]
+  },
+  "vars": {
+    "global": {
+      "n": 1
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "run-end",
+      "status": "error",
+      "run": 1,
+      "reason": "type-mismatch"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "variables/local-scope",
+  "spec": "0",
+  "title": "local and global are separate scopes",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:variables/local-scope",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "name": "x",
+          "value": 1
+        }
+      },
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "name": "x",
+          "value": "local",
+          "scope": "local"
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": {
+            "signal": "core.text.concat@1",
+            "params": {
+              "parts": [
+                {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "x"
+                  }
+                },
+                " ",
+                {
+                  "signal": "core.variables.get@1",
+                  "params": {
+                    "name": "x",
+                    "scope": "local"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "1 local"
+    }
+  ]
+}

@@ -80,6 +80,10 @@ Early development. Done so far:
 - **M8:** [Strand for LÖVE](engines/love/): a [Lua core](core/lua/) that passes the conformance
   suite on LuaJIT and Lua 5.1 to 5.4, Strand Stage ported to Lua, and a LÖVE 11.5 player that plays
   the same scene files as MonoGame (the Basics demo is bundled).
+- **M10:** a [C++ core](core/cpp/) (C++17, no dependencies) that passes the conformance suite with
+  GCC, Clang and MSVC, and [Strand for Unreal](engines/unreal/), a plugin with a Strand Event
+  component, 25 Unreal nodes and the Tween, Input, Audio and Save modules. The plugin is a preview:
+  it has not been compiled in Unreal Engine yet. The MCP server knows the `unreal` engine.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -118,6 +122,12 @@ Godot 4.8 .NET: copy [`engines/godot/addons/strand`](engines/godot/addons/strand
 `addons/` folder, build the C# project and enable **Strand** in **Project Settings > Plugins**. See
 [Strand for Godot](engines/godot/).
 
+## Install in Unreal (preview)
+
+Copy [`engines/unreal/Strand`](engines/unreal/Strand/) into your project's `Plugins/` folder and open
+the project so Unreal builds it. Not yet compiled in Unreal Engine: see
+[Strand for Unreal](engines/unreal/).
+
 ## Edit and play without an engine
 
 Open the [web editor](tools/editor-web/) (`strand-editor.html`, one file) to edit a scene file, then
@@ -138,16 +148,16 @@ dotnet tool install --global HelixStudios.Strand.Mcp --add-source artifacts
 claude mcp add strand -- strand-mcp --unity-project /path/to/your/game
 ```
 
-For a Godot project use `--godot-project /path/to/your/game`.
+For a Godot project use `--godot-project /path/to/your/game`, for Unreal `--unreal-project /path/to/your/game`.
 
 ## Repository layout
 
 ```
 spec/          format, execution semantics, JSON Schemas, RFCs
 conformance/   test cases with expected traces
-core/dotnet/   C# core (no engine dependencies)
+core/          C# core (core/dotnet), Lua core (core/lua), C++ core (core/cpp); no engine dependencies
 tools/         CLI, MCP server, reference interpreter, web editor (tools/editor-web)
-engines/       unity, godot, stage (engine-free runtime), monogame; love and unreal later
+engines/       unity, godot, stage (engine-free runtime), monogame, love, unreal
 modules/       separate modules: Inventory, Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee
 docs/          documentation
 branding/      logos

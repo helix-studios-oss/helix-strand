@@ -1,6 +1,7 @@
 # Roadmap
 
-Every milestone is published when done. Order from here (December 2026): M10.
+Every milestone is published when done. All milestones of the first plan are done (December 2026);
+next is a standalone desktop editor (Tauri, wrapping the web editor).
 Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
@@ -15,7 +16,7 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
 | **M8** ✅ | [LÖVE port](../engines/love/): [Lua core](../core/lua/) (LuaJIT, Lua 5.1 to 5.4), Strand Stage in Lua, LÖVE player | Passes the suite: 79/79 on every Lua, inside LÖVE too, and the Basics demo plays |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
-| **M10** | Unreal port (C++) | Passes the suite |
+| **M10** ✅ | Unreal port: [C++ core](../core/cpp/) and the [Unreal plugin](../engines/unreal/) (preview), MCP engine `unreal` | Passes the suite: 79/79 with GCC, Clang and MSVC |
 | **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity: Cloud Climb and Arena Trial |
 
 Future: a web adapter (TypeScript) for visual scripting in web apps.

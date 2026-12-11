@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0-preview.1",
+	"FriendlyName": "Strand",
+	"Description": "Visual scripting without graphs: Events with Triggers, Instructions and Conditions on a Strand Event component. Open source, by Helix Studios.",
+	"Category": "Scripting",
+	"CreatedBy": "Helix Studios",
+	"CreatedByURL": "https://github.com/maxshdev/helix-strand",
+	"DocsURL": "https://github.com/maxshdev/helix-strand/tree/main/engines/unreal",
+	"SupportURL": "https://github.com/maxshdev/helix-strand/issues",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "StrandCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "StrandRuntime",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

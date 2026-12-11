@@ -1,0 +1,72 @@
+{
+  "id": "control/stop-ends-run",
+  "spec": "0",
+  "title": "Stop ends the whole run",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/stop-ends-run",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.true@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "a"
+              }
+            },
+            {
+              "type": "core.control.stop@1"
+            },
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "b"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "c"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    },
+    {
+      "ev": "run-end",
+      "status": "stopped",
+      "run": 1
+    }
+  ]
+}

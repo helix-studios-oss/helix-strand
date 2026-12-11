@@ -20,6 +20,9 @@ public sealed class ServerOptions
     /// <summary>A Godot project with the Strand addon: its .godot/strand/catalog.json is used.</summary>
     public string? GodotProject { get; set; }
 
+    /// <summary>An Unreal project with the Strand plugin: its Saved/Strand/catalog.json is used.</summary>
+    public string? UnrealProject { get; set; }
+
     /// <summary>Extra catalogs: engine name and path of a strand.catalog/0 file.</summary>
     public List<(string Engine, string Path)> Catalogs { get; } = new();
 
@@ -35,6 +38,7 @@ public sealed class ServerOptions
                 case "--root": o.Root = Path.GetFullPath(Next()); rootGiven = true; break;
                 case "--unity-project": o.UnityProject = Path.GetFullPath(Next()); break;
                 case "--godot-project": o.GodotProject = Path.GetFullPath(Next()); break;
+                case "--unreal-project": o.UnrealProject = Path.GetFullPath(Next()); break;
                 case "--catalog":
                 {
                     var value = Next();
@@ -46,7 +50,7 @@ public sealed class ServerOptions
                 default: throw new ArgumentException($"Unknown option {args[i]}. Use --help for the options.");
             }
         }
-        if (!rootGiven && (o.UnityProject ?? o.GodotProject) is string project) o.Root = project;
+        if (!rootGiven && (o.UnityProject ?? o.GodotProject ?? o.UnrealProject) is string project) o.Root = project;
         return o;
     }
 }
@@ -104,12 +108,17 @@ public sealed class Knowledge
         engines["godot"] = new EngineCatalog("godot", "snapshot of the Strand Godot addon (addons/strand)", ParseCatalog(Resource("catalog/godot.catalog.json")!));
         // stage: Strand Stage, the engine-free runtime of scene files (MonoGame player, web editor).
         engines["stage"] = new EngineCatalog("stage", "snapshot of Strand Stage (engines/stage), for scene files played with MonoGame or LÖVE", ParseCatalog(Resource("catalog/stage.catalog.json")!));
+        // unreal: the catalog of the Unreal plugin (unreal.* nodes plus the Tween, Audio, Input and Save ports).
+        engines["unreal"] = new EngineCatalog("unreal", "catalog of the Strand Unreal plugin (engines/unreal/Strand, preview)", ParseCatalog(Resource("catalog/unreal.catalog.json")!));
         if (options.UnityProject != null)
             projectCatalogs.Add(new ProjectCatalog("unity", "Unity project", options.UnityProject, Path.Combine(options.UnityProject, "Library", "Strand", "catalog.json"),
                 "open the project in Unity once with Strand 0.3.1 or later. Using the built-in Unity snapshot."));
         if (options.GodotProject != null)
             projectCatalogs.Add(new ProjectCatalog("godot", "Godot project", options.GodotProject, Path.Combine(options.GodotProject, ".godot", "strand", "catalog.json"),
                 "open the project in the Godot editor once with the Strand plugin enabled (Project Settings > Plugins). Using the built-in Godot snapshot."));
+        if (options.UnrealProject != null)
+            projectCatalogs.Add(new ProjectCatalog("unreal", "Unreal project", options.UnrealProject, Path.Combine(options.UnrealProject, "Saved", "Strand", "catalog.json"),
+                "open the project in the Unreal Editor once with the Strand plugin enabled (or run the console command Strand.ExportCatalog). Using the built-in Unreal catalog."));
         RefreshProjectCatalogs();
 
         foreach (var (engine, path) in options.Catalogs)

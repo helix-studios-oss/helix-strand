@@ -1,0 +1,31 @@
+{
+  "id": "validation/missing-parameter",
+  "spec": "0",
+  "title": "Required parameters must be present",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/missing-parameter",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.variables.set@1",
+        "params": {
+          "value": 1
+        }
+      }
+    ]
+  },
+  "expectProblems": [
+    {
+      "path": "instructions/0/name",
+      "code": "missing-parameter"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ jobs:
         run: python3 tools/schema-check/check.py
       - name: Run the suite on the reference interpreter
         run: node tools/reference-js/run-conformance.mjs
-      - name: Generated files are up to date (guide, demo data and scenes, Unity, Godot and LÖVE copies of the cores)
+      - name: Generated files are up to date (guide, demo data and scenes, Unity, Godot, LÖVE and Unreal copies of the cores)
         run: |
           python3 tools/guide/build.py
           python3 tools/guide/demo_village.py
@@ -36,8 +36,14 @@ jobs:
           python3 tools/godot/demo_basics.py
           python3 tools/stage/demo_basics.py
           python3 tools/lua/sync.py
+          python3 tools/unreal/make_catalog.py
+          python3 tools/cpp/sync.py
           git status --porcelain
           git diff --exit-code
+      - name: Every unreal.* node of the catalog has behaviour in the Unreal plugin
+        run: python3 tools/unreal/check_plugin.py
+      - name: Unity assemblies reference the Strand assemblies they use (asmdef references are not transitive)
+        run: python3 tools/unity/check-asmdefs.py
 
   dotnet:
     runs-on: ubuntu-latest
@@ -120,6 +126,32 @@ jobs:
           xvfb-run -a love engines/love --test
           xvfb-run -a love engines/love --fixed --mute --strict --frames 120 --press k@30 --capture "$RUNNER_TEMP/basics.png"
           test -s "$RUNNER_TEMP/basics.png"
+
+  cpp:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            os: ubuntu-latest
+            cmake: -DCMAKE_CXX_COMPILER=g++
+          - name: clang (C++20, sanitizers)
+            os: ubuntu-latest
+            cmake: -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_STANDARD=20 "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all"
+          - name: msvc
+            os: windows-latest
+            cmake: ""
+    name: cpp (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (warnings as errors, no RTTI like Unreal)
+        shell: bash
+        run: cmake -S core/cpp -B build/cpp -DCMAKE_BUILD_TYPE=Debug -DSTRAND_WARNINGS_AS_ERRORS=ON ${{ matrix.cmake }}
+      - name: Build the core, the conformance runner, the tests and the Unreal macro guard
+        run: cmake --build build/cpp --config Debug --parallel
+      - name: Conformance suite and tests (modules, catalog export equals the Unreal snapshot)
+        run: ctest --test-dir build/cpp -C Debug --output-on-failure
 
   editor-web:
     runs-on: ubuntu-latest

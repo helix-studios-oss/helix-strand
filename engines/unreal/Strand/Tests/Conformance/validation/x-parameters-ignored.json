@@ -1,0 +1,40 @@
+{
+  "id": "validation/x-parameters-ignored",
+  "spec": "0",
+  "title": "Parameters starting with x- are ignored",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:validation/x-parameters-ignored",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "a",
+          "x-color": "red"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "a"
+    }
+  ]
+}

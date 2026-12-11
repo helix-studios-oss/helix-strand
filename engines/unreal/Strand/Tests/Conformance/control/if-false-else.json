@@ -1,0 +1,64 @@
+{
+  "id": "control/if-false-else",
+  "spec": "0",
+  "title": "Else runs when the If before it failed",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:control/if-false-else",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.logic.false@1"
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "no"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "no"
+    }
+  ]
+}

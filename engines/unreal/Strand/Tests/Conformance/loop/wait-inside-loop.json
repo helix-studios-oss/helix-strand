@@ -1,0 +1,82 @@
+{
+  "id": "loop/wait-inside-loop",
+  "spec": "0",
+  "title": "A loop can wait between iterations",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:loop/wait-inside-loop",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.repeat@1",
+        "params": {
+          "count": 3,
+          "body": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": {
+                  "signal": "core.text.concat@1",
+                  "params": {
+                    "parts": [
+                      "f=",
+                      {
+                        "signal": "core.time.frame@1"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "core.control.wait-frames@1",
+              "params": {
+                "frames": 1
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.25,
+      "times": 3
+    }
+  ],
+  "observe": [
+    "log",
+    "run-end"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "f=0"
+    },
+    {
+      "ev": "log",
+      "text": "f=1"
+    },
+    {
+      "ev": "log",
+      "text": "f=2"
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 1,
+      "f": 3
+    }
+  ]
+}

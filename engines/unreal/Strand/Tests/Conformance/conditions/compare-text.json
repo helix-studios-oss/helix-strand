@@ -1,0 +1,96 @@
+{
+  "id": "conditions/compare-text",
+  "spec": "0",
+  "title": "Text comparison is ordinal",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:conditions/compare-text",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.text@1",
+              "params": {
+                "a": "Strand",
+                "op": "contains",
+                "b": "ran"
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "contains"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.if@1",
+        "params": {
+          "conditions": [
+            {
+              "type": "core.compare.text@1",
+              "params": {
+                "a": "a",
+                "op": "eq",
+                "b": "A"
+              }
+            }
+          ],
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "eq"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "core.control.else@1",
+        "params": {
+          "then": [
+            {
+              "type": "core.debug.log@1",
+              "params": {
+                "text": "case-sensitive"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "command": "go"
+    }
+  ],
+  "observe": [
+    "log"
+  ],
+  "expect": [
+    {
+      "ev": "log",
+      "text": "contains"
+    },
+    {
+      "ev": "log",
+      "text": "case-sensitive"
+    }
+  ]
+}

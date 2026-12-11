@@ -283,6 +283,65 @@ public class McpTests
     }
 
     [Fact]
+    public void UnrealEngineValidatesAndSimulatesUnrealNodes()
+    {
+        Assert.Contains(Result(Tools.CatalogOverview("unreal"))["engines"]!.AsArray(), e => e!["engine"]!.GetValue<string>() == "unreal");
+        Assert.True(K.Engine("unreal").ById.ContainsKey("unreal.physics.on-begin-overlap@1"));
+        Assert.True(K.Engine("unreal").ById.ContainsKey("tween.transform.move-by@1"));
+        Assert.False(K.Engine("unreal").ById.ContainsKey("unity.gameobject.set-active@1"));
+
+        var gate = """
+            {"format":"strand.event/0","id":"gate","name":"Gate",
+             "triggers":[{"type":"unreal.physics.on-begin-overlap@1","params":{"tag":"Player"}}],
+             "instructions":[{"type":"core.control.if@1","params":{
+                 "conditions":[{"type":"unreal.actor.has-tag@1","params":{"target":{"object":"target"},"tag":"Player"}}],
+                 "then":[{"type":"unreal.event.send-command@1","params":{"target":{"object":"#0"},"command":"open"}},
+                         {"type":"unreal.actor.set-active@1","params":{"active":false}}]}}]}
+            """;
+        Assert.True(Result(Tools.EventValidate(Json(gate), "unreal"))["valid"]!.GetValue<bool>());
+        Assert.False(Result(Tools.EventValidate(Json(gate), "unity"))["valid"]!.GetValue<bool>());
+
+        var door = """
+            {"format":"strand.event/0","id":"door","name":"Door","triggers":[{"type":"core.event.on-command@1","params":{"command":"open"}}],
+             "instructions":[{"type":"core.variables.set@1","params":{"scope":"local","name":"open","value":true}}]}
+            """;
+        var events = $$"""[{"object":"Gate","document":{{gate}},"references":["Door"]},{"object":"Door","document":{{door}}},{"object":"Hero","document":{"format":"strand.event/0","id":"h","triggers":[],"instructions":[]},"tag":"Player"}]""";
+        var steps = """[{"fire":"unreal.physics.on-begin-overlap@1","object":"Gate","with":{"tag":"Player"},"target":"Hero"},{"ticks":2}]""";
+        var r = Result(Tools.EventSimulate(events: Json(events), steps: Json(steps), engine: "unreal"));
+        Assert.True(r["ok"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["local"]!["Door"]!["open"]!.GetValue<bool>());
+        var calls = r["engine_calls"]!.AsArray().Select(c => c!["node"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "unreal.event.send-command@1", "unreal.actor.set-active@1" }, calls);
+    }
+
+    [Fact]
+    public void UnrealProjectCatalogIsUsed()
+    {
+        string project = Path.Combine(Path.GetTempPath(), "strand-mcp-unreal-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "engines/unreal/catalog/unreal.catalog.json")))!.AsObject();
+            catalog["nodes"]!.AsArray().Add(JsonNode.Parse("""
+                {"id":"lights.light.switch@1","kind":"instruction","title":"Switch light","summary":"Switch {target} light {on}",
+                 "params":[{"name":"target","type":"object","required":false,"default":null},{"name":"on","type":"bool","required":false,"default":true}]}
+                """));
+            Directory.CreateDirectory(Path.Combine(project, "Saved", "Strand"));
+            File.WriteAllText(Path.Combine(project, "Saved", "Strand", "catalog.json"), catalog.ToJsonString());
+            var options = ServerOptions.Parse(["--unreal-project", project]);
+            Assert.Equal(Path.GetFullPath(project), options.Root);
+            var knowledge = new Knowledge(options);
+            Assert.True(knowledge.Engine("unreal").ById.ContainsKey("lights.light.switch@1"));
+            Assert.Contains("Unreal project", knowledge.Engine("unreal").Source);
+            Assert.Empty(knowledge.Warnings);
+
+            var missing = new Knowledge(ServerOptions.Parse(["--unreal-project", Path.Combine(project, "nothing")]));
+            Assert.Contains(missing.Warnings, w => w.Contains("Strand plugin"));
+            Assert.False(missing.Engine("unreal").ById.ContainsKey("lights.light.switch@1"));
+        }
+        finally { if (Directory.Exists(project)) Directory.Delete(project, true); }
+    }
+
+    [Fact]
     public void UnityEventsPortToGodot()
     {
         var unity = """
@@ -380,11 +439,11 @@ public class McpTests
     {
         // Documents move between engines, so a node id every engine has must take the same params,
         // and a node a port map renames must take the params of its twin (after renamed params).
-        var engines = new[] { "unity", "godot", "stage" };
+        var engines = new[] { "unity", "godot", "stage", "unreal" };
         var problems = new List<string>();
         static string Shape(JsonNode node) => string.Join(", ", (node["params"] as JsonArray ?? new JsonArray())
             .Select(p => $"{p!["name"]}:{p["type"]}" + (p["values"] is JsonArray v ? "[" + string.Join("|", v.Select(x => x!.GetValue<string>())) + "]" : "")));
-        foreach (var id in K.Engine("unity").ById.Keys.Concat(K.Engine("godot").ById.Keys).Concat(K.Engine("stage").ById.Keys).Distinct())
+        foreach (var id in engines.SelectMany(e => K.Engine(e).ById.Keys).Distinct())
         {
             var shapes = engines.Where(e => K.Engine(e).ById.ContainsKey(id)).Select(e => (e, Shape(K.Engine(e).ById[id]))).ToList();
             if (shapes.Select(x => x.Item2).Distinct().Count() > 1)

@@ -62,4 +62,5 @@ VERBOSE=1 node tools/reference-js/run-conformance.mjs  # also print the observed
 python3 tools/schema-check/check.py                  # validate cases against the JSON Schemas
 dotnet test core/dotnet/Strand.sln                    # the C# core
 luajit core/lua/run-conformance.lua                   # the Lua core (also lua5.1 to lua5.4)
+cmake -S core/cpp -B build/cpp && cmake --build build/cpp && ctest --test-dir build/cpp   # the C++ core
 ```

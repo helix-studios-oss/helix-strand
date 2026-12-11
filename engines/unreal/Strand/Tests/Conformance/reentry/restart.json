@@ -1,0 +1,103 @@
+{
+  "id": "reentry/restart",
+  "spec": "0",
+  "title": "restart cancels the active run and starts a new one",
+  "event": {
+    "format": "strand.event/0",
+    "id": "case:reentry/restart",
+    "triggers": [
+      {
+        "type": "core.event.on-command@1",
+        "params": {
+          "command": "go"
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "start"
+        }
+      },
+      {
+        "type": "core.control.wait-seconds@1",
+        "params": {
+          "seconds": 1
+        }
+      },
+      {
+        "type": "core.debug.log@1",
+        "params": {
+          "text": "done"
+        }
+      }
+    ],
+    "reentry": {
+      "policy": "restart"
+    }
+  },
+  "steps": [
+    {
+      "command": "go"
+    },
+    {
+      "tick": 0.5
+    },
+    {
+      "command": "go"
+    },
+    {
+      "tick": 1
+    }
+  ],
+  "observe": [
+    "run-start",
+    "request-dropped",
+    "request-queued",
+    "log",
+    "run-end",
+    "cancel"
+  ],
+  "expect": [
+    {
+      "ev": "run-start",
+      "run": 1
+    },
+    {
+      "ev": "log",
+      "text": "start",
+      "run": 1
+    },
+    {
+      "ev": "cancel",
+      "path": "instructions/1",
+      "run": 1
+    },
+    {
+      "ev": "run-end",
+      "status": "canceled",
+      "run": 1,
+      "reason": "restart"
+    },
+    {
+      "ev": "run-start",
+      "run": 2
+    },
+    {
+      "ev": "log",
+      "text": "start",
+      "run": 2
+    },
+    {
+      "ev": "log",
+      "text": "done",
+      "run": 2
+    },
+    {
+      "ev": "run-end",
+      "status": "completed",
+      "run": 2
+    }
+  ]
+}
