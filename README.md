@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="branding/strand-logo.svg" alt="Strand by Helix Studios" width="336">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/strand-logo-dark.svg">
+    <img src="branding/strand-logo.svg" alt="Strand by Helix Studios" width="336">
+  </picture>
 </p>
 
 <p align="center"><b>Open-source visual scripting for games, for every engine.</b><br>
