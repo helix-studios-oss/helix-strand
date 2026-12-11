@@ -105,7 +105,7 @@ Debugging: see what every Event did, pause before a step and go step by step.
 ## [0.3.1-preview.1] - 2026-12-10
 
 - Install from GitHub: Package Manager > **+** > **Add package from git URL** >
-  `https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
+  `https://github.com/helix-studios-oss/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
 - On every script reload the Editor writes the project's node catalog (Strand and every module) to
   `Library/Strand/catalog.json`. The Strand MCP server (`tools/mcp`) reads it with `--unity-project`.
 - All demos live in `Assets/Strand Demos`: the scenes together in `Scenes` (`1 Basics`,

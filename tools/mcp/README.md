@@ -11,7 +11,7 @@ It runs over stdio, has no network access and only reads and writes files under 
 Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
-git clone https://github.com/maxshdev/helix-strand
+git clone https://github.com/helix-studios-oss/helix-strand
 cd helix-strand
 dotnet pack tools/mcp/Strand.Mcp -c Release -o artifacts
 dotnet tool install --global HelixStudios.Strand.Mcp --add-source artifacts

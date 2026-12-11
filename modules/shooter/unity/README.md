@@ -8,7 +8,7 @@ Strand 0.6.0-preview.1 and Strand Stats 0.1.0-preview.1 or newer must be install
 **Window > Package Manager > + > Install package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/shooter/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/shooter/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there (it adds Stats too).
