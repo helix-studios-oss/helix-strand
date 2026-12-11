@@ -217,7 +217,7 @@ def footer(x0, x1, y, size, anchor_split=True):
     rule = f'<rect x="{x0:.0f}" y="{y - size * 2.1:.0f}" width="{x1 - x0:.0f}" height="{max(1, size / 14):.1f}" fill="#FFFFFF" fill-opacity=".12"/>'
     by, _ = byline(x0, y, size * 0.9, TAGLINE_DARK)
     link = (f'<text id="link" x="{x1:.0f}" y="{y:.0f}" font-family="{FONT_STACK}" font-weight="500" font-size="{size:.0f}" '
-            f'fill="#FFFFFF" fill-opacity=".7" text-anchor="end">github.com/maxshdev/helix-strand</text>')
+            f'fill="#FFFFFF" fill-opacity=".7" text-anchor="end">github.com/helix-studios-oss/helix-strand</text>')
     return rule + by + link
 
 
@@ -253,7 +253,7 @@ def post_story(w, h, uid):
     by, _ = byline(w / 2, h - 360, w * 0.034, TAGLINE_DARK, anchor="middle")
     body += by
     body += (f'<text id="link" x="{w / 2:.0f}" y="{h - 300:.0f}" font-family="{FONT_STACK}" font-weight="500" font-size="{w * 0.03:.0f}" '
-             f'fill="#FFFFFF" fill-opacity=".7" text-anchor="middle">github.com/maxshdev/helix-strand</text>')
+             f'fill="#FFFFFF" fill-opacity=".7" text-anchor="middle">github.com/helix-studios-oss/helix-strand</text>')
     return body
 
 
