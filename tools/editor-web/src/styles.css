@@ -297,6 +297,31 @@ select.narrow {
   width: auto;
 }
 
+.player-select {
+  width: auto;
+}
+
+.play-button {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.play-button.playing {
+  color: var(--missing);
+  border-color: var(--missing);
+}
+
+.output-button {
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.output-button.on {
+  color: var(--brand-2);
+  border-color: var(--brand-2);
+}
+
 .problems-button.bad {
   color: var(--warn);
   border-color: var(--warn);
@@ -1165,6 +1190,28 @@ button.add {
 
 .problem-row.link:hover {
   background: var(--panel-2);
+}
+
+.output-panel {
+  top: auto;
+  bottom: 34px;
+  width: min(760px, 92vw);
+  max-height: 40vh;
+}
+
+.output-list {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+}
+
+.output-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1px 4px;
+}
+
+.output-line.err {
+  color: var(--warn);
 }
 
 .toast {

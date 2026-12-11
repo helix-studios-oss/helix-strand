@@ -47,6 +47,7 @@ const ui = [
   "rotate-ccw", "box", "layers", "settings", "download", "arrow-up", "arrow-down", "indent-increase",
   "indent-decrease", "message-square", "ban", "check", "circle-dot", "variable", "sparkles", "book-open",
   "clapperboard", "scan", "move-3d", "keyboard", "monitor-play", "zoom-in", "zoom-out", "maximize", "grip-vertical", "pencil", "info",
+  "terminal",
 ];
 const names = new Set(ui);
 for (const b of bundles) for (const c of b.catalogs) for (const n of c.nodes) if (n.icon) names.add(n.icon);

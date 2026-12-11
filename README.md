@@ -25,7 +25,7 @@ Event, a calculation…), and every run carries **Args** with its **Source** (th
   [specification](spec/) and a [conformance suite](conformance/). Every engine that passes the suite
   behaves the same.
 - **Engines:** Unity, Godot (.NET) and MonoGame share a C# core; LÖVE (Lua) and Unreal (C++) get
-  native ports. A standalone web editor works for all of them.
+  native ports. A standalone editor (desktop app or one web page) works for all of them.
 - **Agent-first.** An MCP server lets AI agents search nodes, create and validate Events, simulate
   runs and scaffold new nodes.
 - **Built to scale.** Stable node IDs (`core.control.if@1`), schema migrations, independent packages
@@ -76,7 +76,9 @@ Early development. Done so far:
 - **M6:** edit and play without Unity or Godot. [Strand Stage](engines/stage/) runs **scene files**
   (a small JSON format for 2D scenes with objects, colliders and Events), [Strand for MonoGame](engines/monogame/)
   draws and plays them, and the [web editor](tools/editor-web/) edits scenes and single Event
-  documents (for Stage, Unity or Godot) in the browser, in one HTML file.
+  documents (for Stage, Unity or Godot) in the browser, in one HTML file. The
+  [desktop editor](tools/editor-desktop/) (Tauri, Rust) wraps it with native files and Play (F5)
+  in MonoGame or LÖVE.
 - **M8:** [Strand for LÖVE](engines/love/): a [Lua core](core/lua/) that passes the conformance
   suite on LuaJIT and Lua 5.1 to 5.4, Strand Stage ported to Lua, and a LÖVE 11.5 player that plays
   the same scene files as MonoGame (the Basics demo is bundled).
@@ -130,8 +132,10 @@ the project so Unreal builds it. Not yet compiled in Unreal Engine: see
 
 ## Edit and play without an engine
 
-Open the [web editor](tools/editor-web/) (`strand-editor.html`, one file) to edit a scene file, then
-play it with the MonoGame player (.NET 8 or later):
+Install the [desktop editor](tools/editor-desktop/) (Windows installer or portable zip from the CI's
+`desktop (windows)` job) to edit a scene file and play it with F5. Or open the
+[web editor](tools/editor-web/) (`strand-editor.html`, one file) and play the scene with the MonoGame
+player (.NET 8 or later):
 
 ```
 dotnet run --project engines/monogame/Strand.MonoGame.Player -- engines/stage/demo/basics.scene.json
@@ -156,7 +160,7 @@ For a Godot project use `--godot-project /path/to/your/game`, for Unreal `--unre
 spec/          format, execution semantics, JSON Schemas, RFCs
 conformance/   test cases with expected traces
 core/          C# core (core/dotnet), Lua core (core/lua), C++ core (core/cpp); no engine dependencies
-tools/         CLI, MCP server, reference interpreter, web editor (tools/editor-web)
+tools/         CLI, MCP server, reference interpreter, web editor (tools/editor-web), desktop editor (tools/editor-desktop)
 engines/       unity, godot, stage (engine-free runtime), monogame, love, unreal
 modules/       separate modules: Inventory, Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee
 docs/          documentation

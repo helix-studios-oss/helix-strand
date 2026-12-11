@@ -178,3 +178,83 @@ jobs:
         with:
           name: strand-editor
           path: tools/editor-web/dist/strand-editor.html
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+          - name: windows
+            os: windows-latest
+    name: desktop (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/editor-web/package-lock.json
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Libraries for Tauri, and Xvfb and xdotool for the smoke test
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev librsvg2-dev libxdo-dev \
+            xvfb xdotool imagemagick libgl1-mesa-dri > /dev/null
+          pip install -q python-xlib
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/editor-desktop
+      - name: Build the web editor (the app's interface)
+        working-directory: tools/editor-web
+        run: |
+          npm ci
+          npm run build
+      - name: Format, lint and tests
+        working-directory: tools/editor-desktop
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: Smoke test (open from the command line, F5 plays with strand-play, F5 stops, unsaved changes)
+        if: runner.os == 'Linux'
+        run: |
+          dotnet build engines/monogame/Strand.MonoGame.Player
+          cargo build --manifest-path tools/editor-desktop/Cargo.toml
+          OUT="$RUNNER_TEMP/smoke" tools/editor-desktop/scripts/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux' && always()
+        with:
+          name: strand-editor-smoke
+          path: ${{ runner.temp }}/smoke
+      - name: Players for the bundle (strand-play self-contained, LÖVE 11.5)
+        if: runner.os == 'Windows'
+        run: python tools/editor-desktop/scripts/players.py --rid win-x64
+      - name: Windows installer (NSIS)
+        if: runner.os == 'Windows'
+        working-directory: tools/editor-desktop
+        run: npx --yes @tauri-apps/cli@2.13.0 build --bundles nsis --config tauri.players.json
+      - name: Portable zip (the app and its players, no install)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "portable"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item tools/editor-desktop/target/release/strand-editor.exe $dir
+          Copy-Item -Recurse tools/editor-desktop/players (Join-Path $dir "players")
+          Compress-Archive -Path (Join-Path $dir "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "strand-editor-0.1.0-preview.1-win-x64-portable.zip")
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: strand-editor-windows
+          path: |
+            tools/editor-desktop/target/release/bundle/nsis/*.exe
+            ${{ runner.temp }}/strand-editor-0.1.0-preview.1-win-x64-portable.zip

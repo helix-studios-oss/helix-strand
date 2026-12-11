@@ -14,7 +14,7 @@
     "build": "npm run data && tsc --noEmit && vite build && node scripts/single-file.mjs",
     "preview": "vite preview",
     "test": "npm run data && vitest run",
-    "e2e": "node scripts/e2e.mjs",
+    "e2e": "node scripts/e2e.mjs && node scripts/e2e-desktop.mjs",
     "capture": "node scripts/capture.mjs docs"
   },
   "dependencies": {

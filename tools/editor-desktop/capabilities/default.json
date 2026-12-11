@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The editor window: events (player output, file drops). Open, save and Play are the app's own commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

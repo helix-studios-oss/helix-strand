@@ -2,6 +2,8 @@
 
 Edit Strand **scene files** and **Event documents** in the browser, without Unity or Godot. Scenes run
 on [Strand Stage](../../engines/stage/) and play in the [MonoGame player](../../engines/monogame/).
+The same editor runs as a desktop app with native files and Play (F5):
+[Strand Editor for the desktop](../editor-desktop/).
 
 ![The Basics scene with the Door's Event](docs/editor-scene.png)
 
@@ -67,14 +69,14 @@ after the next build.
 
 | Folder | |
 |---|---|
-| `src/model/` | No UI: catalogs, summaries (`{param}` and `[optional]` templates), validation, scene model and tree edits, undo history, files |
+| `src/model/` | No UI: catalogs, summaries (`{param}` and `[optional]` templates), validation, scene model and tree edits, undo history, files, the desktop host (`host.ts`) |
 | `src/ui/` | The app: toolbar, scene view, hierarchy, inspector, Event cards, picker |
 | `tests/` | Model tests (vitest): conformance validation cases, every node of every catalog, the demos |
 | `scripts/` | Data generation, the one-file build, the end-to-end check and the screenshots (Playwright) |
 
 ```
 npm test             # model tests
-npm run e2e          # drives the built editor in Chromium (npx playwright install chromium first)
+npm run e2e          # drives the built editor in Chromium, then as the desktop app runs it with a fake host (npx playwright install chromium first)
 npm run capture      # the screenshots in docs/
 ```
 

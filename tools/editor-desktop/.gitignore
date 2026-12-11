@@ -1,0 +1,4 @@
+/target/
+/gen/
+# Players copied in by scripts/players.py for the Windows bundle
+/players/

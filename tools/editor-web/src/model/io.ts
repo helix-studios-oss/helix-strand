@@ -1,6 +1,7 @@
-// Opening and saving files: the File System Access API where the browser has it (Save writes back to
-// the same file), otherwise a file input and downloads.
+// Opening and saving files: native dialogs and paths in the desktop app, the File System Access API
+// where the browser has it (Save writes back to the same file), otherwise a file input and downloads.
 import { Json, JsonObject } from "./catalog";
+import { desktop } from "./host";
 import { SCENE_FORMAT, ordered } from "./scene";
 import { isObject } from "./summary";
 import { EVENT_FORMAT } from "./validate";
@@ -12,6 +13,14 @@ export interface OpenedFile {
   data: JsonObject;
   name: string;
   handle?: FileSystemFileHandleLike;
+  /** The file's path, in the desktop app. */
+  path?: string;
+}
+
+/** Where a document lives: a browser file handle or, in the desktop app, a path. */
+export interface FileTarget {
+  handle?: FileSystemFileHandleLike;
+  path?: string;
 }
 
 /** The part of FileSystemFileHandle the editor uses. */
@@ -65,10 +74,15 @@ export function serialize(kind: DocKind, data: JsonObject): string {
   return JSON.stringify(data, null, 2) + "\n";
 }
 
-export const canPick = () => typeof (window as PickerWindow).showOpenFilePicker === "function";
+export const canPick = () => desktop() !== undefined || typeof (window as PickerWindow).showOpenFilePicker === "function";
 
-/** Asks for a file. Resolves undefined when the person cancels. */
-export async function openFile(): Promise<OpenedFile | undefined> {
+/** Asks for a file (in the desktop app, next to `near`). Resolves undefined when the person cancels. */
+export async function openFile(near?: string): Promise<OpenedFile | undefined> {
+  const host = desktop();
+  if (host) {
+    const f = await host.open(undefined, near);
+    return f ? { ...parseDocument(f.text, f.name), path: f.path } : undefined;
+  }
   const w = window as PickerWindow;
   if (w.showOpenFilePicker) {
     let handles: FileSystemFileHandleLike[];
@@ -92,8 +106,22 @@ export async function openFile(): Promise<OpenedFile | undefined> {
   return file ? parseDocument(await file.text(), file.name) : undefined;
 }
 
-/** Writes to the handle, or asks where to save, or downloads. Returns the handle it wrote to. */
-export async function saveFile(text: string, name: string, handle?: FileSystemFileHandleLike, saveAs = false): Promise<{ handle?: FileSystemFileHandleLike; name: string } | undefined> {
+/** Opens a file by path (desktop app only). */
+export async function openPath(path: string): Promise<OpenedFile> {
+  const host = desktop();
+  if (!host) throw new Error("Opening a path needs the desktop app.");
+  const f = (await host.open(path))!;
+  return { ...parseDocument(f.text, f.name), path: f.path };
+}
+
+/** Writes to the file it came from, or asks where to save, or downloads. Returns where it wrote. */
+export async function saveFile(text: string, name: string, target: FileTarget = {}, saveAs = false): Promise<(FileTarget & { name: string }) | undefined> {
+  const host = desktop();
+  if (host) {
+    const saved = await host.save(text, name, saveAs ? undefined : target.path, target.path);
+    return saved && { path: saved.path, name: saved.name };
+  }
+  const { handle } = target;
   const w = window as PickerWindow;
   if (handle && !saveAs) {
     const writable = await handle.createWritable();
