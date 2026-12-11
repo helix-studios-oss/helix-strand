@@ -140,7 +140,7 @@ https://github.com/maxshdev/helix-strand.git?path=/engines/unity/com.helixstudio
 Then:
 
 1. Open **Tools > Strand > Demos** and play the Basics demo.
-2. Select any object and add **Add Component > Strand > Strand Event**. Add a Trigger, then Instructions.
+2. Select any object and click **Add Component > Strand > Strand Event**. Add a Trigger, then Instructions.
 3. Open **Tools > Strand > Guide** for every node with examples, short lessons and a glossary
    (English and Spanish).
 
