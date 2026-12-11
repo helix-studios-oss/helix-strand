@@ -2,8 +2,8 @@
 
 A **module** adds Triggers, Instructions, Conditions and Signals to Strand, and sometimes
 components and Inspector fields. Tween, Audio, Input and Save are modules built into the
-main package. Dialogue, Quests, Inventory, Behavior, Character and Traversal are official modules in
-their own packages (`modules/` in the repository), and Stats, Shooter, Melee and Camera will follow.
+main package. Dialogue, Quests, Inventory, Behavior, Character, Traversal and Stats are official modules
+in their own packages (`modules/` in the repository), and Shooter, Melee and Camera will follow.
 
 The **Module Registry** is a public list of modules that the Strand Editor reads to show what
 exists and install it in one click. This document describes both: what a module is made of, the

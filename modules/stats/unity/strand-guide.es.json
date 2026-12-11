@@ -1,0 +1,364 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "stats.stat.value@1": {
+      "summary": "El valor de una estadística con sus modificadores.",
+      "use": [
+        "Daño que crece con el ataque: daño = el attack del atacante.",
+        "Mostrar estadísticas en una pantalla de personaje."
+      ],
+      "tips": [
+        "> (base + modificadores fijos) × (1 + modificadores en % / 100)."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1",
+        "stats.stat.set-base@1",
+        "topic:health-and-damage"
+      ]
+    },
+    "stats.stat.set-base@1": {
+      "summary": "Pone el valor base de una estadística.",
+      "use": [
+        "Subir de nivel: +10 de max-health.",
+        "Dificultad: enemigos con más vida en difícil."
+      ],
+      "tips": [
+        "> Los atributos de los que es el máximo bajan al nuevo máximo si baja. Subirlo no los llena: usá Fill attribute."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1",
+        "stats.attribute.fill@1"
+      ]
+    },
+    "stats.stat.add-modifier@1": {
+      "summary": "Cambia una estadística por un rato o hasta que se saque.",
+      "use": [
+        "Equipo: una espada da +5 de ataque mientras está equipada.",
+        "Una poción: +50% de velocidad por 10 segundos."
+      ],
+      "tips": [
+        "> Ponele un nombre: agregarlo de nuevo con el mismo nombre lo reemplaza en vez de sumarse, y Remove modifier lo saca por nombre."
+      ],
+      "related": [
+        "stats.stat.remove-modifier@1",
+        "stats.effect.add@1",
+        "topic:health-and-damage"
+      ]
+    },
+    "stats.stat.remove-modifier@1": {
+      "summary": "Saca los modificadores con un nombre.",
+      "use": [
+        "Desequipar una espada."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1"
+      ]
+    },
+    "stats.attribute.value@1": {
+      "summary": "El valor actual de un atributo, como la vida.",
+      "use": [
+        "Mostrar la vida en un mensaje o un texto de UI."
+      ],
+      "related": [
+        "stats.attribute.percent@1",
+        "stats.attribute.max@1"
+      ]
+    },
+    "stats.attribute.max@1": {
+      "summary": "El máximo de un atributo: el valor de su estadística máxima.",
+      "use": [
+        "Curar la mitad del máximo."
+      ],
+      "related": [
+        "stats.attribute.value@1"
+      ]
+    },
+    "stats.attribute.percent@1": {
+      "summary": "Qué tan lleno está un atributo, de 0 a 100.",
+      "use": [
+        "Avisos de poca vida: abajo de 25, sonar un latido.",
+        "Barras de vida hechas con UI."
+      ],
+      "tips": [
+        "> Un **Strand Health Bar** muestra una arriba de un objeto sin ningún Event."
+      ],
+      "related": [
+        "stats.attribute.value@1"
+      ]
+    },
+    "stats.attribute.change@1": {
+      "summary": "Suma o resta a un atributo.",
+      "use": [
+        "Pociones de curación: +30 de vida.",
+        "Gastar stamina en una esquiva, solo si alcanza (prendé *Needs enough*)."
+      ],
+      "tips": [
+        "> No es daño: la defensa no lo reduce y When it is damaged no se dispara. Para lastimar, usá Damage."
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-change@1"
+      ],
+      "examples": [
+        {
+          "title": "Poción de curación",
+          "context": "En la poción, con un collider trigger.",
+          "event": {
+            "name": "Tomar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.attribute.change@1",
+                "params": {
+                  "target": {
+                    "object": "target"
+                  },
+                  "attribute": "health",
+                  "amount": 30
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.attribute.set@1": {
+      "summary": "Pone un atributo, entre 0 y su máximo.",
+      "use": [
+        "Empezar la pelea con un jefe con media vida."
+      ],
+      "related": [
+        "stats.attribute.fill@1"
+      ]
+    },
+    "stats.attribute.fill@1": {
+      "summary": "Llena un atributo hasta su máximo.",
+      "use": [
+        "Reaparecer; descansar en una fogata; una curación completa."
+      ],
+      "related": [
+        "stats.attribute.set@1"
+      ]
+    },
+    "stats.attribute.is-empty@1": {
+      "summary": "Verdadera cuando un atributo está en 0.",
+      "use": [
+        "No correr sin stamina."
+      ],
+      "related": [
+        "stats.damage.is-dead@1"
+      ]
+    },
+    "stats.damage.deal@1": {
+      "summary": "Lastima un objeto: la defensa reduce la cantidad, que se resta de su vida.",
+      "use": [
+        "Trampas, lava, rocas que caen.",
+        "Explosiones que lastiman todo lo que está cerca."
+      ],
+      "tips": [
+        "> La vida baja cantidad × 100 / (100 + defensa): 100 de defensa reduce el daño a la mitad.",
+        "> Los objetos sin Strand Stats igual reciben When it is damaged: cajas y ventanas se pueden romper.",
+        "> Shooter y Melee hacen su daño así, con kind bullet y melee."
+      ],
+      "related": [
+        "stats.damage.on-damage@1",
+        "stats.attribute.on-empty@1",
+        "topic:health-and-damage"
+      ],
+      "examples": [
+        {
+          "title": "Pinchos",
+          "context": "En los pinchos, con un collider trigger.",
+          "event": {
+            "name": "Lastimar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.damage.deal@1",
+                "params": {
+                  "target": {
+                    "object": "target"
+                  },
+                  "amount": 20,
+                  "kind": "spikes"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.damage.is-dead@1": {
+      "summary": "Verdadera cuando el objeto tiene estadísticas y su vida está en 0.",
+      "use": [
+        "Los enemigos muertos no atacan."
+      ],
+      "related": [
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.effect.add@1": {
+      "summary": "Pone un efecto con tiempo en un objeto.",
+      "use": [
+        "Veneno: -5 de vida por segundo durante 6 segundos.",
+        "Lento: -40% de velocidad por 3 segundos.",
+        "Un aura curativa: +3 de vida por segundo mientras está adentro."
+      ],
+      "tips": [
+        "> Agregarlo de nuevo lo renueva con los nuevos valores y tiempo; no se acumula.",
+        "> El cambio por segundo no es daño: la defensa no lo reduce."
+      ],
+      "related": [
+        "stats.effect.remove@1",
+        "stats.effect.has@1",
+        "stats.effect.on-start@1"
+      ]
+    },
+    "stats.effect.remove@1": {
+      "summary": "Termina un efecto ya.",
+      "use": [
+        "Antídotos, purificaciones, salir de un aura curativa."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.has@1": {
+      "summary": "Verdadera mientras el objeto tiene un efecto.",
+      "use": [
+        "Los enemigos congelados no se mueven."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.attribute.on-change@1": {
+      "summary": "Se dispara en los Events del propio objeto cuando cambia uno de sus atributos.",
+      "use": [
+        "Actualizar un texto de UI; un sonido de curación cuando sube."
+      ],
+      "tips": [
+        "> Args: `attribute`, `value`, `previous`, `change`. Target es quien lo causó. La regeneración no lo dispara."
+      ],
+      "related": [
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.attribute.on-empty@1": {
+      "summary": "Se dispara en los Events del propio objeto cuando un atributo llega a 0.",
+      "use": [
+        "Muerte: reproducir una animación, soltar botín, destruir al enemigo.",
+        "Cansancio cuando se acaba la stamina."
+      ],
+      "tips": [
+        "> Se dispara una vez, cuando el atributo llega a 0, no de nuevo mientras sigue ahí. Target es quien lo causó: dale puntos al que lo mató."
+      ],
+      "related": [
+        "stats.damage.on-damage@1",
+        "topic:health-and-damage"
+      ],
+      "examples": [
+        {
+          "title": "Muerte de un enemigo",
+          "context": "En el enemigo.",
+          "event": {
+            "name": "Morir",
+            "triggers": [
+              {
+                "type": "stats.attribute.on-empty@1",
+                "params": {
+                  "attribute": "health"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 0.2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.damage.on-damage@1": {
+      "summary": "Se dispara en los Events del propio objeto cuando algo lo daña.",
+      "use": [
+        "Un sonido de dolor y un destello rojo.",
+        "Romper cajas que no tienen estadísticas."
+      ],
+      "tips": [
+        "> Args: `amount` (después de la defensa) y `kind`. Target es quien lo hizo. *kind* filtra: bullet, melee, fire…"
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.effect.on-start@1": {
+      "summary": "Se dispara en los Events del propio objeto cuando recibe un efecto que no tenía.",
+      "use": [
+        "Poner verde a un personaje mientras está envenenado."
+      ],
+      "related": [
+        "stats.effect.on-end@1"
+      ]
+    },
+    "stats.effect.on-end@1": {
+      "summary": "Se dispara en los Events del propio objeto cuando un efecto se termina o se saca.",
+      "use": [
+        "Volver al color normal."
+      ],
+      "related": [
+        "stats.effect.on-start@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "health-and-damage",
+      "title": "Vida, daño y estadísticas",
+      "icon": "heart-pulse",
+      "group": "concepts",
+      "order": 49,
+      "summary": "Dale vida a las cosas, lastimalas y cambiá estadísticas con equipo y efectos.",
+      "body": [
+        "## Estadísticas y atributos",
+        "Agregá **Strand Stats** al jugador, a un enemigo o a un barril. Las *stats* son números como max-health, attack y defense. Los *atributos* van entre 0 y una stat: health hasta max-health, stamina hasta max-stamina, y pueden regenerarse después de un rato.",
+        "## Daño",
+        "[[stats.damage.deal@1|Damage]] saca vida después de la defensa y dispara [[stats.damage.on-damage@1|When it is damaged]]; en 0 se dispara una vez [[stats.attribute.on-empty@1|When health runs out]]. Shooter y Melee también lastiman con él.",
+        "## Modificadores y efectos",
+        "[[stats.stat.add-modifier@1|Add modifier]] cambia una stat por un rato o hasta que se saque (una espada, una poción). [[stats.effect.add@1|Add effect]] agrega un cambio con tiempo y un pulso por segundo (veneno, fuego, curación).",
+        "> Un **Strand Health Bar** muestra un atributo arriba de un objeto. Las estadísticas se guardan con la partida en objetos con Save State."
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-empty@1",
+        "stats.stat.add-modifier@1"
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@ public sealed class Knowledge
 
         // unity: the project's own catalog when given (reloaded when Unity rewrites it), else the
         // snapshot shipped with the server.
-        // The snapshot also lists the nodes of the official modules (Inventory, Quest, Dialogue, Behavior, Character, Traversal), so agents
+        // The snapshot also lists the nodes of the official modules (Inventory, Quest, Dialogue, Behavior, Character, Traversal, Stats), so agents
         // can plan with them; a project catalog lists only what the project has installed.
         var unityNodes = ParseCatalog(Resource("catalog/unity.catalog.json")!);
         var moduleNames = new List<string>();

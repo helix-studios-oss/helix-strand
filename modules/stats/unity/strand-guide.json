@@ -1,0 +1,364 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "stats.stat.value@1": {
+      "summary": "The value of a stat with its modifiers.",
+      "use": [
+        "Damage that grows with attack: damage = the attacker's attack.",
+        "Showing stats in a character screen."
+      ],
+      "tips": [
+        "> (base + flat modifiers) × (1 + percent modifiers / 100)."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1",
+        "stats.stat.set-base@1",
+        "topic:health-and-damage"
+      ]
+    },
+    "stats.stat.set-base@1": {
+      "summary": "Sets the base value of a stat.",
+      "use": [
+        "Level ups: +10 max-health.",
+        "Difficulty: enemies with more health on hard."
+      ],
+      "tips": [
+        "> Attributes it is the maximum of drop to the new maximum when it goes down. Raising it does not fill them: use Fill attribute."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1",
+        "stats.attribute.fill@1"
+      ]
+    },
+    "stats.stat.add-modifier@1": {
+      "summary": "Changes a stat for a while or until removed.",
+      "use": [
+        "Equipment: a sword gives +5 attack while equipped.",
+        "A potion: +50% speed for 10 seconds."
+      ],
+      "tips": [
+        "> Give it a name: adding it again with the same name replaces it instead of stacking, and Remove modifier takes it off by name."
+      ],
+      "related": [
+        "stats.stat.remove-modifier@1",
+        "stats.effect.add@1",
+        "topic:health-and-damage"
+      ]
+    },
+    "stats.stat.remove-modifier@1": {
+      "summary": "Removes the modifiers with a name.",
+      "use": [
+        "Unequipping a sword."
+      ],
+      "related": [
+        "stats.stat.add-modifier@1"
+      ]
+    },
+    "stats.attribute.value@1": {
+      "summary": "The current value of an attribute, such as health.",
+      "use": [
+        "Showing health in a message or a UI text."
+      ],
+      "related": [
+        "stats.attribute.percent@1",
+        "stats.attribute.max@1"
+      ]
+    },
+    "stats.attribute.max@1": {
+      "summary": "The maximum of an attribute: the value of its max stat.",
+      "use": [
+        "Healing half of the maximum."
+      ],
+      "related": [
+        "stats.attribute.value@1"
+      ]
+    },
+    "stats.attribute.percent@1": {
+      "summary": "How full an attribute is, from 0 to 100.",
+      "use": [
+        "Low health warnings: below 25, play a heartbeat.",
+        "Health bars made with UI."
+      ],
+      "tips": [
+        "> A **Strand Health Bar** shows one above an object without any Event."
+      ],
+      "related": [
+        "stats.attribute.value@1"
+      ]
+    },
+    "stats.attribute.change@1": {
+      "summary": "Adds to or takes from an attribute.",
+      "use": [
+        "Healing potions: +30 health.",
+        "Spending stamina on a dodge, only if there is enough (turn on *Needs enough*)."
+      ],
+      "tips": [
+        "> It is not damage: defense does not lower it and When it is damaged does not fire. To hurt, use Damage."
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-change@1"
+      ],
+      "examples": [
+        {
+          "title": "Healing potion",
+          "context": "On the potion, with a trigger collider.",
+          "event": {
+            "name": "Drink",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.attribute.change@1",
+                "params": {
+                  "target": {
+                    "object": "target"
+                  },
+                  "attribute": "health",
+                  "amount": 30
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.attribute.set@1": {
+      "summary": "Sets an attribute, kept between 0 and its maximum.",
+      "use": [
+        "Starting a boss fight with the boss at half health."
+      ],
+      "related": [
+        "stats.attribute.fill@1"
+      ]
+    },
+    "stats.attribute.fill@1": {
+      "summary": "Fills an attribute to its maximum.",
+      "use": [
+        "Respawning; resting at a campfire; a full heal."
+      ],
+      "related": [
+        "stats.attribute.set@1"
+      ]
+    },
+    "stats.attribute.is-empty@1": {
+      "summary": "True when an attribute is at 0.",
+      "use": [
+        "No sprint without stamina."
+      ],
+      "related": [
+        "stats.damage.is-dead@1"
+      ]
+    },
+    "stats.damage.deal@1": {
+      "summary": "Hurts an object: defense lowers the amount, which comes off its health.",
+      "use": [
+        "Traps, lava, falling rocks.",
+        "Explosions that hurt everything nearby."
+      ],
+      "tips": [
+        "> Health goes down by amount × 100 / (100 + defense): 100 defense halves damage.",
+        "> Objects without a Strand Stats still get When it is damaged: crates and windows can break.",
+        "> Shooter and Melee deal their damage this way, with kind bullet and melee."
+      ],
+      "related": [
+        "stats.damage.on-damage@1",
+        "stats.attribute.on-empty@1",
+        "topic:health-and-damage"
+      ],
+      "examples": [
+        {
+          "title": "Spikes",
+          "context": "On the spikes, with a trigger collider.",
+          "event": {
+            "name": "Hurt",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "stats.damage.deal@1",
+                "params": {
+                  "target": {
+                    "object": "target"
+                  },
+                  "amount": 20,
+                  "kind": "spikes"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.damage.is-dead@1": {
+      "summary": "True when the object has stats and its health is at 0.",
+      "use": [
+        "Dead enemies do not attack."
+      ],
+      "related": [
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.effect.add@1": {
+      "summary": "Puts a timed effect on an object.",
+      "use": [
+        "Poison: -5 health every second for 6 seconds.",
+        "Slowed: -40% speed for 3 seconds.",
+        "A healing aura: +3 health every second while inside."
+      ],
+      "tips": [
+        "> Adding it again renews it with the new values and time; it does not stack.",
+        "> The change per second is not damage: defense does not lower it."
+      ],
+      "related": [
+        "stats.effect.remove@1",
+        "stats.effect.has@1",
+        "stats.effect.on-start@1"
+      ]
+    },
+    "stats.effect.remove@1": {
+      "summary": "Ends an effect now.",
+      "use": [
+        "Antidotes, cleanses, leaving a healing aura."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.has@1": {
+      "summary": "True while the object has an effect.",
+      "use": [
+        "Frozen enemies do not move."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.attribute.on-change@1": {
+      "summary": "Fires on an object's own Events when one of its attributes changes.",
+      "use": [
+        "Updating a UI text; a heal sound when it goes up."
+      ],
+      "tips": [
+        "> Args: `attribute`, `value`, `previous`, `change`. Target is who caused it. Regeneration does not fire it."
+      ],
+      "related": [
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.attribute.on-empty@1": {
+      "summary": "Fires on an object's own Events when an attribute reaches 0.",
+      "use": [
+        "Death: play an animation, drop loot, destroy the enemy.",
+        "Exhaustion when stamina runs out."
+      ],
+      "tips": [
+        "> It fires once, when the attribute gets to 0, not again while it stays there. Target is who caused it: give the killer points."
+      ],
+      "related": [
+        "stats.damage.on-damage@1",
+        "topic:health-and-damage"
+      ],
+      "examples": [
+        {
+          "title": "Enemy death",
+          "context": "On the enemy.",
+          "event": {
+            "name": "Die",
+            "triggers": [
+              {
+                "type": "stats.attribute.on-empty@1",
+                "params": {
+                  "attribute": "health"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "delay": 0.2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stats.damage.on-damage@1": {
+      "summary": "Fires on an object's own Events when something damages it.",
+      "use": [
+        "A hurt sound and a red flash.",
+        "Breaking crates that have no stats."
+      ],
+      "tips": [
+        "> Args: `amount` (after defense) and `kind`. Target is who did it. *kind* filters: bullet, melee, fire…"
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-empty@1"
+      ]
+    },
+    "stats.effect.on-start@1": {
+      "summary": "Fires on an object's own Events when it gets an effect it did not have.",
+      "use": [
+        "Turning a character green while poisoned."
+      ],
+      "related": [
+        "stats.effect.on-end@1"
+      ]
+    },
+    "stats.effect.on-end@1": {
+      "summary": "Fires on an object's own Events when an effect runs out or is removed.",
+      "use": [
+        "Back to the normal color."
+      ],
+      "related": [
+        "stats.effect.on-start@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "health-and-damage",
+      "title": "Health, damage and stats",
+      "icon": "heart-pulse",
+      "group": "concepts",
+      "order": 49,
+      "summary": "Give things health, hurt them, and change stats with equipment and effects.",
+      "body": [
+        "## Stats and attributes",
+        "Add **Strand Stats** to the player, an enemy or a barrel. *Stats* are numbers such as max-health, attack and defense. *Attributes* go between 0 and a stat: health up to max-health, stamina up to max-stamina, and can regenerate after a delay.",
+        "## Damage",
+        "[[stats.damage.deal@1|Damage]] takes health away after defense and fires [[stats.damage.on-damage@1|When it is damaged]]; at 0, [[stats.attribute.on-empty@1|When health runs out]] fires once. Shooter and Melee hurt through it too.",
+        "## Modifiers and effects",
+        "[[stats.stat.add-modifier@1|Add modifier]] changes a stat for a while or until removed (a sword, a potion). [[stats.effect.add@1|Add effect]] adds a timed change and a pulse every second (poison, burning, healing).",
+        "> A **Strand Health Bar** shows an attribute above an object. Stats save with the game on objects with a Save State."
+      ],
+      "related": [
+        "stats.damage.deal@1",
+        "stats.attribute.on-empty@1",
+        "stats.stat.add-modifier@1"
+      ]
+    }
+  ]
+}

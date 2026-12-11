@@ -64,7 +64,9 @@ Early development. Done so far:
   guard that patrols, hears, chases and searches.
 - **M11** (in progress): [Character](modules/character/unity/) (player and scripted characters
   that walk, run, jump, crouch and dash, and a follow camera) and [Traversal](modules/traversal/unity/)
-  (ladders, ledges and zip lines), with the platformer demo Cloud Climb. Shooter and Melee come next.
+  (ladders, ledges and zip lines), with the platformer demo Cloud Climb, and [Stats](modules/stats/unity/)
+  (health, stamina and stats with modifiers, damage with defense, timed effects). Shooter and Melee
+  come next.
 
 See the [roadmap](docs/ROADMAP.md).
 
@@ -85,6 +87,7 @@ https://github.com/maxshdev/helix-strand.git?path=/modules/dialogue/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/behavior/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/character/unity
 https://github.com/maxshdev/helix-strand.git?path=/modules/traversal/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/stats/unity
 ```
 
 Traversal needs Character: install Character first, or install Traversal from the Modules window,

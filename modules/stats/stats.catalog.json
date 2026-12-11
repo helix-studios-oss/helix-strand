@@ -1,0 +1,623 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.stats",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "stats.stat.value@1",
+      "kind": "signal",
+      "title": "Stat",
+      "description": "The value of a stat with its modifiers: (base + flat) × (1 + percent / 100).",
+      "icon": "bar-chart-3",
+      "summary": "{stat} of {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "stat",
+          "type": "string",
+          "required": false,
+          "default": "max-health",
+          "description": "A stat of the object, such as max-health, attack or defense.",
+          "hint": "stats-stat"
+        }
+      ]
+    },
+    {
+      "id": "stats.stat.set-base@1",
+      "kind": "instruction",
+      "title": "Set stat",
+      "description": "Sets the base value of a stat: level ups, upgrades, difficulty. Attributes it is the maximum of stay at most the new value.",
+      "icon": "bar-chart-3",
+      "summary": "Set {stat} of {target} to {value}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "stat",
+          "type": "string",
+          "required": false,
+          "default": "max-health",
+          "description": "A stat of the object, such as max-health, attack or defense.",
+          "hint": "stats-stat"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "The new base value. Modifiers still apply on top of it."
+        }
+      ]
+    },
+    {
+      "id": "stats.stat.add-modifier@1",
+      "kind": "instruction",
+      "title": "Add modifier",
+      "description": "Changes a stat for a while or until removed: equipment, buffs, curses. Several modifiers add up.",
+      "icon": "trending-up",
+      "summary": "Add {id} to {stat} of {target}[ +{flat}][ {percent}%][ for {seconds} s]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "stat",
+          "type": "string",
+          "required": false,
+          "default": "max-health",
+          "description": "A stat of the object, such as max-health, attack or defense.",
+          "hint": "stats-stat"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": "bonus",
+          "description": "Adding a modifier with the same name again replaces it, and Remove modifier removes it by name.",
+          "label": "Name"
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Added to the base: +10 attack."
+        },
+        {
+          "name": "percent",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Multiplies: 50 is ×1.5, -25 is ×0.75."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How long it lasts. 0: until removed."
+        }
+      ]
+    },
+    {
+      "id": "stats.stat.remove-modifier@1",
+      "kind": "instruction",
+      "title": "Remove modifier",
+      "description": "Removes the modifiers with this name. Finishes with ok = false when there were none.",
+      "icon": "trending-down",
+      "summary": "Remove {id} from {target}[ {stat}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": "bonus",
+          "label": "Name"
+        },
+        {
+          "name": "stat",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Empty: from every stat.",
+          "hint": "stats-stat"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.value@1",
+      "kind": "signal",
+      "title": "Attribute",
+      "description": "The current value of an attribute, such as health.",
+      "icon": "heart",
+      "summary": "{attribute} of {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.max@1",
+      "kind": "signal",
+      "title": "Attribute maximum",
+      "description": "The maximum of an attribute: the value of its max stat.",
+      "icon": "heart",
+      "summary": "most {attribute} of {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.percent@1",
+      "kind": "signal",
+      "title": "Attribute percent",
+      "description": "How full an attribute is, from 0 to 100: health bars, low health warnings.",
+      "icon": "percent",
+      "summary": "{attribute} % of {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.change@1",
+      "kind": "instruction",
+      "title": "Change attribute",
+      "description": "Adds to or takes from an attribute: heal, spend stamina or mana. It does not count as damage (no defense, no When it is damaged).",
+      "icon": "heart-pulse",
+      "summary": "Change {attribute} of {target} by {amount}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Positive heals or refills, negative spends. It stays between 0 and its maximum."
+        },
+        {
+          "name": "needsEnough",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "On: when spending more than it has, nothing changes and it finishes with ok = false (stamina for a dodge, mana for a spell).",
+          "label": "Needs enough"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.set@1",
+      "kind": "instruction",
+      "title": "Set attribute",
+      "description": "Sets an attribute, kept between 0 and its maximum.",
+      "icon": "heart",
+      "summary": "Set {attribute} of {target} to {value}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.fill@1",
+      "kind": "instruction",
+      "title": "Fill attribute",
+      "description": "Fills an attribute to its maximum: a full heal, a respawn, a rest at a campfire.",
+      "icon": "battery-full",
+      "summary": "Fill {attribute} of {target}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.is-empty@1",
+      "kind": "condition",
+      "title": "Is attribute empty",
+      "description": "True when an attribute is at 0.",
+      "icon": "battery",
+      "summary": "{attribute} of {target} is empty",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "An attribute of the object, such as health or stamina.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.damage.deal@1",
+      "kind": "instruction",
+      "title": "Damage",
+      "description": "Hurts an object: its defense stat lowers the amount, which comes off its health, and When it is damaged fires on its own Events. Objects without stats only get the Trigger (breakable props).",
+      "icon": "swords",
+      "summary": "Damage {target} by {amount}[ ({kind})]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Before defense: the target loses amount × 100 / (100 + defense) health."
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false,
+          "default": "hit",
+          "description": "Any name, such as hit, fire, fall or poison. When it is damaged can listen to one kind."
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who did it: Target of When it is damaged. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "stats.damage.is-dead@1",
+      "kind": "condition",
+      "title": "Is dead",
+      "description": "True when the object has stats and its health is at 0.",
+      "icon": "skull",
+      "summary": "{target} is dead",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.add@1",
+      "kind": "instruction",
+      "title": "Add effect",
+      "description": "Puts a timed effect on an object: poisoned, burning, slowed, hasted, regenerating. When an effect starts and ends fire on its own Events.",
+      "icon": "sparkles",
+      "summary": "Add {effect} to {target}[ for {seconds} s]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "poison",
+          "description": "Its name. Adding it again renews it with the new values and time."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "description": "How long it lasts. 0: until removed."
+        },
+        {
+          "name": "stat",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "A stat it changes while it lasts. Empty: none.",
+          "hint": "stats-stat"
+        },
+        {
+          "name": "flat",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Added to the stat."
+        },
+        {
+          "name": "percent",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Multiplies the stat: -50 halves it."
+        },
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "An attribute it changes every second. Empty: none.",
+          "hint": "stats-attribute"
+        },
+        {
+          "name": "perSecond",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Change each second: -5 is poison, +5 is a healing aura.",
+          "label": "Per second"
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.remove@1",
+      "kind": "instruction",
+      "title": "Remove effect",
+      "description": "Ends an effect now (an antidote, a cleanse). Finishes with ok = false when the object does not have it.",
+      "icon": "sparkles",
+      "summary": "Remove {effect} from {target}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "poison"
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.has@1",
+      "kind": "condition",
+      "title": "Has effect",
+      "description": "True while the object has the effect.",
+      "icon": "sparkles",
+      "summary": "{target} has {effect}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "poison"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.on-change@1",
+      "kind": "trigger",
+      "title": "When an attribute changes",
+      "description": "Fires on an object's own Events when one of its attributes changes (not for regeneration). Target is who caused it. Args: attribute, value, previous, change.",
+      "icon": "heart-pulse",
+      "summary": "When[ {attribute}] changes",
+      "params": [
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attribute. Empty: any.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.attribute.on-empty@1",
+      "kind": "trigger",
+      "title": "When an attribute runs out",
+      "description": "Fires on an object's own Events when an attribute reaches 0: health for death, stamina for exhaustion. Target is who caused it. Args: attribute.",
+      "icon": "skull",
+      "summary": "When[ {attribute}] runs out",
+      "params": [
+        {
+          "name": "attribute",
+          "type": "string",
+          "required": false,
+          "default": "health",
+          "description": "Only this attribute. Empty: any.",
+          "hint": "stats-attribute"
+        }
+      ]
+    },
+    {
+      "id": "stats.damage.on-damage@1",
+      "kind": "trigger",
+      "title": "When it is damaged",
+      "description": "Fires on an object's own Events when something damages it, before its health goes down. Target is who did it. Args: amount (after defense), kind.",
+      "icon": "swords",
+      "summary": "When it is damaged[ by {kind}]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this kind of damage. Empty: any."
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.on-start@1",
+      "kind": "trigger",
+      "title": "When an effect starts",
+      "description": "Fires on an object's own Events when it gets an effect it did not have. Args: effect.",
+      "icon": "sparkles",
+      "summary": "When[ {effect}] starts",
+      "params": [
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this effect. Empty: any."
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.on-end@1",
+      "kind": "trigger",
+      "title": "When an effect ends",
+      "description": "Fires on an object's own Events when an effect runs out or is removed. Args: effect.",
+      "icon": "sparkles",
+      "summary": "When[ {effect}] ends",
+      "params": [
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this effect. Empty: any."
+        }
+      ]
+    }
+  ]
+}

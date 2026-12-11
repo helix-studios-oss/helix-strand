@@ -12,6 +12,7 @@ from rpg_nodes import INVENTORY_NODES, QUEST_NODES, DIALOGUE_NODES, INVENTORY_TO
 from behavior_nodes import BEHAVIOR_NODES, BEHAVIOR_TOPICS
 from character_nodes import CHARACTER_NODES, CHARACTER_TOPICS
 from traversal_nodes import TRAVERSAL_NODES, TRAVERSAL_TOPICS
+from stats_nodes import STATS_NODES, STATS_TOPICS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
@@ -23,6 +24,7 @@ MODULE_FILES = {
   "behavior": {"nodes": BEHAVIOR_NODES, "topics": BEHAVIOR_TOPICS},
   "character": {"nodes": CHARACTER_NODES, "topics": CHARACTER_TOPICS},
   "traversal": {"nodes": TRAVERSAL_NODES, "topics": TRAVERSAL_TOPICS},
+  "stats": {"nodes": STATS_NODES, "topics": STATS_TOPICS},
 }
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {

@@ -1,0 +1,16 @@
+{
+    "name": "HelixStudios.Strand.Stats.Core",
+    "rootNamespace": "Strand.Modules.Stats",
+    "references": [
+        "HelixStudios.Strand.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

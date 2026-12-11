@@ -19,6 +19,10 @@
   <Folder Name="/quest/core/">
     <Project Path="quest/core/Strand.Quests.csproj" />
   </Folder>
+  <Folder Name="/stats/" />
+  <Folder Name="/stats/core/">
+    <Project Path="stats/core/Strand.Stats.csproj" />
+  </Folder>
   <Folder Name="/traversal/" />
   <Folder Name="/traversal/core/">
     <Project Path="traversal/core/Strand.Traversal.csproj" />

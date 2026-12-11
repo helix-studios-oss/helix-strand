@@ -12,6 +12,7 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 | [behavior](behavior/) | `com.helixstudios.strand.behavior` | 0.1.0-preview.1: states, sight and hearing, movement, patrol routes, decisions, The Night Watch demo |
 | [character](character/) | `com.helixstudios.strand.character` | 0.1.0-preview.1: player and scripted characters (walk, run, jump, crouch, dash), follow camera |
 | [traversal](traversal/) | `com.helixstudios.strand.traversal` | 0.1.0-preview.1: ladders, ledges and zip lines (needs Character), the Cloud Climb demo |
+| [stats](stats/) | `com.helixstudios.strand.stats` | 0.1.0-preview.1: stats and modifiers, health and other attributes, damage with defense, timed effects, health bar |
 | [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
 
 Each official module has:
@@ -27,4 +28,4 @@ Each official module has:
 Built-in modules (Tween, Audio, Input, Save & Load) live inside the Unity package under
 `engines/unity/com.helixstudios.strand/Modules/`.
 
-Planned, listed in the sample registry: Stats, Shooter, Melee and Camera.
+Planned, listed in the sample registry: Shooter, Melee and Camera.

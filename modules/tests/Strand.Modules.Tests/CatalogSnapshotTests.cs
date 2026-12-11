@@ -25,6 +25,7 @@ public class CatalogSnapshotTests
         new object[] { "behavior" },
         new object[] { "character" },
         new object[] { "traversal" },
+        new object[] { "stats" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -35,6 +36,7 @@ public class CatalogSnapshotTests
         "behavior" => BehaviorNodes.AddTo(catalog),
         "character" => Strand.Modules.Character.CharacterNodes.AddTo(catalog),
         "traversal" => Strand.Modules.Traversal.TraversalNodes.AddTo(catalog),
+        "stats" => Strand.Modules.Stats.StatsNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 

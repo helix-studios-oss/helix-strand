@@ -1,0 +1,30 @@
+{
+  "format": "strand.module/0",
+  "id": "stats",
+  "name": "Stats",
+  "version": "0.1.0-preview.1",
+  "summary": "Health, stamina and other stats with modifiers, damage with defense, and timed effects.",
+  "description": "Add a Strand Stats to anything that can be hurt or improved: stats such as max-health, attack and defense, and attributes such as health and stamina that go between 0 and a stat and can regenerate. Damage lowers health after defense and fires When it is damaged and, at 0, When health runs out. Modifiers change stats for a while or until removed (equipment, buffs), and effects add a timed change and a pulse every second (poison, burning, healing). Shooter and Melee deal their damage through it, and it saves with the game.",
+  "icon": "heart-pulse",
+  "color": "#F87171",
+  "category": "Gameplay",
+  "nodes": "stats.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "health",
+    "damage",
+    "rpg",
+    "buffs"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Stats",
+      "editorAssembly": "HelixStudios.Strand.Stats.Editor"
+    }
+  }
+}

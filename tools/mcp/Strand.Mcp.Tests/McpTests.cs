@@ -424,6 +424,36 @@ public class McpTests
     }
 
     [Fact]
+    public void StatsDamageDefenseEffectsAndDeathRunInTheSimulator()
+    {
+        const string Events = """
+            [{"object": "Player", "document": {"format": "strand.event/0", "id": "hit", "name": "Hit",
+               "triggers": [{"type": "core.event.on-command@1", "params": {"command": "hit"}}],
+               "instructions": [{"type": "stats.damage.deal@1", "params": {"target": {"object": "Orc"}, "amount": 33, "kind": "melee"}},
+                                {"type": "stats.effect.add@1", "params": {"target": {"object": "Orc"}, "effect": "poison", "seconds": 3, "attribute": "health", "perSecond": -5}}]}},
+             {"object": "Orc", "document": {"format": "strand.event/0", "id": "hurt", "name": "Hurt",
+               "triggers": [{"type": "stats.damage.on-damage@1", "params": {"kind": "melee"}}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "amount"}}}}]}},
+             {"object": "Orc", "document": {"format": "strand.event/0", "id": "die", "name": "Die",
+               "triggers": [{"type": "stats.attribute.on-empty@1", "params": {"attribute": "health"}}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "kills", "scope": "global", "value": 1}}]}}]
+            """;
+        const string Setup = """{"stats": {"Orc": {"max-health": 50, "defense": 10}}}""";
+        const string Steps = """[{"command": "hit"}, {"wait": 3.5}]""";
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), globals: Json("""{"kills": 0}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal("30", r["log"]![0]!["text"]!.GetValue<string>());           // 33 × 100 / 110
+        var orc = r["modules"]!["stats"]!["Orc"]!;
+        Assert.Equal(5, orc["health"]!.GetValue<double>(), 3);                     // 50 - 30 - 3 × 5
+        Assert.Null(orc["effects"]);
+        Assert.Equal(0, r["variables"]!["global"]!["kills"]!.GetValue<double>());
+
+        var again = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"command": "hit"}, {"command": "hit"}, {"wait": 0.1}]"""),
+            setup: Json(Setup), globals: Json("""{"kills": 0}""")));
+        Assert.Equal(1, again["variables"]!["global"]!["kills"]!.GetValue<double>());
+    }
+
+    [Fact]
     public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
     {
         // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone

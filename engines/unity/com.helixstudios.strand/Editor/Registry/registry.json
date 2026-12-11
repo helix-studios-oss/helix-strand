@@ -56,10 +56,12 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.inventory", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity", "minStrand": "0.5.0-preview.1" } }
     },
     {
-      "id": "stats", "name": "Stats", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Health, stamina and other stats with modifiers and status effects.",
-      "icon": "gauge", "color": "#F87171", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["rpg", "health", "buffs"], "engines": {}
+      "id": "stats", "name": "Stats", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Health, stamina and other stats with modifiers, damage with defense, and timed effects.",
+      "icon": "heart-pulse", "color": "#F87171", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["health", "damage", "rpg", "buffs"],
+      "repository": "https://github.com/maxshdev/helix-strand", "docs": "https://github.com/maxshdev/helix-strand/tree/main/modules/stats",
+      "engines": { "unity": { "package": "com.helixstudios.strand.stats", "git": "https://github.com/maxshdev/helix-strand.git?path=/modules/stats/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
       "id": "behavior", "name": "Behavior", "version": "0.1.0-preview.1", "status": "available", "verified": true,

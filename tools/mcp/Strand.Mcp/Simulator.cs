@@ -11,6 +11,7 @@ using Strand.Modules.Traversal;
 using Strand.Modules.Dialogue;
 using Strand.Modules.Inventory;
 using Strand.Modules.Quests;
+using Strand.Modules.Stats;
 using StrandJson = Strand.Json.JsonValue;
 
 namespace Strand.Mcp;
@@ -41,7 +42,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated: send command, set active,
 /// destroy, random, vectors, object names and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -73,6 +74,7 @@ public sealed class Simulator
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
+    SimpleStatsWorld? statsWorld;
     readonly HashSet<(SimObject, SimObject)> walls = new();
     int started, completed, stopped, canceled, errors, dropped;
     Host host = null!;
@@ -115,6 +117,7 @@ public sealed class Simulator
         ("behavior.", BehaviorNodes.AddTo),
         ("character.", CharacterNodes.AddTo),
         ("traversal.", TraversalNodes.AddTo),
+        ("stats.", StatsNodes.AddTo),
     };
 
     /// <summary>
@@ -247,6 +250,11 @@ public sealed class Simulator
             traversalWorld = new SimpleTraversalWorld();
             TraversalService.Of(host).World = traversalWorld;
         }
+        if (modules.Contains("stats"))
+        {
+            statsWorld = new SimpleStatsWorld();
+            StatsService.Of(host).World = statsWorld;
+        }
         if (modules.Contains("dialogue"))
         {
             var dialogue = DialogueService.Of(host);
@@ -327,6 +335,7 @@ public sealed class Simulator
     /// </summary>
     void ApplyWorld(JsonObject setup)
     {
+        ApplyStats(setup);
         ApplyCharacters(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
@@ -412,6 +421,40 @@ public sealed class Simulator
             else if (kind == TraversalKind.Zipline) t.Speed = 10;
             else if (kind == TraversalKind.Hang) t.Speed = 1.5;
             traversalWorld.Items.Add(t);
+        }
+    }
+
+    /// <summary>
+    /// Objects with stats (setup.stats): {"Orc": {"max-health": 50, "defense": 10}} gives stats, and an
+    /// attribute for each "max-X" stat (X up to max-X, full). "attributes" lists others:
+    /// {"stamina": {"max": "max-stamina", "start": 1, "regen": 10, "delay": 1}}; "health" names the
+    /// attribute damage lowers.
+    /// </summary>
+    void ApplyStats(JsonObject setup)
+    {
+        if (setup["stats"] is null) return;
+        if (statsWorld == null) throw new ToolError("setup.stats needs the stats module's nodes in the catalog.");
+        foreach (var (name, node) in setup["stats"] as JsonObject ?? throw new ToolError("setup.stats must be an object."))
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.stats.{name} must be an object.");
+            var sheet = new StatSheet();
+            foreach (var (key, value) in o)
+            {
+                if (key == "attributes" || key == "health") continue;
+                if (value is not JsonValue v || !v.TryGetValue<double>(out double number))
+                    throw new ToolError($"setup.stats.{name}.{key} must be a number (a stat).");
+                sheet.Stats.Add(new StatDefinition(key, number));
+                if (key.StartsWith("max-", StringComparison.Ordinal) && o["attributes"]?[key[4..]] is null)
+                    sheet.Attributes.Add(new AttributeDefinition(key[4..], key));
+            }
+            foreach (var (id, a) in o["attributes"] as JsonObject ?? new JsonObject())
+            {
+                if (a is not JsonObject ao) throw new ToolError($"setup.stats.{name}.attributes.{id} must be an object.");
+                sheet.Attributes.Add(new AttributeDefinition(id, ao["max"]?.GetValue<string>() ?? "max-" + id,
+                    ao["start"]?.GetValue<double>() ?? 1, ao["regen"]?.GetValue<double>() ?? 0, ao["delay"]?.GetValue<double>() ?? 0));
+            }
+            if (o["health"]?.GetValue<string>() is string health) sheet.Health = health;
+            statsWorld.Add(Object(name), sheet);
         }
     }
 
@@ -512,6 +555,19 @@ public sealed class Simulator
                 list[host.NameOf(c.Object)] = o;
             }
             state["characters"] = list;
+        }
+        if (modules.Contains("stats") && host.TryGetService<StatsService>(out var stats))
+        {
+            var list = new JsonObject();
+            foreach (var block in stats.Blocks)
+            {
+                var o = new JsonObject();
+                foreach (var a in block.Attributes) o[a.Id] = Round(a.Current);
+                foreach (var s in block.Stats) if (s.Modifiers.Count > 0 || !block.Attributes.Any(a => a.Max == s.Id)) o[s.Id] = Round(s.Value);
+                if (block.Effects.Count > 0) o["effects"] = new JsonArray(block.Effects.Select(e => (JsonNode)JsonValue.Create(e.Id)!).ToArray());
+                list[host.NameOf(block.Object)] = o;
+            }
+            state["stats"] = list;
         }
         if (modules.Contains("dialogue"))
         {
@@ -697,6 +753,7 @@ public sealed class Simulator
         obj.Active = active;
         if (world != null) world[obj].Present = active;
         if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Present = active;
+        if (statsWorld != null) { if (active) statsWorld.Absent.Remove(obj); else statsWorld.Absent.Add(obj); }
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray())
         {
             if (active) ev.Enable();
@@ -710,6 +767,7 @@ public sealed class Simulator
         obj.Active = false;
         if (world != null) world[obj].Destroyed = true;
         if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb) cb.Destroyed = true;
+        statsWorld?.Destroyed.Add(obj);
         foreach (var ev in host.Events.Where(e => e.Owner == obj).ToArray()) host.Unload(ev);
     }
 
