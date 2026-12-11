@@ -67,7 +67,7 @@ nodes_all = {}
 for f in files.values(): nodes_all.update(f.get("nodes", {}))
 missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
 topics = {t["id"] for t in TOPICS + RECIPES} | {t["id"] for f in MODULE_FILES.values() for t in f["topics"]}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
-modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch", "cloud-climb"}
+modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch", "cloud-climb", "arena-trial"}
 problems = []
 def check_page(p, where):
     if ":" not in p:

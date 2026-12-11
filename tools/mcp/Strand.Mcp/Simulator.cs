@@ -528,7 +528,7 @@ public sealed class Simulator
     /// "attacks": [{"name": "Slash", "damage": 10, "windup": 0.15, "active": 0.12, "recovery": 0.3, "reach": 1.8,
     /// "arc": 100, "force": 2, "stagger": 0.25}], "combo_window": 0.5, "block_reduction": 80, "block_arc": 120,
     /// "parry_window": 0.2, "parry_stagger": 1, "kind": "melee"}}). Positions are the fighters' middles; fighters that
-    /// are also characters follow them. setup.targets are also things attacks can hit.
+    /// are also characters or Behavior agents (setup.world) follow them. setup.targets are also things attacks can hit.
     /// </summary>
     void ApplyFighters(JsonObject setup)
     {
@@ -840,14 +840,20 @@ public sealed class Simulator
         if (meleeWorld != null)
         {
             var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"));
+            var agents = world?.Bodies.ToDictionary(x => x.Object);
             foreach (var (obj, b) in meleeWorld.Bodies)
             {
                 b.Input = buttons;
-                // Fighters that are characters stand where the character module moved them (middle 0.9 m up).
+                // Fighters that are characters or Behavior agents stand where those modules moved them (the middle is up from the feet).
                 if (characterWorld?.Find(obj) is SimpleCharacterWorld.Body cb && cb.Settings != null)
                 {
                     b.Position = new MeleeVec(cb.Position.X, cb.Position.Y + 0.9, cb.Position.Z);
                     b.Forward = new MeleeVec(cb.Forward.X, 0, cb.Forward.Z);
+                }
+                else if (agents != null && agents.TryGetValue(obj, out var agent))
+                {
+                    b.Position = new MeleeVec(agent.Position.X, agent.Position.Y + agent.Height / 2, agent.Position.Z);
+                    b.Forward = new MeleeVec(agent.Forward.X, 0, agent.Forward.Z);
                 }
             }
         }

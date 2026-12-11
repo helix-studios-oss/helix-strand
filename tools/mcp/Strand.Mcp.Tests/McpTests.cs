@@ -516,6 +516,52 @@ public class McpTests
     }
 
     [Fact]
+    public void TheArenaTrialDemoRunsTheFirstWave()
+    {
+        // Two goblins come through the gate, walk up to the player and stab; the player keeps attacking
+        // until both fall, and the second wave starts.
+        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/melee/unity/Editor/Demo/Data/arena-trial.json")))!;
+        var events = demo["events"]!.AsArray();
+        const string Stab = """{"name": "Stab", "damage": 8, "windup": 0.4, "active": 0.12, "recovery": 0.5, "reach": 1.5, "arc": 90, "stagger": 0.3}""";
+        var setup = """
+            {"characters": {"Player": {"position": [0, 0, -9], "forward": [0, 0, 1], "player": true}}, "floor": 0,
+             "world": {"Goblin 1": {"position": [-1.5, 0, 18], "forward": [0, 0, -1], "height": 1.3},
+                       "Goblin 2": {"position": [1.5, 0, 18], "forward": [0, 0, -1], "height": 1.3},
+                       "Goblin 3": {"position": [-1.2, 0, 21.5], "forward": [0, 0, -1], "height": 1.3},
+                       "Brute": {"position": [1.5, 0, 21.5], "forward": [0, 0, -1], "height": 2.3}},
+             "fighters": {"Player": {"player": true}, "Goblin 1": {"attacks": [STAB]}, "Goblin 2": {"attacks": [STAB]},
+                          "Goblin 3": {"attacks": [STAB]}, "Brute": {"attacks": [{"name": "Smash", "damage": 22, "windup": 0.75, "reach": 2.3}]}},
+             "guns": {"Crossbow": {"holder": "Tower", "position": [10, 2, 3], "direction": [-1, 0, 0], "damage": 8, "fire_rate": 1,
+                                   "magazine": 0, "infinite": true, "speed": 18, "spread": 0}},
+             "targets": {"Tower": {"position": [10, 1, 3], "radius": 0.7}, "Player": {"position": [0, 0.9, -9], "radius": 0.4}},
+             "stats": {"Player": {"max-health": 100}, "Goblin 1": {"max-health": 30}, "Goblin 2": {"max-health": 30},
+                       "Goblin 3": {"max-health": 30}, "Brute": {"max-health": 90, "defense": 20}, "Tower": {"max-health": 40}}}
+            """.Replace("STAB", Stab);
+        var steps = new JsonArray { new JsonObject { ["wait"] = 12 } };
+        for (int i = 0; i < 40; i++)
+        {
+            steps.Add(new JsonObject { ["hold"] = "<Mouse>/leftButton" });
+            steps.Add(new JsonObject { ["wait"] = 0.1 });
+            steps.Add(new JsonObject { ["release"] = "<Mouse>/leftButton" });
+            steps.Add(new JsonObject { ["wait"] = 0.25 });
+        }
+        steps.Add(new JsonObject { ["wait"] = 1 });
+        var r = Result(Tools.EventSimulate(events: Json(events.ToJsonString()), steps: Json(steps.ToJsonString()), setup: Json(setup),
+            globals: Json("""{"wave": 0, "enemies": 0, "won": false, "over": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var stats = r["modules"]!["stats"]!;
+        Assert.Equal(0, stats["Goblin 1"]!["health"]!.GetValue<double>(), 3);
+        Assert.Equal(0, stats["Goblin 2"]!["health"]!.GetValue<double>(), 3);
+        double health = stats["Player"]!["health"]!.GetValue<double>();
+        Assert.True(health > 40, $"player health {health}");
+        var hurt = r["engine_calls"]!.AsArray().Count(c => c!["node"]?.GetValue<string>() == "audio.sound.play@1" && c["event"]?.GetValue<string>() == "Hurt");
+        Assert.True(hurt > 0, "the goblins should land a stab or two");
+        Assert.Equal(2, r["variables"]!["global"]!["wave"]!.GetValue<double>());
+        Assert.False(r["variables"]!["global"]!["over"]!.GetValue<bool>());
+        Assert.True(r["modules"]!["guns"]!["Crossbow"]!["shots"]!.GetValue<int>() > 0);   // the tower joined the second wave
+    }
+
+    [Fact]
     public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
     {
         // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone

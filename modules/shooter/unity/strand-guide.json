@@ -271,7 +271,8 @@
         "shooter.gun.fire@1",
         "shooter.gun.aim-at@1",
         "shooter.event.on-hit@1",
-        "topic:health-and-damage"
+        "topic:health-and-damage",
+        "demo:arena-trial"
       ]
     }
   ]

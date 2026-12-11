@@ -1,7 +1,7 @@
 # Roadmap
 
-Every milestone is published when done. Order from here (December 2026): **M11**, then
-M5, M6, M8 and M10. Unity comes first; the other engines follow once the modules are in place.
+Every milestone is published when done. Order from here (December 2026): M5, M6, M8 and
+M10. Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
 |---|---|---|
@@ -16,6 +16,6 @@ M5, M6, M8 and M10. Unity comes first; the other engines follow once the modules
 | **M8** | LÖVE port (Lua) | Passes the suite |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
 | **M10** | Unreal port (C++) | Passes the suite |
-| **M11** 🚧 | Open-source gameplay modules: [Character](../modules/character/) ✅ and [Traversal](../modules/traversal/) ✅ (demo Cloud Climb), [Stats](../modules/stats/) ✅, [Shooter](../modules/shooter/) ✅, [Melee](../modules/melee/) ✅, then a combat demo | Playable demo |
+| **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity: Cloud Climb and Arena Trial |
 
 Future: a web adapter (TypeScript) for visual scripting in web apps.

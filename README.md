@@ -62,12 +62,13 @@ Early development. Done so far:
   Events that listen to it), sight and hearing, movement (NavMesh, Character Controller or
   Rigidbody), patrol routes and scored decisions, with the demo The Night Watch: sneak past a
   guard that patrols, hears, chases and searches.
-- **M11** (in progress): [Character](modules/character/unity/) (player and scripted characters
+- **M11:** [Character](modules/character/unity/) (player and scripted characters
   that walk, run, jump, crouch and dash, and a follow camera) and [Traversal](modules/traversal/unity/)
   (ladders, ledges and zip lines), with the platformer demo Cloud Climb, and [Stats](modules/stats/unity/)
   (health, stamina and stats with modifiers, damage with defense, timed effects), and
   [Shooter](modules/shooter/unity/) (guns with ammo, reloading, spread, projectiles and blasts that
-  hurt through Stats) and [Melee](modules/melee/unity/) (combos, blocks, parries and staggers).
+  hurt through Stats) and [Melee](modules/melee/unity/) (combos, blocks, parries and staggers), with the
+  combat demo Arena Trial: two waves of goblins, a brute and a crossbow tower.
 
 See the [roadmap](docs/ROADMAP.md).
 

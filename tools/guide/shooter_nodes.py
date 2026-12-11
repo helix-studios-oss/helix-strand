@@ -96,5 +96,5 @@ topic("guns-and-shooting", ("Guns and shooting", "Armas y disparos"), "crosshair
     "Apagá *Player Controlled* y disparale desde Events: [[shooter.gun.aim-at@1|Aim at]] al jugador y después [[shooter.gun.fire@1|Fire]]."),
    ("> Bullets damage anything with a **Strand Stats** (see [[topic:health-and-damage|Health, damage and stats]]) and push Rigidbodies. Sounds and effects go in [[shooter.event.on-fire@1|When it fires]] and [[shooter.event.on-hit@1|When a shot hits]].",
     "> Las balas dañan todo lo que tiene **Strand Stats** (ver [[topic:health-and-damage|Vida, daño y estadísticas]]) y empujan Rigidbodies. Los sonidos y efectos van en [[shooter.event.on-fire@1|When it fires]] y [[shooter.event.on-hit@1|When a shot hits]].")],
-  ["shooter.gun.fire@1", "shooter.gun.aim-at@1", "shooter.event.on-hit@1", "topic:health-and-damage"]),
+  ["shooter.gun.fire@1", "shooter.gun.aim-at@1", "shooter.event.on-hit@1", "topic:health-and-damage", "demo:arena-trial"]),
 ]

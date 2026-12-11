@@ -29,6 +29,7 @@ jobs:
           python3 tools/guide/demo_village.py
           python3 tools/guide/demo_night_watch.py
           python3 tools/guide/demo_cloud_climb.py
+          python3 tools/guide/demo_arena.py
           python3 tools/unity/sync-core.py
           python3 tools/unity/sync-modules.py
           git status --porcelain

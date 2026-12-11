@@ -15,7 +15,8 @@
       "related": [
         "melee.fighter.in-reach@1",
         "melee.event.on-attack@1",
-        "topic:melee-combat"
+        "topic:melee-combat",
+        "demo:arena-trial"
       ],
       "examples": [
         {
@@ -85,7 +86,8 @@
       ],
       "related": [
         "melee.event.on-block@1",
-        "melee.event.on-parry@1"
+        "melee.event.on-parry@1",
+        "demo:arena-trial"
       ],
       "examples": [
         {
@@ -341,7 +343,8 @@
         "melee.fighter.attack@1",
         "melee.fighter.block@1",
         "melee.event.on-hit@1",
-        "topic:health-and-damage"
+        "topic:health-and-damage",
+        "demo:arena-trial"
       ]
     }
   ]

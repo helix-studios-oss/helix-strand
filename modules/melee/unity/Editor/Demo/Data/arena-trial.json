@@ -1,0 +1,2132 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Survive two waves in the arena. WASD moves · left mouse attacks (press again for a combo) · hold the right mouse button to block, and block just before a hit to parry · F casts a spark · Space jumps · middle mouse turns the camera · Enter restarts",
+              "seconds": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "@Audio/Horn.wav",
+        "Gate",
+        "Goblin 1",
+        "Goblin 2",
+        "Player",
+        "@Audio/PowerUp.wav",
+        "Brute",
+        "Goblin 3",
+        "Crossbow",
+        "@Audio/Fanfare.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-waves",
+        "name": "Waves",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 4
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "wave",
+              "value": 1
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": 2
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Wave 1: two goblins come through the gate!",
+              "seconds": 3
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "command": "open"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "command": "charge"
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#3"
+              },
+              "command": "charge"
+            }
+          },
+          {
+            "type": "core.control.wait-until@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "enemies",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Wave cleared! You catch your breath (+40 health).",
+              "seconds": 3
+            }
+          },
+          {
+            "type": "stats.attribute.change@1",
+            "params": {
+              "target": {
+                "object": "#4"
+              },
+              "attribute": "health",
+              "amount": 40
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#5"
+              }
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3.5
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "wave",
+              "value": 2
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": 3
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Wave 2: the brute, a goblin and the crossbow tower!",
+              "seconds": 3
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "command": "open"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#6"
+              },
+              "command": "charge"
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#7"
+              },
+              "command": "charge"
+            }
+          },
+          {
+            "type": "unity.event.send-command@1",
+            "params": {
+              "target": {
+                "object": "#8"
+              },
+              "command": "charge"
+            }
+          },
+          {
+            "type": "core.control.wait-until@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "enemies",
+                        "scope": "global"
+                      }
+                    },
+                    "op": "le",
+                    "b": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "won",
+              "value": true
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#9"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Victory! The arena is yours. Press Enter to fight again.",
+              "seconds": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gate",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-gate",
+        "name": "Open",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "open"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "tween.transform.move-by@1",
+            "params": {
+              "offset": [
+                0,
+                -3.2,
+                0
+              ],
+              "duration": 0.7,
+              "ease": "out-cubic"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 4
+            }
+          },
+          {
+            "type": "tween.transform.move-by@1",
+            "params": {
+              "offset": [
+                0,
+                3.2,
+                0
+              ],
+              "duration": 0.9,
+              "ease": "in-out-sine"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Swish.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-player-swing",
+        "name": "Swing",
+        "triggers": [
+          {
+            "type": "melee.event.on-strike@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.9,
+                  "max": 1.1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Clang.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-player-block",
+        "name": "Block",
+        "triggers": [
+          {
+            "type": "melee.event.on-block@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Parry.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-player-parry",
+        "name": "Parry",
+        "triggers": [
+          {
+            "type": "melee.event.on-parry@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Parry!",
+              "seconds": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Hurt.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-player-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Spark Wand",
+        "@Audio/Defeat.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-player-defeat",
+        "name": "Defeat",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "over",
+              "value": true
+            }
+          },
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "on": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#1"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                0.3,
+                1
+              ],
+              "duration": 0.4,
+              "ease": "in-quad"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You fell in the arena. Press Enter to try again.",
+              "seconds": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Spark Wand",
+      "references": [
+        "@Audio/Spark.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-wand-spark",
+        "name": "Spark",
+        "triggers": [
+          {
+            "type": "shooter.event.on-fire@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.5,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.95,
+                  "max": 1.1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Spark Wand",
+      "references": [
+        "@Audio/Recharge.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-wand-recharge",
+        "name": "Recharge",
+        "triggers": [
+          {
+            "type": "shooter.event.on-reload@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 1",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-1-charge",
+        "name": "Charge",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "charge"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                -0.7,
+                0,
+                13
+              ],
+              "speed": 3.8,
+              "stop": 0.4
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                -2,
+                0,
+                9
+              ],
+              "speed": 3.8,
+              "stop": 0.6
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "behavior.move.to@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 3.3,
+                    "stop": 1.3
+                  }
+                },
+                {
+                  "type": "behavior.move.face@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 720
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.in-reach@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "melee.fighter.attack@1"
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": {
+                            "signal": "unity.random.number@1",
+                            "params": {
+                              "min": 0.5,
+                              "max": 1.0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 1",
+      "references": [
+        "@Audio/Hit.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-1-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.15
+                }
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 1",
+      "references": [
+        "@Audio/Swish.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-1-swing",
+        "name": "Swing",
+        "triggers": [
+          {
+            "type": "melee.event.on-strike@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.45,
+              "pitch": 0.75
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 1",
+      "references": [
+        "@Audio/Poof.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-1-die",
+        "name": "Die",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "enemies",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.05,
+                0.05,
+                0.05
+              ],
+              "duration": 0.35,
+              "ease": "in-back"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 2",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-2-charge",
+        "name": "Charge",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "charge"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                0.7,
+                0,
+                13
+              ],
+              "speed": 3.5,
+              "stop": 0.4
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                2,
+                0,
+                9
+              ],
+              "speed": 3.5,
+              "stop": 0.6
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "behavior.move.to@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 3.0,
+                    "stop": 1.3
+                  }
+                },
+                {
+                  "type": "behavior.move.face@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 720
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.in-reach@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "melee.fighter.attack@1"
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": {
+                            "signal": "unity.random.number@1",
+                            "params": {
+                              "min": 0.6,
+                              "max": 1.2
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 2",
+      "references": [
+        "@Audio/Hit.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-2-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.15
+                }
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 2",
+      "references": [
+        "@Audio/Swish.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-2-swing",
+        "name": "Swing",
+        "triggers": [
+          {
+            "type": "melee.event.on-strike@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.45,
+              "pitch": 0.75
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 2",
+      "references": [
+        "@Audio/Poof.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-2-die",
+        "name": "Die",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "enemies",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.05,
+                0.05,
+                0.05
+              ],
+              "duration": 0.35,
+              "ease": "in-back"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 3",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-3-charge",
+        "name": "Charge",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "charge"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                -0.8,
+                0,
+                13.5
+              ],
+              "speed": 3.9,
+              "stop": 0.4
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                -3,
+                0,
+                10
+              ],
+              "speed": 3.9,
+              "stop": 0.6
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "behavior.move.to@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 3.4,
+                    "stop": 1.3
+                  }
+                },
+                {
+                  "type": "behavior.move.face@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 720
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.in-reach@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "melee.fighter.attack@1"
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": {
+                            "signal": "unity.random.number@1",
+                            "params": {
+                              "min": 0.4,
+                              "max": 0.9
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 3",
+      "references": [
+        "@Audio/Hit.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-3-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.15
+                }
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 3",
+      "references": [
+        "@Audio/Swish.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-3-swing",
+        "name": "Swing",
+        "triggers": [
+          {
+            "type": "melee.event.on-strike@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.45,
+              "pitch": 0.75
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Goblin 3",
+      "references": [
+        "@Audio/Poof.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-goblin-3-die",
+        "name": "Die",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "enemies",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.05,
+                0.05,
+                0.05
+              ],
+              "duration": 0.35,
+              "ease": "in-back"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-charge",
+        "name": "Charge",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "charge"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                0,
+                0,
+                12.5
+              ],
+              "speed": 2.9,
+              "stop": 0.4
+            }
+          },
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": [
+                0,
+                0,
+                8
+              ],
+              "speed": 2.9,
+              "stop": 0.6
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "behavior.move.to@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 2.4,
+                    "stop": 1.3
+                  }
+                },
+                {
+                  "type": "behavior.move.face@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "speed": 720
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.in-reach@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "melee.fighter.attack@1"
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": {
+                            "signal": "unity.random.number@1",
+                            "params": {
+                              "min": 0.9,
+                              "max": 1.5
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [
+        "@Audio/Hit.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.7,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.6,
+                  "max": 0.75
+                }
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [
+        "@Audio/Swish.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-swing",
+        "name": "Swing",
+        "triggers": [
+          {
+            "type": "melee.event.on-strike@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.45,
+              "pitch": 0.55
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [
+        "@Audio/Poof.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-die",
+        "name": "Die",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "enemies",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                0.05,
+                0.05,
+                0.05
+              ],
+              "duration": 0.35,
+              "ease": "in-back"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-guard",
+        "name": "Guard",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "stats.damage.is-dead@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "melee.fighter.is-attacking@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "unity.random.chance@1",
+                  "params": {
+                    "percent": 45
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.25
+            }
+          },
+          {
+            "type": "melee.fighter.block@1",
+            "params": {
+              "seconds": 1.4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Brute",
+      "references": [
+        "@Audio/Clang.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-brute-clang",
+        "name": "Clang",
+        "triggers": [
+          {
+            "type": "melee.event.on-block@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6,
+              "pitch": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crossbow",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-crossbow-shoot",
+        "name": "Shoot",
+        "reentry": {
+          "policy": "ignore"
+        },
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "charge"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "shooter.gun.aim-at@1",
+            "params": {
+              "at": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.break@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "shooter.gun.fire@1"
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 1.3,
+                        "max": 2.1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crossbow",
+      "references": [
+        "@Audio/Twang.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-crossbow-twang",
+        "name": "Twang",
+        "triggers": [
+          {
+            "type": "shooter.event.on-fire@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tower",
+      "references": [
+        "@Audio/Hit.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-tower-hurt",
+        "name": "Hurt",
+        "triggers": [
+          {
+            "type": "stats.damage.on-damage@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6,
+              "pitch": 0.5
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.9,
+                1.15
+              ],
+              "duration": 0.06
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tower",
+      "references": [
+        "@Audio/Boom.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "arena-tower-collapse",
+        "name": "Collapse",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "enemies",
+              "value": {
+                "signal": "core.math.subtract@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "name": "enemies",
+                      "scope": "global"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.2,
+                0.05,
+                1.2
+              ],
+              "duration": 0.4,
+              "ease": "in-back"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

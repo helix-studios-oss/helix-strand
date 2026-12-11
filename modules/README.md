@@ -14,7 +14,7 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 | [traversal](traversal/) | `com.helixstudios.strand.traversal` | 0.1.0-preview.1: ladders, ledges and zip lines (needs Character), the Cloud Climb demo |
 | [stats](stats/) | `com.helixstudios.strand.stats` | 0.1.0-preview.1: stats and modifiers, health and other attributes, damage with defense, timed effects, health bar |
 | [shooter](shooter/) | `com.helixstudios.strand.shooter` | 0.1.0-preview.1: guns with ammo, reloading, spread, pellets, projectiles and blasts (needs Stats) |
-| [melee](melee/) | `com.helixstudios.strand.melee` | 0.1.0-preview.1: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers (needs Stats) |
+| [melee](melee/) | `com.helixstudios.strand.melee` | 0.1.0-preview.1: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers (needs Stats), the Arena Trial demo |
 | [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
 
 Each official module has:

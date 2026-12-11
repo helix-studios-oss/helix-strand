@@ -1,0 +1,50 @@
+{
+    "name": "HelixStudios.Strand.Melee.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Melee.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Melee",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Behavior.Core",
+        "HelixStudios.Strand.Behavior"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_SHOOTER_MODULE",
+        "STRAND_CHARACTER_MODULE",
+        "STRAND_BEHAVIOR_MODULE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.shooter",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_SHOOTER_MODULE"
+        },
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER_MODULE"
+        },
+        {
+            "name": "com.helixstudios.strand.behavior",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_BEHAVIOR_MODULE"
+        }
+    ],
+    "noEngineReferences": false
+}

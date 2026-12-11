@@ -27,6 +27,13 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 - Hits hurt through **Strand Stats** (kind `melee`), so health, defense and When it is damaged work
   the same for guns and melee.
 
+## Demo
+
+**Tools > Strand > Demos > Combat: Arena Trial** builds a scene where two waves of enemies come
+through an arena gate: goblins and a brute that chase and swing, and a crossbow tower. The player has
+a sword and shield and a spark wand. It needs the Character, Shooter and Behavior modules too (the
+menu appears once they are installed).
+
 Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topic
 *Melee combat*.
 
