@@ -21,7 +21,7 @@ fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Strand Editor")
         .with_inner_size([1440.0, 880.0])
-        .with_min_inner_size([900.0, 560.0])
+        .with_min_inner_size([1040.0, 620.0])
         .with_drag_and_drop(true);
     if let Some(icon) = icon {
         viewport = viewport.with_icon(icon);

@@ -21,7 +21,7 @@ triangle-alert x undo-2 redo-2 folder-open save file-plus file-json search squar
 power power-off ellipsis-vertical brick-wall gem sigma rotate-ccw box layers settings download arrow-up arrow-down indent-increase indent-decrease
 message-square ban check circle-dot variable sparkles book-open clapperboard scan move-3d keyboard monitor-play
 zoom-in zoom-out maximize grip-vertical pencil info terminal clipboard-paste globe hash toggle-left palette
-crosshair file-text puzzle list-tree panel-right scan-search dot
+crosshair file-text puzzle list-tree panel-right scan-search dot grid-3x3 corner-down-right monitor-play
 """.split()
 
 here = os.path.dirname(os.path.abspath(__file__))

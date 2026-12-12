@@ -439,11 +439,11 @@ mod tests {
             target: PickTarget::Append(path!["document", "instructions"]),
         };
         let before = ed.doc().data.clone();
-        let card = ed.edit_entry(&owner, |e| place(e, &request, &wait, "x")).unwrap();
+        let placed = ed.edit_entry(&owner, |e| place(e, &request, &wait)).unwrap();
         let entry = |ed: &Editor| strand_model::scene::object_at(&ed.doc().data, &at).unwrap()["events"][i].clone();
         let list = entry(&ed)["document"]["instructions"].as_array().unwrap().clone();
         assert_eq!(list.last().unwrap()["type"], "core.control.wait-seconds@1");
-        assert_eq!(card, format!("x/document/instructions/{}", list.len() - 1));
+        assert_eq!(placed, path!["document", "instructions", list.len() - 1]);
         assert!(ed.problems().is_empty(), "{:?}", ed.problems());
 
         // A Signal as the value of the new node's seconds.
@@ -456,7 +456,7 @@ mod tests {
             title: String::new(),
             target: PickTarget::Set(seconds.clone()),
         };
-        ed.edit_entry(&owner, |e| place(e, &request, &var, "x"));
+        ed.edit_entry(&owner, |e| place(e, &request, &var));
         let value = strand_model::edit::get_in(&entry(&ed), &seconds).cloned().unwrap();
         assert_eq!(value["signal"], "core.variables.get@1");
         ed.undo();

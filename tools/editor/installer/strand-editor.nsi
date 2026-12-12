@@ -2,7 +2,7 @@
 ; the program, its players and the Basics demo in %LOCALAPPDATA%\Programs\Strand Editor, a Start menu
 ; entry, an optional desktop shortcut, and an uninstaller listed in Apps.
 ;
-;   makensis -DVERSION=0.2.0-preview.1 -DSRC=<absolute folder with strand-editor.exe, players/, demo/> -DOUT=<absolute setup.exe> strand-editor.nsi
+;   makensis -DVERSION=0.3.0-preview.1 -DSRC=<absolute folder with strand-editor.exe, players/, demo/> -DOUT=<absolute setup.exe> strand-editor.nsi
 ; (makensis runs from this folder, so paths are absolute or relative to it.)
 
 !ifndef VERSION
