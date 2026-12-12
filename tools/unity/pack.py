@@ -17,6 +17,15 @@ with open(os.path.join(PKG, "package.json"), encoding="utf-8") as f:
     manifest = json.load(f)
 out = os.path.join(out_dir, f"{manifest['name']}-{manifest['version']}.tgz")
 
+# Borrowed third-party assets and the internal devtools package never ship.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_check = __import__("check-borrowed")
+_bad = _check.problems(PKG)
+if _bad:
+    for b in _bad:
+        print("error:", b, file=sys.stderr)
+    sys.exit(1)
+
 
 def keep(info):
     name = os.path.basename(info.name)

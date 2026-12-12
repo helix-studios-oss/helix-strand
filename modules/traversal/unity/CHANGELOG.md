@@ -14,6 +14,9 @@ Parkour. Needs Strand 0.7 and Strand Character 0.3.
   climb it, no parkour).
 - Nodes: Do parkour; Is doing parkour; Parkour move; When it does parkour.
 - Hanging and zip lines let go on a crouch press, not while crouch is held from before.
+- The Parkour **Animation** section also names the states held while hanging from a ledge, climbing and riding a
+  zip line, and two float parameters, Hold X and Hold Y, with how fast the character moves on it (shimmy blend
+  trees, a climb clip that stops when it stops); letting go goes back to the state that played before.
 
 ## [0.1.0-preview.1] - 2026-12-11
 

@@ -79,7 +79,10 @@ namespace Strand.Modules.Traversal
         public bool liftBody = true;
     }
 
-    /// <summary>The Animator states each move plays (cross-faded). Empty or missing states are skipped.</summary>
+    /// <summary>
+    /// The Animator states each move plays (cross-faded), and the ones it holds while hanging from a ledge, climbing
+    /// or riding a zip line (it goes back to what played before when it lets go). Empty or missing states are skipped.
+    /// </summary>
     [Serializable]
     [StrandSection(Icon = "clapperboard", Title = "Animation")]
     public sealed class ParkourAnimation
@@ -97,6 +100,17 @@ namespace Strand.Modules.Traversal
         [Min(0f)] public float fade = 0.1f;
         [Tooltip("A float parameter set to how fast the move plays (1 = normal). Empty: none.")]
         public string speedParameter = "";
+
+        [Tooltip("Played while it hangs from a ledge (a blend tree on Hold X shimmies).")]
+        public string hang = "Hang";
+        [Tooltip("Played while it climbs a ladder or a wall (Hold Y as the state's speed multiplier stops the clip when it stops).")]
+        public string climb = "Climb";
+        [Tooltip("Played while it rides a zip line.")]
+        public string zipline = "Zipline";
+        [Tooltip("A float parameter set while holding on to how fast it moves to its right, -1 to 1 of the traversable's speed. Empty: none.")]
+        public string holdX = "HoldX";
+        [Tooltip("A float parameter set while holding on to how fast it moves up, -1 to 1 of the traversable's speed. Empty: none.")]
+        public string holdY = "HoldY";
     }
 
     /// <summary>What the probes see.</summary>

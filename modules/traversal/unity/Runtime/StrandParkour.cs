@@ -26,6 +26,12 @@ namespace Strand.Modules.Traversal
         ParkourSettings? settings;
         StrandCharacter? character;
         ParkourRun? shown;
+        Hold? held;
+        int resumeState, resumeLayer = -1;
+        Vector3 lastPosition;
+        Vector2 holdMove;
+        RuntimeAnimatorController? floatsOf;
+        bool hasHoldX, hasHoldY;
 
         public ParkourMoves Moves => moves;
         public ParkourSizes Sizes => sizes;
@@ -125,9 +131,79 @@ namespace Strand.Modules.Traversal
         void Update()
         {
             var run = Current;
-            if (run == shown) return;
-            shown = run;
-            if (run != null && animationStates.enabled) Play(run);
+            if (run != shown)
+            {
+                shown = run;
+                if (run != null && animationStates.enabled) Play(run);
+            }
+            if (animationStates.enabled) Holding();
+        }
+
+        /// <summary>
+        /// While it hangs, climbs or rides a zip line: the state for it, and Hold X / Hold Y from how it moves. When it
+        /// lets go, back to the state that played before.
+        /// </summary>
+        void Holding()
+        {
+            var host = StrandRunner.Host;
+            var hold = host != null ? TraversalService.Of(host).HoldOf(gameObject) : null;
+            var animator = Character.Animation.FindAnimator(Character);
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+            if (hold != held)
+            {
+                if (hold == null && resumeLayer >= 0) animator.CrossFadeInFixedTime(resumeState, 0.2f, resumeLayer);
+                if (hold == null) resumeLayer = -1;
+                held = hold;
+                lastPosition = transform.position;
+                holdMove = Vector2.zero;
+                if (hold != null) StartHolding(animator, hold);
+            }
+            if (animator.runtimeAnimatorController != floatsOf)
+            {
+                floatsOf = animator.runtimeAnimatorController;
+                hasHoldX = hasHoldY = false;
+                foreach (var p in animator.parameters)
+                {
+                    if (p.type != AnimatorControllerParameterType.Float) continue;
+                    if (p.name == animationStates.holdX) hasHoldX = true;
+                    if (p.name == animationStates.holdY) hasHoldY = true;
+                }
+            }
+            var moved = Vector2.zero;
+            float dt = Time.deltaTime;
+            if (hold != null && dt > 0)
+            {
+                // How it moves, from where it is: the module places it, whatever the traversable.
+                var step = (transform.position - lastPosition) / dt / Mathf.Max(0.01f, (float)hold.On.Speed);
+                moved = new Vector2(Mathf.Clamp(Vector3.Dot(step, transform.right), -1, 1), Mathf.Clamp(step.y, -1, 1));
+            }
+            lastPosition = transform.position;
+            holdMove = dt > 0 ? Vector2.Lerp(moved, holdMove, Mathf.Exp(-dt / 0.08f)) : moved;
+            if (hasHoldX) animator.SetFloat(animationStates.holdX, holdMove.x);
+            if (hasHoldY) animator.SetFloat(animationStates.holdY, holdMove.y);
+        }
+
+        void StartHolding(Animator animator, Hold hold)
+        {
+            string state = hold.On.Kind switch
+            {
+                TraversalKind.Hang => animationStates.hang,
+                TraversalKind.Climb => animationStates.climb,
+                _ => animationStates.zipline,
+            };
+            if (string.IsNullOrEmpty(state)) return;
+            int hash = Animator.StringToHash(state);
+            for (int layer = 0; layer < animator.layerCount; layer++)
+            {
+                if (!animator.HasState(layer, hash)) continue;
+                if (resumeLayer < 0)
+                {
+                    resumeState = animator.GetCurrentAnimatorStateInfo(layer).fullPathHash;
+                    resumeLayer = layer;
+                }
+                animator.CrossFadeInFixedTime(hash, 0.2f, layer);
+                return;
+            }
         }
 
         void Play(ParkourRun run)
