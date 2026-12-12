@@ -18,6 +18,7 @@ from melee_nodes import MELEE_NODES, MELEE_TOPICS
 from camera_nodes import CAMERA_NODES, CAMERA_TOPICS
 from locomotion_nodes import LOCOMOTION_NODES, LOCOMOTION_TOPICS
 from interaction_nodes import INTERACTION_NODES, INTERACTION_TOPICS
+from ragdoll_nodes import RAGDOLL_NODES, RAGDOLL_TOPICS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PKG = os.path.join(ROOT, "engines", "unity", "com.helixstudios.strand")
@@ -35,6 +36,7 @@ MODULE_FILES = {
   "camera": {"nodes": CAMERA_NODES, "topics": CAMERA_TOPICS},
   "locomotion": {"nodes": LOCOMOTION_NODES, "topics": LOCOMOTION_TOPICS},
   "interaction": {"nodes": INTERACTION_NODES, "topics": INTERACTION_TOPICS},
+  "ragdoll": {"nodes": RAGDOLL_NODES, "topics": RAGDOLL_TOPICS},
 }
 MOVE = {"save-games": "Save", "physics": "Unity"}
 files = {

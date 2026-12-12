@@ -1,0 +1,17 @@
+# Changelog
+
+## [0.1.0-preview.1] - Unreleased
+
+First version. Needs Strand 0.7 and Strand Character 0.3.
+
+- **Strand Ragdoll**, next to a Strand Character with a humanoid model: **Body** (build at start or use
+  the bones' Rigidbodies, mass, ground, follow the body), **Reactions** (swing and knock-down impulses,
+  swing time and blend, landing speed), **On The Ground** (get up by itself, settle speed and times)
+  and **Get Up** (states from the back and the belly, blend, hold). Its Inspector has buttons to try it
+  while playing.
+- A hit swings the limb nearest to it (an arm, or the head and arms) while the rest stays animated, or
+  drops the whole body with the speed it had; the character follows the body and gets up where it
+  lies, blending from the fallen pose.
+- GameObject > Strand > Character > Add Ragdoll.
+- Nodes: Ragdoll hit, Fall limp, Get up, Go limp, Stop going limp; Ragdoll is, Is down, Ragdoll mode;
+  When the ragdoll changes, When the body is hit, When it gets up.

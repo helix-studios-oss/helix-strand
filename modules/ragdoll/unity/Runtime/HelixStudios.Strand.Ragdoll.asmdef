@@ -1,0 +1,20 @@
+{
+    "name": "HelixStudios.Strand.Ragdoll",
+    "rootNamespace": "Strand.Modules.Ragdoll",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Ragdoll.Core",
+        "HelixStudios.Strand.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

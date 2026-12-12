@@ -19,6 +19,10 @@
   <Folder Name="/interaction/core/">
     <Project Path="interaction/core/Strand.Interaction.csproj" />
   </Folder>
+  <Folder Name="/ragdoll/" />
+  <Folder Name="/ragdoll/core/">
+    <Project Path="ragdoll/core/Strand.Ragdoll.csproj" />
+  </Folder>
   <Folder Name="/inventory/" />
   <Folder Name="/inventory/core/">
     <Project Path="inventory/core/Strand.Inventory.csproj" />

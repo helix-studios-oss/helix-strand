@@ -21,6 +21,7 @@ using StrandJson = Strand.Json.JsonValue;
 using Cam = Strand.Modules.Camera;
 using Loco = Strand.Modules.Locomotion;
 using Inter = Strand.Modules.Interaction;
+using Rag = Strand.Modules.Ragdoll;
 
 namespace Strand.Mcp;
 
@@ -50,7 +51,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -86,6 +87,7 @@ public sealed class Simulator
     SimpleParkourWorld? parkourWorld;
     Loco.SimpleLocomotionWorld? locomotionWorld;
     Inter.SimpleInteractionWorld? interactionWorld;
+    Rag.SimpleRagdollWorld? ragdollWorld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -139,6 +141,7 @@ public sealed class Simulator
         ("camera.", Cam.CameraNodes.AddTo),
         ("locomotion.", Loco.LocomotionNodes.AddTo),
         ("interaction.", Inter.InteractionNodes.AddTo),
+        ("ragdoll.", Rag.RagdollNodes.AddTo),
     };
 
     /// <summary>
@@ -300,6 +303,11 @@ public sealed class Simulator
         {
             interactionWorld = new Inter.SimpleInteractionWorld();
             Inter.InteractionService.Of(host).World = interactionWorld;
+        }
+        if (modules.Contains("ragdoll"))
+        {
+            ragdollWorld = new Rag.SimpleRagdollWorld();
+            Rag.RagdollService.Of(host).World = ragdollWorld;
         }
         if (modules.Contains("camera"))
         {
@@ -468,6 +476,21 @@ public sealed class Simulator
                 var ps = new ParkourSettings();
                 if (pk is JsonObject po && po["auto"] is JsonNode auto) ps.AutoWhenSprinting = auto.GetValue<bool>();
                 parkourWorld.Settings[Object(name)] = ps;
+            }
+            if (o["ragdoll"] is JsonNode rg && (rg is JsonObject || rg.GetValue<bool>()))
+            {
+                if (ragdollWorld == null) throw new ToolError("setup.characters.*.ragdoll needs the ragdoll module's nodes in the catalog.");
+                var rs = new Rag.RagdollSettings();
+                if (rg is JsonObject ro)
+                {
+                    if (ro["full"] is JsonNode full) rs.FullImpulse = full.GetValue<double>();
+                    if (ro["partial"] is JsonNode partial) rs.PartialImpulse = partial.GetValue<double>();
+                    if (ro["landing"] is JsonNode landing) rs.LandingSpeed = landing.GetValue<double>();
+                    if (ro["autoGetUp"] is JsonNode auto) rs.AutoGetUp = auto.GetValue<bool>();
+                    if (ro["getUp"] is JsonNode hold) rs.GetUpSeconds = hold.GetValue<double>();
+                }
+                var rb = ragdollWorld.Add(Object(name), rs);
+                if (rg is JsonObject ro2 && ro2["faceUp"] is JsonNode fu) rb.FaceUp = fu.GetValue<bool>();
             }
             if (o["interactor"]?.GetValue<bool>() == true)
             {
@@ -877,6 +900,8 @@ public sealed class Simulator
                     if (who.Hidden) o["hidden"] = true;
                 }
                 if (traversalWorld != null && TraversalService.Of(host).ParkourOf(c.Object) is ParkourRun pr) o["parkour"] = pr.Name;
+                if (ragdollWorld != null && Rag.RagdollService.Of(host).Get(c.Object) is Rag.RagdollBody rbody && (rbody.Mode != Rag.RagdollMode.Off || rbody.GettingUp > 0))
+                    o["ragdoll"] = rbody.GettingUp > 0 ? "getting up" : Rag.RagdollStateMachine.Name(rbody.Mode);
                 if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }

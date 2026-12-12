@@ -1,0 +1,24 @@
+{
+  "name": "com.helixstudios.strand.ragdoll",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Ragdoll",
+  "description": "Ragdolls for Strand Characters, built at start on any humanoid: a hit swings a limb or knocks the body down, the fallen body gets up by itself from its back or its belly, and parts of the body can be left limp (a wounded arm). A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "ragdoll",
+    "physics",
+    "hit reaction",
+    "third person"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
+  }
+}

@@ -41,6 +41,7 @@
     <ProjectReference Include="../../../modules/camera/core/Strand.Camera.csproj" />
     <ProjectReference Include="../../../modules/locomotion/core/Strand.Locomotion.csproj" />
     <ProjectReference Include="../../../modules/interaction/core/Strand.Interaction.csproj" />
+    <ProjectReference Include="../../../modules/ragdoll/core/Strand.Ragdoll.csproj" />
     <InternalsVisibleTo Include="Strand.Mcp.Tests" />
   </ItemGroup>
 
@@ -70,6 +71,7 @@
     <EmbeddedResource Include="../../../modules/camera/unity/strand-guide*.json" LogicalName="guide/camera/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/locomotion/unity/strand-guide*.json" LogicalName="guide/locomotion/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../modules/interaction/unity/strand-guide*.json" LogicalName="guide/interaction/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../modules/ragdoll/unity/strand-guide*.json" LogicalName="guide/ragdoll/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../conformance/cases/**/*.json" LogicalName="conformance/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

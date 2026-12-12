@@ -22,6 +22,8 @@ Actions, set up in the Inspector and shared in Action Sets.
 - Reflexes: another module (Traversal's parkour) may take the character over before it moves, on a
   jump or crouch press.
 - Set stance crouches and stands up at once, also while another module controls the character (cover).
+- A ragdoll hook: a component that implements **IStrandRagdollBody** (the Ragdoll module's Strand
+  Ragdoll) runs Start ragdoll and Recover from ragdoll instead of the Ragdoll section.
 
 ## [0.2.0-preview.1] - 2026-12-12
 

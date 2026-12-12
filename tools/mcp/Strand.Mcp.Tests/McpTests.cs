@@ -707,6 +707,29 @@ public class McpTests
     }
 
     [Fact]
+    public void RagdollFallsLimpAndGetsUpOnceStill()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "fall", "name": "Fall",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "ragdoll.action.fall@1"}, {"type": "core.debug.log@1", "params": {"text": "down"}}]}},
+             {"object": "Hero", "document": {"format": "strand.event/0", "id": "up", "name": "Up",
+               "triggers": [{"type": "ragdoll.event.on-get-up@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "faceUp"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "ragdoll": {"faceUp": false}}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 1}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal("full", r["modules"]!["characters"]!["Hero"]!["ragdoll"]?.GetValue<string>());
+        r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 2}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "down", "false" }, log);
+        Assert.Equal("getting up", r["modules"]!["characters"]!["Hero"]!["ragdoll"]?.GetValue<string>());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """

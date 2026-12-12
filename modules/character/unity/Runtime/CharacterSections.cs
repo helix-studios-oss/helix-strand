@@ -328,12 +328,14 @@ namespace Strand.Modules.Character
 
         public bool Has(StrandCharacter character)
         {
+            if (Custom(character) is IStrandRagdollBody body) return body.HasBody;
             if (!found) Prepare(character);
             return enabled && parts.Count > 0;
         }
 
         internal bool Set(StrandCharacter character, bool on, Vector3 velocity)
         {
+            if (Custom(character) is IStrandRagdollBody body) return body.HasBody && body.SetLimp(on, velocity);
             if (!Has(character)) return false;
             var animator = character.Animation.FindAnimator(character);
             if (on)
@@ -366,6 +368,10 @@ namespace Strand.Modules.Character
             return true;
         }
 
+        /// <summary>Another component that runs the ragdoll instead of this section (the Ragdoll module's Strand Ragdoll).</summary>
+        static IStrandRagdollBody? Custom(StrandCharacter character) =>
+            character.TryGetComponent<IStrandRagdollBody>(out var body) && body is Behaviour b && b.isActiveAndEnabled ? body : null;
+
         Transform? Hips(StrandCharacter character, Animator? animator)
         {
             if (animator != null && animator.isHuman)
@@ -375,5 +381,18 @@ namespace Strand.Modules.Character
             }
             return parts.Count > 0 ? parts[0].transform : null;
         }
+    }
+
+    /// <summary>
+    /// A component next to a Strand Character that runs its ragdoll in place of the Ragdoll section (the Ragdoll
+    /// module's Strand Ragdoll): Start ragdoll and Recover from ragdoll go to it.
+    /// </summary>
+    public interface IStrandRagdollBody
+    {
+        /// <summary>It has bodies to go limp with.</summary>
+        bool HasBody { get; }
+
+        /// <summary>Goes limp, keeping <paramref name="velocity"/>, or stands up where the body lies.</summary>
+        bool SetLimp(bool on, Vector3 velocity);
     }
 }

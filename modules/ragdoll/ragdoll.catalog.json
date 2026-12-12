@@ -1,0 +1,276 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.ragdoll",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "ragdoll.action.hit@1",
+      "kind": "instruction",
+      "title": "Ragdoll hit",
+      "description": "Hits a character's body: depending on the force nothing happens, a limb swings for a moment or the whole body falls and is pushed. Finishes with ok = false when it caused nothing (too weak, already down, no ragdoll).",
+      "icon": "zap",
+      "summary": "hit {character} with {force}[ from {from}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 120,
+          "description": "Impulse in kg·m/s. By default 40 swings a limb and 260 knocks the body down (the character's Reactions).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The hit comes from this object and pushes away from it. Empty: from the front, pushing it backwards.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.action.fall@1",
+      "kind": "instruction",
+      "title": "Fall limp",
+      "description": "Drops a character's whole body with its ragdoll, whatever the force (a death, an explosion, a trap). It gets up by itself once still, unless Stay down. Finishes with ok = false when it has no ragdoll or another module holds it (a ladder).",
+      "icon": "person-standing",
+      "summary": "{character} falls limp[ ({force})][, stays down: {stayDown}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Impulse in kg·m/s that pushes the body as it falls. 0: it only keeps the speed it had.",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The hit comes from this object and pushes away from it. Empty: from the front, pushing it backwards.",
+          "label": "From"
+        },
+        {
+          "name": "stayDown",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "On: it never gets up by itself (a death); only Get up brings it back.",
+          "label": "Stay down"
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.action.get-up@1",
+      "kind": "instruction",
+      "title": "Get up",
+      "description": "Makes a fallen character get up now, even if it was told to stay down (a revive): it stands where the body lies, from its back or its belly, and is held still for the get-up. Finishes with ok = false when it is not down.",
+      "icon": "arrow-up",
+      "summary": "{character} gets up",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: goes on when the get-up ends and the character moves again.",
+          "label": "Wait until it stands"
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.action.limp@1",
+      "kind": "instruction",
+      "title": "Go limp",
+      "description": "Leaves a part of the body to physics while the rest stays animated (a wounded arm, a stunned upper body), until Stop going limp. Finishes with ok = false while the body is down or getting up.",
+      "icon": "bone",
+      "summary": "{character}'s {part} goes limp",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "required": false,
+          "default": "upper-body",
+          "values": [
+            "left-arm",
+            "right-arm",
+            "both-arms",
+            "upper-body"
+          ],
+          "optionLabels": {
+            "left-arm": "Left arm",
+            "right-arm": "Right arm",
+            "both-arms": "Both arms",
+            "upper-body": "Head and arms"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.action.unlimp@1",
+      "kind": "instruction",
+      "title": "Stop going limp",
+      "description": "Gives the limp part back to the animation, blending from where physics left it. Finishes with ok = false when no part was limp.",
+      "icon": "bone",
+      "summary": "{character} stops going limp",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.state.mode-is@1",
+      "kind": "condition",
+      "title": "Ragdoll is",
+      "description": "True while a character's ragdoll is in that mode: off (animated), partial (a part swings), full (lies limp) or recovering (getting up).",
+      "icon": "person-standing",
+      "summary": "{character}'s ragdoll is {mode}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "full",
+          "values": [
+            "off",
+            "partial",
+            "full",
+            "recovering"
+          ],
+          "optionLabels": {
+            "off": "Off (animated)",
+            "partial": "Partial (a part swings)",
+            "full": "Full (lies limp)",
+            "recovering": "Recovering (getting up)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.state.is-down@1",
+      "kind": "condition",
+      "title": "Is down",
+      "description": "True while a character lies limp or is getting up: it cannot be controlled.",
+      "icon": "person-standing",
+      "summary": "{character} is down",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.state.mode@1",
+      "kind": "signal",
+      "title": "Ragdoll mode",
+      "description": "off, partial, full or recovering.",
+      "icon": "person-standing",
+      "summary": "{character}'s ragdoll mode",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.event.on-change@1",
+      "kind": "trigger",
+      "title": "When the ragdoll changes",
+      "description": "Fires on a character's own Events when its ragdoll changes mode: a limb starts to swing, the body falls, it starts to get up, it is animated again. Args: mode, previous.",
+      "icon": "person-standing",
+      "summary": "When the ragdoll becomes[ {mode}]",
+      "params": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "off",
+            "partial",
+            "full",
+            "recovering"
+          ],
+          "optionLabels": {
+            "any": "Any change",
+            "off": "Off (animated)",
+            "partial": "Partial (a part swings)",
+            "full": "Full (lies limp)",
+            "recovering": "Recovering (getting up)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ragdoll.event.on-hit@1",
+      "kind": "trigger",
+      "title": "When the body is hit",
+      "description": "Fires on a character's own Events for every Ragdoll hit, even one too weak to do anything. Args: reaction (off, partial or full), force.",
+      "icon": "zap",
+      "summary": "When the body is hit",
+      "params": []
+    },
+    {
+      "id": "ragdoll.event.on-get-up@1",
+      "kind": "trigger",
+      "title": "When it gets up",
+      "description": "Fires on a character's own Events when its fallen body starts to get up. Args: faceUp (true: from its back).",
+      "icon": "arrow-up",
+      "summary": "When it gets up",
+      "params": []
+    }
+  ]
+}
