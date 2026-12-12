@@ -71,6 +71,8 @@ Section "${NAME}" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
   File "${SRC}${S}strand-editor.exe"
+  ; The icon on its own too, for shortcuts and Apps (an exe cross-built without resources has none).
+  File "/oname=strand-editor.ico" "..${S}assets${S}app${S}icon.ico"
   SetOutPath "$INSTDIR\players"
   File /nonfatal /r "${SRC}${S}players${S}*.*"
   SetOutPath "$INSTDIR\demo"
@@ -78,15 +80,15 @@ Section "${NAME}" SecMain
   SetOutPath "$INSTDIR"
 
   CreateDirectory "$SMPROGRAMS\${NAME}"
-  CreateShortcut "$SMPROGRAMS\${NAME}\${NAME}.lnk" "$INSTDIR\strand-editor.exe"
-  CreateShortcut "$SMPROGRAMS\${NAME}\Basics demo.lnk" "$INSTDIR\strand-editor.exe" '"$INSTDIR\demo\basics.scene.json"'
+  CreateShortcut "$SMPROGRAMS\${NAME}\${NAME}.lnk" "$INSTDIR\strand-editor.exe" "" "$INSTDIR\strand-editor.ico"
+  CreateShortcut "$SMPROGRAMS\${NAME}\Basics demo.lnk" "$INSTDIR\strand-editor.exe" '"$INSTDIR\demo\basics.scene.json"' "$INSTDIR\strand-editor.ico"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKCU "Software\Helix Studios\Strand Editor" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${NAME}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${PUBLISHER}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\strand-editor.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\strand-editor.ico"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/helix-studios-oss/helix-strand"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
@@ -96,12 +98,13 @@ Section "${NAME}" SecMain
 SectionEnd
 
 Section "Desktop shortcut" SecDesktop
-  CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\strand-editor.exe"
+  CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\strand-editor.exe" "" "$INSTDIR\strand-editor.ico"
 SectionEnd
 
 Section "Uninstall"
   ; Only what the installer put there: the folder may hold the user's own scenes.
   Delete "$INSTDIR\strand-editor.exe"
+  Delete "$INSTDIR\strand-editor.ico"
   Delete "$INSTDIR\uninstall.exe"
   RMDir /r "$INSTDIR\players"
   RMDir /r "$INSTDIR\demo"
