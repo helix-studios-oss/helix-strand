@@ -108,7 +108,7 @@
     },
     {
       "id": "camera", "name": "Camera", "version": "0.2.0-preview.1", "status": "available", "verified": true,
-      "summary": "Shot Cameras set up in the Inspector: third person, first person, lock-on, tracks, groups, cutscene dollies, blends, shake and zoom.",
+      "summary": "Shot Cameras set up in the Inspector: third person, first person, lock-on, tracks, cutscenes, blends, shake and zoom.",
       "icon": "video", "color": "#818CF8", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["camera", "cinematic", "third person", "lock-on", "first person", "camera shake"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
