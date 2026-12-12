@@ -99,7 +99,7 @@
     },
     {
       "id": "melee", "name": "Melee", "version": "0.2.0-preview.1", "status": "available", "verified": true,
-      "summary": "Combos, blocks, parries, perfect dodges with slow motion, counters and weapons that are drawn and put away, dealing damage through Stats.",
+      "summary": "Combos, blocks, parries, perfect dodges with slow motion, counters, and weapons drawn and put away.",
       "icon": "swords", "color": "#C084FC", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["combat", "melee", "combo", "parry", "counter", "soulslike"],
       "dependencies": { "stats": "0.1.0-preview.1", "character": "0.3.0-preview.1" },
