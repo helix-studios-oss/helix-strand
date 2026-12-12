@@ -30,6 +30,7 @@ jobs:
           python3 tools/guide/demo_night_watch.py
           python3 tools/guide/demo_cloud_climb.py
           python3 tools/guide/demo_arena.py
+          python3 tools/guide/demo_camera_tour.py
           python3 tools/unity/sync-core.py
           python3 tools/unity/sync-modules.py
           python3 tools/godot/sync-core.py
@@ -54,7 +55,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Core runtime tests (C# core, conformance suite)
         run: dotnet test core/dotnet/Strand.sln
-      - name: Module tests (Inventory, Quest, Dialogue)
+      - name: Module tests (every module core)
         run: dotnet test modules/Strand.Modules.slnx
       - name: MCP server tests
         run: dotnet test tools/mcp/Strand.Mcp.Tests

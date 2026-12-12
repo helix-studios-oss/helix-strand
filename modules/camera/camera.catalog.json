@@ -1,0 +1,574 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.camera",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "camera.shot.activate@1",
+      "kind": "instruction",
+      "title": "Show shot",
+      "description": "Makes a shot live and puts it first among the shots of its priority, so the camera blends to it (unless a live shot has a higher priority). Blend: how to change to it; Usual takes the shot's Blend in or the brain's default.",
+      "icon": "video",
+      "summary": "Show {shot}[ ({blend}, {duration} s)]",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "blend",
+          "type": "enum",
+          "required": false,
+          "default": "usual",
+          "values": [
+            "usual",
+            "cut",
+            "linear",
+            "ease-in-out",
+            "ease-in",
+            "ease-out"
+          ],
+          "optionLabels": {
+            "usual": "Usual",
+            "cut": "Cut",
+            "linear": "Linear",
+            "ease-in-out": "Ease in and out",
+            "ease-in": "Ease in",
+            "ease-out": "Ease out"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 0.6,
+          "description": "Seconds the blend lasts."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.release@1",
+      "kind": "instruction",
+      "title": "Release shot",
+      "description": "Makes a shot no longer live: the camera blends to the live shot with the highest priority. Blend: how to change to it. Finishes with ok = false when the shot was not live.",
+      "icon": "video-off",
+      "summary": "Release {shot}[ ({blend}, {duration} s)]",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "blend",
+          "type": "enum",
+          "required": false,
+          "default": "usual",
+          "values": [
+            "usual",
+            "cut",
+            "linear",
+            "ease-in-out",
+            "ease-in",
+            "ease-out"
+          ],
+          "optionLabels": {
+            "usual": "Usual",
+            "cut": "Cut",
+            "linear": "Linear",
+            "ease-in-out": "Ease in and out",
+            "ease-in": "Ease in",
+            "ease-out": "Ease out"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 0.6,
+          "description": "Seconds the blend lasts."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.set-priority@1",
+      "kind": "instruction",
+      "title": "Set shot priority",
+      "description": "Changes a shot's priority. The camera changes shot when this makes another live shot the highest.",
+      "icon": "list-ordered",
+      "summary": "Set priority of {shot} to {priority}",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "priority",
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "description": "Among live shots the highest priority is shown."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.set-follow@1",
+      "kind": "instruction",
+      "title": "Set what the shot follows",
+      "description": "Changes what a shot follows: the player, a vehicle, a projectile for a moment.",
+      "icon": "footprints",
+      "summary": "{shot} follows {target}",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object to follow."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.set-look-at@1",
+      "kind": "instruction",
+      "title": "Set what the shot looks at",
+      "description": "Changes what a shot aims at (Fixed, Track, Rail) or keeps in view (Lock-on: the enemy). Group shots add it to the objects they frame.",
+      "icon": "crosshair",
+      "summary": "{shot} looks at {target}",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object to aim at or keep in view."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.clear-look-at@1",
+      "kind": "instruction",
+      "title": "Stop looking at",
+      "description": "Clears what a shot looks at: a Lock-on shot goes back to following from behind, a Fixed shot looks along its forward.",
+      "icon": "circle-off",
+      "summary": "{shot} stops looking at anything",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.orbit@1",
+      "kind": "instruction",
+      "title": "Turn orbit",
+      "description": "Turns an Orbit or First person shot to an angle, or by an angle. Use it to look behind the player or to recenter.",
+      "icon": "rotate-3d",
+      "summary": "Turn {shot} {mode} yaw {yaw}, pitch {pitch}",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "yaw",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Degrees around the target; 0 looks along world +Z."
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": 15,
+          "description": "Degrees below the horizon (negative looks up)."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "to",
+          "values": [
+            "to",
+            "by"
+          ],
+          "description": "To: turn to these angles. By: turn by them.",
+          "optionLabels": {
+            "to": "to",
+            "by": "by"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.switch-shoulder@1",
+      "kind": "instruction",
+      "title": "Switch shoulder",
+      "description": "Puts an over-the-shoulder shot on the other shoulder (its Side changes sign).",
+      "icon": "flip-horizontal-2",
+      "summary": "Switch {shot} to the other shoulder",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.zoom@1",
+      "kind": "instruction",
+      "title": "Zoom",
+      "description": "Changes a shot's field of view, at once or over time: aim zoom, a dramatic push-in.",
+      "icon": "zoom-in",
+      "summary": "Zoom {shot} to {fov}°[ in {duration} s][ {curve}][ {mode}]",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "default": 40,
+          "description": "Vertical field of view, degrees. Smaller zooms in.",
+          "label": "Field of view"
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 0.3,
+          "description": "Seconds; 0 changes it at once."
+        },
+        {
+          "name": "curve",
+          "type": "enum",
+          "required": false,
+          "default": "ease-in-out",
+          "values": [
+            "ease-in-out",
+            "linear",
+            "ease-in",
+            "ease-out",
+            "cut"
+          ],
+          "optionLabels": {
+            "ease-in-out": "Ease in and out",
+            "linear": "Linear",
+            "ease-in": "Ease in",
+            "ease-out": "Ease out",
+            "cut": "Cut"
+          }
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "wait",
+          "values": [
+            "wait",
+            "continue"
+          ],
+          "optionLabels": {
+            "wait": "and wait",
+            "continue": "and continue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camera.effect.shake@1",
+      "kind": "instruction",
+      "title": "Shake camera",
+      "description": "Shakes the camera: hits, explosions, an earthquake. Shakes add up and fade out by themselves. The preset sets the values; Custom uses the numbers.",
+      "icon": "vibrate",
+      "summary": "Shake the camera ({preset})",
+      "params": [
+        {
+          "name": "preset",
+          "type": "enum",
+          "required": false,
+          "default": "hit",
+          "values": [
+            "light",
+            "hit",
+            "explosion",
+            "rumble",
+            "custom"
+          ],
+          "optionLabels": {
+            "light": "Light",
+            "hit": "Hit",
+            "explosion": "Explosion",
+            "rumble": "Rumble",
+            "custom": "Custom"
+          }
+        },
+        {
+          "name": "trauma",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Custom: 0..1; it adds up with shakes already going (at most 1)."
+        },
+        {
+          "name": "amplitude",
+          "type": "number",
+          "required": false,
+          "default": 0.25,
+          "description": "Custom: meters of movement at full trauma."
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "required": false,
+          "default": 3,
+          "description": "Custom: degrees of turning at full trauma."
+        },
+        {
+          "name": "frequency",
+          "type": "number",
+          "required": false,
+          "default": 15,
+          "description": "Custom: how fast it shakes, per second."
+        },
+        {
+          "name": "decay",
+          "type": "number",
+          "required": false,
+          "default": 1.5,
+          "description": "Custom: trauma lost per second."
+        }
+      ]
+    },
+    {
+      "id": "camera.effect.stop-shake@1",
+      "kind": "instruction",
+      "title": "Stop shaking",
+      "description": "Ends any camera shake at once.",
+      "icon": "vibrate-off",
+      "summary": "Stop shaking the camera",
+      "params": []
+    },
+    {
+      "id": "camera.effect.kick@1",
+      "kind": "instruction",
+      "title": "Kick camera",
+      "description": "A recoil: turns the camera up (and sideways), widens it, and eases back. For shots, heavy landings and punches.",
+      "icon": "arrow-up-from-dot",
+      "summary": "Kick the camera up {pitch}°[, {yaw}° sideways][, field of view +{fov}°]",
+      "params": [
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "Degrees up."
+        },
+        {
+          "name": "yaw",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Degrees to the right (negative: left)."
+        },
+        {
+          "name": "fov",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Degrees wider (a punch). Negative narrows it.",
+          "label": "Field of view"
+        },
+        {
+          "name": "recover",
+          "type": "number",
+          "required": false,
+          "default": 0.25,
+          "description": "Seconds to ease back."
+        }
+      ]
+    },
+    {
+      "id": "camera.brain.set-default-blend@1",
+      "kind": "instruction",
+      "title": "Set default blend",
+      "description": "Changes how the camera changes shot when neither the Instruction nor the shot says.",
+      "icon": "blend",
+      "summary": "Blend shots {curve} in {duration} s",
+      "params": [
+        {
+          "name": "curve",
+          "type": "enum",
+          "required": false,
+          "default": "ease-in-out",
+          "values": [
+            "ease-in-out",
+            "linear",
+            "ease-in",
+            "ease-out",
+            "cut"
+          ],
+          "optionLabels": {
+            "ease-in-out": "Ease in and out",
+            "linear": "Linear",
+            "ease-in": "Ease in",
+            "ease-out": "Ease out",
+            "cut": "Cut"
+          }
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": 0.6,
+          "description": "Seconds the blend lasts."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.is-live@1",
+      "kind": "condition",
+      "title": "Shot is live",
+      "description": "True while a shot is live (shown, or waiting for higher-priority shots to be released).",
+      "icon": "video",
+      "summary": "{shot} is live",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.is-current@1",
+      "kind": "condition",
+      "title": "Shot is shown",
+      "description": "True while the camera shows this shot, or blends to it.",
+      "icon": "monitor-play",
+      "summary": "{shot} is shown",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "camera.brain.is-blending@1",
+      "kind": "condition",
+      "title": "Camera is blending",
+      "description": "True while the camera blends from one shot to another.",
+      "icon": "blend",
+      "summary": "The camera is blending",
+      "params": []
+    },
+    {
+      "id": "camera.brain.current@1",
+      "kind": "signal",
+      "title": "Shown shot",
+      "description": "The name of the shot the camera shows; empty when none is live.",
+      "icon": "monitor-play",
+      "summary": "the shown shot",
+      "returns": "string",
+      "params": []
+    },
+    {
+      "id": "camera.shot.fov@1",
+      "kind": "signal",
+      "title": "Field of view",
+      "description": "A shot's field of view now, in degrees.",
+      "icon": "scan",
+      "summary": "field of view of {shot}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "camera.event.on-shot-change@1",
+      "kind": "trigger",
+      "title": "When the shot changes",
+      "description": "Fires on the camera's Events (the object with the Strand Camera Brain) when it changes to another shot. Target is the new shot. Args: from, to (shot names).",
+      "icon": "clapperboard",
+      "summary": "When the camera changes shot",
+      "params": []
+    },
+    {
+      "id": "camera.event.on-blend-end@1",
+      "kind": "trigger",
+      "title": "When the blend ends",
+      "description": "Fires on the camera's Events when a blend to a shot finishes. Target is the shot. Args: shot.",
+      "icon": "check-check",
+      "summary": "When the camera finishes blending",
+      "params": []
+    },
+    {
+      "id": "camera.event.on-live@1",
+      "kind": "trigger",
+      "title": "When this shot goes live",
+      "description": "Fires on a shot's own Events when it becomes live.",
+      "icon": "video",
+      "summary": "When this shot goes live",
+      "params": []
+    },
+    {
+      "id": "camera.event.on-not-live@1",
+      "kind": "trigger",
+      "title": "When this shot is released",
+      "description": "Fires on a shot's own Events when it stops being live.",
+      "icon": "video-off",
+      "summary": "When this shot is released",
+      "params": []
+    }
+  ]
+}

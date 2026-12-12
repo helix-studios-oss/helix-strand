@@ -107,10 +107,12 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "camera", "name": "Camera", "version": "0.1.0", "status": "planned", "verified": true,
-      "summary": "Follow, orbit and shake cameras, with smooth blends between them.",
+      "id": "camera", "name": "Camera", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Camera shots with priorities and blends: follow, orbit, shoulder, first person, lock-on, rails, groups, shake and zoom.",
       "icon": "video", "color": "#818CF8", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["camera", "cinematic"], "engines": {}
+      "tags": ["camera", "cinematic", "third person", "lock-on", "camera shake"],
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
+      "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.6.0-preview.1" } }
     }
   ]
 }

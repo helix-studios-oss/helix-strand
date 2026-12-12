@@ -32,6 +32,7 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Demos/Rebuild Night Watch", priority = 44)] static void RebuildNightWatch() => OpenDemo("night-watch", true);
         [MenuItem(Menu + "Demos/Rebuild Cloud Climb", priority = 45)] static void RebuildCloudClimb() => OpenDemo("cloud-climb", true);
         [MenuItem(Menu + "Demos/Rebuild Arena Trial", priority = 46)] static void RebuildArena() => OpenDemo("arena-trial", true);
+        [MenuItem(Menu + "Demos/Rebuild Camera Tour", priority = 47)] static void RebuildCameraTour() => OpenDemo("camera-tour", true);
 
         static void OpenDemo(string id, bool rebuild)
         {
@@ -304,7 +305,7 @@ namespace HelixStudios.Strand.DevTools
             var tryGet = globals?.GetMethod("TryGet", BindingFlags.Public | BindingFlags.Static);
             if (tryGet != null && Application.isPlaying)
             {
-                foreach (var name in new[] { "hasKey", "round", "score", "best", "timeLeft", "pick", "choice", "correct", "answered", "category", "lives", "level", "power", "hiScore", "gameOver", "wave", "enemies", "won", "over", "coins", "checkpoint" })
+                foreach (var name in new[] { "hasKey", "round", "score", "best", "timeLeft", "pick", "choice", "correct", "answered", "category", "lives", "level", "power", "hiScore", "gameOver", "wave", "enemies", "won", "over", "coins", "checkpoint", "gateOpen", "arrived" })
                 {
                     var a = new object?[] { name, null };
                     try { if ((bool)tryGet.Invoke(null, a)!) sb.Append(' ').Append(name).Append('=').Append(a[1]); }
@@ -398,6 +399,76 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Press/J", priority = 78)] static void PressJ() => Press("<Keyboard>/j");
         [MenuItem(Menu + "Press/Q", priority = 79)] static void PressQ() => Press("<Keyboard>/q");
         [MenuItem(Menu + "Press/R", priority = 80)] static void PressR() => Press("<Keyboard>/r");
+        [MenuItem(Menu + "Press/V", priority = 81)] static void PressV() => Press("<Keyboard>/v");
+        [MenuItem(Menu + "Press/X", priority = 82)] static void PressX() => Press("<Keyboard>/x");
+        [MenuItem(Menu + "Teleport/Start", priority = 1)] static void TpStart() => Teleport(new Vector3(0, 0, -9), 0);
+        [MenuItem(Menu + "Teleport/Boom Pad", priority = 2)] static void TpPad() => Teleport(new Vector3(5, 0, -4), 0);
+        [MenuItem(Menu + "Teleport/Tower Zone", priority = 3)] static void TpTower() => Teleport(new Vector3(-12, 0, 4), -90);
+        [MenuItem(Menu + "Teleport/Gallery Zone", priority = 4)] static void TpGallery() => Teleport(new Vector3(14, 0, 14), 0);
+        [MenuItem(Menu + "Teleport/Totem Zone", priority = 5)] static void TpTotems() => Teleport(new Vector3(-13, 0, 21), 0);
+        [MenuItem(Menu + "Teleport/Lever", priority = 6)] static void TpLever() => Teleport(new Vector3(0, 0, 29), 0);
+        [MenuItem(Menu + "Teleport/Beacon", priority = 7)] static void TpBeacon() => Teleport(new Vector3(0, 0, 49), 0);
+        [MenuItem(Menu + "Teleport/Main Path", priority = 8)] static void TpPath() => Teleport(new Vector3(0, 0, 12), 0);
+
+        /// <summary>Camera Tour helper: moves the Player (CharacterController off while moving) and faces it by yaw.</summary>
+        static void Teleport(Vector3 at, float yaw)
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            var player = Find("Player");
+            if (player == null) { Debug.LogWarning("[Strand Dev] No Player"); return; }
+            var controller = player.GetComponent<CharacterController>();
+            bool was = controller != null && controller.enabled;
+            if (controller != null) controller.enabled = false;
+            player.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            if (controller != null) controller.enabled = was;
+            Physics.SyncTransforms();
+            Debug.Log(FormattableString.Invariant($"[Strand Dev] Teleported the Player to ({at.x:0.#}, {at.y:0.#}, {at.z:0.#})"));
+        }
+
+        /// <summary>Camera module: the current shot, blending, and where the main camera is.</summary>
+        [MenuItem(Menu + "Log Camera State", priority = 126)]
+        static void LogCamera()
+        {
+            var sb = new System.Text.StringBuilder("[Strand Dev] Camera:");
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var p = cam.transform.position;
+                var e = cam.transform.eulerAngles;
+                sb.Append(FormattableString.Invariant($" pos=({p.x:0.00}, {p.y:0.00}, {p.z:0.00}) euler=({e.x:0.0}, {e.y:0.0}, {e.z:0.0}) fov={cam.fieldOfView:0.0}"));
+            }
+            try
+            {
+                var host = WindowCapture.FindType("Strand.Unity.StrandRunner")?.GetProperty("Host", Any)?.GetValue(null);
+                var serviceType = WindowCapture.FindType("Strand.Modules.Camera.CameraService");
+                if (host != null && serviceType != null)
+                {
+                    var service = serviceType.GetMethod("Of", Any)!.Invoke(null, new[] { host })!;
+                    var current = serviceType.GetProperty("Current", Any)!.GetValue(service);
+                    var obj = current?.GetType().GetProperty("Object", Any)!.GetValue(current);
+                    sb.Append(" current=").Append(obj is UnityEngine.Object o ? o.name : obj?.ToString() ?? "none");
+                    sb.Append(" blending=").Append(serviceType.GetProperty("IsBlending", Any)?.GetValue(service));
+                    sb.Append(" trauma=").Append(serviceType.GetProperty("Trauma", Any)?.GetValue(service));
+                    if (serviceType.GetProperty("Shots", Any)?.GetValue(service) is IEnumerable shots)
+                    {
+                        var live = new List<string>();
+                        foreach (var s in shots)
+                        {
+                            var t = s.GetType();
+                            if (!(bool)t.GetProperty("Live", Any)!.GetValue(s)!) continue;
+                            var so = t.GetProperty("Object", Any)!.GetValue(s);
+                            var settings = t.GetProperty("Settings", Any)!.GetValue(s);
+                            var prio = settings?.GetType().GetField("Priority", Any)?.GetValue(settings) ?? settings?.GetType().GetProperty("Priority", Any)?.GetValue(settings);
+                            live.Add((so is UnityEngine.Object u ? u.name : so?.ToString()) + ":" + prio);
+                        }
+                        sb.Append(" live=[").Append(string.Join(", ", live)).Append(']');
+                    }
+                }
+                else sb.Append(" (no Strand host or Camera module)");
+            }
+            catch (Exception ex) { sb.Append(" error=").Append(ex.InnerException?.Message ?? ex.Message); }
+            Debug.Log(sb.ToString());
+        }
         [MenuItem(Menu + "Press/Left Mouse", priority = 90)] static void PressLmb() => Press("<Mouse>/leftButton");
         [MenuItem(Menu + "Press/Right Mouse", priority = 91)] static void PressRmb() => Press("<Mouse>/rightButton");
         [MenuItem(Menu + "Hold/W 1 s", priority = 84)] static void HoldW() => Hold("<Keyboard>/w", 1);

@@ -20,4 +20,6 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M10** ✅ | Unreal port: [C++ core](../core/cpp/) and the [Unreal plugin](../engines/unreal/) (preview), MCP engine `unreal` | Passes the suite: 79/79 with GCC, Clang and MSVC |
 | **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity: Cloud Climb and Arena Trial |
 
+After M11: the [Camera](../modules/camera/) module (shots, blends, shake, kick and zoom) with the Camera Tour demo.
+
 Future: a web adapter (TypeScript) for visual scripting in web apps.

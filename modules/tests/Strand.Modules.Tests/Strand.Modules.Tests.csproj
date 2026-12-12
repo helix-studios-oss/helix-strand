@@ -20,5 +20,6 @@
     <ProjectReference Include="../../stats/core/Strand.Stats.csproj" />
     <ProjectReference Include="../../shooter/core/Strand.Shooter.csproj" />
     <ProjectReference Include="../../melee/core/Strand.Melee.csproj" />
+    <ProjectReference Include="../../camera/core/Strand.Camera.csproj" />
   </ItemGroup>
 </Project>
