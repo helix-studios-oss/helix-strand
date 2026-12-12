@@ -73,7 +73,7 @@
     },
     {
       "id": "character", "name": "Character", "version": "0.3.0-preview.1", "status": "available", "verified": true,
-      "summary": "Player and scripted characters: walk, run, jump, crouch, dash, Action Sets (dodge, roll, slide, gestures, prone), and a follow camera.",
+      "summary": "Player and scripted characters: walk, run, jump, crouch, dodge, roll, gestures and a follow camera.",
       "icon": "person-standing", "color": "#38BDF8", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["character controller", "platformer", "third person", "movement", "camera"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/character",
