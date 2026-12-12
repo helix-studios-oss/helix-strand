@@ -1,0 +1,376 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The Character module. WASD moves | Shift runs | Space jumps | C crouches (while running: slide) | Alt dodges | V rolls | Z prone | G waves | Caps Lock strolls | stand still to stretch | R restarts",
+              "seconds": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/r"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Step.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-step",
+        "name": "Footsteps",
+        "triggers": [
+          {
+            "type": "character.event.on-step@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.35,
+              "pitch": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0.85,
+                  "max": 1.15
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Jump.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-jump",
+        "name": "Jump",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Thud.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-land",
+        "name": "Landing",
+        "triggers": [
+          {
+            "type": "character.event.on-land@1",
+            "params": {
+              "height": 1
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Whoosh.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-action",
+        "name": "Action starts",
+        "triggers": [
+          {
+            "type": "character.event.on-action-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              },
+              "volume": 0.6
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "character.state.action@1"
+              },
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "@Audio/Chime.wav"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-hello",
+        "name": "Wave reaches hello",
+        "triggers": [
+          {
+            "type": "character.event.on-action-moment@1",
+            "params": {
+              "action": "wave",
+              "moment": "hello"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "audio.sound.play@1",
+            "params": {
+              "clip": {
+                "asset": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player Body",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-body",
+        "name": "Squash the body",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "character.state.is-prone@1",
+                        "params": {
+                          "character": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "tween.transform.scale-to@1",
+                        "params": {
+                          "scale": [
+                            1,
+                            0.3,
+                            1
+                          ],
+                          "duration": 0.12
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else-if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "character.state.is-crouching@1",
+                        "params": {
+                          "character": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "tween.transform.scale-to@1",
+                        "params": {
+                          "scale": [
+                            1,
+                            0.6,
+                            1
+                          ],
+                          "duration": 0.12
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "tween.transform.scale-to@1",
+                        "params": {
+                          "scale": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "duration": 0.12
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guide",
+      "references": [
+        "Post A",
+        "Post B"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "character-guide",
+        "name": "Patrol and wave",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#0"
+                    }
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "wave"
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#1"
+                    }
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "wave"
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
