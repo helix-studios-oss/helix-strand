@@ -1,0 +1,304 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "mounts.rider.get-on@1": {
+      "summary": "A character gets on a mount from the nearest free side, along the way its animation takes; its body is the mount's until it gets off.",
+      "use": [
+        "A cutscene that puts the hero on a horse.",
+        "A companion that mounts up when the player does."
+      ],
+      "tips": [
+        "> Leave *mount* empty for the nearest free mount within its *Reach*. Finishes as not done when no free mount is there, it is moving, no side has room, or the character is busy (riding, in the air, held by another module)."
+      ],
+      "related": [
+        "mounts.rider.get-off@1",
+        "mounts.event.on-mount@1",
+        "topic:mounts"
+      ],
+      "examples": [
+        {
+          "title": "Ride on arrival",
+          "context": "On the player: when it reaches the stable, it gets on the horse there.",
+          "event": {
+            "name": "Mount up",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "mount-up"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "mounts.rider.get-on@1",
+                "params": {
+                  "mount": {
+                    "object": "Horse"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "mounts.rider.get-off@1": {
+      "summary": "A rider asks to get off: the mount stops first, then it steps down on the side it got on from (another one when there is no room there).",
+      "use": [
+        "Getting off at a quest giver.",
+        "A trigger zone that does not allow riding."
+      ],
+      "tips": [
+        "> Finishes as not done when it rides nothing. If no side has room, *When it cannot get off* fires on the rider."
+      ],
+      "related": [
+        "mounts.rider.get-on@1",
+        "mounts.event.on-dismount@1",
+        "mounts.event.on-blocked@1"
+      ]
+    },
+    "mounts.rider.call@1": {
+      "summary": "A whistle: the mount neighs, then comes at a canter (a gallop from far away) and stops beside the character.",
+      "use": [
+        "Calling the horse from a menu.",
+        "A horse that comes when the hero leaves a building."
+      ],
+      "tips": [
+        "> Leave *mount* empty for the nearest free mount within the rider's whistle range. It gives up when it makes no way for a while (something is in the way) or takes too long: watch *When a call changes*."
+      ],
+      "related": [
+        "mounts.event.on-call@1",
+        "mounts.mount.is@1"
+      ]
+    },
+    "mounts.rider.is@1": {
+      "summary": "True while a character is on foot, getting on a mount, riding it or getting off.",
+      "use": [
+        "Hiding the weapon wheel while riding.",
+        "Not letting a door open for a rider."
+      ],
+      "related": [
+        "mounts.rider.get-on@1",
+        "mounts.mount.is@1"
+      ]
+    },
+    "mounts.mount.jump@1": {
+      "summary": "The mount jumps on its next step, ridden or not, if it is on the ground and rested from its last jump.",
+      "use": [
+        "A scripted jump over a fallen tree."
+      ],
+      "tips": [
+        "> Riders jump with their own jump button. The arc follows *Jump height* and *Gravity*, and its clip takes off and lands with the body."
+      ],
+      "related": [
+        "mounts.event.on-jump@1",
+        "mounts.event.on-land@1"
+      ]
+    },
+    "mounts.mount.gesture@1": {
+      "summary": "A neigh or a shake of the head, if the mount is standing with nothing else to show.",
+      "use": [
+        "A horse that neighs when the player comes close."
+      ],
+      "tips": [
+        "> Finishes as not done when it cannot now (moving, in the air, jumping)."
+      ],
+      "related": [
+        "mounts.rider.call@1"
+      ]
+    },
+    "mounts.mount.rest@1": {
+      "summary": "Gives a mount all its breath back: it can gallop again at once.",
+      "use": [
+        "A water trough that refreshes the horse.",
+        "A stamina potion for the mount."
+      ],
+      "related": [
+        "mounts.mount.breath@1",
+        "mounts.event.on-breath@1"
+      ]
+    },
+    "mounts.mount.throw-off@1": {
+      "summary": "Ends a ride at once: the rider is let go where it is, whatever it was doing, and falls limp when it has a ragdoll.",
+      "use": [
+        "A horse that bucks when hit.",
+        "Knocked off by a low branch."
+      ],
+      "tips": [
+        "> *When riding ends* fires with how = thrown. Finishes as not done when nobody rides it."
+      ],
+      "related": [
+        "mounts.event.on-dismount@1",
+        "ragdoll.action.fall@1"
+      ]
+    },
+    "mounts.mount.is@1": {
+      "summary": "True while a mount is free, ridden, coming to a call, in the air, galloping on its breath or out of breath.",
+      "use": [
+        "A dust trail only while it gallops.",
+        "A prompt that says the horse is tired."
+      ],
+      "tips": [
+        "> Out of breath it will not gallop until it gets *Recover to* back."
+      ],
+      "related": [
+        "mounts.mount.breath@1",
+        "mounts.rider.is@1"
+      ]
+    },
+    "mounts.mount.speed@1": {
+      "summary": "How fast a mount goes along its heading, in m/s (negative backing up).",
+      "use": [
+        "A speedometer for a race.",
+        "Wind sound that grows with speed."
+      ],
+      "related": [
+        "mounts.mount.gait@1"
+      ]
+    },
+    "mounts.mount.gait@1": {
+      "summary": "A mount's gait: idle, walk, trot, canter or gallop. It comes from its speed, with a little slack at each border.",
+      "use": [
+        "Music that changes with the gait."
+      ],
+      "related": [
+        "mounts.event.on-gait@1",
+        "mounts.mount.speed@1"
+      ]
+    },
+    "mounts.mount.breath@1": {
+      "summary": "How much breath a mount has for galloping, from 0 (none) to 1 (full).",
+      "use": [
+        "A stamina bar for the horse on the HUD."
+      ],
+      "related": [
+        "mounts.mount.rest@1",
+        "mounts.event.on-breath@1"
+      ]
+    },
+    "mounts.event.on-mount@1": {
+      "summary": "Fires when a rider is seated on a mount, on the Events of both: Target is the other one.",
+      "use": [
+        "Showing the riding HUD.",
+        "Switching to a riding camera."
+      ],
+      "tips": [
+        "> Args: `side` (left, right, back)."
+      ],
+      "related": [
+        "mounts.event.on-dismount@1",
+        "mounts.rider.get-on@1"
+      ]
+    },
+    "mounts.event.on-dismount@1": {
+      "summary": "Fires when a rider is back on foot, on the Events of both the rider and the mount: Target is the other one.",
+      "use": [
+        "Hiding the riding HUD."
+      ],
+      "tips": [
+        "> Args: `how` (got-off, or thrown: the ride ended at once), `side`."
+      ],
+      "related": [
+        "mounts.event.on-mount@1",
+        "mounts.mount.throw-off@1"
+      ]
+    },
+    "mounts.event.on-blocked@1": {
+      "summary": "Fires on a rider's own Events when it asked to get off and there is no room on any side. Target is the mount.",
+      "use": [
+        "A toast: no room to get off here."
+      ],
+      "related": [
+        "mounts.rider.get-off@1"
+      ]
+    },
+    "mounts.event.on-call@1": {
+      "summary": "Fires on the Events of a called mount and of who called it (Target is the other one): when it starts coming, arrives, gives up or the call is cancelled.",
+      "use": [
+        "A toast: the horse is coming.",
+        "A marker on the map while it comes."
+      ],
+      "tips": [
+        "> Args: `state` (coming, arrived, gave-up, cancelled). Getting on a called mount cancels its call."
+      ],
+      "related": [
+        "mounts.rider.call@1"
+      ]
+    },
+    "mounts.event.on-gait@1": {
+      "summary": "Fires on a mount's own Events when it changes gait. Target is its rider, if any.",
+      "use": [
+        "A snort when it breaks into a gallop.",
+        "Camera shake that grows with the gait."
+      ],
+      "tips": [
+        "> Args: `gait`, `from`."
+      ],
+      "related": [
+        "mounts.mount.gait@1"
+      ]
+    },
+    "mounts.event.on-jump@1": {
+      "summary": "Fires on a mount's own Events when it leaves the ground in a jump. Target is its rider, if any.",
+      "use": [
+        "A jump sound."
+      ],
+      "related": [
+        "mounts.event.on-land@1",
+        "mounts.mount.jump@1"
+      ]
+    },
+    "mounts.event.on-land@1": {
+      "summary": "Fires on a mount's own Events when it lands from a jump or a fall. Target is its rider, if any.",
+      "use": [
+        "Dust on landing.",
+        "Throwing the rider off after a long fall."
+      ],
+      "tips": [
+        "> Args: `impact` (how fast it came down, m/s)."
+      ],
+      "related": [
+        "mounts.event.on-jump@1",
+        "mounts.mount.throw-off@1"
+      ]
+    },
+    "mounts.event.on-breath@1": {
+      "summary": "Fires on a mount's own Events when galloping leaves it out of breath, or when it got enough back to gallop again. Target is its rider, if any.",
+      "use": [
+        "A toast: the horse is out of breath."
+      ],
+      "tips": [
+        "> Args: `event` (exhausted, recovered)."
+      ],
+      "related": [
+        "mounts.mount.breath@1",
+        "mounts.mount.rest@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "mounts",
+      "title": "Mounts",
+      "icon": "carrot",
+      "group": "concepts",
+      "order": 55,
+      "summary": "Strand Mounts lets characters ride horses (or wolves, or lizards): gaits by speed, breath for galloping, jumps, getting on and off along the animation, and whistles.",
+      "body": [
+        "## Setting it up",
+        "**GameObject > Strand > Mounts > Mount** makes a stand-in mount with a saddle, stirrups and reins: swap its body for your model with an Animator and set *Gaits* to the speeds your walk, trot, canter and gallop clips move at. Then **GameObject > Strand > Character > Add Rider** on the player's Strand Character.",
+        "## Animations",
+        "The mount's Animator has one state per pose (MT_Move, MT_Jump, MT_JumpSlow, MT_Fall, MT_Land, MT_Neigh, MT_Shake, MT_Graze) and four floats (MT_Speed, MT_Turn, MT_Rate, MT_JumpTime); no transitions are needed. The rider's has the same under RD_, plus RD_Mount_Left/Right/Back, RD_Dismount_… and a bool RD_Riding. Press **Measure** on the Strand Rider: it plays the getting on and off clips and writes down the way the body takes, so the body goes where the legs go.",
+        "## Riding",
+        "E gets on the nearest free mount and off again (it stops first). The stick drives it, sprint gallops while it has breath, jump jumps and crouch keeps it to a walk. U whistles for the nearest free mount."
+      ],
+      "related": [
+        "mounts.rider.get-on@1",
+        "mounts.rider.call@1",
+        "mounts.mount.is@1"
+      ]
+    }
+  ]
+}

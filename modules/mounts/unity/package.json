@@ -1,0 +1,24 @@
+{
+  "name": "com.helixstudios.strand.mounts",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Mounts",
+  "description": "Mounts for Strand Characters: horses and other beasts with gaits, turning, breath for galloping and jumps, riders that get on and off along their animation, stirrups and reins for the hands and feet, whistles that call them and riding animations kept in step. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "mounts",
+    "horse",
+    "riding",
+    "third person"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
+  }
+}

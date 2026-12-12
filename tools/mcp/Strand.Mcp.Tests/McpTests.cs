@@ -730,6 +730,33 @@ public class McpTests
     }
 
     [Fact]
+    public void MountsGetOnWithEAndGallopWithTheHeldKeys()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "ride", "name": "Ride",
+               "triggers": [{"type": "mounts.event.on-mount@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "side"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [-1, 0, 0], "player": true}},
+             "mounts": {"Horse": {"position": [0, 0, 0], "heading": 0}}}
+            """;
+        const string Steps = """
+            [{"press":"<Keyboard>/e"},{"ticks":1},{"release":"<Keyboard>/e"},{"wait":2},
+             {"press":"<Keyboard>/w"},{"press":"<Keyboard>/leftShift"},{"wait":4}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal(new[] { "left" }, r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToArray());
+        var horse = r["modules"]!["mounts"]!["Horse"]!;
+        Assert.Equal("riding", horse["phase"]!.GetValue<string>());
+        Assert.Equal("Hero", horse["rider"]!.GetValue<string>());
+        Assert.Equal("gallop", horse["gait"]!.GetValue<string>());
+        Assert.True(horse["position"]![2]!.GetValue<double>() > 10, horse.ToJsonString());
+        Assert.True(horse["breath"]!.GetValue<double>() < 1, horse.ToJsonString());
+    }
+
+    [Fact]
     public void FreeflowStrikesGlideToTheEnemyAndWinTheFight()
     {
         const string Events = """

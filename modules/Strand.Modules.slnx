@@ -27,6 +27,10 @@
   <Folder Name="/freeflow/core/">
     <Project Path="freeflow/core/Strand.Freeflow.csproj" />
   </Folder>
+  <Folder Name="/mounts/" />
+  <Folder Name="/mounts/core/">
+    <Project Path="mounts/core/Strand.Mounts.csproj" />
+  </Folder>
   <Folder Name="/inventory/" />
   <Folder Name="/inventory/core/">
     <Project Path="inventory/core/Strand.Inventory.csproj" />

@@ -52,6 +52,7 @@ MODULE_BADGES = {
     "interaction": {"strand-interactive": "mouse-pointer-click"},
     "traversal": {"strand-parkour": "person-standing"},
     "freeflow": {"strand-freeflow-enemy": "user-round-x", "strand-freeflow-director": "users"},
+    "mounts": {"strand-rider": "user-round"},
 }
 
 # Component icons: file name → (glyph, badge color).

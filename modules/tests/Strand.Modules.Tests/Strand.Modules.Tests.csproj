@@ -25,5 +25,6 @@
     <ProjectReference Include="../../interaction/core/Strand.Interaction.csproj" />
     <ProjectReference Include="../../ragdoll/core/Strand.Ragdoll.csproj" />
     <ProjectReference Include="../../freeflow/core/Strand.Freeflow.csproj" />
+    <ProjectReference Include="../../mounts/core/Strand.Mounts.csproj" />
   </ItemGroup>
 </Project>

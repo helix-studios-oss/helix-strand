@@ -23,6 +23,7 @@ using Loco = Strand.Modules.Locomotion;
 using Inter = Strand.Modules.Interaction;
 using Rag = Strand.Modules.Ragdoll;
 using Ff = Strand.Modules.Freeflow;
+using Mt = Strand.Modules.Mounts;
 
 namespace Strand.Mcp;
 
@@ -52,7 +53,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll, Freeflow) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll, Freeflow, Mounts) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -91,6 +92,8 @@ public sealed class Simulator
     Rag.SimpleRagdollWorld? ragdollWorld;
     Ff.SimpleFreeflowWorld? freeflowWorld;
     readonly JsonArray freeflowLog = new();
+    Mt.SimpleMountsWorld? mountsWorld;
+    bool mountHeld, whistleHeld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -146,6 +149,7 @@ public sealed class Simulator
         ("interaction.", Inter.InteractionNodes.AddTo),
         ("ragdoll.", Rag.RagdollNodes.AddTo),
         ("freeflow.", Ff.FreeflowNodes.AddTo),
+        ("mounts.", Mt.MountsNodes.AddTo),
     };
 
     /// <summary>
@@ -325,6 +329,11 @@ public sealed class Simulator
                 ["kind"] = Ff.FreeflowService.KindName(kind), ["combo"] = combo,
             });
         }
+        if (modules.Contains("mounts") && characterWorld != null)
+        {
+            mountsWorld = new Mt.SimpleMountsWorld(characterWorld);
+            Mt.MountsService.Of(host).World = mountsWorld;
+        }
         if (modules.Contains("camera"))
         {
             cameraWorld = new Cam.SimpleCameraWorld { Locate = LocateForCamera };
@@ -421,6 +430,7 @@ public sealed class Simulator
         ApplyGuns(setup);
         ApplyFighters(setup);
         ApplyFreeflow(setup);
+        ApplyMounts(setup);
         ApplyShots(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
@@ -788,6 +798,30 @@ public sealed class Simulator
     }
 
     /// <summary>Camera shots (setup.shots) and the brain (setup.camera).</summary>
+    /// <summary>Mounts (setup.mounts): each with a position, a heading in degrees and optional gait speeds.</summary>
+    void ApplyMounts(JsonObject setup)
+    {
+        if (setup["mounts"] is null) return;
+        if (mountsWorld == null) throw new ToolError("setup.mounts needs the mounts and character modules' nodes in the catalog.");
+        foreach (var (name, node) in setup["mounts"] as JsonObject ?? throw new ToolError("setup.mounts must be an object of mounts."))
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.mounts.{name} must be an object.");
+            var settings = new Mt.MountSettings();
+            var p = settings.Profile;
+            double Num(string key, double fallback) => o[key] is JsonNode n ? n.GetValue<double>() : fallback;
+            p.WalkSpeed = Num("walk", p.WalkSpeed);
+            p.TrotSpeed = Num("trot", p.TrotSpeed);
+            p.CanterSpeed = Num("canter", p.CanterSpeed);
+            p.GallopSpeed = Num("gallop", p.GallopSpeed);
+            p.StaminaMax = Num("breath", p.StaminaMax);
+            p.JumpHeight = Num("jump_height", p.JumpHeight);
+            settings.Reach = Num("reach", settings.Reach);
+            if (o["callable"] is JsonNode c) settings.Callable = c.GetValue<bool>();
+            var at = o["position"] is JsonNode pos ? Vec(pos, $"setup.mounts.{name}.position") : Vec3.Zero;
+            mountsWorld.Add(Object(name), at, Num("heading", 0), settings);
+        }
+    }
+
     /// <summary>Freeflow fights (setup.freeflow): a fighter (one of setup.characters) and its enemies.</summary>
     void ApplyFreeflow(JsonObject setup)
     {
@@ -1090,6 +1124,29 @@ public sealed class Simulator
             state["freeflow"] = list;
             state["freeflow_blows"] = freeflowLog;
         }
+        if (mountsWorld != null && host.TryGetService<Mt.MountsService>(out var mounts))
+        {
+            var list = new JsonObject();
+            var all = new List<object>();
+            mountsWorld.Mounts(all);
+            foreach (var obj in all)
+            {
+                if (!mounts.TryGetMount(obj, out var m) || m == null) continue;
+                var body = mountsWorld.Bodies[obj];
+                var o = new JsonObject
+                {
+                    ["position"] = new JsonArray(Round(body.Position.X), Round(body.Position.Y), Round(body.Position.Z)),
+                    ["heading"] = Round(body.Heading), ["gait"] = Mt.MountsService.GaitName(m.Model.Gait), ["speed"] = Round(m.Model.Speed),
+                    ["breath"] = Round(m.Model.StaminaShare),
+                };
+                if (m.Rider != null) { o["rider"] = host.NameOf(m.Rider); o["phase"] = Mt.MountsService.PhaseName(m.Phase); }
+                if (m.IsCalled) o["called"] = true;
+                if (m.Model.Exhausted) o["exhausted"] = true;
+                if (m.Model.Airborne) o["airborne"] = true;
+                list[host.NameOf(obj)] = o;
+            }
+            state["mounts"] = list;
+        }
         if (modules.Contains("dialogue"))
         {
             state["dialogue"] = transcript;
@@ -1228,6 +1285,15 @@ public sealed class Simulator
         {
             var guns = new GunInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/rightTrigger"), IsHeld("<Keyboard>/r"));
             foreach (var g in shooterWorld.Guns.Values) g.Input = guns;
+        }
+        if (mountsWorld != null)
+        {
+            // E gets on and off, U whistles: once per press, like the Strand Rider's buttons.
+            bool mount = IsHeld("<Keyboard>/e|<Gamepad>/buttonNorth"), whistle = IsHeld("<Keyboard>/u|<Gamepad>/dpad/up");
+            var riderButtons = new Mt.RiderButtons(mount && !mountHeld, whistle && !whistleHeld);
+            mountHeld = mount;
+            whistleHeld = whistle;
+            mountsWorld.Buttons = _ => riderButtons;
         }
         if (meleeWorld != null)
         {

@@ -33,6 +33,7 @@ public class CatalogSnapshotTests
         new object[] { "interaction" },
         new object[] { "ragdoll" },
         new object[] { "freeflow" },
+        new object[] { "mounts" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -51,6 +52,7 @@ public class CatalogSnapshotTests
         "interaction" => Strand.Modules.Interaction.InteractionNodes.AddTo(catalog),
         "ragdoll" => Strand.Modules.Ragdoll.RagdollNodes.AddTo(catalog),
         "freeflow" => Strand.Modules.Freeflow.FreeflowNodes.AddTo(catalog),
+        "mounts" => Strand.Modules.Mounts.MountsNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 
