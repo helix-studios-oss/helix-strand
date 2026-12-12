@@ -205,6 +205,56 @@ jobs:
           cargo clippy --all-targets -- -D warnings
           cargo test
 
+  editor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+          - name: windows
+            os: windows-latest
+    name: editor (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/editor
+      - name: Format, lint and tests (the editor's state, files, Play, and the UI driven headless)
+        working-directory: tools/editor
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - uses: actions/setup-dotnet@v5
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: 10.0.x
+      - name: Release build and players (strand-play self-contained, LÖVE 11.5)
+        if: runner.os == 'Windows'
+        run: |
+          cargo build --release --manifest-path tools/editor/Cargo.toml
+          python tools/editor/scripts/players.py --rid win-x64
+      - name: Portable zip (the editor and its players, no install)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path tools/editor/Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $dir = Join-Path $env:RUNNER_TEMP "strand-editor"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item tools/editor/target/release/strand-editor.exe $dir
+          Copy-Item -Recurse tools/editor/players (Join-Path $dir "players")
+          Compress-Archive -Path (Join-Path $dir "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "strand-editor-$version-win-x64.zip")
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: strand-editor-rust-windows
+          path: ${{ runner.temp }}/strand-editor-*-win-x64.zip
+
   desktop:
     strategy:
       fail-fast: false
