@@ -79,21 +79,24 @@ namespace Strand.Modules.Camera.Editing
         }
 
         /// <summary>A new Shot Camera of type <typeparamref name="T"/>, ready to use.</summary>
-        internal static StrandShotCamera CreateShot<T>(GameObject? parent) where T : ShotType, new()
+        internal static StrandShotCamera CreateShot<T>(GameObject? parent) where T : ShotType, new() => CreateShot(typeof(T), parent);
+
+        /// <summary>A new Shot Camera of a <see cref="ShotType"/> class, ready to use.</summary>
+        internal static StrandShotCamera CreateShot(System.Type type, GameObject? parent)
         {
-            var info = StrandTypeAttribute.Of(typeof(T));
+            var info = StrandTypeAttribute.Of(type);
             var go = new GameObject(info.Title + " Shot");
             GameObjectUtility.SetParentAndAlign(go, parent);
             Undo.RegisterCreatedObjectUndo(go, "Create " + info.Title + " Shot");
             var shot = go.AddComponent<StrandShotCamera>();
-            shot.Use<T>();
+            shot.Type = (ShotType)System.Activator.CreateInstance(type);
             if (parent == null)
             {
                 var view = SceneView.lastActiveSceneView;
                 if (view != null && shot.Type.StandsAtObject) go.transform.SetPositionAndRotation(view.camera.transform.position, view.camera.transform.rotation);
                 else go.transform.position = PivotOnGround();
             }
-            if (typeof(T) == typeof(ShotTypeTrack) || typeof(T) == typeof(ShotTypeAnimation))
+            if (type == typeof(ShotTypeTrack) || type == typeof(ShotTypeAnimation))
             {
                 var start = go.transform.position + Vector3.up * 2f;
                 for (int i = 0; i < 3; i++)

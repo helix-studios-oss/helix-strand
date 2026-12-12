@@ -7,7 +7,8 @@ UI list below, so adding a node with a new icon only needs a re-run:
     python3 tools/unity/make-icons.py --lucide <path to lucide-static/icons>
 
 A module renders only the icons Strand does not ship, plus a badge for its main component
-(strand-<module id>.png, in the module's icon and color), into <module>/Editor/StrandIcons:
+(strand-<module id>.png, in the module's icon and color) and for the others listed in MODULE_BADGES,
+into <module>/Editor/StrandIcons:
 
     python3 tools/unity/make-icons.py --lucide <path> --package <module package folder>
 
@@ -42,6 +43,11 @@ UI = [
     "graduation-cap", "book-marked", "lightbulb", "arrow-left", "arrow-right", "circle-check-big", "octagon-x",
     "corner-down-right", "sliders-horizontal", "rotate-ccw", "languages",
 ]
+
+# Other components of a module (besides its main one): module id → {file name: glyph}, in the module's color.
+MODULE_BADGES = {
+    "camera": {"strand-shot-camera": "camera", "strand-camera-zone": "scan"},
+}
 
 # Component icons: file name → (glyph, badge color).
 BADGES = {
@@ -144,6 +150,8 @@ def module_icons(lucide, package):
         # The module's main component gets a badge in the module's icon and color (used with [Icon]).
         if icon and data.get("color") and data.get("id"):
             badges["strand-" + data["id"]] = (icon, data["color"])
+            for file, glyph in MODULE_BADGES.get(data["id"], {}).items():
+                badges[file] = (glyph, data["color"])
     shipped = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(OUT, "*.png"))}
     names = sorted(names - shipped)
     out = os.path.join(package, "Editor", "StrandIcons")

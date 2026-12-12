@@ -10,6 +10,7 @@ Characters are now set up in the Inspector, in slots, like Game Creator. Needs S
   NavMesh Agent), **Rotation** (where it moves, the camera, a target, the pointer, tank) and
   **Animation** (Animator parameters). Below them: **IK** (look at, feet on the ground),
   **Footsteps** (sounds by surface tag) and **Ragdoll** (with a Build button for humanoids).
+- Strand Character has its own icon.
 - New nodes: Start ragdoll, Recover from ragdoll, Is ragdoll. Walk to follows the NavMesh with the
   NavMesh Agent driver.
 - **GameObject > Strand > Character** makes a Player, a Point & Click player or a non-player

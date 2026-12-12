@@ -11,6 +11,7 @@ namespace Strand.Modules.Camera
     /// shot and When the camera finishes blending.
     /// </summary>
     [AddComponentMenu("Strand/Main Camera")]
+    [Icon("Packages/com.helixstudios.strand.camera/Editor/StrandIcons/strand-camera.png")]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnityEngine.Camera))]
     [DefaultExecutionOrder(10000)]

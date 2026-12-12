@@ -11,6 +11,7 @@ namespace Strand.Modules.Camera
     /// the zone).
     /// </summary>
     [AddComponentMenu("Strand/Camera Zone")]
+    [Icon("Packages/com.helixstudios.strand.camera/Editor/StrandIcons/strand-camera-zone.png")]
     [DisallowMultipleComponent]
     public sealed class StrandCameraZone : MonoBehaviour
     {

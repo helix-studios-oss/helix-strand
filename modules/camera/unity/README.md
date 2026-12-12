@@ -19,7 +19,8 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 
 - **Strand Main Camera**, on the Camera: shows the main shot first, blends to the shots Events
   change to (cut, linear, ease in, ease out, ease in and out; per-pair overrides), adds shake and
-  kick, and can hide what stands between the camera and the player. Sections: Transition, Clipping,
+  kick, and can hide what stands between the camera and the player. Its Inspector lists the
+  scene's Shot Cameras (click one to select it, or Add Shot Camera); sections: Transition, Clipping,
   Shake.
 - **Strand Shot Camera**, on any object. Pick its **Shot Type** from a searchable list with icons and
   fill in its sections, like the rest of Strand: no camera scripts.
