@@ -108,6 +108,9 @@ namespace Strand.Modules.Character
         /// </summary>
         public object? Controller { get; internal set; }
 
+        /// <summary>Its ragdoll is on: it lies limp until "Recover from ragdoll".</summary>
+        public bool Ragdoll { get; internal set; }
+
         /// <summary>The input it used in its last tick (the player's, a walk's or none).</summary>
         public CharacterInput LastInput { get; private set; }
 
@@ -250,7 +253,7 @@ namespace Strand.Modules.Character
             var s = Settings;
             world.TryGetPosition(Object, out var position);
 
-            var input = Walk != null ? WalkInput(position) : Player ? playerInput : CharacterInput.None;
+            var input = Walk != null ? WalkInput(world, position) : Player ? playerInput : CharacterInput.None;
             LastInput = input;
 
             // Stance.
@@ -350,10 +353,11 @@ namespace Strand.Modules.Character
                 highest = Math.Max(highest, after.Y);
             }
 
-            // Face where it goes.
+            // Turn: where it goes, unless the world says otherwise (its rotation setting).
             var flat = Velocity.Flat;
-            if (s.TurnSpeed > 0 && flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0))
-                world.Face(Object, Vec3.RotateTowards(world.Forward(Object), dashLeft > 0 ? flat : input.Move, s.TurnSpeed * dt));
+            var moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
+            if (s.TurnSpeed > 0 && world.FacingDirection(Object, this, moving) is Vec3 facing && facing.Flat.Length > 1e-6)
+                world.Face(Object, Vec3.RotateTowards(world.Forward(Object), facing.Flat, s.TurnSpeed * dt));
 
             // Footsteps.
             if (Grounded && flat.Length > 0.5 && s.StepLength > 0)
@@ -371,7 +375,7 @@ namespace Strand.Modules.Character
             CheckWalk(after);
         }
 
-        CharacterInput WalkInput(Vec3 position)
+        CharacterInput WalkInput(ICharacterWorld world, Vec3 position)
         {
             var walk = Walk!;
             var target = walk.Destination();
@@ -380,10 +384,13 @@ namespace Strand.Modules.Character
                 EndWalk(false);
                 return CharacterInput.None;
             }
-            var to = (target.Value - position).Flat;
-            if (to.Length <= walk.Stop) return CharacterInput.None;
+            double left = Vec3.FlatDistance(position, target.Value);
+            if (left <= walk.Stop) return CharacterInput.None;
+            // Toward the next corner of the path (the destination itself in a straight line).
+            var to = (world.NextWaypoint(Object, position, target.Value) - position).Flat;
+            if (to.Length < 1e-6) to = (target.Value - position).Flat;
             // Slow down over the last meter so it does not overshoot.
-            double scale = Math.Min(1, Math.Max(0.3, (to.Length - walk.Stop) / 1.0));
+            double scale = Math.Min(1, Math.Max(0.3, (left - walk.Stop) / 1.0));
             return new CharacterInput(to.Normalized * scale, false, walk.Run, false);
         }
 

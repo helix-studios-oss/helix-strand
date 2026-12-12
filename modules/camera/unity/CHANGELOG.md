@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0-preview.2] - 2026-12-12
+
+- The Inspector pieces (type picker, sections, numbers that read variables, Player/Self/Object
+  targets) moved into Strand 0.7, so every module shares them; this version needs Strand 0.7.
+- Shot look inputs get the input binding menu.
+
 ## [0.2.0-preview.1] - 2026-12-12
 
 Cameras are now set up in the Inspector, like the rest of Strand.

@@ -2,7 +2,7 @@
   "format": "strand.module/0",
   "id": "camera",
   "name": "Camera",
-  "version": "0.2.0-preview.1",
+  "version": "0.2.0-preview.2",
   "summary": "Shot Cameras set up in the Inspector: third person, first person, lock-on, tracks, cutscenes, blends, shake and zoom.",
   "description": "Put a Strand Main Camera on the camera and Strand Shot Cameras around the scene, all set up in the Inspector: pick a shot type from a searchable list (Third Person, First Person, Follow Target, Fixed Position, Lock On, Follow Track, Group, Anchor Peek, Animation) and fill in its sections. Numbers can read variables, targets can be the player. The camera shows the main shot first; Change shot blends to another with the curve you choose and Revert to previous shot goes back. Shots orbit with the mouse or a stick and zoom with the scroll wheel (over the shoulder, with a shoulder switch), look through the player's eyes with head bobbing, lock on to an enemy, slide along a track, frame a group, peek from a lookout or fly a cutscene path. They move in front of walls or hide them. Instructions also change what shots follow or look at, zoom, shake and kick the camera; Triggers hear shot changes, the end of blends and of animations. Strand Camera Zones change shots when the player walks in, with no Events at all.",
   "icon": "video",

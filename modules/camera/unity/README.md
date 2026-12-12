@@ -6,7 +6,7 @@ shots and go back, with blends, wall avoidance, shake, kick and zoom. An officia
 
 ## Install (Unity)
 
-Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + >
+Strand 0.7.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + >
 Install package from git URL**:
 
 ```

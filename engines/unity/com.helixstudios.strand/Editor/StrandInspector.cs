@@ -22,9 +22,15 @@ namespace Strand.Unity.Editing
 
         public static Color IconColor => EditorGUIUtility.isProSkin ? StrandEditorStyles.BrandLight : StrandEditorStyles.Brand;
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static GUIStyle? header;
         static GUIStyle Header => header ??= new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleLeft };
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static GUIStyle? muted;
 
         /// <summary>Small grey wrapped text, for descriptions and hints.</summary>

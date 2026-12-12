@@ -1,10 +1,10 @@
 # Strand Character
 
-Player and scripted characters, written as Strand Events: walk, run, jump, crouch, dash, a follow camera. An official [Strand](../../../README.md) module by Helix Studios.
+Player and scripted characters, set up in the Inspector and driven by Strand Events: walk, run, jump, crouch, dash, ragdoll, a follow camera. An official [Strand](../../../README.md) module by Helix Studios.
 
 ## Install (Unity)
 
-Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.7.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```
@@ -15,14 +15,24 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 
 ## What it adds
 
-- **Strand Character**: add it to a GameObject and the player moves it with WASD or the left stick,
-  relative to the camera; Shift runs, Space jumps, C crouches (all changeable). Jumps have coyote
-  time, a jump buffer, short hops on a tap and optional air jumps. It rides moving platforms.
+- **Strand Character**: add it to a GameObject (or use **GameObject > Strand > Character**) and the
+  player moves it with WASD or the left stick, relative to the camera; Shift runs, Space jumps, C
+  crouches. Jumps have coyote time, a jump buffer, short hops on a tap and optional air jumps. It
+  rides moving platforms. Everything is set up in its Inspector, in slots where you pick a type
+  from a searchable list:
+  - **Player**: Directional, Tank, Point & Click or Follow Pointer, each with its own inputs.
+  - **Motion**: speeds, jump, gravity and body size; every number can be a constant or read a
+    Strand variable.
+  - **Driver**: Character Controller, or NavMesh Agent (characters walk around walls).
+  - **Rotation**: where it moves, where the camera looks, toward a target, toward the pointer, or tank.
+  - **Animation**: the Animator parameters it writes (speed, direction, grounded, jump, land...).
+  - Sections for **IK** (look at, feet on the ground), **Footsteps** (sounds by surface) and
+    **Ragdoll** (built from a humanoid with one button).
 - **Strand Follow Camera**: a third-person camera that follows, orbits with the right mouse button
   or the right stick, and moves in when a wall is in the way.
-- Instructions: Jump, Dash, Launch, Push, Teleport, Walk to, Crouch, Set player control, Set
-  speeds, Set jump, Set gravity. Conditions and Signals: Is on the ground, Is crouching, Is running,
-  Is moving, Is falling, Speed, Velocity.
+- Instructions: Jump, Dash, Launch, Push, Teleport, Walk to, Crouch, Start ragdoll, Recover from
+  ragdoll, Set player control, Set speeds, Set jump, Set gravity. Conditions and Signals: Is on the
+  ground, Is crouching, Is running, Is moving, Is falling, Is ragdoll, Speed, Velocity.
 - Triggers on the character's own Events: When it jumps, When it lands (with the height of the
   fall), When it leaves the ground, When it takes a step.
 

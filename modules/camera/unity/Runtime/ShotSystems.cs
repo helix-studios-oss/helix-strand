@@ -57,13 +57,13 @@ namespace Strand.Modules.Camera
         public MouseMode mouse = MouseMode.WhileHeld;
 
         [Tooltip("The button to hold for mouse look.")]
-        public string mouseButton = "<Mouse>/rightButton";
+        [StrandInput] public string mouseButton = "<Mouse>/rightButton";
 
         [Tooltip("Degrees per pixel the mouse moves.")]
         [Min(0f)] public float mouseSpeed = 0.15f;
 
         [Tooltip("A stick or a Vector2 action. Empty: none.")]
-        public string stick = "<Gamepad>/rightStick";
+        [StrandInput(direction: true)] public string stick = "<Gamepad>/rightStick";
 
         [Tooltip("Degrees per second at full stick.")]
         [Min(0f)] public float stickSpeed = 180f;

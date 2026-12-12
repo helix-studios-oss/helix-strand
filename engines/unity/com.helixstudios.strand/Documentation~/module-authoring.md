@@ -34,7 +34,7 @@ com.example.strand.lights/
   "version": "1.0.0",
   "displayName": "Strand Lights (example module)",
   "unity": "2022.3",
-  "dependencies": { "com.helixstudios.strand": "0.6.0-preview.1" }
+  "dependencies": { "com.helixstudios.strand": "0.7.0-preview.1" }
 }
 ```
 
@@ -272,6 +272,42 @@ Static state must survive **Enter Play Mode without domain reload**: reset it in
 6.7 and newer, mark static fields that you reset yourself with
 `[global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]` inside
 `#if UNITY_6000_7_OR_NEWER`, or the statics analyzer reports UAL0010/UAL0013.
+
+### Inspector-first components
+
+Official modules are set up in the Inspector, not with scripts: one main component per idea, with
+types picked from a searchable list and foldout sections of settings. Strand ships the pieces
+(namespace `Strand.Unity`, Editor helpers in `Strand.Unity.Editing`):
+
+- `[StrandType("Title", Icon = "lucide-name", Description = "…", Order = 0)]` on a `[Serializable]`
+  class makes it a choice for a `[SerializeReference]` field of its base type.
+- `[StrandSection(Icon = "…", Title = "…")]` on a `[Serializable]` class (or a field of it) draws it
+  as a foldout section with a header; a `bool enabled` field becomes the header's checkbox.
+- `StrandNumber` is a number that is a constant or reads a global or local Strand variable every
+  time you call `Get(gameObject)`. `StrandTarget` is None, Player, Self or an object;
+  `StrandPlayer.Resolver` says who the player is (the Character module sets it).
+- `[StrandInput]` (Input module) shows a string as an input binding with a menu of keys and sticks.
+
+```csharp
+[Serializable] public abstract class LampMode { public abstract float Light(float time); }
+
+[Serializable, StrandType("Flicker", Icon = "zap", Description = "Flickers like a broken bulb.")]
+public sealed class LampFlicker : LampMode
+{
+    public StrandNumber rate = new StrandNumber(12f);
+    public override float Light(float time) => Mathf.PerlinNoise(time * rate.Get(null), 0);
+}
+
+public sealed class StrandLamp : MonoBehaviour
+{
+    [SerializeReference] LampMode? mode = new LampFlicker();
+}
+```
+
+In the component's Editor, `StrandInspector.TypePicker(label, property, typeof(LampMode), state)`
+draws the picker, `StrandInspector.Description(property)` the picked type's description and
+`StrandInspector.Fields(property)` its fields, sections included. Add **GameObject > Strand > …**
+menu items that make ready-to-use objects. The Camera and Character modules are complete examples.
 
 ## 9. Icons
 

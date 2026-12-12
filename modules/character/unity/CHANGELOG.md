@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0-preview.1] - 2026-12-12
+
+Characters are now set up in the Inspector, in slots, like Game Creator. Needs Strand 0.7.
+
+- **Strand Character** has five slots, each a type picked from a searchable list with its own
+  settings: **Player** (Directional, Tank, Point & Click, Follow Pointer), **Motion** (speeds, jump,
+  gravity and body, every number a constant or a variable), **Driver** (Character Controller or
+  NavMesh Agent), **Rotation** (where it moves, the camera, a target, the pointer, tank) and
+  **Animation** (Animator parameters). Below them: **IK** (look at, feet on the ground),
+  **Footsteps** (sounds by surface tag) and **Ragdoll** (with a Build button for humanoids).
+- New nodes: Start ragdoll, Recover from ragdoll, Is ragdoll. Walk to follows the NavMesh with the
+  NavMesh Agent driver.
+- **GameObject > Strand > Character** makes a Player, a Point & Click player or a non-player
+  character, ready to move.
+- *Player Controlled* is now *Is Player* (scenes keep the value). The old per-character input and
+  Movement fields are gone: characters made with 0.1 come back with the default inputs and speeds,
+  so set them again in the Player and Motion slots if you changed them.
+
 ## [0.1.0-preview.1] - 2026-12-11
 
 First preview. Player and scripted characters (walk, run, jump, crouch, dash), a follow camera, and

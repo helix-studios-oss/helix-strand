@@ -161,6 +161,31 @@ namespace Strand.Modules.Character
 
         /// <summary>True when there is room above the character to be this tall (to stand up).</summary>
         bool HasRoom(object character, double height);
+
+        /// <summary>
+        /// Called every tick before a character moves, so the engine can refresh its settings (values that read
+        /// variables) and what it needs for facing. Headless worlds do nothing.
+        /// </summary>
+        void Sync(object character, CharacterState state);
+
+        /// <summary>
+        /// Where the character should turn this tick: <paramref name="moving"/> is where it moves on its own
+        /// (zero when it stands still or is pushed). Return null to keep facing as it does. Engines answer with
+        /// the character's rotation setting (where it moves, where the camera looks, a target…).
+        /// </summary>
+        Vec3? FacingDirection(object character, CharacterState state, Vec3 moving);
+
+        /// <summary>
+        /// The next point to walk to on the way from <paramref name="from"/> to <paramref name="to"/>: the
+        /// destination itself in a straight line, or the next corner of a navigation path.
+        /// </summary>
+        Vec3 NextWaypoint(object character, Vec3 from, Vec3 to);
+
+        /// <summary>
+        /// Turns a character's ragdoll on (it falls limp, starting with <paramref name="velocity"/>) or off (it
+        /// stands up where the body lies). Returns false when the character has no ragdoll.
+        /// </summary>
+        bool SetRagdoll(object character, bool on, Vec3 velocity);
     }
 
     /// <summary>
@@ -185,6 +210,21 @@ namespace Strand.Modules.Character
 
             /// <summary>The player's input; tests and simulators set it.</summary>
             public CharacterInput Input { get; set; }
+
+            /// <summary>
+            /// Where it turns instead of where it moves (a strafing character facing a target); null faces where
+            /// it moves. Tests and simulators set it.
+            /// </summary>
+            public Vec3? Facing { get; set; }
+
+            /// <summary>Points to walk through on the way to a destination (a navigation path), nearest first.</summary>
+            public List<Vec3> Waypoints { get; } = new List<Vec3>();
+
+            /// <summary>False: Set ragdoll fails (the character has no ragdoll).</summary>
+            public bool HasRagdoll { get; set; } = true;
+
+            /// <summary>Its ragdoll is on.</summary>
+            public bool Ragdoll { get; set; }
         }
 
         /// <summary>A solid box between two corners.</summary>
@@ -265,6 +305,29 @@ namespace Strand.Modules.Character
             if (Find(character) is not Body b) return;
             b.Position = position;
             if (forward.Flat.Length > 1e-9) b.Forward = forward.Flat.Normalized;
+        }
+
+        public void Sync(object character, CharacterState state) { }
+
+        public Vec3? FacingDirection(object character, CharacterState state, Vec3 moving)
+        {
+            if (Find(character)?.Facing is Vec3 facing) return facing;
+            return moving.Flat.Length > 1e-9 ? moving : (Vec3?)null;
+        }
+
+        /// <summary>The first waypoint farther than 0.1 m, else the destination.</summary>
+        public Vec3 NextWaypoint(object character, Vec3 from, Vec3 to)
+        {
+            if (Find(character) is not Body b) return to;
+            while (b.Waypoints.Count > 0 && Vec3.FlatDistance(from, b.Waypoints[0]) <= 0.1) b.Waypoints.RemoveAt(0);
+            return b.Waypoints.Count > 0 ? b.Waypoints[0] : to;
+        }
+
+        public bool SetRagdoll(object character, bool on, Vec3 velocity)
+        {
+            if (Find(character) is not Body b || !b.HasRagdoll) return false;
+            b.Ragdoll = on;
+            return true;
         }
 
         public bool HasRoom(object character, double height)

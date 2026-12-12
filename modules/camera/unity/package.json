@@ -1,6 +1,6 @@
 {
   "name": "com.helixstudios.strand.camera",
-  "version": "0.2.0-preview.1",
+  "version": "0.2.0-preview.2",
   "displayName": "Strand Camera",
   "description": "Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, track, group, anchor peek, animation) that Events change between, with blends, zoom, shake and recoil. A Strand module by Helix Studios.",
   "unity": "2022.3",
@@ -18,6 +18,6 @@
     "camera shake"
   ],
   "dependencies": {
-    "com.helixstudios.strand": "0.6.0-preview.1"
+    "com.helixstudios.strand": "0.7.0-preview.1"
   }
 }

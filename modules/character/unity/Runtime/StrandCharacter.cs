@@ -1,17 +1,19 @@
 #nullable enable
 using System.Collections.Generic;
+using Strand.Unity;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Strand.Modules.Character
 {
     /// <summary>
-    /// Makes a GameObject a Strand character: the Character module moves it every frame with its Character
-    /// Controller, from the player's input or from Instructions (Walk to, Jump, Dash…), and fires its
-    /// jump, landing and footstep Triggers on its own Events.
+    /// Makes a GameObject a Strand character, set up in the Inspector from slots: Player (how the player's
+    /// input moves it), Motion (speeds, jumps, gravity), Driver (what moves and collides), Rotation (where
+    /// it faces) and Animation (how it drives its model), plus IK, Footsteps and Ragdoll. The Character
+    /// module moves it every frame and fires its jump, landing and footstep Triggers on its own Events.
     /// </summary>
     [AddComponentMenu("Strand/Character")]
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(CharacterController))]
     public sealed class StrandCharacter : MonoBehaviour
     {
         /// <summary>The characters that are enabled, in the order they were enabled.</summary>
@@ -22,46 +24,100 @@ namespace Strand.Modules.Character
 
         public static IReadOnlyList<StrandCharacter> Active => active;
 
-        [Tooltip("The player's input moves it. Turn off for characters that only Instructions move.")]
-        [SerializeField] bool playerControlled = true;
+        [Tooltip("The player controls it with the Player slot. Off: only Instructions move it.")]
+        [FormerlySerializedAs("playerControlled")]
+        [SerializeField] bool isPlayer = true;
 
-        [Tooltip("Walk relative to the main camera (stick up walks away from the camera). Off: up is world forward (+Z).")]
-        [SerializeField] bool cameraRelative = true;
+        [SerializeReference] CharacterPlayer? player = new PlayerDirectional();
+        [SerializeReference] CharacterMotion? motion = new MotionController();
+        [SerializeReference] CharacterDriver? driver = new DriverCharacterController();
+        [SerializeReference] CharacterRotation? rotation = new RotationMovement();
+        [SerializeReference] CharacterAnimation? animationType = new AnimationAnimator();
 
-        [Tooltip("Walk direction: keys, a stick or a Vector2 action. Separate alternatives with |.")]
-        [SerializeField] string moveInput = "wasd|arrows|<Gamepad>/leftStick";
+        [SerializeField] CharacterLookAt lookAt = new CharacterLookAt();
+        [SerializeField] CharacterFeetIK feetIK = new CharacterFeetIK();
+        [SerializeField] CharacterFootsteps footsteps = new CharacterFootsteps();
+        [SerializeField] CharacterRagdoll ragdoll = new CharacterRagdoll();
 
-        [SerializeField] string jumpInput = "<Keyboard>/space|<Gamepad>/buttonSouth";
+        CharacterSettings? settings;
+        StrandCharacterIK? ikRelay;
 
-        [Tooltip("Held to run.")]
-        [SerializeField] string runInput = "<Keyboard>/leftShift|<Gamepad>/leftStickPress";
+        /// <summary>
+        /// The player controls it. While playing this is the module's state (Set player control changes it);
+        /// setting it changes both.
+        /// </summary>
+        public bool PlayerControlled
+        {
+            get => State?.Player ?? isPlayer;
+            set
+            {
+                isPlayer = value;
+                if (State is CharacterState s) s.Player = value;
+            }
+        }
 
-        [Tooltip("Held to crouch.")]
-        [SerializeField] string crouchInput = "<Keyboard>/c|<Keyboard>/leftCtrl|<Gamepad>/buttonEast";
+        public CharacterPlayer Player { get => player ??= new PlayerDirectional(); set => player = value; }
+        public CharacterMotion Motion { get => motion ??= new MotionController(); set { motion = value; settings = null; } }
+        public CharacterDriver Driver { get => driver ??= new DriverCharacterController(); set => driver = value; }
+        public CharacterRotation Rotation { get => rotation ??= new RotationMovement(); set => rotation = value; }
+        public CharacterAnimation Animation { get => animationType ??= new AnimationNone(); set => animationType = value; }
 
-        [SerializeField] CharacterSettings movement = new CharacterSettings();
+        public CharacterLookAt LookAt => lookAt;
+        public CharacterFeetIK FeetIK => feetIK;
+        public CharacterFootsteps Footsteps => footsteps;
+        public CharacterRagdoll Ragdoll => ragdoll;
 
-        public bool PlayerControlled { get => playerControlled; set => playerControlled = value; }
-        public bool CameraRelative { get => cameraRelative; set => cameraRelative = value; }
-        public string MoveInput { get => moveInput; set => moveInput = value ?? ""; }
-        public string JumpInput { get => jumpInput; set => jumpInput = value ?? ""; }
-        public string RunInput { get => runInput; set => runInput = value ?? ""; }
-        public string CrouchInput { get => crouchInput; set => crouchInput = value ?? ""; }
+        /// <summary>The module's settings, built from the Motion slot. Instructions such as Set speeds change them while playing.</summary>
+        public CharacterSettings Movement => settings ??= Motion.Build(gameObject);
 
-        /// <summary>How it moves. Instructions such as Set speeds change it while playing.</summary>
-        public CharacterSettings Movement => movement;
+        /// <summary>Makes the slot a new <typeparamref name="T"/> and returns it to fill in (Editor scripts, demos).</summary>
+        public T Use<T>() where T : class, new()
+        {
+            var made = new T();
+            switch (made)
+            {
+                case CharacterPlayer p: player = p; break;
+                case CharacterMotion m: Motion = m; break;
+                case CharacterDriver d: driver = d; break;
+                case CharacterRotation r: rotation = r; break;
+                case CharacterAnimation a: animationType = a; break;
+                default: throw new System.ArgumentException(typeof(T).Name + " is not a character slot type");
+            }
+            return made;
+        }
 
-        /// <summary>What it stands on, from the last move (for moving platforms).</summary>
-        internal Transform? Ground { get; set; }
+        /// <summary>The module's state of this character while playing.</summary>
+        public CharacterState? State
+        {
+            get
+            {
+                var host = StrandRunner.Host;
+                return host != null && CharacterService.Of(host).TryGetCharacter(gameObject, out var s) ? s : null;
+            }
+        }
 
-        /// <summary>Where the ground was after the last move.</summary>
-        internal Vector3 GroundPosition { get; set; }
+        public static Vec3 P(Vector3 v) => new Vec3(v.x, v.y, v.z);
+        public static Vector3 V(Vec3 p) => new Vector3((float)p.X, (float)p.Y, (float)p.Z);
 
-        internal Quaternion GroundRotation { get; set; } = Quaternion.identity;
+        /// <summary>Where to look at an object: a character's head, the middle of a collider or renderer, or its position.</summary>
+        public static Vector3 HeadOf(GameObject go)
+        {
+            if (go.TryGetComponent<StrandCharacter>(out var c))
+            {
+                var a = c.Animation.FindAnimator(c);
+                var head = a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : null;
+                return head != null ? head.position : go.transform.position + Vector3.up * (float)(c.Movement.Height * 0.9);
+            }
+            if (go.TryGetComponent<Collider>(out var col)) return col.bounds.center;
+            if (go.TryGetComponent<Renderer>(out var r)) return r.bounds.center;
+            return go.transform.position;
+        }
 
-        CharacterController? controller;
-
-        public CharacterController Controller => controller != null ? controller : controller = GetComponent<CharacterController>();
+        void Awake()
+        {
+            Driver.Setup(this, Movement);
+            ragdoll.Prepare(this);
+        }
 
         void OnEnable()
         {
@@ -71,21 +127,61 @@ namespace Strand.Modules.Character
         void OnDisable()
         {
             active.Remove(this);
-            Ground = null;
+        }
+
+        void OnDestroy()
+        {
+            footsteps.Release();
+            if (ikRelay != null) Destroy(ikRelay);
         }
 
         void Reset()
         {
-            var c = GetComponent<CharacterController>();
-            c.height = (float)movement.Height;
-            c.radius = (float)movement.Radius;
-            c.center = new Vector3(0, (float)movement.Height / 2f, 0);
+            Driver.Setup(this, Movement);
         }
 
-        void OnControllerColliderHit(ControllerColliderHit hit)
+        void OnControllerColliderHit(ControllerColliderHit hit) => Driver.OnControllerHit(this, hit);
+
+        void LateUpdate()
         {
-            // Remember what it stands on, to ride it when it moves.
-            if (hit.normal.y > 0.6f && hit.moveDirection.y < 0) Ground = hit.collider.transform;
+            var state = State;
+            if (state == null) return;
+            Animation.Animate(this, state, Time.deltaTime);
+            if (lookAt.enabled || feetIK.enabled)
+            {
+                var animator = Animation.FindAnimator(this);
+                if (animator != null && ikRelay == null)
+                {
+                    if (!animator.TryGetComponent(out ikRelay)) ikRelay = animator.gameObject.AddComponent<StrandCharacterIK>();
+                    ikRelay!.hideFlags = HideFlags.HideInInspector | HideFlags.DontSave;
+                    ikRelay.Owner = this;
+                }
+            }
+        }
+
+        internal void ApplyIK(Animator animator)
+        {
+            float dt = Time.deltaTime;
+            lookAt.Apply(this, animator, dt);
+            feetIK.Apply(this, animator, dt);
+        }
+
+        internal void OnCharacterEvent(CharacterState state, CharacterEvent e)
+        {
+            Animation.OnEvent(this, state, e);
+            footsteps.Play(this, state, e);
+        }
+
+        internal bool SetRagdoll(bool on, Vector3 velocity) => ragdoll.Set(this, on, velocity);
+
+        void OnDrawGizmosSelected()
+        {
+            if (Player is PlayerPointClick click && click.Destination is Vector3 to)
+            {
+                Gizmos.color = new Color(0.65f, 0.55f, 0.98f);
+                Gizmos.DrawWireSphere(to, 0.25f);
+                Gizmos.DrawLine(transform.position, to);
+            }
         }
     }
 }

@@ -72,12 +72,12 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.behavior", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/behavior/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "character", "name": "Character", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "character", "name": "Character", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Player and scripted characters: walk, run, jump, crouch, dash, and a follow camera.",
       "icon": "person-standing", "color": "#38BDF8", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["character controller", "platformer", "third person", "movement", "camera"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/character",
-      "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
       "id": "traversal", "name": "Traversal", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -107,12 +107,12 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "camera", "name": "Camera", "version": "0.2.0-preview.1", "status": "available", "verified": true,
+      "id": "camera", "name": "Camera", "version": "0.2.0-preview.2", "status": "available", "verified": true,
       "summary": "Shot Cameras set up in the Inspector: third person, first person, lock-on, tracks, cutscenes, blends, shake and zoom.",
       "icon": "video", "color": "#818CF8", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["camera", "cinematic", "third person", "lock-on", "first person", "camera shake"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
-      "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.7.0-preview.1" } }
     }
   ]
 }

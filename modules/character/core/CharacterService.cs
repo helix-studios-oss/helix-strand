@@ -135,6 +135,43 @@ namespace Strand.Modules.Character
             state.AfterControl(at, velocity, grounded);
         }
 
+        /// <summary>The controller that holds a character while its ragdoll is on.</summary>
+        public static readonly object RagdollController = new RagdollToken();
+
+        sealed class RagdollToken
+        {
+            public override string ToString() => "Ragdoll";
+        }
+
+        /// <summary>
+        /// Turns a character's ragdoll on: it falls limp with the velocity it had, and nothing moves it until
+        /// <see cref="Recover"/>. Returns false when it has no ragdoll or another module controls it.
+        /// </summary>
+        public bool Ragdoll(object obj)
+        {
+            var state = Character(obj);
+            if (state.Ragdoll) return true;
+            var velocity = state.Velocity;
+            if (!TakeControl(obj, RagdollController)) return false;
+            if (!World.SetRagdoll(obj, true, velocity))
+            {
+                ReleaseControl(obj, RagdollController, velocity);
+                return false;
+            }
+            state.Ragdoll = true;
+            return true;
+        }
+
+        /// <summary>Turns the ragdoll off: the character stands up where its body lies. Returns false when it was not limp.</summary>
+        public bool Recover(object obj)
+        {
+            if (!states.TryGetValue(obj, out var state) || !state.Ragdoll) return false;
+            World.SetRagdoll(obj, false, Vec3.Zero);
+            state.Ragdoll = false;
+            ReleaseControl(obj, RagdollController, Vec3.Zero);
+            return true;
+        }
+
         /// <summary>The player's input for a character this tick, or none when the player does not control it.</summary>
         public CharacterInput PlayerInput(object obj) =>
             states.TryGetValue(obj, out var state) && state.Player ? World.ReadPlayerInput(obj) : CharacterInput.None;
@@ -153,6 +190,7 @@ namespace Strand.Modules.Character
             foreach (var obj in present)
             {
                 var state = Character(obj);
+                World.Sync(obj, state);
                 var input = state.Player ? World.ReadPlayerInput(obj) : CharacterInput.None;
                 events.Clear();
                 state.Step(World, input, step, events);
@@ -168,12 +206,19 @@ namespace Strand.Modules.Character
             }
         }
 
+        /// <summary>
+        /// Every jump, landing, leave-ground and footstep, before its Triggers fire. Engines use it for footstep
+        /// sounds and animation triggers.
+        /// </summary>
+        public event Action<CharacterState, CharacterEvent>? Happened;
+
         void Fire(CharacterState state, List<CharacterEvent> list)
         {
             if (list.Count == 0) return;
             var copy = list.ToArray();
             foreach (var e in copy)
             {
+                Happened?.Invoke(state, e);
                 switch (e.Kind)
                 {
                     case CharacterEventKind.Jumped:

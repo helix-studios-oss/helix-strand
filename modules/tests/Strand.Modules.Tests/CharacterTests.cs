@@ -269,6 +269,85 @@ public class CharacterTests
     }
 
     [Fact]
+    public void TheWorldCanTurnItSomewhereElseThanWhereItMoves()
+    {
+        var hero = Hero();
+        hero.Facing = new Vec3(1, 0, 0);
+        hero.Input = Input(z: 1);
+        Run(1);
+        Assert.InRange(hero.Position.Z, 4.0, 4.5);
+        Assert.InRange(hero.Forward.X, 0.99, 1.0);
+
+        // Standing still, it still turns to the given direction.
+        hero.Input = CharacterInput.None;
+        hero.Facing = new Vec3(0, 0, -1);
+        Run(0.5);
+        Assert.InRange(hero.Forward.Z, -1.0, -0.99);
+
+        // Without one, it turns where it moves (and keeps its facing when it stops).
+        hero.Facing = null;
+        hero.Input = Input(x: -1);
+        Run(0.5);
+        Assert.InRange(hero.Forward.X, -1.0, -0.99);
+    }
+
+    [Fact]
+    public void WalkToFollowsTheWorldsWaypoints()
+    {
+        var hero = Hero(player: false);
+        World.Add("Door", new Vec3(0, 0, 10));
+        // A wall in the way, and a path around it.
+        World.Boxes.Add(new SimpleCharacterWorld.Box(new Vec3(-3, 0, 4), new Vec3(3, 3, 5)));
+        hero.Waypoints.Add(new Vec3(4, 0, 3));
+        hero.Waypoints.Add(new Vec3(4, 0, 6));
+        w.OnCommand("Hero", "go", Node(CharacterIds.WalkTo, "{\"to\":" + Obj("Door") + "}") + "," + LogNode("arrived"));
+
+        w.Send("go");
+        bool passedSide = false;
+        for (int i = 0; i < 6 * 60; i++)
+        {
+            Run(Dt);
+            if (hero.Position.Z > 4 && hero.Position.Z < 5) passedSide |= hero.Position.X > 3.3;
+        }
+        Assert.Equal(new[] { "arrived" }, w.Log);
+        Assert.True(passedSide);
+        Assert.InRange(Vec3.FlatDistance(hero.Position, new Vec3(0, 0, 10)), 0, 0.31);
+    }
+
+    [Fact]
+    public void RagdollHoldsTheCharacterUntilItRecovers()
+    {
+        var hero = Hero();
+        var rock = World.Add("Statue", Vec3.Zero, new CharacterSettings());
+        rock.HasRagdoll = false;
+        w.OnCommand("Hero", "faint", Node(CharacterIds.Ragdoll) + "," + LogNode("limp"));
+        w.OnCommand("Hero", "up", Node(CharacterIds.Recover) + "," + LogNode("up"));
+        w.OnCommand("Hero", "check", Node("core.control.if@1", "{\"conditions\":[" + Node(CharacterIds.IsRagdoll) + "],\"then\":[" + LogNode("is limp") + "]}"));
+        w.OnCommand("Statue", "statue faint", Node(CharacterIds.Ragdoll) + "," + Node("core.control.else@1", "{\"then\":[" + LogNode("no ragdoll") + "]}"));
+        Run(0.1);
+
+        hero.Input = Input(z: 1);
+        Run(0.5);
+        w.Send("faint");
+        w.Send("check");
+        Assert.True(hero.Ragdoll);
+        double z = hero.Position.Z;
+        Run(1);
+        Assert.Equal(z, hero.Position.Z, 6);
+
+        w.Send("up");
+        Assert.False(hero.Ragdoll);
+        Assert.False(Service.Character("Hero").Ragdoll);
+        Run(0.5);
+        Assert.True(hero.Position.Z > z + 1);
+
+        Assert.False(Service.Recover("Hero"));
+        w.Send("statue faint");
+        Assert.False(Service.Character("Statue").Ragdoll);
+        Assert.Equal(new[] { "limp", "is limp", "up", "no ragdoll" }, w.Log);
+    }
+
+    [Fact]
     public void ANonCharacterGivesAClearError()
     {
         World.Add("Rock", Vec3.Zero);
