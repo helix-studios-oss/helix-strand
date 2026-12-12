@@ -13,6 +13,7 @@ namespace Strand.Modules.Character
     /// module moves it every frame and fires its jump, landing and footstep Triggers on its own Events.
     /// </summary>
     [AddComponentMenu("Strand/Character")]
+    [Icon("Packages/com.helixstudios.strand.character/Editor/StrandIcons/strand-character.png")]
     [DisallowMultipleComponent]
     public sealed class StrandCharacter : MonoBehaviour
     {
