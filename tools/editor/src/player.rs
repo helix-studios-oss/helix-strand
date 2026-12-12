@@ -251,7 +251,7 @@ impl Runner {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub fn running(&self) -> Option<u64> {
         self.current.lock().unwrap().as_ref().map(|r| r.id)
     }
@@ -364,12 +364,14 @@ mod tests {
         assert!(launch(PlayerKind::Monogame, &dir.path().join("nope.json"), &at).unwrap_err().starts_with("There is no scene file"));
     }
 
+    #[cfg(unix)]
     fn collect() -> (Sink, Arc<Mutex<Vec<PlayerEvent>>>) {
         let events = Arc::new(Mutex::new(Vec::new()));
         let e = Arc::clone(&events);
         (Arc::new(move |ev| e.lock().unwrap().push(ev)), events)
     }
 
+    #[cfg(unix)]
     fn wait_for(events: &Arc<Mutex<Vec<PlayerEvent>>>, what: impl Fn(&[PlayerEvent]) -> bool) {
         for _ in 0..100 {
             if what(&events.lock().unwrap()) {
