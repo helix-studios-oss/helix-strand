@@ -89,7 +89,8 @@ jobs:
           $files = Get-ChildItem $out | Sort-Object Name
           $sums = $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
           $notes = Join-Path $env:RUNNER_TEMP "notes.md"
-          (Get-Content -Raw "tools/editor/release-notes/$version.md") + "`n## SHA-256`n`n``````n" + ($sums -join "`n") + "`n``````n" | Set-Content -Encoding utf8 $notes
+          $fence = '```'
+          (Get-Content -Raw "tools/editor/release-notes/$version.md") + "`n## SHA-256`n`n$fence`n" + ($sums -join "`n") + "`n$fence`n" | Set-Content -Encoding utf8 $notes
           $flags = @()
           if ("${{ inputs.prerelease }}" -eq "true") { $flags += "--prerelease" }
           gh release create "editor-v$version" --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
