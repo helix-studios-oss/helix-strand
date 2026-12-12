@@ -220,6 +220,7 @@ jobs:
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null }
           $setup = Join-Path $env:RUNNER_TEMP "strand-editor-$version-win-x64-setup.exe"
+          Get-ChildItem $dir | ForEach-Object { $_.FullName }
           & $nsis -V2 "-DVERSION=$version" "-DSRC=$dir" "-DOUT=$setup" tools/editor/installer/strand-editor.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Install and uninstall silently

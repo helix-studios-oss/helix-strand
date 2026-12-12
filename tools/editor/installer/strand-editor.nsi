@@ -15,6 +15,13 @@
   !define OUT "strand-editor-${VERSION}-win-x64-setup.exe"
 !endif
 
+; Source paths: makensis on Windows wants backslashes, on Linux forward slashes.
+!ifdef NSIS_WIN32_MAKENSIS
+  !define S "\"
+!else
+  !define S "/"
+!endif
+
 Unicode true
 ManifestDPIAware true
 SetCompressor /SOLID lzma
@@ -31,8 +38,8 @@ InstallDirRegKey HKCU "Software\Helix Studios\Strand Editor" "InstallDir"
 BrandingText "${NAME} ${VERSION}"
 
 !include "MUI2.nsh"
-!define MUI_ICON "../assets/app/icon.ico"
-!define MUI_UNICON "../assets/app/icon.ico"
+!define MUI_ICON "..${S}assets${S}app${S}icon.ico"
+!define MUI_UNICON "..${S}assets${S}app${S}icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Open the Basics demo"
@@ -63,11 +70,11 @@ FunctionEnd
 Section "${NAME}" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
-  File "${SRC}/strand-editor.exe"
+  File "${SRC}${S}strand-editor.exe"
   SetOutPath "$INSTDIR\players"
-  File /nonfatal /r "${SRC}/players/*.*"
+  File /nonfatal /r "${SRC}${S}players${S}*.*"
   SetOutPath "$INSTDIR\demo"
-  File /r "${SRC}/demo/*.*"
+  File /r "${SRC}${S}demo${S}*.*"
   SetOutPath "$INSTDIR"
 
   CreateDirectory "$SMPROGRAMS\${NAME}"
