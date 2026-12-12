@@ -96,6 +96,75 @@
       "related": [
         "traversal.event.on-start@1"
       ]
+    },
+    "traversal.action.parkour@1": {
+      "summary": "Makes a character do the parkour move its jump or crouch button would do toward where it faces.",
+      "use": [
+        "A guard that vaults the fence when it chases the player.",
+        "A companion that jumps down from a wall after the player."
+      ],
+      "tips": [
+        "> Jump: vault, climb onto, or jump up to a ledge. Crouch: slide under, lower itself to hang from the edge, or jump down. The character needs a Strand Parkour. Finishes as not done when there is nothing to do there or it is not on the ground."
+      ],
+      "related": [
+        "traversal.state.parkour-is@1",
+        "traversal.event.on-parkour@1",
+        "topic:parkour"
+      ]
+    },
+    "traversal.state.parkour-is@1": {
+      "summary": "True while a character does a parkour move (that one, when set).",
+      "use": [
+        "No shooting while vaulting."
+      ],
+      "related": [
+        "traversal.state.parkour@1"
+      ]
+    },
+    "traversal.state.parkour@1": {
+      "summary": "The parkour move the character is doing: vault, vault-over, slide, step-up, climb-up, ledge-grab, drop-to-ledge or jump-down. Empty otherwise.",
+      "use": [
+        "Showing the move on a debug label."
+      ],
+      "related": [
+        "traversal.state.parkour-is@1"
+      ]
+    },
+    "traversal.event.on-parkour@1": {
+      "summary": "Fires on a character's own Events when a parkour move starts or ends.",
+      "use": [
+        "A grunt on a vault; dust when a slide ends; a style score."
+      ],
+      "tips": [
+        "> *move* and *when* filter. Args: `move`, `when` (start or end)."
+      ],
+      "related": [
+        "traversal.action.parkour@1",
+        "topic:parkour"
+      ],
+      "examples": [
+        {
+          "title": "Vault sound",
+          "context": "On the player, with an Audio Source.",
+          "event": {
+            "name": "Vault",
+            "triggers": [
+              {
+                "type": "traversal.event.on-parkour@1",
+                "params": {
+                  "move": "vault",
+                  "when": "start"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "topics": [
@@ -118,6 +187,26 @@
       "related": [
         "traversal.action.grab@1",
         "traversal.event.on-start@1",
+        "topic:character-movement"
+      ]
+    },
+    {
+      "id": "parkour",
+      "title": "Parkour",
+      "icon": "person-standing",
+      "group": "concepts",
+      "order": 48,
+      "summary": "Strand Parkour lets a Strand Character vault, climb onto blocks, slide under bars and jump to ledges.",
+      "body": [
+        "## The buttons",
+        "Add **Strand Parkour** next to a Strand Character. Jump in front of a low obstacle vaults it (a long vault when it is deep), in front of a block steps or climbs onto it, and under a **Strand Ledge** jumps up and hangs from it. Crouch while running at a bar slides under it; at an edge it lowers the character to hang from the Strand Ledge there, or jumps down. Sprinting at a low obstacle or a bar does it by itself.",
+        "## Sizes and hints",
+        "Probes in front of the character measure the obstacle: how high, how deep, what is behind it. *Sizes* sets the limits of each move. Put **Strand Parkour Surface** on an obstacle to decide for it: vault it, slide under it, only climb it, or no parkour.",
+        "> *Animation* names the Animator state each move plays. [[traversal.event.on-parkour@1|When it does parkour]] fires when a move starts and ends."
+      ],
+      "related": [
+        "traversal.action.parkour@1",
+        "topic:climbing-and-ledges",
         "topic:character-movement"
       ]
     }

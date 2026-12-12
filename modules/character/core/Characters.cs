@@ -10,19 +10,39 @@ namespace Strand.Modules.Character
         Landed,
         LeftGround,
         Step,
+        ActionStarted,
+        ActionEnded,
+        ActionMoment,
     }
 
     /// <summary>One thing a character did: a jump (in the air or not), a landing (from a height), a footstep.</summary>
     public readonly struct CharacterEvent
     {
-        public CharacterEvent(CharacterEventKind kind, bool air = false, double height = 0, double speed = 0, string foot = "")
+        public CharacterEvent(CharacterEventKind kind, bool air = false, double height = 0, double speed = 0, string foot = "",
+            string action = "", string moment = "", string animation = "", bool completed = false)
         {
             Kind = kind;
             Air = air;
             Height = height;
             Speed = speed;
             Foot = foot;
+            Action = action;
+            Moment = moment;
+            Animation = animation;
+            Completed = completed;
         }
+
+        /// <summary>ActionStarted, ActionEnded, ActionMoment: the action's id.</summary>
+        public string Action { get; }
+
+        /// <summary>ActionMoment: the moment's name.</summary>
+        public string Moment { get; }
+
+        /// <summary>ActionStarted: the animation to play (empty: none).</summary>
+        public string Animation { get; }
+
+        /// <summary>ActionEnded: it ran its whole length (false: stopped or interrupted).</summary>
+        public bool Completed { get; }
 
         public CharacterEventKind Kind { get; }
 
@@ -66,10 +86,22 @@ namespace Strand.Modules.Character
     /// The state of one character: velocity, ground, stance, jumps, the player or a script in control.
     /// Its <see cref="Step"/> is the movement model of spec character-v0 §3.
     /// </summary>
-    public sealed class CharacterState
+    public sealed partial class CharacterState
     {
         const double StickDown = 2;
         const double StuckSeconds = 2;
+
+        Vec3? shapeFacing;
+        double shapeTurn;
+
+        /// <summary>
+        /// Shapes the movement every tick: another module (Locomotion) sets the top speed, cancels a sprint
+        /// and turns the body (facing the camera, aiming). Null: the character's own settings.
+        /// </summary>
+        public ICharacterLocomotion? Locomotion { get; set; }
+
+        /// <summary>Modules that may take the character over before it moves (parkour), asked in order.</summary>
+        public List<ICharacterReflex> Reflexes { get; } = new List<ICharacterReflex>();
 
         internal CharacterState(object obj, CharacterSettings settings, bool player)
         {
@@ -114,7 +146,8 @@ namespace Strand.Modules.Character
         /// <summary>The input it used in its last tick (the player's, a walk's or none).</summary>
         public CharacterInput LastInput { get; private set; }
 
-        public double Height => Crouching ? Settings.CrouchHeight : Settings.Height;
+        public double Height =>
+            Prone ? Settings.ProneHeight : Crouching ? Settings.CrouchHeight : ActionHeight > 0 ? ActionHeight : Settings.Height;
 
         public double HorizontalSpeed => Velocity.Flat.Length;
 
@@ -248,6 +281,8 @@ namespace Strand.Modules.Character
             jumpBuffer = 0;
             turnTarget = null;
             turnVelocity = 0;
+            FaceGoal = null;
+            ClearActions(null);
         }
 
         // ---- the movement model
@@ -263,16 +298,56 @@ namespace Strand.Modules.Character
 
             var input = Walk != null ? WalkInput(world, position) : Player ? playerInput : CharacterInput.None;
             LastInput = input;
+            var actionMove = input.Move;
+            if (Action == null && Reflexes.Count > 0)
+            {
+                bool jumpPressed = input.Jump && !jumpHeld;
+                foreach (var reflex in Reflexes)
+                {
+                    if (!reflex.React(this, world, input, jumpPressed, dt)) continue;
+                    jumpHeld = input.Jump; // the press is spent
+                    return;
+                }
+            }
+            input = FilterInput(input, events);
+            TickActions(world, Action == null ? input : new CharacterInput(actionMove, false, false, false), dt, events);
+            input = FilterInput(input, events);
 
-            // Stance.
-            bool wantCrouch = input.Crouch || ForceCrouch;
-            if (wantCrouch && !Crouching && Grounded) Crouching = true;
+            // Stance: prone stays until an action or Set stance gets it up; a slide stays low by itself.
+            bool wantCrouch = input.Crouch || ForceCrouch || CrouchToggled;
+            if (Prone) Crouching = false;
+            else if (wantCrouch && !Crouching && Grounded) Crouching = true;
             else if (!wantCrouch && Crouching && world.HasRoom(Object, s.Height)) Crouching = false;
-            Sprinting = input.Sprint && !Crouching && input.Move.Length > 0.1;
+            if (Prone && input.Jump && !jumpHeld && world.HasRoom(Object, s.CrouchHeight))
+            {
+                // From prone the jump input gets up to a crouch instead of jumping.
+                SetStance(Stance.Crouched, world);
+                jumpHeld = true; // the press is spent: no jump until it is let go
+            }
+            Sprinting = input.Sprint && !Crouching && !Prone && input.Move.Length > 0.1;
+
+            // Another module (Locomotion) may shape the speed and the facing.
+            double topSpeed = Prone ? s.ProneSpeed : Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed
+                : s.WalkSpeed * (Strolling ? StrollScale : 1);
+            shapeFacing = null;
+            shapeTurn = 0;
+            if (Locomotion != null)
+            {
+                var shape = new MotionShape { Speed = topSpeed, Sprinting = Sprinting };
+                Locomotion.Shape(this, world, input, dt, ref shape);
+                topSpeed = Math.Max(0, shape.Speed);
+                Sprinting = shape.Sprinting;
+                shapeFacing = shape.Facing is Vec3 f && f.Flat.Length > 1e-6 ? f.Flat.Normalized : (Vec3?)null;
+                shapeTurn = Math.Max(0, shape.TurnSpeed);
+            }
 
             // Horizontal speed.
             var horizontal = Velocity.Flat;
-            if (dashLeft > 0)
+            if (ActionVelocity() is Vec3 acting)
+            {
+                horizontal = acting;
+            }
+            else if (dashLeft > 0)
             {
                 horizontal = dashVelocity;
                 dashLeft -= dt;
@@ -285,8 +360,7 @@ namespace Strand.Modules.Character
             }
             else
             {
-                double speed = Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed : s.WalkSpeed;
-                var desired = input.Move * speed;
+                var desired = input.Move * topSpeed;
                 if (s.SmoothSpeed)
                 {
                     horizontal = SmoothTowards(horizontal, desired, s, dt);
@@ -300,7 +374,7 @@ namespace Strand.Modules.Character
             }
 
             // Jumps: buffered presses, coyote time, a short hop when the input is let go early.
-            bool pressed = input.Jump && !jumpHeld;
+            bool pressed = input.Jump && !jumpHeld && !Prone;
             jumpHeld = input.Jump;
             Velocity = horizontal + Vec3.Up * Velocity.Y;
             if (pressed) jumpBuffer = Math.Max(s.JumpBuffer, 1e-6);
@@ -370,8 +444,11 @@ namespace Strand.Modules.Character
 
             // Turn: where it goes, unless the world says otherwise (its rotation setting).
             var flat = Velocity.Flat;
+            if (input.Move.Length > 0.1 && Action == null) FaceGoal = null;
             Vec3 moving;
-            if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
+            if (ActionTurn(out var actionFacing)) moving = actionFacing;
+            else if (shapeFacing is Vec3 shaped) moving = shaped;
+            else if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
             else moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
             Turn(world, moving, dt);
 
@@ -415,13 +492,16 @@ namespace Strand.Modules.Character
         void Turn(ICharacterWorld world, Vec3 moving, double dt)
         {
             var s = Settings;
-            if (s.TurnSpeed <= 0) return;
-            var wanted = world.FacingDirection(Object, this, moving);
+            double turnSpeed = shapeTurn > 0 && Action == null ? shapeTurn : s.TurnSpeed;
+            if (turnSpeed <= 0) return;
+            var wanted = FaceGoal is Vec3 goal && moving.Length < 0.1 ? goal
+                : shapeFacing is Vec3 shaped && Action == null ? shaped
+                : world.FacingDirection(Object, this, moving);
             bool has = wanted is Vec3 w && w.Flat.Length > 1e-6;
             if (s.TurnSmoothing <= 0)
             {
                 turnTarget = null;
-                if (has) world.Face(Object, Vec3.RotateTowards(world.Forward(Object), wanted!.Value.Flat, s.TurnSpeed * dt));
+                if (has) world.Face(Object, Vec3.RotateTowards(world.Forward(Object), wanted!.Value.Flat, turnSpeed * dt));
                 return;
             }
             var forward = world.Forward(Object).Flat;
@@ -436,7 +516,7 @@ namespace Strand.Modules.Character
             // Without a new direction it finishes the turn it was making.
             if (has) turnTarget = Yaw(wanted!.Value.Flat);
             if (turnTarget is not double target) return;
-            double next = SmoothDampAngle(yaw, target, ref turnVelocity, s.TurnSmoothing, s.TurnSpeed, dt);
+            double next = SmoothDampAngle(yaw, target, ref turnVelocity, s.TurnSmoothing, turnSpeed, dt);
             if (Math.Abs(DeltaAngle(next, target)) < 0.01 && Math.Abs(turnVelocity) < 0.5)
             {
                 next = target;

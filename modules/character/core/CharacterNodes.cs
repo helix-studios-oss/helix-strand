@@ -39,6 +39,28 @@ namespace Strand.Modules.Character
         public const string OnLand = "character.event.on-land@1";
         public const string OnLeaveGround = "character.event.on-leave-ground@1";
         public const string OnStep = "character.event.on-step@1";
+
+        // ---- actions (Action Sets, spec §9)
+        public const string Do = "character.action.do@1";
+        public const string StopAction = "character.action.stop@1";
+        public const string Play = "character.action.play@1";
+        public const string SetStance = "character.action.stance@1";
+        public const string Face = "character.action.face@1";
+        public const string LookAt = "character.action.look-at@1";
+
+        public const string IsDoing = "character.state.is-doing@1";
+        public const string IsProne = "character.state.is-prone@1";
+        public const string IsInvulnerable = "character.state.is-invulnerable@1";
+        public const string IsIdle = "character.state.is-idle@1";
+        public const string CurrentAction = "character.state.action@1";
+        public const string CurrentStance = "character.state.stance@1";
+
+        public const string OnActionStart = "character.event.on-action-start@1";
+        public const string OnActionEnd = "character.event.on-action-end@1";
+        public const string OnActionMoment = "character.event.on-action-moment@1";
+
+        /// <summary>Parameter hint: the id of one of the character's actions (engines offer a menu of them).</summary>
+        public const string ActionHint = "character-action";
     }
 
     /// <summary>Adds the character module's nodes to a catalog. Engines add the world (see <see cref="ICharacterWorld"/>).</summary>
@@ -155,8 +177,85 @@ namespace Strand.Modules.Character
             catalog.Add(NodeDescriptor.Trigger(CharacterIds.OnStep, "When it takes a step")
                 .WithDescription("Fires on a character's own Events at each footstep while it walks or runs on the ground (every Step Length meters). Args: foot (left or right), speed. Play footstep sounds here.")
                 .WithIcon("footprints").WithSummary("When it takes a step"));
+            AddActions(catalog);
             return catalog;
         }
+
+        static void AddActions(NodeCatalog catalog)
+        {
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.Do, "Do action", () => new DoStep(), Character(),
+                    String("action", "").WithHint(CharacterIds.ActionHint).WithDescription("The action's name in the character's Action Sets (dodge, roll, wave…)."),
+                    Bool("wait", true).WithLabel("Wait until it ends").WithDescription("On: goes on when a timed action (dodge, roll, slide, gesture) ends. Off: goes on at once."))
+                .WithDescription("Makes a character do one of the actions of its Action Sets: dodge, roll, slide, a gesture, crouch, go prone, stroll. Finishes with ok = false when it has no such action or cannot do it now (in the air, on cooldown, busy).")
+                .WithIcon("zap").WithSummary("{character} does {action}"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.StopAction, "Stop action", () => StopActionStep.Shared, Character(),
+                    String("action", "").WithHint(CharacterIds.ActionHint).WithDescription("Only this action. Empty: whatever it is doing."))
+                .WithDescription("Cuts short the timed action a character is doing (a gesture, a slide). Finishes with ok = false when it was doing none.")
+                .WithIcon("octagon-x").WithSummary("{character} stops[ {action}]"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.Play, "Play animation", () => new PlayStep(), Character(),
+                    String("animation", "").WithDescription("The Animator state (or trigger) to play."),
+                    Number("seconds", 1).WithDescription("How long it lasts; the Instruction waits that long."),
+                    Bool("still", true).WithLabel("Stand still").WithDescription("On: the character cannot move while it plays. Off: it can walk (an upper-body animation)."),
+                    Object("face").WithLabel("Face").WithDescription("Turns to this object first, if set (open the chest it stands at)."))
+                .WithDescription("Plays a one-off animation on a character as an action named after it: When an action starts and ends fire for it.")
+                .WithIcon("clapperboard").WithSummary("{character} plays {animation}"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.SetStance, "Set stance", () => SetStanceStep.Shared, Character(),
+                    Enum("stance", "standing", "standing", "crouched", "prone")
+                        .WithOptionLabel("standing", "Standing").WithOptionLabel("crouched", "Crouched").WithOptionLabel("prone", "Prone"))
+                .WithDescription("Makes a character stand, crouch or lie prone, and stay so without holding any input. Standing up needs room above the head.")
+                .WithIcon("person-standing").WithSummary("{character} goes {stance}"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.Face, "Face", () => new FaceStep(), Character(),
+                    Object("to").WithDescription("What to turn to."),
+                    Bool("wait", true).WithLabel("Wait until it faces it"))
+                .WithDescription("Turns a character in place toward an object, at its turn speed, and keeps facing it while it stands. Moving lets it turn freely again. Use it after Walk to, to take a position.")
+                .WithIcon("compass").WithSummary("{character} turns to {to}"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.LookAt, "Look at", () => LookAtStep.Shared, Character(),
+                    Object("target").WithDescription("What to look at (its head, if it is a character)."),
+                    Bool("look", true).WithLabel("Look").WithDescription("Off: stops looking and goes back to its Look At setting."))
+                .WithDescription("Turns a character's head and chest toward an object (engines need the IK Look At section on).")
+                .WithIcon("scan-eye").WithSummary("{character} looks at {target}: {look}"));
+
+            catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsDoing, "Is doing action", c => State(c).IsDoing(c.Text("action")), Character(),
+                    String("action", "").WithHint(CharacterIds.ActionHint).WithDescription("Empty: any timed action."))
+                .WithDescription("True while the character does the action: a timed one running, or a stance or stroll it is in.")
+                .WithIcon("zap").WithSummary("{character} is doing[ {action}]"));
+            catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsProne, "Is prone", c => State(c).Prone, Character())
+                .WithDescription("True while the character lies prone.")
+                .WithIcon("arrow-down-to-line").WithSummary("{character} is prone"));
+            catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsInvulnerable, "Is invulnerable", c => State(c).Invulnerable, Character())
+                .WithDescription("True inside the invulnerable window of the action it does (the middle of a dodge): hits should miss.")
+                .WithIcon("shield").WithSummary("{character} is invulnerable"));
+            catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsIdle, "Is idle", c => State(c).IdleTime >= c.Number("seconds"), Character(),
+                    Number("seconds", 1).WithDescription("For at least this long."))
+                .WithDescription("True while the character stands still on the ground doing nothing.")
+                .WithIcon("hourglass").WithSummary("{character} is idle[ for {seconds} s]"));
+            catalog.Add(NodeDescriptor.ForSignal(CharacterIds.CurrentAction, "Current action", ParamType.String, c => Value.FromText(State(c).Action?.Id ?? ""), Character())
+                .WithDescription("The id of the timed action the character does, or empty.")
+                .WithIcon("zap").WithSummary("action of {character}"));
+            catalog.Add(NodeDescriptor.ForSignal(CharacterIds.CurrentStance, "Stance", ParamType.String, c => Value.FromText(StanceName(State(c).Stance)), Character())
+                .WithDescription("standing, crouched or prone.")
+                .WithIcon("person-standing").WithSummary("stance of {character}"));
+
+            catalog.Add(NodeDescriptor.Trigger(CharacterIds.OnActionStart, "When an action starts", ActionFilter())
+                .WithDescription("Fires on a character's own Events when it starts an action. Args: action.")
+                .WithIcon("zap").WithSummary("When it starts[ {action}]"));
+            catalog.Add(NodeDescriptor.Trigger(CharacterIds.OnActionEnd, "When an action ends", ActionFilter())
+                .WithDescription("Fires on a character's own Events when an action ends. Args: action, completed (false when it was stopped or interrupted).")
+                .WithIcon("circle-check").WithSummary("When it ends[ {action}]"));
+            catalog.Add(NodeDescriptor.Trigger(CharacterIds.OnActionMoment, "When an action reaches a moment", ActionFilter(),
+                    String("moment", "").WithDescription("Only this moment. Empty: any."))
+                .WithDescription("Fires on a character's own Events at a named moment of a timed action (the hand reaches the lid). Args: action, moment.")
+                .WithIcon("timer").WithSummary("When {action} reaches[ {moment}]"));
+        }
+
+        static ParamDescriptor ActionFilter() => String("action", "").WithHint(CharacterIds.ActionHint).WithDescription("Only this action. Empty: any.");
+
+        internal static string StanceName(Stance stance) => stance switch
+        {
+            Stance.Crouched => "crouched",
+            Stance.Prone => "prone",
+            _ => "standing",
+        };
 
         static ParamDescriptor Character() => Object("character").WithDescription("The character. Self by default.");
 
@@ -346,6 +445,149 @@ namespace Strand.Modules.Character
         protected override Step Enter(InstructionContext ctx)
         {
             CharacterNodes.State(ctx).Settings.Gravity = Math.Max(0, ctx.Number("gravity"));
+            return Step.Next;
+        }
+    }
+}
+
+namespace Strand.Modules.Character
+{
+    sealed class DoStep : Instruction
+    {
+        ActionRun? run;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            run = CharacterNodes.Service(ctx).Do(ctx.RequireObject("character"), ctx.Text("action"));
+            if (run == null) return Step.Fail;
+            return ctx.Bool("wait") && !run.Ended ? Step.Running : Step.Next;
+        }
+
+        protected override Step Tick(InstructionContext ctx) => run == null || run.Ended ? Step.Next : Step.Running;
+    }
+
+    sealed class StopActionStep : Instruction
+    {
+        public static readonly StopActionStep Shared = new StopActionStep();
+
+        protected override Step Enter(InstructionContext ctx) =>
+            CharacterNodes.Service(ctx).Stop(ctx.RequireObject("character"), ctx.Text("action")) ? Step.Next : Step.Fail;
+    }
+
+    sealed class PlayStep : Instruction
+    {
+        CharacterService? service;
+        object? obj;
+        ActionSpec? spec;
+        ActionRun? run;
+        bool turning;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            service = CharacterNodes.Service(ctx);
+            obj = ctx.RequireObject("character");
+            string animation = ctx.Text("animation");
+            spec = new ActionSpec
+            {
+                Id = animation,
+                Kind = ActionKind.Gesture,
+                Animation = animation,
+                Duration = Math.Max(0, ctx.Number("seconds")),
+                LockMovement = ctx.Bool("still"),
+                NeedsGround = false,
+                Buffer = 0,
+            };
+            var face = ctx.ResolveObject("face");
+            if (face != null && !ReferenceEquals(face, obj) && service.World.TryGetPosition(face, out var at))
+            {
+                var state = service.Character(obj);
+                var to = (at - CharacterNodes.PositionOf(service, obj)).Flat;
+                if (to.Length > 1e-3)
+                {
+                    state.FaceGoal = to.Normalized;
+                    turning = true;
+                    return Step.Running;
+                }
+            }
+            return Begin();
+        }
+
+        Step Begin()
+        {
+            turning = false;
+            run = service!.Do(obj!, spec!, Vec3.Zero);
+            if (run == null) return Step.Fail;
+            return run.Ended ? Step.Next : Step.Running;
+        }
+
+        protected override Step Tick(InstructionContext ctx)
+        {
+            if (turning)
+            {
+                var state = service!.Character(obj!);
+                if (state.FaceGoal is Vec3 goal && Vec3.Angle(service.World.Forward(obj!).Flat, goal) > 3) return Step.Running;
+                return Begin();
+            }
+            return run == null || run.Ended ? Step.Next : Step.Running;
+        }
+
+        protected override void Cancel(InstructionContext ctx)
+        {
+            if (service != null && obj != null && run != null && !run.Ended) service.Stop(obj, run.Id);
+        }
+    }
+
+    sealed class SetStanceStep : Instruction
+    {
+        public static readonly SetStanceStep Shared = new SetStanceStep();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var stance = ctx.Enum("stance") switch
+            {
+                "crouched" => Stance.Crouched,
+                "prone" => Stance.Prone,
+                _ => Stance.Standing,
+            };
+            CharacterNodes.Service(ctx).SetStance(ctx.RequireObject("character"), stance);
+            return Step.Next;
+        }
+    }
+
+    sealed class FaceStep : Instruction
+    {
+        CharacterService? service;
+        object? obj;
+        Vec3 goal;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            service = CharacterNodes.Service(ctx);
+            obj = ctx.RequireObject("character");
+            var to = (CharacterNodes.PositionOf(service, ctx.RequireObject("to")) - CharacterNodes.PositionOf(service, obj)).Flat;
+            if (to.Length < 1e-3) return Step.Next;
+            goal = to.Normalized;
+            service.Character(obj).FaceGoal = goal;
+            return ctx.Bool("wait") ? Step.Running : Step.Next;
+        }
+
+        protected override Step Tick(InstructionContext ctx)
+        {
+            var state = service!.Character(obj!);
+            // Something else took over the facing (it moved, another Face): done.
+            if (state.FaceGoal is not Vec3 g || Vec3.Angle(g, goal) > 0.01) return Step.Next;
+            return Vec3.Angle(service.World.Forward(obj!).Flat, goal) > 3 ? Step.Running : Step.Next;
+        }
+    }
+
+    sealed class LookAtStep : Instruction
+    {
+        public static readonly LookAtStep Shared = new LookAtStep();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var state = CharacterNodes.State(ctx);
+            state.LookTarget = ctx.Bool("look") ? ctx.RequireObject("target") : null;
             return Step.Next;
         }
     }

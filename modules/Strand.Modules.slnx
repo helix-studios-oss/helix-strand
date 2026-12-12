@@ -15,9 +15,17 @@
   <Folder Name="/dialogue/core/">
     <Project Path="dialogue/core/Strand.Dialogue.csproj" />
   </Folder>
+  <Folder Name="/interaction/" />
+  <Folder Name="/interaction/core/">
+    <Project Path="interaction/core/Strand.Interaction.csproj" />
+  </Folder>
   <Folder Name="/inventory/" />
   <Folder Name="/inventory/core/">
     <Project Path="inventory/core/Strand.Inventory.csproj" />
+  </Folder>
+  <Folder Name="/locomotion/" />
+  <Folder Name="/locomotion/core/">
+    <Project Path="locomotion/core/Strand.Locomotion.csproj" />
   </Folder>
   <Folder Name="/melee/" />
   <Folder Name="/melee/core/">

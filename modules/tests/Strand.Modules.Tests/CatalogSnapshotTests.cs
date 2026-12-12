@@ -29,6 +29,8 @@ public class CatalogSnapshotTests
         new object[] { "shooter" },
         new object[] { "melee" },
         new object[] { "camera" },
+        new object[] { "locomotion" },
+        new object[] { "interaction" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -43,6 +45,8 @@ public class CatalogSnapshotTests
         "shooter" => Strand.Modules.Shooter.ShooterNodes.AddTo(catalog),
         "melee" => Strand.Modules.Melee.MeleeNodes.AddTo(catalog),
         "camera" => Strand.Modules.Camera.CameraNodes.AddTo(catalog),
+        "locomotion" => Strand.Modules.Locomotion.LocomotionNodes.AddTo(catalog),
+        "interaction" => Strand.Modules.Interaction.InteractionNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 

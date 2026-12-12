@@ -10,12 +10,14 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 | [quest](quest/) | `com.helixstudios.strand.quest` | 0.1.0-preview.1: quests and tasks, tracker, journal, saving, the modules demo |
 | [dialogue](dialogue/) | `com.helixstudios.strand.dialogue` | 0.1.0-preview.1: lines, choices, speakers, dialogue box |
 | [behavior](behavior/) | `com.helixstudios.strand.behavior` | 0.1.0-preview.1: states, sight and hearing, movement, patrol routes, decisions, The Night Watch demo |
-| [character](character/) | `com.helixstudios.strand.character` | 0.1.0-preview.1: player and scripted characters (walk, run, jump, crouch, dash), follow camera |
-| [traversal](traversal/) | `com.helixstudios.strand.traversal` | 0.1.0-preview.1: ladders, ledges and zip lines (needs Character), the Cloud Climb demo |
+| [character](character/) | `com.helixstudios.strand.character` | 0.3.0-preview.1: player and scripted characters set up in the Inspector (walk, run, jump, crouch, dash), Action Sets (dodge, roll, slide, gestures, prone, idle gestures), follow camera |
+| [traversal](traversal/) | `com.helixstudios.strand.traversal` | 0.2.0-preview.1: ladders, ledges, zip lines and parkour (vault, step and climb up, slide, jump up and drop to ledges, jump down; needs Character), the Cloud Climb demo |
 | [stats](stats/) | `com.helixstudios.strand.stats` | 0.1.0-preview.1: stats and modifiers, health and other attributes, damage with defense, timed effects, health bar |
 | [shooter](shooter/) | `com.helixstudios.strand.shooter` | 0.1.0-preview.1: guns with ammo, reloading, spread, pellets, projectiles and blasts (needs Stats) |
 | [melee](melee/) | `com.helixstudios.strand.melee` | 0.1.0-preview.1: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers (needs Stats), the Arena Trial demo |
 | [camera](camera/) | `com.helixstudios.strand.camera` | 0.2.0-preview.1: Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, follow track, group, anchor peek, animation), a Main Camera that changes and reverts shots with blends, wall avoidance, shake, kick and zoom, the Camera Tour demo |
+| [locomotion](locomotion/) | `com.helixstudios.strand.locomotion` | 0.1.0-preview.1: gaits with forward, sideways and backward speeds, facing where it goes or the camera, aiming, overlays laid over the legs (clip regions, hand IK, props) for Strand Characters |
+| [interaction](interaction/) | `com.helixstudios.strand.interaction` | 0.1.0-preview.1: buttons, levers, valves, things to pick up and carry, crates to push, seats and cover that Strand Characters use with hand IK; focus, prompts and When used |
 | [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
 
 Each official module has:

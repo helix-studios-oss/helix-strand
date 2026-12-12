@@ -47,6 +47,42 @@ movement model is the same in every engine; engines provide collisions, input an
    first tick of a character fires no landing.
 8. **Headless** hosts use a simple world: a floor at height 0 and solid boxes, characters as boxes
    of their radius and height.
+9. **Actions.** A character's settings hold a list of actions (engines build it from Action Sets), each
+   with an id, a kind and its numbers. `do` starts one now or fails; the player's press of an action's
+   input does the same, but a timed action it cannot start yet is remembered for its buffer time.
+   An action cannot start while another module controls the character, on its cooldown (counted from
+   the end of a timed action, from the start of an instant one), off the ground when it needs ground,
+   prone (except Stance), or during another timed action unless that one is an idle or interruptible
+   gesture.
+   1. *Dodge* and *Roll* go `distance` in `duration` toward the input direction (none: back for a
+      dodge, forward for a roll), fast at first: speed `1.5 * distance / duration * (1 - 2t/3)` at
+      share `t` of the duration. Gravity still pulls. A dodge keeps its facing; a roll turns where it
+      rolls and is as low as a crouch.
+   2. *Slide* needs at least `minSpeed`; it starts at `max(speed now, speed)` along its velocity and
+      slows linearly to the crouch speed over `duration`, low as a crouch, then ends crouched. Pressing
+      the crouch input while running also slides (`slideOnCrouch`).
+   3. *Gesture* lasts `duration`. With `lockMovement` the character stands still and ignores the
+      input; `interruptible` gestures (and idle ones) stop when the input moves or jumps.
+   4. *Stance* goes to its stance (pressed again with `toggle`: standing). Prone is `proneHeight`
+      tall, moves at `proneSpeed` and cannot jump: the jump input gets it up to a crouch. Standing and
+      crouching up from prone need room. *WalkToggle* strolls at `speedScale` × walk speed until
+      pressed again; running still runs.
+   5. Timed actions fire `on-action-start`, `on-action-moment` at each moment in time order, and
+      `on-action-end` (args `completed`). Instant ones fire start and end at once. Another module
+      taking control ends the action as not completed. `is-invulnerable` is true from
+      `invulnerableFrom` to `invulnerableTo` seconds into the action.
+   6. *Idle gestures:* after standing still on the ground with no input, action or walk for `after`
+      seconds, it starts one of the listed gestures (at random or in order), then waits again.
+10. **Face** turns it in place toward an object at its turn speed and keeps that facing while it does
+   not move by itself; moving lets it turn freely. **Look at** names what engines turn the head to.
+11. **Locomotion hook.** Another module (the [Locomotion module](../../locomotion/spec/locomotion-v0.md))
+   may shape the movement: once per tick, after the stance and before the speed, it gets the input and
+   sets the top speed, whether the character sprints, a facing direction and a turn rate. A facing it
+   sets wins over the world's rotation while no action runs; a turn rate of 0 keeps the character's own.
+12. **Reflexes.** Other modules (the [Traversal module](../../traversal/spec/traversal-v0.md)'s parkour)
+   may take a character over before it moves: once per tick, while no module controls it and it does no
+   action, each reflex in turn gets the input and whether jump was pressed this tick. One that takes
+   control ends the tick's movement, and the jump press is spent.
 
 ## Nodes
 
@@ -78,3 +114,18 @@ movement model is the same in every engine; engines provide collisions, input an
 | `character.event.on-land@1` | trigger | `height` | Fires on a character's own Events when it lands. Args: height (meters fallen from the highest point), speed (falling speed). |
 | `character.event.on-leave-ground@1` | trigger | — | Fires on a character's own Events when it leaves the ground: a jump, a launch or walking off a ledge. Args: jumped. |
 | `character.event.on-step@1` | trigger | — | Fires on a character's own Events at each footstep while it walks or runs on the ground (every Step Length meters). Args: foot (left or right), speed. Play footstep sounds here. |
+| `character.action.do@1` | instruction | `character`, `action`, `wait` | Makes a character do one of the actions of its Action Sets. Finishes with ok = false when it has no such action or cannot do it now. |
+| `character.action.stop@1` | instruction | `character`, `action` | Cuts short the timed action a character is doing. |
+| `character.action.play@1` | instruction | `character`, `animation`, `seconds`, `still`, `face` | Plays a one-off animation as an action named after it, turning to `face` first. |
+| `character.action.stance@1` | instruction | `character`, `stance` | Makes a character stand, crouch or lie prone, and stay so. |
+| `character.action.face@1` | instruction | `character`, `to`, `wait` | Turns a character in place toward an object. |
+| `character.action.look-at@1` | instruction | `character`, `target`, `look` | Turns a character's head toward an object (engines with IK). |
+| `character.state.is-doing@1` | condition | `character`, `action` | True while it does the action (empty: any timed action). |
+| `character.state.is-prone@1` | condition | `character` | True while it lies prone. |
+| `character.state.is-invulnerable@1` | condition | `character` | True inside the invulnerable window of its action. |
+| `character.state.is-idle@1` | condition | `character`, `seconds` | True while it stands still doing nothing for at least that long. |
+| `character.state.action@1` | signal | `character` | The id of its timed action, or empty. |
+| `character.state.stance@1` | signal | `character` | standing, crouched or prone. |
+| `character.event.on-action-start@1` | trigger | `action` | When it starts an action. Args: action. |
+| `character.event.on-action-end@1` | trigger | `action` | When an action ends. Args: action, completed. |
+| `character.event.on-action-moment@1` | trigger | `action`, `moment` | At a named moment of a timed action. Args: action, moment. |

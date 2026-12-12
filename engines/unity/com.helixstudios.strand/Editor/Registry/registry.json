@@ -72,21 +72,21 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.behavior", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/behavior/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "character", "name": "Character", "version": "0.2.0-preview.1", "status": "available", "verified": true,
-      "summary": "Player and scripted characters: walk, run, jump, crouch, dash, and a follow camera.",
+      "id": "character", "name": "Character", "version": "0.3.0-preview.1", "status": "available", "verified": true,
+      "summary": "Player and scripted characters: walk, run, jump, crouch, dodge, roll, gestures and a follow camera.",
       "icon": "person-standing", "color": "#38BDF8", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["character controller", "platformer", "third person", "movement", "camera"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/character",
       "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
-      "id": "traversal", "name": "Traversal", "version": "0.1.0-preview.1", "status": "available", "verified": true,
-      "summary": "Climbing, ledges and zip lines for Strand Characters.",
+      "id": "traversal", "name": "Traversal", "version": "0.2.0-preview.1", "status": "available", "verified": true,
+      "summary": "Climbing, ledges, zip lines and parkour (vault, climb onto, slide, jump to ledges) for Strand Characters.",
       "icon": "mountain", "color": "#FB923C", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["climbing", "ledge", "zip line", "platformer"],
-      "dependencies": { "character": "0.1.0-preview.1" },
+      "tags": ["climbing", "ledge", "zip line", "platformer", "parkour"],
+      "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/traversal",
-      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
       "id": "shooter", "name": "Shooter", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -113,6 +113,24 @@
       "tags": ["camera", "cinematic", "third person", "lock-on", "first person", "camera shake"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
       "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.7.0-preview.1" } }
+    },
+    {
+      "id": "locomotion", "name": "Locomotion", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Gaits, strafing, aiming and overlays (rifle, box, injured) for Strand Characters.",
+      "icon": "footprints", "color": "#2DD4BF", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["locomotion", "third person", "strafe", "aiming", "overlay"],
+      "dependencies": { "character": "0.3.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/locomotion",
+      "engines": { "unity": { "package": "com.helixstudios.strand.locomotion", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/locomotion/unity", "minStrand": "0.7.0-preview.1" } }
+    },
+    {
+      "id": "interaction", "name": "Interaction", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Buttons, levers, pickups, crates, seats and cover that Strand Characters use with their hands.",
+      "icon": "hand", "color": "#FBBF24", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["interaction", "third person", "pick up", "cover", "ik"],
+      "dependencies": { "character": "0.3.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/interaction",
+      "engines": { "unity": { "package": "com.helixstudios.strand.interaction", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/interaction/unity", "minStrand": "0.7.0-preview.1" } }
     }
   ]
 }

@@ -84,13 +84,67 @@ namespace Strand.Modules.Character
         /// <summary>Its height crouching, in meters.</summary>
         public double CrouchHeight = 1.1;
 
+        /// <summary>Meters per second when prone (lying down).</summary>
+        public double ProneSpeed = 1;
+
+        /// <summary>Its height when prone, in meters.</summary>
+        public double ProneHeight = 0.5;
+
+        /// <summary>The actions it can do (Action Sets): dodges, rolls, slides, gestures, stances, a stroll.</summary>
+        public List<ActionSpec> Actions = new List<ActionSpec>();
+
+        /// <summary>Idle gestures it plays after standing still for a while. Null: none.</summary>
+        public IdleRule? Idle;
+
         /// <summary>Its radius, in meters (headless worlds; engines use their collider).</summary>
         public double Radius = 0.35;
 
         /// <summary>Meters between footsteps ("When it takes a step").</summary>
         public double StepLength = 1.6;
 
-        public CharacterSettings Clone() => (CharacterSettings)MemberwiseClone();
+        public CharacterSettings Clone()
+        {
+            var copy = (CharacterSettings)MemberwiseClone();
+            copy.Actions = Actions.ConvertAll(a => a.Clone());
+            return copy;
+        }
+    }
+
+    /// <summary>What a <see cref="ICharacterLocomotion"/> may change in one tick of movement.</summary>
+    public struct MotionShape
+    {
+        /// <summary>The top speed for this tick, m/s. Comes in as the character's own.</summary>
+        public double Speed;
+
+        /// <summary>The character sprints. Comes in from the input; set false to cancel the sprint.</summary>
+        public bool Sprinting;
+
+        /// <summary>Where the body should face (horizontal). Null: the character's own rotation.</summary>
+        public Vec3? Facing;
+
+        /// <summary>Degrees per second the body may turn. 0: the character's own Turn Speed.</summary>
+        public double TurnSpeed;
+    }
+
+    /// <summary>Shapes a character's movement every tick (the Locomotion module). Set on <see cref="CharacterState.Locomotion"/>.</summary>
+    public interface ICharacterLocomotion
+    {
+        /// <summary>Called once per tick of movement, after the stance and before the speed, with the input it moves by.</summary>
+        void Shape(CharacterState character, ICharacterWorld world, CharacterInput input, double dt, ref MotionShape shape);
+    }
+
+    /// <summary>
+    /// Takes a character over before it moves (the Traversal module's parkour: a vault on the jump press, a
+    /// slide on the crouch press). Add it to <see cref="CharacterState.Reflexes"/>.
+    /// </summary>
+    public interface ICharacterReflex
+    {
+        /// <summary>
+        /// Called once per tick of movement while no module controls the character and it does no action, with
+        /// the input it would move by and whether jump was pressed this tick. Return true after taking control
+        /// (<see cref="CharacterService.TakeControl"/>): the character does not move this tick and the press is spent.
+        /// </summary>
+        bool React(CharacterState character, ICharacterWorld world, CharacterInput input, bool jumpPressed, double dt);
     }
 
     /// <summary>What the player asks a character to do this tick.</summary>

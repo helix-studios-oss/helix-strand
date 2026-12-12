@@ -1,0 +1,250 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "interaction.action.interact@1": {
+      "summary": "Makes a character use an interactive the way the player does with the interact button: it walks there, turns, reaches and uses it.",
+      "use": [
+        "A guard that pulls the alarm lever when it sees the player.",
+        "A companion that sits on the bench at the end of a cutscene."
+      ],
+      "tips": [
+        "> Empty *With* uses what it has in focus; carrying something, it puts it down. Finishes as not done when there is nothing to use, it is disabled, the character is busy or its hands are full.",
+        "> With *Wait* on it goes on when the hand is back, or, for seats, cover and pushing, when it lets go."
+      ],
+      "related": [
+        "interaction.action.release@1",
+        "interaction.event.on-use@1",
+        "topic:interaction"
+      ],
+      "examples": [
+        {
+          "title": "Pull the alarm",
+          "context": "On a guard, with the lever as a scene reference.",
+          "event": {
+            "name": "Alarm",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "interaction.action.interact@1",
+                "params": {
+                  "with": {
+                    "object": "#0"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interaction.action.release@1": {
+      "summary": "Makes a character let go: it stands up, leaves cover, stops pushing, or puts down what it carries.",
+      "use": [
+        "Standing everyone up when an alarm goes off."
+      ],
+      "tips": [
+        "> Finishes as not done when it holds nothing."
+      ],
+      "related": [
+        "interaction.action.interact@1",
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.action.set-switch@1": {
+      "summary": "Turns a switch on or off from a script, without anyone pulling it.",
+      "use": [
+        "Resetting the levers of a puzzle."
+      ],
+      "tips": [
+        "> When used does not fire: nobody used it. Its handle still moves."
+      ],
+      "related": [
+        "interaction.state.is-on@1"
+      ]
+    },
+    "interaction.action.set-enabled@1": {
+      "summary": "Lets characters use an interactive, or not.",
+      "use": [
+        "A door that opens only once the key is found; a lever that works once."
+      ],
+      "related": [
+        "interaction.state.has-focus@1"
+      ]
+    },
+    "interaction.state.is-interacting@1": {
+      "summary": "True while a character walks to, uses or holds an interactive.",
+      "use": [
+        "Not letting the player open the menu while sitting."
+      ],
+      "tips": [
+        "> *Kind* narrows it: only seats, only cover…"
+      ],
+      "related": [
+        "interaction.event.on-start@1",
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.state.is-carrying@1": {
+      "summary": "True while a character carries something it picked up (that object, when set).",
+      "use": [
+        "A door that opens only when the player brings the crate."
+      ],
+      "related": [
+        "interaction.action.release@1"
+      ]
+    },
+    "interaction.state.is-hidden@1": {
+      "summary": "True while a character is in cover.",
+      "use": [
+        "Guards that only see the player when it is not hidden."
+      ],
+      "related": [
+        "topic:interaction"
+      ]
+    },
+    "interaction.state.is-on@1": {
+      "summary": "True while a switch is on.",
+      "use": [
+        "A gate that opens when all three levers are on."
+      ],
+      "related": [
+        "interaction.action.set-switch@1",
+        "interaction.event.on-use@1"
+      ]
+    },
+    "interaction.state.has-focus@1": {
+      "summary": "True while there is something the interact button would use.",
+      "use": [
+        "Showing a hand cursor in the HUD."
+      ],
+      "related": [
+        "interaction.state.focus-verb@1",
+        "interaction.event.on-focus@1"
+      ]
+    },
+    "interaction.state.focus-verb@1": {
+      "summary": "What the interact button would do now: Press, Pull, Pick up, Sit… Empty when nothing is in focus.",
+      "use": [
+        "The text of the prompt: [E] Pick up."
+      ],
+      "tips": [
+        "> Each interactive can set its own verb in its Use section."
+      ],
+      "related": [
+        "interaction.event.on-focus@1"
+      ]
+    },
+    "interaction.event.on-use@1": {
+      "summary": "Fires on the interactive's own Events when a character uses it. Target is the character.",
+      "use": [
+        "A button that opens a door; a lever that turns the lights on."
+      ],
+      "tips": [
+        "> It fires when the hand gets there, not when the button is pressed. Args: `kind`, `on` (a switch's new state)."
+      ],
+      "related": [
+        "interaction.state.is-on@1",
+        "topic:interaction"
+      ],
+      "examples": [
+        {
+          "title": "Lights",
+          "context": "On a Strand Interactive of type Switch, with a light as a scene reference.",
+          "event": {
+            "name": "Lights",
+            "triggers": [
+              {
+                "type": "interaction.event.on-use@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  },
+                  "active": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interaction.event.on-start@1": {
+      "summary": "Fires on a character's own Events when it starts an interaction, before it walks there. Target is the interactive.",
+      "use": [
+        "Hiding the prompt; lowering a weapon."
+      ],
+      "tips": [
+        "> *Kind* filters. Args: `kind`."
+      ],
+      "related": [
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.event.on-end@1": {
+      "summary": "Fires on a character's own Events when an interaction ends or it puts down what it carried. Target is the interactive.",
+      "use": [
+        "Raising the weapon again; a sound when a box is put down."
+      ],
+      "tips": [
+        "> *Kind* filters. Args: `kind`, `how` (done, released, dropped, interrupted or gone)."
+      ],
+      "related": [
+        "interaction.event.on-start@1"
+      ]
+    },
+    "interaction.event.on-focus@1": {
+      "summary": "Fires on a character's own Events when an interactive comes into focus. Target is the interactive.",
+      "use": [
+        "Showing a prompt with the verb; outlining the object."
+      ],
+      "tips": [
+        "> Args: `verb`. The Strand Interactor's Focus section has a quick prompt for prototypes."
+      ],
+      "related": [
+        "interaction.event.on-unfocus@1",
+        "interaction.state.focus-verb@1"
+      ]
+    },
+    "interaction.event.on-unfocus@1": {
+      "summary": "Fires on a character's own Events when the interactive in focus no longer is. Target is that interactive.",
+      "use": [
+        "Hiding the prompt."
+      ],
+      "related": [
+        "interaction.event.on-focus@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "interaction",
+      "title": "Buttons, pickups, seats and cover",
+      "icon": "hand",
+      "group": "concepts",
+      "order": 48,
+      "summary": "Strand Interaction lets a Strand Character use things with its hands and body.",
+      "body": [
+        "## Interactives",
+        "Add **Strand Interactive** to an object, or use **GameObject > Strand > Interaction**, and pick its type: Use, Button, Switch, Wheel, Pick Up, Carry, Push, Seat or Cover. Its blue axis points toward the user (for a seat, the way the sitter faces). *Hand Targets* tell each hand where to go.",
+        "## The character",
+        "Add **Strand Interactor** next to the Strand Character. It keeps in focus the nearest interactive in front of it; the interact button (E) walks there, turns, reaches with IK and uses it. Seats, cover and crates hold the character until the button, a jump or [[interaction.action.release@1|Let go]]. In cover it is hidden.",
+        "## Reacting",
+        "Put [[interaction.event.on-use@1|When used]] on the interactive's own Strand Events: a button opens a door, a lever turns on the lights."
+      ],
+      "related": [
+        "interaction.action.interact@1",
+        "interaction.event.on-use@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.interaction",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "interaction.action.interact@1",
+      "kind": "instruction",
+      "title": "Interact",
+      "description": "Makes a character use an interactive the way the player does with the interact button: it walks to it, turns, reaches with its hand, and presses, pulls, turns, picks up, sits, takes cover or starts pushing. Finishes with ok = false when there is nothing to use, it is disabled, the character is busy or its hands are full.",
+      "icon": "hand",
+      "summary": "{character} interacts[ with {with}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "with",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The interactive. Empty: what the character has in focus (or put down what it carries).",
+          "label": "With"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: goes on when the hand is back (or, for seats, cover and pushing, when it lets go).",
+          "label": "Wait until it ends"
+        }
+      ]
+    },
+    {
+      "id": "interaction.action.release@1",
+      "kind": "instruction",
+      "title": "Let go",
+      "description": "Makes a character stop what it holds: it stands up, leaves cover or stops pushing, or puts down what it carries. Finishes with ok = false when it holds nothing.",
+      "icon": "hand",
+      "summary": "{character} lets go",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "interaction.action.set-switch@1",
+      "kind": "instruction",
+      "title": "Set switch",
+      "description": "Turns a switch on or off from a script, without anyone pulling it (no When used). Finishes with ok = false when the object is not a switch.",
+      "icon": "toggle-right",
+      "summary": "{switch} on: {on}",
+      "params": [
+        {
+          "name": "switch",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "A Switch interactive."
+        },
+        {
+          "name": "on",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "label": "On"
+        }
+      ]
+    },
+    {
+      "id": "interaction.action.set-enabled@1",
+      "kind": "instruction",
+      "title": "Set interactive enabled",
+      "description": "Lets characters use an interactive, or not (a locked door, a used lever). Finishes with ok = false when the object is not an interactive.",
+      "icon": "lock",
+      "summary": "{interactive} enabled: {enabled}",
+      "params": [
+        {
+          "name": "interactive",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The interactive."
+        },
+        {
+          "name": "enabled",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "label": "Enabled"
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.is-interacting@1",
+      "kind": "condition",
+      "title": "Is interacting",
+      "description": "True while a character walks to, uses or holds an interactive (sitting, in cover, pushing).",
+      "icon": "hand",
+      "summary": "{character} is interacting[ ({kind})]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "use",
+            "button",
+            "switch",
+            "wheel",
+            "pick",
+            "carry",
+            "push",
+            "seat",
+            "cover"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "use": "Use",
+            "button": "Button",
+            "switch": "Switch",
+            "wheel": "Wheel",
+            "pick": "Pick up",
+            "carry": "Carry",
+            "push": "Push",
+            "seat": "Seat",
+            "cover": "Cover"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.is-carrying@1",
+      "kind": "condition",
+      "title": "Is carrying",
+      "description": "True while a character carries something it picked up.",
+      "icon": "package",
+      "summary": "{character} carries[ {what}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "what",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Only this object. Empty: anything."
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.is-hidden@1",
+      "kind": "condition",
+      "title": "Is hidden",
+      "description": "True while a character is in cover. Senses that respect cover do not see it.",
+      "icon": "eye-off",
+      "summary": "{character} is hidden",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.is-on@1",
+      "kind": "condition",
+      "title": "Switch is on",
+      "description": "True while a switch is on.",
+      "icon": "toggle-right",
+      "summary": "{switch} is on",
+      "params": [
+        {
+          "name": "switch",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "A Switch interactive."
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.has-focus@1",
+      "kind": "condition",
+      "title": "Has something in focus",
+      "description": "True while there is an interactive the character would use with the interact button.",
+      "icon": "scan-eye",
+      "summary": "{character} has something in focus",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "interaction.state.focus-verb@1",
+      "kind": "signal",
+      "title": "Focus verb",
+      "description": "What the interact button would do now: Press, Pull, Pick up, Sit… Empty when nothing is in focus. Show it in a prompt.",
+      "icon": "message-square",
+      "summary": "verb of {character}'s focus",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "interaction.event.on-use@1",
+      "kind": "trigger",
+      "title": "When used",
+      "description": "Fires on the interactive's own Events when a character uses it: the button is pressed, the switch flips, the thing is picked up, the seat taken. Target is the character. Args: kind, on (a switch's new state).",
+      "icon": "hand",
+      "summary": "When used",
+      "params": []
+    },
+    {
+      "id": "interaction.event.on-start@1",
+      "kind": "trigger",
+      "title": "When it starts an interaction",
+      "description": "Fires on a character's own Events when it starts an interaction (before walking to it). Target is the interactive. Args: kind.",
+      "icon": "hand",
+      "summary": "When it starts to interact[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "use",
+            "button",
+            "switch",
+            "wheel",
+            "pick",
+            "carry",
+            "push",
+            "seat",
+            "cover"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "use": "Use",
+            "button": "Button",
+            "switch": "Switch",
+            "wheel": "Wheel",
+            "pick": "Pick up",
+            "carry": "Carry",
+            "push": "Push",
+            "seat": "Seat",
+            "cover": "Cover"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interaction.event.on-end@1",
+      "kind": "trigger",
+      "title": "When an interaction ends",
+      "description": "Fires on a character's own Events when an interaction ends or it puts down what it carried. Target is the interactive. Args: kind, how (done, released, dropped, interrupted or gone).",
+      "icon": "circle-check",
+      "summary": "When an interaction ends[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "use",
+            "button",
+            "switch",
+            "wheel",
+            "pick",
+            "carry",
+            "push",
+            "seat",
+            "cover"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "use": "Use",
+            "button": "Button",
+            "switch": "Switch",
+            "wheel": "Wheel",
+            "pick": "Pick up",
+            "carry": "Carry",
+            "push": "Push",
+            "seat": "Seat",
+            "cover": "Cover"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interaction.event.on-focus@1",
+      "kind": "trigger",
+      "title": "When something comes into focus",
+      "description": "Fires on a character's own Events when an interactive becomes the one the interact button would use. Target is the interactive. Args: verb. Show a prompt here.",
+      "icon": "scan-eye",
+      "summary": "When something comes into focus[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "use",
+            "button",
+            "switch",
+            "wheel",
+            "pick",
+            "carry",
+            "push",
+            "seat",
+            "cover"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "use": "Use",
+            "button": "Button",
+            "switch": "Switch",
+            "wheel": "Wheel",
+            "pick": "Pick up",
+            "carry": "Carry",
+            "push": "Push",
+            "seat": "Seat",
+            "cover": "Cover"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interaction.event.on-unfocus@1",
+      "kind": "trigger",
+      "title": "When focus is lost",
+      "description": "Fires on a character's own Events when the interactive in focus is no longer it. Target is that interactive. Args: verb. Hide the prompt here.",
+      "icon": "eye-off",
+      "summary": "When focus is lost[ ({kind})]",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "use",
+            "button",
+            "switch",
+            "wheel",
+            "pick",
+            "carry",
+            "push",
+            "seat",
+            "cover"
+          ],
+          "optionLabels": {
+            "any": "Anything",
+            "use": "Use",
+            "button": "Button",
+            "switch": "Switch",
+            "wheel": "Wheel",
+            "pick": "Pick up",
+            "carry": "Carry",
+            "push": "Push",
+            "seat": "Seat",
+            "cover": "Cover"
+          }
+        }
+      ]
+    }
+  ]
+}

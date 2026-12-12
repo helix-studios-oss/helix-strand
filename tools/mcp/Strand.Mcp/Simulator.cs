@@ -19,6 +19,8 @@ using Strand.Modules.Shooter;
 using Strand.Modules.Melee;
 using StrandJson = Strand.Json.JsonValue;
 using Cam = Strand.Modules.Camera;
+using Loco = Strand.Modules.Locomotion;
+using Inter = Strand.Modules.Interaction;
 
 namespace Strand.Mcp;
 
@@ -48,7 +50,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -81,6 +83,9 @@ public sealed class Simulator
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
+    SimpleParkourWorld? parkourWorld;
+    Loco.SimpleLocomotionWorld? locomotionWorld;
+    Inter.SimpleInteractionWorld? interactionWorld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -132,6 +137,8 @@ public sealed class Simulator
         ("shooter.", ShooterNodes.AddTo),
         ("melee.", MeleeNodes.AddTo),
         ("camera.", Cam.CameraNodes.AddTo),
+        ("locomotion.", Loco.LocomotionNodes.AddTo),
+        ("interaction.", Inter.InteractionNodes.AddTo),
     };
 
     /// <summary>
@@ -263,6 +270,11 @@ public sealed class Simulator
         {
             traversalWorld = new SimpleTraversalWorld();
             TraversalService.Of(host).World = traversalWorld;
+            if (characterWorld != null)
+            {
+                parkourWorld = new SimpleParkourWorld(characterWorld);
+                TraversalService.Of(host).Parkour = parkourWorld;
+            }
         }
         if (modules.Contains("stats"))
         {
@@ -278,6 +290,16 @@ public sealed class Simulator
         {
             meleeWorld = new SimpleMeleeWorld();
             MeleeService.Of(host).World = meleeWorld;
+        }
+        if (modules.Contains("locomotion"))
+        {
+            locomotionWorld = new Loco.SimpleLocomotionWorld();
+            Loco.LocomotionService.Of(host).World = locomotionWorld;
+        }
+        if (modules.Contains("interaction"))
+        {
+            interactionWorld = new Inter.SimpleInteractionWorld();
+            Inter.InteractionService.Of(host).World = interactionWorld;
         }
         if (modules.Contains("camera"))
         {
@@ -412,7 +434,7 @@ public sealed class Simulator
 
     void ApplyCharacters(JsonObject setup)
     {
-        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null && setup["traversables"] is null) return;
+        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null && setup["traversables"] is null && setup["interactives"] is null) return;
         if (characterWorld == null) throw new ToolError("setup.characters, setup.boxes and setup.floor need the character module's nodes in the catalog.");
         foreach (var (name, node) in setup["characters"] as JsonObject ?? new JsonObject())
         {
@@ -428,6 +450,30 @@ public sealed class Simulator
             if (o["gravity"] is JsonNode g) s.Gravity = g.GetValue<double>();
             if (o["height"] is JsonNode h) s.Height = h.GetValue<double>();
             if (o["radius"] is JsonNode r) s.Radius = r.GetValue<double>();
+            if (o["locomotion"] is JsonObject lo)
+            {
+                if (locomotionWorld == null) throw new ToolError("setup.characters.*.locomotion needs the locomotion module's nodes in the catalog.");
+                var ls = new Loco.LocomotionSettings();
+                if (lo["gait"]?.GetValue<string>() is string gait) ls.DefaultGait = gait == "walk" ? Loco.Gait.Walking : gait == "sprint" ? Loco.Gait.Sprinting : Loco.Gait.Running;
+                if (lo["rotation"]?.GetValue<string>() == "view") ls.DefaultRotation = Loco.RotationMode.ViewDirection;
+                foreach (var ov in lo["overlays"] as JsonArray ?? new JsonArray())
+                    if (ov?.GetValue<string>() is string ovName) ls.Overlays.Add(new Loco.OverlaySpec { Name = ovName });
+                if (lo["overlay"]?.GetValue<string>() is string start) ls.StartOverlay = start;
+                locomotionWorld.Settings[Object(name)] = ls;
+                if (lo["view"] is JsonNode view) locomotionWorld.Views[Object(name)] = Vec(view, $"setup.characters.{name}.locomotion.view");
+            }
+            if (o["parkour"] is JsonNode pk && (pk is JsonObject || pk.GetValue<bool>()))
+            {
+                if (parkourWorld == null) throw new ToolError("setup.characters.*.parkour needs the traversal module's nodes in the catalog.");
+                var ps = new ParkourSettings();
+                if (pk is JsonObject po && po["auto"] is JsonNode auto) ps.AutoWhenSprinting = auto.GetValue<bool>();
+                parkourWorld.Settings[Object(name)] = ps;
+            }
+            if (o["interactor"]?.GetValue<bool>() == true)
+            {
+                if (interactionWorld == null) throw new ToolError("setup.characters.*.interactor needs the interaction module's nodes in the catalog.");
+                interactionWorld.Interactors.Add(Object(name));
+            }
         }
         foreach (var (box, i) in (setup["boxes"] as JsonArray ?? new JsonArray()).Select((b, i) => (b, i)))
         {
@@ -459,6 +505,26 @@ public sealed class Simulator
             else if (kind == TraversalKind.Zipline) t.Speed = 10;
             else if (kind == TraversalKind.Hang) t.Speed = 1.5;
             traversalWorld.Items.Add(t);
+        }
+        foreach (var (name, node) in setup["interactives"] as JsonObject ?? new JsonObject())
+        {
+            if (interactionWorld == null) throw new ToolError("setup.interactives needs the interaction module's nodes in the catalog.");
+            var o = node as JsonObject ?? throw new ToolError($"setup.interactives.{name} must be an object.");
+            string kindName = o["kind"]?.GetValue<string>() ?? "use";
+            Inter.InteractionKind? kind = null;
+            foreach (Inter.InteractionKind k in Enum.GetValues(typeof(Inter.InteractionKind)))
+                if (Inter.Interactive.Name(k) == kindName) kind = k;
+            if (kind == null) throw new ToolError($"setup.interactives.{name}.kind must be use, button, switch, wheel, pick, carry, push, seat or cover, not '{kindName}'.");
+            var at = Vec(o["position"] ?? throw new ToolError($"setup.interactives.{name} needs position."), $"setup.interactives.{name}.position");
+            var facing = o["facing"] is JsonNode fn ? Vec(fn, $"setup.interactives.{name}.facing") : Vec3.Zero;
+            var item = new Inter.Interactive(Object(name), kind.Value, at, facing);
+            if (o["verb"]?.GetValue<string>() is string verb) item.Verb = verb;
+            if (o["enabled"] is JsonNode en) item.Enabled = en.GetValue<bool>();
+            if (o["on"] is JsonNode on) item.On = on.GetValue<bool>();
+            if (o["range"] is JsonNode range) item.Range = range.GetValue<double>();
+            if (o["approach"] is JsonNode approach) item.Approach = approach.GetValue<double>();
+            if (o["crouch"] is JsonNode crouch) item.Crouch = crouch.GetValue<bool>();
+            interactionWorld.Items.Add(item);
         }
     }
 
@@ -797,6 +863,20 @@ public sealed class Simulator
                 if (c.Crouching) o["crouching"] = true;
                 if (!c.Player) o["player"] = false;
                 if (c.Walk != null) o["walking"] = true;
+                if (locomotionWorld != null && Loco.LocomotionService.Of(host).TryGet(c.Object, out var lm))
+                {
+                    o["gait"] = Loco.LocomotionService.GaitName(lm.Model.Gait);
+                    o["facing"] = Loco.LocomotionService.RotationName(lm.Model.RotationMode);
+                    if (lm.OverlayName.Length > 0) o["overlay"] = lm.OverlayName;
+                }
+                if (interactionWorld != null && Inter.InteractionService.Of(host).TryGet(c.Object, out var who))
+                {
+                    if (who.Focus != null) o["focus"] = host.NameOf(who.Focus.Object);
+                    if (who.Current != null) o["interacting"] = Inter.Interactive.Name(who.Current.Item.Kind) + " " + host.NameOf(who.Current.Item.Object);
+                    if (who.Carrying != null) o["carrying"] = host.NameOf(who.Carrying.Object);
+                    if (who.Hidden) o["hidden"] = true;
+                }
+                if (traversalWorld != null && TraversalService.Of(host).ParkourOf(c.Object) is ParkourRun pr) o["parkour"] = pr.Name;
                 if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }

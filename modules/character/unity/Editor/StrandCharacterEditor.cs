@@ -51,7 +51,9 @@ namespace Strand.Modules.Character.Editing
             StrandInspector.Section(serializedObject.FindProperty("lean"));
             StrandInspector.Section(serializedObject.FindProperty("footsteps"));
             Ragdoll();
-            serializedObject.ApplyModifiedProperties();
+            Actions();
+            bool changed = serializedObject.ApplyModifiedProperties();
+            if (changed && Application.isPlaying) foreach (var c in Characters) c.RefreshActions();
 
             Hints();
             Status();
@@ -124,6 +126,23 @@ namespace Strand.Modules.Character.Editing
             EditorGUILayout.Space(2);
         }
 
+        readonly AdvancedDropdownState actionPicker = new AdvancedDropdownState();
+
+        void Actions()
+        {
+            var prop = serializedObject.FindProperty("actions");
+            if (!StrandInspector.SectionHeader("Actions", StrandIcons.Get("zap"), prop)) return;
+            EditorGUI.indentLevel++;
+            EditorGUILayout.LabelField("Dodge, roll, slide, gestures, stances: the player does them with their buttons, Instructions with Do action.", StrandInspector.Muted);
+            EditorGUILayout.PropertyField(prop.FindPropertyRelative("sets"), new GUIContent("Action Sets", "Reusable sets (Assets > Create > Strand > Character Action Set)."), true);
+            EditorGUILayout.Space(2);
+            EditorGUILayout.LabelField("Own Actions", EditorStyles.boldLabel);
+            ActionListGUI.Draw(prop.FindPropertyRelative("own"), actionPicker);
+            StrandInspector.Section(prop.FindPropertyRelative("idle"));
+            EditorGUI.indentLevel--;
+            EditorGUILayout.Space(2);
+        }
+
         void Hints()
         {
             if (targets.Length != 1) return;
@@ -179,7 +198,8 @@ namespace Strand.Modules.Character.Editing
             }
             string text = (state.Ragdoll ? "Limp (ragdoll)" : state.Grounded ? "On the ground" : state.IsFalling ? "Falling" : "In the air") +
                           $"   speed {state.HorizontalSpeed:0.0} m/s" +
-                          (state.Crouching ? ", crouching" : state.Sprinting ? ", running" : "") +
+                          (state.Prone ? ", prone" : state.Crouching ? ", crouching" : state.Sprinting ? ", running" : state.Strolling ? ", strolling" : "") +
+                          (state.Action != null ? $"\nDoing {state.Action.Id} ({state.Action.Time:0.00} / {state.Action.Spec.Duration:0.00} s){(state.Invulnerable ? ", invulnerable" : "")}" : "") +
                           (state.Player ? "\nThe player controls it" : "\nInstructions control it") +
                           (state.Walk != null ? ", walking somewhere" : "") +
                           (state.Controller != null && !state.Ragdoll ? $"\nMoved by {state.Controller.GetType().Name}" : "");

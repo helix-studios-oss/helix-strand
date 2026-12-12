@@ -70,6 +70,14 @@ namespace Strand.Modules.Character
             return length <= maxDelta || length < 1e-9 ? target : current + d * (maxDelta / length);
         }
 
+        /// <summary>The angle between two directions, in degrees (0 when either is zero).</summary>
+        public static double Angle(Vec3 a, Vec3 b)
+        {
+            double l = a.Length * b.Length;
+            if (l < 1e-12) return 0;
+            return Math.Acos(Math.Max(-1, Math.Min(1, Dot(a, b) / l))) * 180 / Math.PI;
+        }
+
         /// <summary>
         /// Turns a horizontal direction toward another by at most <paramref name="maxDegrees"/>, around the
         /// vertical axis. Returns the target when it is that close.
