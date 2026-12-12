@@ -104,7 +104,9 @@ namespace Strand.Modules.Camera.Editing
             }
             bool hasMain = false;
             foreach (var other in StrandShotCamera.Active) if (other != null && other != shot && other.IsMain) hasMain = true;
-#if UNITY_2022_2_OR_NEWER
+#if UNITY_6000_7_OR_NEWER
+            if (!hasMain) foreach (var other in Object.FindObjectsByType<StrandShotCamera>()) if (other != shot && other.IsMain) hasMain = true;
+#elif UNITY_2022_2_OR_NEWER
             if (!hasMain) foreach (var other in Object.FindObjectsByType<StrandShotCamera>(FindObjectsSortMode.None)) if (other != shot && other.IsMain) hasMain = true;
 #else
             if (!hasMain) foreach (var other in Object.FindObjectsOfType<StrandShotCamera>()) if (other != shot && other.IsMain) hasMain = true;

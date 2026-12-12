@@ -139,7 +139,7 @@ namespace Strand.Modules.Camera
             foreach (var r in restore)
             {
                 if (r != null) r.shadowCastingMode = hidden[r];
-                hidden.Remove(r);
+                hidden.Remove(r!);
             }
         }
 

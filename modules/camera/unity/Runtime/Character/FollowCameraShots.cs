@@ -34,7 +34,9 @@ namespace Strand.Modules.Camera
         {
             if (Time.unscaledTime >= nextSearch || nextSearch - Time.unscaledTime > 1f)
             {
-#if UNITY_2022_2_OR_NEWER
+#if UNITY_6000_7_OR_NEWER
+                found = Object.FindObjectsByType<StrandFollowCamera>();
+#elif UNITY_2022_2_OR_NEWER
                 found = Object.FindObjectsByType<StrandFollowCamera>(FindObjectsSortMode.None);
 #else
                 found = Object.FindObjectsOfType<StrandFollowCamera>();

@@ -57,9 +57,16 @@ namespace Strand.Modules.Camera.Editing
             if (tex != null) GUI.DrawTexture(r, tex, ScaleMode.ScaleToFit, true, 0, tint, 0, 0);
         }
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static GUIStyle? header;
         static GUIStyle Header => header ??= new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleLeft };
 
+
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static GUIStyle? muted;
         public static GUIStyle Muted => muted ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { normal = { textColor = StrandEditorStyles.Muted } };
 
