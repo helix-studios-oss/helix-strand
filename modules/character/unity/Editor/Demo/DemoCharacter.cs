@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using System.Linq;
 using Strand.Unity;
 using Strand.Unity.Editing;
@@ -14,9 +13,9 @@ namespace Strand.Modules.Character.Demo
     /// crawls prone under a lower one and tries every action of an Action Set (dodge, roll, slide, wave, prone,
     /// walk toggle, an idle gesture), and a guide character that Instructions walk between two posts.
     /// Events: Editor/Demo/Data/character.json.
-    /// The characters are capsules, unless the project has a model prefab with the asset label
-    /// <c>StrandCharacterModel</c> (a humanoid with an Animator whose controller has the default Animator Parameters
-    /// and the states Dodge, Roll, Slide, Wave and Stretch): then both wear it. No model ships with the package.
+    /// The characters are capsules, unless the project has a character prefab with the asset label
+    /// <c>StrandDemoCharacter</c>: a Strand Character with its own model, settings and Animator (with the states
+    /// Dodge, Roll, Slide, Wave and Stretch). Then both are that prefab. No model ships with the package. The demo is silent.
     /// </summary>
     [InitializeOnLoad]
     static class DemoCharacter
@@ -25,8 +24,7 @@ namespace Strand.Modules.Character.Demo
         const string Folder = DemoLayout.Root + "/Modules/Character";
         const string Scene = DemoLayout.Root + "/Modules/Character.unity";
         const string Data = "Packages/com.helixstudios.strand.character/Editor/Demo/Data/character.json";
-        const int Rate = 44100;
-        const string ModelLabel = "StrandCharacterModel";
+        const string PrefabLabel = "StrandDemoCharacter";
 
         static DemoCharacter() => StrandDemos.Register(Info());
 
@@ -53,7 +51,7 @@ namespace Strand.Modules.Character.Demo
             info.Highlights.AddRange(new[]
             {
                 "character.event.on-action-start@1", "character.event.on-action-moment@1", "character.action.do@1",
-                "character.action.walk-to@1", "character.event.on-step@1", "character.event.on-jump@1", "character.event.on-land@1",
+                "character.action.walk-to@1",
                 "character.state.is-prone@1", "character.state.is-crouching@1",
             });
             foreach (var e in DemoData.LoadAt(Data)) info.Events.Add((e.Object, e.Document));
@@ -75,13 +73,6 @@ namespace Strand.Modules.Character.Demo
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.6f, 0.62f, 0.7f);
 
-            // ---- assets
-            b.Sound("Step", Tone(0.07f, t => Mathf.Lerp(220, 120, t), t => Mathf.Min(1f, t * 40f) * (1 - t) * (1 - t), 0.5f, 0.6f, 3));
-            b.Sound("Jump", Tone(0.16f, t => Mathf.Lerp(330, 760, t), t => Mathf.Min(1f, t * 25f) * (1 - t), 0.3f));
-            b.Sound("Thud", Tone(0.22f, t => Mathf.Lerp(140, 55, t), t => Mathf.Min(1f, t * 60f) * (1 - t) * (1 - t), 0.6f, 0.35f, 5));
-            b.Sound("Whoosh", Tone(0.25f, t => Mathf.Lerp(500, 250, t), t => Mathf.Min(1f, t * 10f) * (1 - t), 0.2f, 0.8f, 7));
-            b.Sound("Chime", DemoAudio.Chime());
-
             var floor = b.Material("Floor", new Color(0.55f, 0.6f, 0.55f));
             var stone = b.Material("Stone", new Color(0.66f, 0.66f, 0.7f));
             var wood = b.Material("Wood", new Color(0.55f, 0.38f, 0.22f));
@@ -102,23 +93,26 @@ namespace Strand.Modules.Character.Demo
             // Prone: 0.7 m (prone is 0.5).
             Tunnel(b, "Prone Roof", new Vector3(12, 0, 8), 0.7f, low, wood, yard);
 
-            var model = AssetDatabase.FindAssets("l:" + ModelLabel + " t:GameObject").Select(AssetDatabase.GUIDToAssetPath)
-                .Select(AssetDatabase.LoadAssetAtPath<GameObject>).FirstOrDefault(g => g != null);
+            var prefab = AssetDatabase.FindAssets("l:" + PrefabLabel + " t:GameObject").Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>).FirstOrDefault(g => g != null && g.TryGetComponent<StrandCharacter>(out _));
 
             // ---- the player
             var spawn = new GameObject("Spawn");
             spawn.transform.position = new Vector3(0, 0, -4);
-            var player = Character(b, "Player", spawn.transform.position, new Color(0.655f, 0.545f, 0.98f), model);
+            var player = Character(b, "Player", spawn.transform.position, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
             var set = ActionSet();
             character.Actions.sets.Add(set);
+            Keep(character);
 
             // ---- a guide the Instructions move: Walk to, then Do action
-            var guide = Character(b, "Guide", new Vector3(-3, 0, 16), new Color(0.98f, 0.75f, 0.3f), model);
+            var guide = Character(b, "Guide", new Vector3(-3, 0, 16), new Color(0.98f, 0.75f, 0.3f), prefab);
             var guideCharacter = guide.GetComponent<StrandCharacter>();
             guideCharacter.PlayerControlled = false;
+            guide.tag = "Untagged";
             guideCharacter.Actions.sets.Add(set);
+            Keep(guideCharacter);
             Post(b, "Post A", new Vector3(-3, 0, 16), wood, yard);
             Post(b, "Post B", new Vector3(5, 0, 16), wood, yard);
 
@@ -139,7 +133,7 @@ namespace Strand.Modules.Character.Demo
             game.transform.SetAsFirstSibling();
 
             // A model crouches with its own animations: the capsule squash is only for capsules.
-            DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder, name => model == null || name != "Player Body");
+            DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder, name => prefab == null || name != "Player Body");
 
             b.SaveScene(scene, Scene);
             Selection.activeGameObject = player;
@@ -163,7 +157,7 @@ namespace Strand.Modules.Character.Demo
             }
             Add(new ActionDodge(), "Dodge");
             Add(new ActionRoll { input = "<Keyboard>/v|<Gamepad>/buttonNorth" }, "Roll");
-            Add(new ActionSlide(), "Slide");
+            Add(new ActionSlide { minSpeed = 3.5f }, "Slide");   // a 4 m/s run slides too
             var wave = Add(new ActionGesture { input = "<Keyboard>/g", duration = 2.5f }, "Wave");
             wave.moments.Add(new ActionMoment(0.5, "hello"));
             set.actions.Add(new ActionStance());
@@ -177,11 +171,19 @@ namespace Strand.Modules.Character.Demo
         }
 
         /// <summary>
-        /// A character wearing the project's model, or a capsule whose Body pivots at the feet, so Events can squash it
-        /// when it crouches or lies prone.
+        /// The project's character prefab, or a capsule whose Body pivots at the feet, so Events can squash it when it
+        /// crouches or lies prone.
         /// </summary>
-        static GameObject Character(DemoBuilder b, string name, Vector3 at, Color color, GameObject? model)
+        static GameObject Character(DemoBuilder b, string name, Vector3 at, Color color, GameObject? prefab)
         {
+            if (prefab != null)
+            {
+                var made = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                made.name = name;
+                made.transform.position = at;
+                made.GetComponent<StrandCharacter>().Actions.sets.Clear();
+                return made;
+            }
             var go = new GameObject(name);
             go.transform.position = at;
             var controller = go.AddComponent<CharacterController>();
@@ -189,22 +191,18 @@ namespace Strand.Modules.Character.Demo
             controller.radius = 0.35f;
             controller.center = new Vector3(0, 0.9f, 0);
             controller.stepOffset = 0.3f;
-            var character = go.AddComponent<StrandCharacter>();
-            if (model != null)
-            {
-                var worn = (GameObject)PrefabUtility.InstantiatePrefab(model, go.scene);
-                worn.name = name + " Model";
-                worn.transform.SetParent(go.transform, false);
-                if (worn.TryGetComponent<Animator>(out var animator)) animator.applyRootMotion = false;
-                character.Use<AnimationAnimator>();
-                return go;
-            }
-            character.Use<AnimationNone>();
+            go.AddComponent<StrandCharacter>().Use<AnimationNone>();
             var body = new GameObject(name + " Body").transform;
             body.SetParent(go.transform, false);
             b.Primitive(PrimitiveType.Capsule, name + " Capsule", new Vector3(0, 0.9f, 0), new Vector3(0.7f, 0.9f, 0.7f), b.Material(name, color), body, keepCollider: false);
             b.Primitive(PrimitiveType.Cube, name + " Visor", new Vector3(0, 1.4f, 0.3f), new Vector3(0.5f, 0.16f, 0.16f), b.Material("Visor", new Color(0.18f, 0.14f, 0.3f)), body, keepCollider: false);
             return go;
+        }
+
+        /// <summary>Script changes to a prefab instance are lost on save unless recorded as overrides.</summary>
+        static void Keep(StrandCharacter character)
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(character)) PrefabUtility.RecordPrefabInstancePropertyModifications(character);
         }
 
         static void Tunnel(DemoBuilder b, string name, Vector3 at, float clearance, Material top, Material legs, Transform parent)
@@ -223,23 +221,6 @@ namespace Strand.Modules.Character.Demo
             go.SetParent(parent, false);
             go.position = at;
             b.Primitive(PrimitiveType.Cylinder, name + " Pole", new Vector3(0.8f, 0.6f, 0), new Vector3(0.12f, 0.6f, 0.12f), wood, go, keepCollider: false);
-        }
-
-        // ---- sounds, synthesized so the package ships no audio files
-
-        static float[] Tone(float seconds, Func<float, float> pitch, Func<float, float> envelope, float volume, float noise = 0f, int seed = 1)
-        {
-            var samples = new float[(int)(Rate * seconds)];
-            var random = new System.Random(seed);
-            double phase = 0;
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float t = i / (float)samples.Length;
-                phase += 2 * Math.PI * pitch(t) / Rate;
-                float n = noise > 0 ? (float)(random.NextDouble() * 2 - 1) * noise : 0f;
-                samples[i] = ((float)Math.Sin(phase) * (1 - noise) + n) * volume * envelope(t);
-            }
-            return samples;
         }
     }
 }

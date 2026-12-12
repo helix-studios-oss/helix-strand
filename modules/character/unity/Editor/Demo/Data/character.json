@@ -48,98 +48,7 @@
     },
     {
       "object": "Player",
-      "references": [
-        "@Audio/Step.wav"
-      ],
-      "document": {
-        "format": "strand.event/0",
-        "id": "character-step",
-        "name": "Footsteps",
-        "triggers": [
-          {
-            "type": "character.event.on-step@1"
-          }
-        ],
-        "instructions": [
-          {
-            "type": "audio.sound.play@1",
-            "params": {
-              "clip": {
-                "asset": "#0"
-              },
-              "volume": 0.35,
-              "pitch": {
-                "signal": "unity.random.number@1",
-                "params": {
-                  "min": 0.85,
-                  "max": 1.15
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "object": "Player",
-      "references": [
-        "@Audio/Jump.wav"
-      ],
-      "document": {
-        "format": "strand.event/0",
-        "id": "character-jump",
-        "name": "Jump",
-        "triggers": [
-          {
-            "type": "character.event.on-jump@1"
-          }
-        ],
-        "instructions": [
-          {
-            "type": "audio.sound.play@1",
-            "params": {
-              "clip": {
-                "asset": "#0"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "object": "Player",
-      "references": [
-        "@Audio/Thud.wav"
-      ],
-      "document": {
-        "format": "strand.event/0",
-        "id": "character-land",
-        "name": "Landing",
-        "triggers": [
-          {
-            "type": "character.event.on-land@1",
-            "params": {
-              "height": 1
-            }
-          }
-        ],
-        "instructions": [
-          {
-            "type": "audio.sound.play@1",
-            "params": {
-              "clip": {
-                "asset": "#0"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "object": "Player",
-      "references": [
-        "@Audio/Whoosh.wav"
-      ],
+      "references": [],
       "document": {
         "format": "strand.event/0",
         "id": "character-action",
@@ -150,15 +59,6 @@
           }
         ],
         "instructions": [
-          {
-            "type": "audio.sound.play@1",
-            "params": {
-              "clip": {
-                "asset": "#0"
-              },
-              "volume": 0.6
-            }
-          },
           {
             "type": "unity.ui.show-message@1",
             "params": {
@@ -173,13 +73,11 @@
     },
     {
       "object": "Player",
-      "references": [
-        "@Audio/Chime.wav"
-      ],
+      "references": [],
       "document": {
         "format": "strand.event/0",
         "id": "character-hello",
-        "name": "Wave reaches hello",
+        "name": "Wave says hello",
         "triggers": [
           {
             "type": "character.event.on-action-moment@1",
@@ -191,11 +89,10 @@
         ],
         "instructions": [
           {
-            "type": "audio.sound.play@1",
+            "type": "unity.ui.show-message@1",
             "params": {
-              "clip": {
-                "asset": "#0"
-              }
+              "text": "Hello!",
+              "seconds": 1.5
             }
           }
         ]
