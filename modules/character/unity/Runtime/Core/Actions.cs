@@ -33,6 +33,28 @@ namespace Strand.Modules.Character
 
         /// <summary>Walks slower (a stroll) until it is pressed again.</summary>
         WalkToggle,
+
+        /// <summary>
+        /// Done by another module (Melee's block, parry or draw): the Character module checks when it may start and
+        /// hands it to the <see cref="ICharacterActionHandler"/> named in <see cref="ActionSpec.Handler"/>.
+        /// </summary>
+        Module,
+    }
+
+    /// <summary>
+    /// Runs the Module actions of another module (Melee: block, parry, draw…). Register it with
+    /// <see cref="CharacterService.AddHandler"/> under the name its actions put in <see cref="ActionSpec.Handler"/>.
+    /// </summary>
+    public interface ICharacterActionHandler
+    {
+        /// <summary>Starts the action now; false when it cannot (the press is then dropped).</summary>
+        bool Start(CharacterState character, ActionSpec spec);
+
+        /// <summary>The player let go of the action's button (only for <see cref="ActionSpec.Hold"/> actions).</summary>
+        void Release(CharacterState character, ActionSpec spec);
+
+        /// <summary>True while the character does it (Is doing an action).</summary>
+        bool IsDoing(CharacterState character, ActionSpec spec);
     }
 
     /// <summary>A named instant of a timed action ("hand reaches the lid" at 0.6 s): it fires When an action reaches a moment.</summary>
@@ -135,6 +157,20 @@ namespace Strand.Modules.Character
 
         /// <summary>WalkToggle: the share of the walk speed it strolls at.</summary>
         public double SpeedScale = 0.5;
+
+        // ---- Module
+
+        /// <summary>Module: the handler that runs it ("melee").</summary>
+        public string Handler = "";
+
+        /// <summary>Module: what the handler does ("block", "draw").</summary>
+        public string Command = "";
+
+        /// <summary>Module: what it does it with (an attack's or a weapon's name). Empty: the handler's default.</summary>
+        public string Argument = "";
+
+        /// <summary>Module: it lasts while the button is held (a block); letting go tells the handler.</summary>
+        public bool Hold;
 
         public bool IsTimed => Kind == ActionKind.Dodge || Kind == ActionKind.Roll || Kind == ActionKind.Slide || Kind == ActionKind.Gesture;
 
@@ -248,9 +284,13 @@ namespace Strand.Modules.Character
             {
                 ActionKind.Stance => Stance == spec.Stance && spec.Stance != Stance.Standing,
                 ActionKind.WalkToggle => Strolling,
+                ActionKind.Module => FindHandler?.Invoke(spec.Handler)?.IsDoing(this, spec) ?? false,
                 _ => false,
             };
         }
+
+        /// <summary>Finds the handler of Module actions by name (set by the Character module).</summary>
+        internal Func<string, ICharacterActionHandler?>? FindHandler;
 
         /// <summary>The action of its settings with this id, or null.</summary>
         public ActionSpec? Find(string id)
@@ -278,6 +318,10 @@ namespace Strand.Modules.Character
                 case ActionKind.WalkToggle:
                     Strolling = !Strolling;
                     StrollScale = Math.Max(0.05, spec.SpeedScale);
+                    return Instant(spec, events);
+                case ActionKind.Module:
+                    var handler = FindHandler?.Invoke(spec.Handler);
+                    if (handler == null || !handler.Start(this, spec)) return null;
                     return Instant(spec, events);
             }
 

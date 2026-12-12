@@ -7,7 +7,9 @@
         "HelixStudios.Strand.Melee.Core",
         "HelixStudios.Strand.Unity",
         "HelixStudios.Strand.Input",
-        "HelixStudios.Strand.Stats"
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

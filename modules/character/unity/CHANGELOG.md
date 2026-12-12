@@ -11,6 +11,11 @@ Actions, set up in the Inspector and shared in Action Sets.
   input), **Gesture** (an animation with named moments that may hold the character still), **Stance**
   (crouch or prone as a toggle) and **Walk Toggle** (stroll). **Idle Gestures** plays gestures after
   standing still. The player does them with their buttons; a press just before landing is remembered.
+- **Module actions**: other modules add their own action types to Action Sets (Melee: Block, Parry,
+  Counter, Attack, Draw, Sheathe, Switch Weapon). The Character module checks when they may start and
+  hands them to the module; held actions hear when the button is let go.
+- **Time scale** per character: another module can slow one character (a perfect dodge slows the
+  attacker) and its Animator slows with it.
 - Prone: low, slow, no jumping (jump gets up to a crouch), a **Prone** Animator parameter.
 - Animator Parameters plays an action's animation (a trigger or a state of that name, cross-faded) and
   goes back to what was playing when the action is cut short.

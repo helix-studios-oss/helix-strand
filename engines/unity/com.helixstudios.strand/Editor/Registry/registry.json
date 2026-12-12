@@ -98,13 +98,13 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.shooter", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/shooter/unity", "minStrand": "0.6.0-preview.1" } }
     },
     {
-      "id": "melee", "name": "Melee", "version": "0.1.0-preview.1", "status": "available", "verified": true,
-      "summary": "Combos, blocks, parries and staggers, with reach and angle checks, dealing damage through Stats.",
+      "id": "melee", "name": "Melee", "version": "0.2.0-preview.1", "status": "available", "verified": true,
+      "summary": "Combos, blocks, parries, perfect dodges with slow motion, counters and weapons that are drawn and put away, dealing damage through Stats.",
       "icon": "swords", "color": "#C084FC", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["combat", "melee", "combo", "parry", "soulslike"],
-      "dependencies": { "stats": "0.1.0-preview.1" },
+      "tags": ["combat", "melee", "combo", "parry", "counter", "soulslike"],
+      "dependencies": { "stats": "0.1.0-preview.1", "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/melee",
-      "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
       "id": "camera", "name": "Camera", "version": "0.2.0-preview.2", "status": "available", "verified": true,

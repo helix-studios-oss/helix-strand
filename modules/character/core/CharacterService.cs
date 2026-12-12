@@ -20,6 +20,7 @@ namespace Strand.Modules.Character
         readonly ConditionalWeakTable<EventInstance, object?[]> ownerOf = new ConditionalWeakTable<EventInstance, object?[]>();
         readonly List<CharacterEvent> events = new List<CharacterEvent>();
         readonly List<object> present = new List<object>();
+        readonly Dictionary<string, ICharacterActionHandler> handlers = new Dictionary<string, ICharacterActionHandler>(StringComparer.OrdinalIgnoreCase);
 
         CharacterService(Host host)
         {
@@ -45,6 +46,7 @@ namespace Strand.Modules.Character
             if (!World.IsCharacter(obj))
                 throw new StrandException(ErrorCodes.InvalidValue, $"{host.NameOf(obj)} is not a character. Add a Strand Character to it.");
             state = new CharacterState(obj, World.SettingsOf(obj), World.StartsAsPlayer(obj));
+            state.FindHandler = HandlerOf;
             states.Add(obj, state);
             order.Add(state);
             return state;
@@ -215,6 +217,27 @@ namespace Strand.Modules.Character
             return run;
         }
 
+        /// <summary>
+        /// The player let go of an action's button. Engines call it for every release; only Module actions that
+        /// <see cref="ActionSpec.Hold"/> care (a block lowers the guard).
+        /// </summary>
+        public void Release(object obj, string id)
+        {
+            if (!states.TryGetValue(obj, out var state)) return;
+            var spec = state.Find(id);
+            if (spec == null || spec.Kind != ActionKind.Module || !spec.Hold) return;
+            HandlerOf(spec.Handler)?.Release(state, spec);
+        }
+
+        /// <summary>Registers the handler of another module's actions (Kind Module, Handler = <paramref name="name"/>).</summary>
+        public void AddHandler(string name, ICharacterActionHandler handler)
+        {
+            if (string.IsNullOrEmpty(name)) throw new ArgumentException("A handler needs a name.", nameof(name));
+            handlers[name] = handler ?? throw new ArgumentNullException(nameof(handler));
+        }
+
+        ICharacterActionHandler? HandlerOf(string name) => name != null && handlers.TryGetValue(name, out var h) ? h : null;
+
         /// <summary>Stops the timed action a character does (only if it is <paramref name="id"/>, when given). Returns false when there was none.</summary>
         public bool Stop(object obj, string id = "")
         {
@@ -250,7 +273,7 @@ namespace Strand.Modules.Character
                 World.Sync(obj, state);
                 var input = state.Player ? World.ReadPlayerInput(obj) : CharacterInput.None;
                 events.Clear();
-                state.Step(World, input, step, events);
+                state.Step(World, input, step * Math.Max(0, state.TimeScale), events);
                 Fire(state, events);
             }
 

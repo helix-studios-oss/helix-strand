@@ -83,6 +83,14 @@ movement model is the same in every engine; engines provide collisions, input an
    may take a character over before it moves: once per tick, while no module controls it and it does no
    action, each reflex in turn gets the input and whether jump was pressed this tick. One that takes
    control ends the tick's movement, and the jump press is spent.
+13. **Module actions.** An action of kind *Module* is run by another module (the
+   [Melee module](../../melee/spec/melee-v0.md)'s block, parry, draw): it names a `handler`, a `command`
+   and an `argument`. It starts like an instant action (the rules of 9 decide whether it may), and the
+   handler registered under that name starts it or refuses (then nothing fires and no cooldown starts).
+   A `hold` action tells its handler when the player lets go of its button. `is-doing` asks the handler.
+14. **Time scale.** Each character has a time scale (1 by default) that multiplies its tick: another
+   module slows a character (Melee's perfect dodge slows the attacker) and engines slow its animation
+   to match.
 
 ## Nodes
 

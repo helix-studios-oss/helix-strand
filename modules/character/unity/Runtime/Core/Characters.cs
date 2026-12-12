@@ -118,6 +118,12 @@ namespace Strand.Modules.Character
         /// <summary>The player's input moves it.</summary>
         public bool Player { get; set; }
 
+        /// <summary>
+        /// How fast its own time runs: 0.3 moves and acts at a third of the speed (the slow motion of a perfect
+        /// dodge, set by the Melee module), 1 is normal. Engines slow its animation to match.
+        /// </summary>
+        public double TimeScale { get; set; } = 1;
+
         /// <summary>Velocity in meters per second; Y is up.</summary>
         public Vec3 Velocity { get; set; }
 

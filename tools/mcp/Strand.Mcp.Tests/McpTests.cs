@@ -852,6 +852,39 @@ public class McpTests
     }
 
     [Fact]
+    public void FightersDrawSwitchWeaponsAndCounterAfterAParry()
+    {
+        const string Events = """
+            [{"object": "Knight", "document": {"format": "strand.event/0", "id": "counter", "name": "Counter",
+               "triggers": [{"type": "melee.event.on-counter@1"}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "countered", "scope": "global", "value": true}}]}},
+             {"object": "Orc", "document": {"format": "strand.event/0", "id": "fight", "name": "Fight",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "core.control.wait-seconds@1", "params": {"seconds": 0.6}},
+                                {"type": "melee.fighter.attack@1", "params": {}}]}}]
+            """;
+        const string Setup = """
+            {"stats": {"Knight": {"max-health": 100}, "Orc": {"max-health": 100}},
+             "fighters": {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true,
+                                     "weapons": [{"name": "Sword"}, {"name": "Axe", "attacks": [{"name": "Chop", "damage": 25}]}]},
+                          "Orc": {"position": [0, 1, 1.2], "forward": [0, 0, -1], "attacks": [{"name": "Slam", "damage": 15, "windup": 0.4}]}}}
+            """;
+        const string Steps = """
+            [{"hold": "<Keyboard>/q"}, {"wait": 0.05}, {"release": "<Keyboard>/q"}, {"wait": 0.8},
+             {"hold": "<Mouse>/rightButton"}, {"wait": 0.25}, {"release": "<Mouse>/rightButton"},
+             {"hold": "<Mouse>/leftButton"}, {"wait": 0.05}, {"release": "<Mouse>/leftButton"}, {"wait": 0.6}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), globals: Json("""{"countered": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var knight = r["modules"]!["fighters"]!["Knight"]!;
+        Assert.Equal("Axe", knight["weapon"]!.GetValue<string>());
+        Assert.True(knight["drawn"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["global"]!["countered"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.Equal(50, r["modules"]!["stats"]!["Orc"]!["health"]!.GetValue<double>(), 3);   // the axe's 25, doubled
+        Assert.Equal(100, r["modules"]!["stats"]!["Knight"]!["health"]!.GetValue<double>(), 3);
+    }
+
+    [Fact]
     public void TheArenaTrialDemoRunsTheFirstWave()
     {
         // Two goblins come through the gate, walk up to the player and stab; the player keeps attacking

@@ -9,7 +9,7 @@ namespace Strand.Modules.Melee
 {
     /// <summary>
     /// Melee in Unity: Strand Melee components, physics overlaps for what an attack reaches, Rigidbody
-    /// pushes, and the component's simple weapon and shield visuals.
+    /// pushes, and the component's animation, weapons and simple visuals.
     /// </summary>
     public sealed class UnityMeleeWorld : IMeleeWorld
     {
@@ -37,7 +37,7 @@ namespace Strand.Modules.Melee
 
         public bool IsFighter(object obj) => MeleeOf(obj) != null;
 
-        public MeleeSettings SettingsOf(object fighter) => Require(fighter).Settings;
+        public MeleeSettings SettingsOf(object fighter) => Require(fighter).BuildSettings();
 
         public IEnumerable<object> PlayerFighters
         {
@@ -119,10 +119,11 @@ namespace Strand.Modules.Melee
         {
             var m = MeleeOf(fighter);
             if (m == null || !m.PlayerControlled) { input = MeleeInput.None; return false; }
-            input = new MeleeInput(!string.IsNullOrEmpty(m.AttackInput) && InputBinding.IsHeld(m.AttackInput),
-                !string.IsNullOrEmpty(m.BlockInput) && InputBinding.IsHeld(m.BlockInput));
+            input = new MeleeInput(Held(m.AttackInput), Held(m.BlockInput), Held(m.DrawInput), Held(m.SwitchInput));
             return true;
         }
+
+        static bool Held(string binding) => !string.IsNullOrEmpty(binding) && InputBinding.IsHeld(binding);
 
         public void Push(object obj, Vec3 point, Vec3 impulse)
         {
@@ -134,5 +135,9 @@ namespace Strand.Modules.Melee
 
         public void ShowPhase(object fighter, MeleePhase phase, int attack, double seconds, bool blocking) =>
             MeleeOf(fighter)?.Show(phase, attack, (float)seconds, blocking);
+
+        public void ShowWeapon(object fighter, int weapon, bool inHand) => MeleeOf(fighter)?.ShowWeapon(weapon, inHand);
+
+        public void ShowSlow(object fighter, double scale) => MeleeOf(fighter)?.ShowSlow((float)scale);
     }
 }

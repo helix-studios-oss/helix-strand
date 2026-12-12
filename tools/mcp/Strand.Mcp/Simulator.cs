@@ -633,8 +633,14 @@ public sealed class Simulator
     /// Melee fighters (setup.fighters: {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true,
     /// "attacks": [{"name": "Slash", "damage": 10, "windup": 0.15, "active": 0.12, "recovery": 0.3, "reach": 1.8,
     /// "arc": 100, "force": 2, "stagger": 0.25}], "combo_window": 0.5, "block_reduction": 80, "block_arc": 120,
-    /// "parry_window": 0.2, "parry_stagger": 1, "kind": "melee"}}). Positions are the fighters' middles; fighters that
-    /// are also characters or Behavior agents (setup.world) follow them. setup.targets are also things attacks can hit.
+    /// "parry_window": 0.2, "parry_stagger": 1, "parry_recovery": 0.35, "kind": "melee", "perfect_dodge_before": 0.25,
+    /// "perfect_dodge_after": 0.05, "perfect_dodge_cooldown": 0.6, "slow_scale": 0.15, "slow_seconds": 1.1,
+    /// "counter_window": 1.1, "counter_multiplier": 2, "counter_stagger": 1, "weapons": [{"name": "Sword", "attacks": [...],
+    /// "draw_seconds": 0.26, "sheathe_seconds": 0.55, "grab_at": 0, "release_at": 0.55}], "start_drawn": false,
+    /// "auto_draw": true, "sheathe_after": 1.8, "sheathe_after_in_combat": 6, "threat_radius": 8}}). Attacks may be
+    /// "unblockable". Positions are the fighters' middles; fighters that are also characters or Behavior agents
+    /// (setup.world) follow them. setup.targets are also things attacks can hit. The player's buttons: left mouse attacks,
+    /// right mouse blocks, X draws or puts away, Q switches weapon.
     /// </summary>
     void ApplyFighters(JsonObject setup)
     {
@@ -650,24 +656,54 @@ public sealed class Simulator
         {
             var o = node as JsonObject ?? throw new ToolError($"setup.fighters.{name} must be an object.");
             double D(JsonObject from, string key, double fallback) => from[key]?.GetValue<double>() ?? fallback;
+            var defaults = new MeleeSettings();
             var s = new MeleeSettings
             {
                 ComboWindow = D(o, "combo_window", 0.5), BlockReduction = D(o, "block_reduction", 80), BlockArc = D(o, "block_arc", 120),
                 ParryWindow = D(o, "parry_window", 0.2), ParryStagger = D(o, "parry_stagger", 1), Kind = o["kind"]?.GetValue<string>() ?? "melee",
+                ParryRecovery = D(o, "parry_recovery", defaults.ParryRecovery),
+                PerfectDodgeBefore = D(o, "perfect_dodge_before", defaults.PerfectDodgeBefore), PerfectDodgeAfter = D(o, "perfect_dodge_after", defaults.PerfectDodgeAfter),
+                PerfectDodgeCooldown = D(o, "perfect_dodge_cooldown", defaults.PerfectDodgeCooldown),
+                SlowScale = D(o, "slow_scale", defaults.SlowScale), SlowSeconds = D(o, "slow_seconds", defaults.SlowSeconds),
+                CounterWindow = D(o, "counter_window", defaults.CounterWindow), CounterMultiplier = D(o, "counter_multiplier", defaults.CounterMultiplier),
+                CounterStagger = D(o, "counter_stagger", defaults.CounterStagger),
+                StartDrawn = o["start_drawn"]?.GetValue<bool>() ?? defaults.StartDrawn, AutoDraw = o["auto_draw"]?.GetValue<bool>() ?? defaults.AutoDraw,
+                SheatheAfter = D(o, "sheathe_after", defaults.SheatheAfter), SheatheAfterInCombat = D(o, "sheathe_after_in_combat", defaults.SheatheAfterInCombat),
+                ThreatRadius = D(o, "threat_radius", defaults.ThreatRadius),
             };
-            if (o["attacks"] is JsonArray attacks)
+            List<MeleeAttack> Attacks(JsonArray list, string where)
             {
-                s.Attacks.Clear();
+                var result = new List<MeleeAttack>();
                 int i = 0;
-                foreach (var a in attacks)
+                foreach (var a in list)
                 {
-                    var ao = a as JsonObject ?? throw new ToolError($"setup.fighters.{name}.attacks[{i}] must be an object.");
+                    var ao = a as JsonObject ?? throw new ToolError($"{where}[{i}] must be an object.");
                     var d = new MeleeAttack();
-                    s.Attacks.Add(new MeleeAttack
+                    result.Add(new MeleeAttack
                     {
                         Name = ao["name"]?.GetValue<string>() ?? $"Attack {i + 1}", Damage = D(ao, "damage", d.Damage), Windup = D(ao, "windup", d.Windup),
                         Active = D(ao, "active", d.Active), Recovery = D(ao, "recovery", d.Recovery), Reach = D(ao, "reach", d.Reach),
                         Arc = D(ao, "arc", d.Arc), Force = D(ao, "force", d.Force), Stagger = D(ao, "stagger", d.Stagger),
+                        Unblockable = ao["unblockable"]?.GetValue<bool>() ?? false,
+                    });
+                    i++;
+                }
+                return result;
+            }
+            if (o["attacks"] is JsonArray attacks) s.Attacks = Attacks(attacks, $"setup.fighters.{name}.attacks");
+            if (o["weapons"] is JsonArray weapons)
+            {
+                int i = 0;
+                foreach (var wn in weapons)
+                {
+                    var wo = wn as JsonObject ?? throw new ToolError($"setup.fighters.{name}.weapons[{i}] must be an object.");
+                    var d = new MeleeWeapon();
+                    s.Weapons.Add(new MeleeWeapon
+                    {
+                        Name = wo["name"]?.GetValue<string>() ?? $"Weapon {i + 1}",
+                        Attacks = wo["attacks"] is JsonArray wa ? Attacks(wa, $"setup.fighters.{name}.weapons[{i}].attacks") : new List<MeleeAttack>(),
+                        DrawSeconds = D(wo, "draw_seconds", d.DrawSeconds), SheatheSeconds = D(wo, "sheathe_seconds", d.SheatheSeconds),
+                        GrabAt = D(wo, "grab_at", d.GrabAt), ReleaseAt = D(wo, "release_at", d.ReleaseAt),
                     });
                     i++;
                 }
@@ -955,7 +991,11 @@ public sealed class Simulator
             {
                 var o = new JsonObject { ["phase"] = f.Phase.ToString().ToLowerInvariant(), ["attacks"] = f.Swings };
                 if (f.Attacking) { o["attack"] = f.Current?.Name; o["combo"] = f.Combo; }
+                if (f.Counter) o["counter"] = true;
                 if (f.Blocking) o["blocking"] = true;
+                if (f.CurrentWeapon != null) { o["weapon"] = f.WeaponName; o["drawn"] = f.Drawn; }
+                if (f.CounterReady) o["can_counter"] = true;
+                if (f.Slowed) o["slowed"] = f.TimeScale;
                 list[host.NameOf(f.Object)] = o;
             }
             state["fighters"] = list;
@@ -1101,7 +1141,8 @@ public sealed class Simulator
         }
         if (meleeWorld != null)
         {
-            var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"));
+            var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"),
+                IsHeld("<Keyboard>/x") || IsHeld("<Gamepad>/dpad/up"), IsHeld("<Keyboard>/q") || IsHeld("<Gamepad>/dpad/right"));
             var agents = world?.Bodies.ToDictionary(x => x.Object);
             foreach (var (obj, b) in meleeWorld.Bodies)
             {

@@ -23,7 +23,7 @@ namespace Strand.Modules.Character
 
         public CharacterActionAnimation animation = new CharacterActionAnimation();
 
-        /// <summary>What it does.</summary>
+        /// <summary>What it does. Another module's types (Melee's Block, Draw) are <see cref="ActionKind.Module"/>.</summary>
         public abstract ActionKind Kind { get; }
 
         /// <summary>Its numbers, for the Character module.</summary>
@@ -342,6 +342,7 @@ namespace Strand.Modules.Character
                 held.TryGetValue(a.input + "\n" + a.id, out bool before);
                 held[a.input + "\n" + a.id] = now;
                 if (now && !before) service.Press(character.gameObject, a.id);
+                else if (!now && before) service.Release(character.gameObject, a.id);
             }
 
         }

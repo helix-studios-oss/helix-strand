@@ -177,6 +177,7 @@ namespace Strand.Modules.Character
             var state = State;
             if (state == null) return;
             Animation.Animate(this, state, Time.deltaTime);
+            SlowAnimator(state);
             lean.Apply(this, Time.deltaTime);
             if (lookAt.enabled || feetIK.enabled || state.LookTarget != null)
             {
@@ -188,6 +189,22 @@ namespace Strand.Modules.Character
                     ikRelay.Owner = this;
                 }
             }
+        }
+
+        float animatorSpeed = 1f;
+        bool slowed;
+
+        /// <summary>A character whose time is slowed (a perfect dodge against it) slows its Animator with it.</summary>
+        void SlowAnimator(CharacterState state)
+        {
+            float scale = Mathf.Max(0f, (float)state.TimeScale);
+            bool slow = !Mathf.Approximately(scale, 1f);
+            if (!slow && !slowed) return;
+            var animator = Animation.FindAnimator(this);
+            if (animator == null) return;
+            if (slow && !slowed) animatorSpeed = animator.speed;
+            slowed = slow;
+            animator.speed = slow ? animatorSpeed * scale : animatorSpeed;
         }
 
         internal void ApplyIK(Animator animator)

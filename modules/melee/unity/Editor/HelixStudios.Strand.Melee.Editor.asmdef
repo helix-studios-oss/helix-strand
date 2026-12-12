@@ -7,7 +7,10 @@
         "HelixStudios.Strand.Unity",
         "HelixStudios.Strand.Editor",
         "HelixStudios.Strand.Melee",
-        "HelixStudios.Strand.Stats"
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Stats.Core"
     ],
     "includePlatforms": [
         "Editor"
