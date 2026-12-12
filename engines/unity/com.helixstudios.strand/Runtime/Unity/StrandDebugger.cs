@@ -180,8 +180,13 @@ namespace Strand.Unity
             }
         }
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static bool pauseOnError;
+
         /// <summary>Pause the Editor when a run ends with an error.</summary>
-        public static bool PauseOnError { get; set; }
+        public static bool PauseOnError { get => pauseOnError; set => pauseOnError = value; }
 
         /// <summary>Changes on every new entry, record or hold, so windows know when to redraw.</summary>
         public static int Version => version;

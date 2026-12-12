@@ -3,6 +3,7 @@
     "rootNamespace": "Strand.Modules.Camera",
     "references": [
         "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
         "HelixStudios.Strand.Camera.Core",
         "HelixStudios.Strand.Camera",
         "HelixStudios.Strand.Character"

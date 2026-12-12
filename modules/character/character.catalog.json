@@ -1,7 +1,7 @@
 {
   "format": "strand.catalog/0",
   "package": "com.helixstudios.strand.character",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "nodes": [
     {
       "id": "character.control.set-player@1",
@@ -211,7 +211,7 @@
       "id": "character.action.walk-to@1",
       "kind": "instruction",
       "title": "Walk to",
-      "description": "Walks a character to an object in a straight line and waits until it arrives, even if the player controls it (cutscenes). Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.",
+      "description": "Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.",
       "icon": "footprints",
       "summary": "{character} walks to {to}[, running: {run}]",
       "params": [
@@ -268,6 +268,40 @@
           "default": true,
           "description": "On: crouches. Off: stands up again when there is room.",
           "label": "Crouch"
+        }
+      ]
+    },
+    {
+      "id": "character.action.ragdoll@1",
+      "kind": "instruction",
+      "title": "Start ragdoll",
+      "description": "Makes a character fall limp with its ragdoll (a knockout, a death), keeping the speed it had. Nothing moves it until Recover from ragdoll. Finishes with ok = false when it has no ragdoll or another module holds it (a ladder).",
+      "icon": "person-standing",
+      "summary": "{character} falls limp",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.action.recover@1",
+      "kind": "instruction",
+      "title": "Recover from ragdoll",
+      "description": "Stands a limp character up where its body lies and gives it back its movement. Finishes with ok = false when it was not limp.",
+      "icon": "person-standing",
+      "summary": "{character} gets up",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
         }
       ]
     },
@@ -433,6 +467,23 @@
       "description": "True while the character is in the air and going down.",
       "icon": "arrow-down",
       "summary": "{character} is falling",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-ragdoll@1",
+      "kind": "condition",
+      "title": "Is ragdoll",
+      "description": "True while the character lies limp with its ragdoll.",
+      "icon": "person-standing",
+      "summary": "{character} is limp",
       "params": [
         {
           "name": "character",

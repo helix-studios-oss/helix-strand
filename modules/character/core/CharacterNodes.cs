@@ -19,6 +19,8 @@ namespace Strand.Modules.Character
         public const string Teleport = "character.action.teleport@1";
         public const string WalkTo = "character.action.walk-to@1";
         public const string Crouch = "character.action.crouch@1";
+        public const string Ragdoll = "character.action.ragdoll@1";
+        public const string Recover = "character.action.recover@1";
 
         public const string SetSpeeds = "character.settings.speeds@1";
         public const string SetJump = "character.settings.jump@1";
@@ -29,6 +31,7 @@ namespace Strand.Modules.Character
         public const string IsRunning = "character.state.is-running@1";
         public const string IsMoving = "character.state.is-moving@1";
         public const string IsFalling = "character.state.is-falling@1";
+        public const string IsRagdoll = "character.state.is-ragdoll@1";
         public const string Speed = "character.state.speed@1";
         public const string Velocity = "character.state.velocity@1";
 
@@ -83,12 +86,18 @@ namespace Strand.Modules.Character
                     Object("to").WithDescription("Where to walk. If it moves, the character follows it."),
                     Number("stop", 0.3).WithLabel("Stop distance").WithDescription("Arrives this close, in meters."),
                     Bool("run").WithDescription("Runs instead of walking."))
-                .WithDescription("Walks a character to an object in a straight line and waits until it arrives, even if the player controls it (cutscenes). Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.")
+                .WithDescription("Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.")
                 .WithIcon("footprints").WithSummary("{character} walks to {to}[, running: {run}]"));
             catalog.Add(NodeDescriptor.Instruction(CharacterIds.Crouch, "Crouch", () => CrouchStep.Shared, Character(),
                     Bool("crouch", true).WithLabel("Crouch").WithDescription("On: crouches. Off: stands up again when there is room."))
                 .WithDescription("Makes a character crouch (lower and slower) or stand up. The player's crouch input also crouches it.")
                 .WithIcon("chevrons-down").WithSummary("{character} crouches: {crouch}"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.Ragdoll, "Start ragdoll", () => RagdollStep.Shared, Character())
+                .WithDescription("Makes a character fall limp with its ragdoll (a knockout, a death), keeping the speed it had. Nothing moves it until Recover from ragdoll. Finishes with ok = false when it has no ragdoll or another module holds it (a ladder).")
+                .WithIcon("person-standing").WithSummary("{character} falls limp"));
+            catalog.Add(NodeDescriptor.Instruction(CharacterIds.Recover, "Recover from ragdoll", () => RecoverStep.Shared, Character())
+                .WithDescription("Stands a limp character up where its body lies and gives it back its movement. Finishes with ok = false when it was not limp.")
+                .WithIcon("person-standing").WithSummary("{character} gets up"));
 
             // ---- settings
             catalog.Add(NodeDescriptor.Instruction(CharacterIds.SetSpeeds, "Set speeds", () => SetSpeedsStep.Shared, Character(),
@@ -122,6 +131,9 @@ namespace Strand.Modules.Character
             catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsFalling, "Is falling", c => State(c).IsFalling, Character())
                 .WithDescription("True while the character is in the air and going down.")
                 .WithIcon("arrow-down").WithSummary("{character} is falling"));
+            catalog.Add(NodeDescriptor.ForCondition(CharacterIds.IsRagdoll, "Is ragdoll", c => State(c).Ragdoll, Character())
+                .WithDescription("True while the character lies limp with its ragdoll.")
+                .WithIcon("person-standing").WithSummary("{character} is limp"));
             catalog.Add(NodeDescriptor.ForSignal(CharacterIds.Speed, "Speed", ParamType.Number, c => Value.FromNumber(State(c).HorizontalSpeed), Character())
                 .WithDescription("How fast the character moves sideways, in meters per second (falling not counted).")
                 .WithIcon("gauge").WithSummary("speed of {character}"));
@@ -283,6 +295,22 @@ namespace Strand.Modules.Character
             CharacterNodes.State(ctx).ForceCrouch = ctx.Bool("crouch");
             return Step.Next;
         }
+    }
+
+    sealed class RagdollStep : Instruction
+    {
+        public static readonly RagdollStep Shared = new RagdollStep();
+
+        protected override Step Enter(InstructionContext ctx) =>
+            CharacterNodes.Service(ctx).Ragdoll(ctx.RequireObject("character")) ? Step.Next : Step.Fail;
+    }
+
+    sealed class RecoverStep : Instruction
+    {
+        public static readonly RecoverStep Shared = new RecoverStep();
+
+        protected override Step Enter(InstructionContext ctx) =>
+            CharacterNodes.Service(ctx).Recover(ctx.RequireObject("character")) ? Step.Next : Step.Fail;
     }
 
     sealed class SetSpeedsStep : Instruction

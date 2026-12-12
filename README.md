@@ -213,7 +213,7 @@ step), or from a git URL such as
 | [Quest](modules/quest/unity/) | Quests with tasks, a tracker and a journal | The Mushroom Gate |
 | [Dialogue](modules/dialogue/unity/) | Lines, choices and a dialogue box | The Mushroom Gate |
 | [Behavior](modules/behavior/unity/) | AI agents with states, sight and hearing, patrols, scored decisions | The Night Watch |
-| [Character](modules/character/unity/) | Characters that walk, run, jump, crouch and dash, and a follow camera | Cloud Climb |
+| [Character](modules/character/unity/) | Characters set up in the Inspector (player input, motion, driver, rotation, animation, IK, footsteps, ragdoll) that walk, run, jump, crouch and dash | Cloud Climb |
 | [Traversal](modules/traversal/unity/) | Ladders, ledges and zip lines (needs Character) | Cloud Climb |
 | [Stats](modules/stats/unity/) | Health, stamina, stats with modifiers, damage and timed effects | Arena Trial |
 | [Shooter](modules/shooter/unity/) | Guns with ammo, reloading, spread, projectiles and blasts (needs Stats) | Arena Trial |

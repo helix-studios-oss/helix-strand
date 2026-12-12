@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using Strand.Unity;
 using UnityEngine;
 
 namespace Strand.Modules.Camera
@@ -11,6 +12,7 @@ namespace Strand.Modules.Camera
     /// previous shot). Its own Events hear When this shot is shown and When this shot stops being shown.
     /// </summary>
     [AddComponentMenu("Strand/Shot Camera")]
+    [Icon("Packages/com.helixstudios.strand.camera/Editor/StrandIcons/strand-shot-camera.png")]
     [DisallowMultipleComponent]
     public sealed class StrandShotCamera : MonoBehaviour
     {

@@ -229,8 +229,8 @@ namespace Strand.Modules.Traversal.Demo
             controller.radius = 0.35f;
             controller.center = new Vector3(0, 0.9f, 0);
             controller.stepOffset = 0.3f;
-            controller.slopeLimit = 50;
-            player.AddComponent<StrandCharacter>();
+            var character = player.AddComponent<StrandCharacter>();
+            character.Use<DriverCharacterController>().slopeLimit = 50;
             b.Primitive(PrimitiveType.Capsule, "Player Body", new Vector3(0, 0.9f, 0), new Vector3(0.7f, 0.9f, 0.7f), b.Material("Player", new Color(0.655f, 0.545f, 0.98f)), player.transform, keepCollider: false);
             b.Primitive(PrimitiveType.Cube, "Player Visor", new Vector3(0, 1.4f, 0.3f), new Vector3(0.5f, 0.16f, 0.16f), b.Material("Visor", new Color(0.18f, 0.14f, 0.3f)), player.transform, keepCollider: false);
 

@@ -216,13 +216,13 @@
       ]
     },
     "character.action.walk-to@1": {
-      "summary": "Lleva caminando a un personaje hasta un objeto en línea recta y espera a que llegue.",
+      "summary": "Lleva caminando a un personaje hasta un objeto y espera a que llegue: en línea recta, o rodeando paredes por el NavMesh cuando su Driver es NavMesh Agent.",
       "use": [
         "Cinemáticas: llevar al héroe hasta la puerta y después abrirla.",
         "Seguidores simples que caminan hasta un punto."
       ],
       "avoid": [
-        "Enemigos que tienen que rodear paredes: usá Move to de Behavior con un NavMesh."
+        "Enemigos que persiguen, patrullan y se rinden: usá Move to de Behavior y sus estados."
       ],
       "tips": [
         "> Funciona aunque el jugador controle al personaje: la caminata manda hasta que termina. Termina como no cumplido si se traba 2 segundos."
@@ -242,6 +242,78 @@
       ],
       "related": [
         "character.state.is-crouching@1"
+      ]
+    },
+    "character.action.ragdoll@1": {
+      "summary": "Hace que un personaje caiga flojo con su ragdoll, manteniendo la velocidad que traía, hasta Recover from ragdoll.",
+      "use": [
+        "Knockouts: un golpe fuerte, una explosión, una trampa que tira al jugador.",
+        "Muertes: el enemigo cae donde lo golpearon."
+      ],
+      "avoid": [
+        "Personajes sin huesos: primero armá el ragdoll con el botón Build de la sección Ragdoll (necesita un Animator humanoide)."
+      ],
+      "tips": [
+        "> Termina como no cumplido cuando el personaje no tiene ragdoll u otro módulo lo tiene tomado (una escalera, una trepada).",
+        "> Mientras está flojo, el slot Player no lo mueve y la cámara sigue a su cuerpo."
+      ],
+      "related": [
+        "character.action.recover@1",
+        "character.state.is-ragdoll@1"
+      ],
+      "examples": [
+        {
+          "title": "Noqueado por una roca",
+          "context": "En la roca, con collider trigger.",
+          "event": {
+            "name": "Golpe",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.ragdoll@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "character.action.recover@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.recover@1": {
+      "summary": "Levanta a un personaje flojo donde quedó su cuerpo y le devuelve el movimiento.",
+      "use": [
+        "Levantarse después de un knockout, unos segundos después de Start ragdoll."
+      ],
+      "tips": [
+        "> Termina como no cumplido cuando el personaje no estaba flojo."
+      ],
+      "related": [
+        "character.action.ragdoll@1",
+        "character.state.is-ragdoll@1"
       ]
     },
     "character.settings.speeds@1": {
@@ -327,6 +399,16 @@
       ],
       "related": [
         "character.action.crouch@1"
+      ]
+    },
+    "character.state.is-ragdoll@1": {
+      "summary": "Verdadera mientras el personaje está tirado y flojo con su ragdoll.",
+      "use": [
+        "Ignorar ataques y botones mientras está noqueado."
+      ],
+      "related": [
+        "character.action.ragdoll@1",
+        "character.action.recover@1"
       ]
     },
     "character.state.is-running@1": {
@@ -441,7 +523,7 @@
         "Sonidos de pasos, polvo, ruido para los guardias (Make a noise de Behavior)."
       ],
       "tips": [
-        "> Los pasos llegan cada *Step Length* metros (Strand Character, 1,6 de fábrica), así que corriendo llegan más seguido. Args: `foot` (left o right), `speed`."
+        "> Los pasos llegan cada *Step Length* metros (sección Body del slot Motion, 1,6 de fábrica), así que corriendo llegan más seguido. Args: `foot` (left o right), `speed`."
       ],
       "related": [
         "character.event.on-jump@1",
@@ -478,11 +560,13 @@
       "summary": "Agregá un Strand Character y el jugador puede caminar, correr, saltar y agacharse. Las Instructions hacen el resto.",
       "body": [
         "## El Strand Character",
-        "Agregá **Strand Character** a un GameObject (agrega un Character Controller). Con *Player Controlled* prendido, WASD o el stick izquierdo caminan respecto de la cámara, Shift corre, Espacio salta y C agacha. Los inputs y todas las velocidades se cambian en sus ajustes de *Movement*.",
+        "Usá **GameObject > Strand > Character > Player**, o agregá **Strand Character** a un GameObject (agrega un Character Controller). Con *Is Player* prendido, WASD o el stick izquierdo caminan respecto de la cámara, Shift corre, Espacio salta y C agacha.",
+        "## Slots",
+        "Todo se arma en el Inspector, en cinco slots donde elegís un tipo de una lista. *Player*: cómo lo mueve el input del jugador (direccional, tanque, point & click, seguir el puntero). *Motion*: velocidades, saltos, gravedad y tamaño del cuerpo; cada número puede ser fijo o leer una variable de Strand. *Driver*: qué lo mueve (Character Controller, o NavMesh Agent para rodear paredes). *Rotation*: hacia dónde mira (hacia donde se mueve, la cámara, un objetivo, el puntero). *Animation*: los parámetros del Animator que escribe. Debajo, *IK* (mirar a algo, pies en el piso), *Footsteps* y *Ragdoll*.",
         "## Una cámara que sigue",
         "Agregá **Strand Follow Camera** a la cámara. Sigue al jugador desde atrás, gira con el botón derecho del mouse o el stick derecho, y se acerca cuando una pared se interpone.",
         "## Instructions",
-        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve.",
+        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve, y [[character.action.ragdoll@1|Start ragdoll]] lo noquea.",
         "> Se sube solo a plataformas móviles: lo que pisa lo lleva."
       ],
       "related": [

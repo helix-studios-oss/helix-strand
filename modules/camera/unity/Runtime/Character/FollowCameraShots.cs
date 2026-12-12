@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Strand.Modules.Character;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera
 {
@@ -9,23 +10,13 @@ namespace Strand.Modules.Camera
     /// With the Character module installed: every Strand Follow Camera is also a Third Person shot, the main
     /// one unless a Strand Shot Camera is marked main, so scenes made before the Camera module keep working
     /// with a Strand Main Camera. The Follow Camera keeps reading its own orbit input; the camera copies its
-    /// angles every frame. Shot targets set to Player find the character the player controls.
+    /// angles every frame. (Shot targets set to Player find the character the player controls through
+    /// <see cref="StrandPlayer"/>, which the Character module fills in.)
     /// </summary>
     sealed class FollowCameraShots : IStrandShotSource
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Register()
-        {
-            UnityCameraWorld.AddSource(new FollowCameraShots());
-            ShotTarget.PlayerResolver = Player;
-        }
-
-        static GameObject? Player()
-        {
-            foreach (var c in StrandCharacter.Active)
-                if (c != null && c.PlayerControlled) return c.gameObject;
-            return null;
-        }
+        static void Register() => UnityCameraWorld.AddSource(new FollowCameraShots());
 
         StrandFollowCamera[] found = new StrandFollowCamera[0];
         float nextSearch;
@@ -75,6 +66,6 @@ namespace Strand.Modules.Camera
             service.Orbit(obj, f.Yaw, f.Pitch, false);
         }
 
-        static object? Target(StrandFollowCamera f) => f.Target != null ? f.Target.gameObject : Player();
+        static object? Target(StrandFollowCamera f) => f.Target != null ? f.Target.gameObject : CharacterModule.Player();
     }
 }

@@ -216,13 +216,13 @@
       ]
     },
     "character.action.walk-to@1": {
-      "summary": "Walks a character to an object in a straight line and waits until it arrives.",
+      "summary": "Walks a character to an object and waits until it arrives: in a straight line, or around walls along the NavMesh when its Driver is NavMesh Agent.",
       "use": [
         "Cutscenes: walk the hero to the door, then open it.",
         "Simple followers that walk to a point."
       ],
       "avoid": [
-        "Enemies that must go around walls: use Behavior's Move to with a NavMesh."
+        "Enemies that chase, patrol and give up: use Behavior's Move to and its states."
       ],
       "tips": [
         "> It works even while the player controls the character: the walk wins until it ends. Finishes as not done when it gets stuck for 2 seconds."
@@ -242,6 +242,78 @@
       ],
       "related": [
         "character.state.is-crouching@1"
+      ]
+    },
+    "character.action.ragdoll@1": {
+      "summary": "Makes a character fall limp with its ragdoll, keeping the speed it had, until Recover from ragdoll.",
+      "use": [
+        "Knockouts: a big hit, an explosion, a trap that throws the player.",
+        "Deaths: the enemy drops where it was hit."
+      ],
+      "avoid": [
+        "Characters without bones: build the ragdoll first with the Build button of the Ragdoll section (it needs a humanoid Animator)."
+      ],
+      "tips": [
+        "> Finishes as not done when the character has no ragdoll or another module holds it (a ladder, a climb).",
+        "> While limp the Player slot does not move it and the camera keeps following its body."
+      ],
+      "related": [
+        "character.action.recover@1",
+        "character.state.is-ragdoll@1"
+      ],
+      "examples": [
+        {
+          "title": "Knocked out by a boulder",
+          "context": "On the boulder, with a trigger collider.",
+          "event": {
+            "name": "Hit",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.ragdoll@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "character.action.recover@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.recover@1": {
+      "summary": "Stands a limp character up where its body lies and gives it back its movement.",
+      "use": [
+        "Getting up after a knockout, a few seconds after Start ragdoll."
+      ],
+      "tips": [
+        "> Finishes as not done when the character was not limp."
+      ],
+      "related": [
+        "character.action.ragdoll@1",
+        "character.state.is-ragdoll@1"
       ]
     },
     "character.settings.speeds@1": {
@@ -327,6 +399,16 @@
       ],
       "related": [
         "character.action.crouch@1"
+      ]
+    },
+    "character.state.is-ragdoll@1": {
+      "summary": "True while the character lies limp with its ragdoll.",
+      "use": [
+        "Ignoring attacks and buttons while knocked out."
+      ],
+      "related": [
+        "character.action.ragdoll@1",
+        "character.action.recover@1"
       ]
     },
     "character.state.is-running@1": {
@@ -441,7 +523,7 @@
         "Footstep sounds, dust puffs, noise for guards (Behavior's Make a noise)."
       ],
       "tips": [
-        "> Steps come every *Step Length* meters (Strand Character, 1.6 by default), so running steps come faster. Args: `foot` (left or right), `speed`."
+        "> Steps come every *Step Length* meters (the Motion slot's Body section, 1.6 by default), so running steps come faster. Args: `foot` (left or right), `speed`."
       ],
       "related": [
         "character.event.on-jump@1",
@@ -478,11 +560,13 @@
       "summary": "Add a Strand Character and the player can walk, run, jump and crouch. Instructions do the rest.",
       "body": [
         "## The Strand Character",
-        "Add **Strand Character** to a GameObject (it adds a Character Controller). With *Player Controlled* on, WASD or the left stick walk relative to the camera, Shift runs, Space jumps and C crouches. Change the inputs and every speed in its *Movement* settings.",
+        "Use **GameObject > Strand > Character > Player**, or add **Strand Character** to a GameObject (it adds a Character Controller). With *Is Player* on, WASD or the left stick walk relative to the camera, Shift runs, Space jumps and C crouches.",
+        "## Slots",
+        "Everything is set up in the Inspector, in five slots where you pick a type from a list. *Player*: how the player's input moves it (directional, tank, point & click, follow the pointer). *Motion*: speeds, jumps, gravity and body size; each number can be a constant or read a Strand variable. *Driver*: what moves it (Character Controller, or NavMesh Agent to walk around walls). *Rotation*: where it faces (where it moves, the camera, a target, the pointer). *Animation*: the Animator parameters it writes. Below them, *IK* (look at, feet on the ground), *Footsteps* and *Ragdoll*.",
         "## A camera that follows",
         "Add **Strand Follow Camera** to the camera. It follows the player from behind, orbits with the right mouse button or the right stick, and moves in when a wall is in the way.",
         "## Instructions",
-        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back.",
+        "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back, and [[character.action.ragdoll@1|Start ragdoll]] knocks it out.",
         "> It rides moving platforms by itself: anything it stands on carries it."
       ],
       "related": [

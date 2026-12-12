@@ -516,7 +516,7 @@ public sealed class StrandTools
         [Description("UPM package name, for example com.mystudio.strand.inventory.")] string package,
         [Description("One sentence on what the module does.")] string? summary = null,
         [Description("Author name.")] string? author = null) => Run(() =>
-        Scaffold.Module(module_id, name, package, summary, author, "0.6.0-preview.1"));
+        Scaffold.Module(module_id, name, package, summary, author, "0.7.0-preview.1"));
 
     // ------------------------------------------------------------------ helpers
 

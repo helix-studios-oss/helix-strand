@@ -572,7 +572,45 @@ namespace HelixStudios.Strand.DevTools
                 simulated.Add("<Mouse>/leftButton");
                 Holds["<Mouse>/leftButton"] = now + 0.1f;
                 nextSwing = now + 0.45f;
+                Debug.Log(FormattableString.Invariant(
+                    $"[Strand Dev] Swing at {target.name}: dist={to.magnitude:0.00} facing={Vector3.Dot(player.transform.forward, dir):0.00} keys={string.Join("+", simulated)} {MeleeState(player, target)}"));
             }
+        }
+
+        /// <summary>Melee module: a fighter's phase and swings, and whether its next attack reaches a target.</summary>
+        static string MeleeState(GameObject fighter, GameObject? target)
+        {
+            try
+            {
+                var host = WindowCapture.FindType("Strand.Unity.StrandRunner")?.GetProperty("Host", Any)?.GetValue(null);
+                var type = WindowCapture.FindType("Strand.Modules.Melee.MeleeService");
+                if (host == null || type == null) return "(no melee)";
+                var service = type.GetMethod("Of", Any)!.Invoke(null, new[] { host })!;
+                var state = type.GetMethod("Fighter", Any)!.Invoke(service, new object[] { fighter })!;
+                var st = state.GetType();
+                string text = $"phase={st.GetProperty("Phase")!.GetValue(state)} swings={st.GetProperty("Swings")!.GetValue(state)}";
+                if (target != null) text += " inReach=" + type.GetMethod("InReach", Any)!.Invoke(service, new object[] { fighter, target });
+                return text;
+            }
+            catch (Exception ex) { return "melee error=" + (ex.InnerException?.Message ?? ex.Message); }
+        }
+
+        [MenuItem(Menu + "Log Melee State", priority = 127)]
+        static void LogMelee()
+        {
+            var player = Find("Player");
+            if (player == null) { Debug.LogWarning("[Strand Dev] No Player"); return; }
+            var sb = new System.Text.StringBuilder("[Strand Dev] Melee:");
+            var f = player.transform.forward;
+            sb.Append(FormattableString.Invariant($" player fwd=({f.x:0.00}, {f.z:0.00}) {MeleeState(player, null)}"));
+            foreach (var name in Enemies)
+            {
+                var enemy = Find(name);
+                if (enemy == null || !enemy.activeInHierarchy) continue;
+                var to = enemy.transform.position - player.transform.position;
+                sb.Append(FormattableString.Invariant($" | {name}: dist={to.magnitude:0.00} hp={Health(enemy):0} {MeleeState(enemy, null)} playerReaches={MeleeState(player, enemy)}"));
+            }
+            Debug.Log(sb.ToString());
         }
 
         /// <summary>The "health" attribute of a StrandStats component, or 1 without one.</summary>
