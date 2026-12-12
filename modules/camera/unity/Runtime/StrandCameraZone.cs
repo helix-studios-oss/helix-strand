@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using Strand.Unity;
 using UnityEngine;
 
@@ -25,7 +26,9 @@ namespace Strand.Modules.Camera
 
         [SerializeField, Min(0f)] float duration = 0.8f;
 
-        int inside;
+        readonly HashSet<Collider> inside = new HashSet<Collider>();
+        readonly List<Collider> gone = new List<Collider>();
+        Collider? volume;
 
         public StrandShot? Shot { get => shot; set => shot = value; }
 
@@ -33,20 +36,36 @@ namespace Strand.Modules.Camera
 
         void OnTriggerEnter(Collider other)
         {
-            if (shot == null || !Matches(other)) return;
-            if (inside++ == 0 && StrandRunner.Host is Strand.Runtime.Host host) CameraService.Of(host).Activate(shot.gameObject, Blend);
+            if (shot == null || !Matches(other) || !inside.Add(other)) return;
+            if (inside.Count == 1 && StrandRunner.Host is Strand.Runtime.Host host) CameraService.Of(host).Activate(shot.gameObject, Blend);
         }
 
         void OnTriggerExit(Collider other)
         {
-            if (shot == null || !Matches(other) || inside == 0) return;
-            if (--inside == 0) Release();
+            if (inside.Remove(other) && inside.Count == 0) Release();
+        }
+
+        /// <summary>
+        /// Unity sends no exit when a collider inside is turned off, destroyed or teleported away (a
+        /// CharacterController moved with the controller off), so the zone checks its visitors itself.
+        /// </summary>
+        void FixedUpdate()
+        {
+            if (inside.Count == 0) return;
+            if (volume == null) volume = GetComponent<Collider>();
+            gone.Clear();
+            foreach (var c in inside)
+                if (c == null || !c.enabled || !c.gameObject.activeInHierarchy || (volume != null && !volume.bounds.Intersects(c.bounds)))
+                    gone.Add(c!);
+            if (gone.Count == 0) return;
+            foreach (var c in gone) inside.Remove(c);
+            if (inside.Count == 0) Release();
         }
 
         void OnDisable()
         {
-            if (inside > 0) Release();
-            inside = 0;
+            if (inside.Count > 0) Release();
+            inside.Clear();
         }
 
         void Release()

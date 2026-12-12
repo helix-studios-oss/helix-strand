@@ -115,8 +115,8 @@ namespace Strand.Modules.Camera.Demo
             orbit.Pitch = 15;
             var aim = Shot("Aim Shot", shots, StrandShot.Kind.Orbit, player.transform.position, 20);
             aim.Follow = player.transform;
-            aim.Distance = 2.3f;
-            aim.Side = 0.75f;
+            aim.Distance = 2.8f;
+            aim.Side = 1.0f;
             aim.Pitch = 6;
             aim.FieldOfView = 42;
             var eyes = Shot("Eyes Shot", shots, StrandShot.Kind.FirstPerson, player.transform.position, 25);

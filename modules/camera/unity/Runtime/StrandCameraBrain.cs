@@ -86,6 +86,7 @@ namespace Strand.Modules.Camera
         readonly Dictionary<Renderer, ShadowCastingMode> hidden = new Dictionary<Renderer, ShadowCastingMode>();
         readonly HashSet<Renderer> stillHidden = new HashSet<Renderer>();
         readonly List<Renderer> restore = new List<Renderer>();
+        readonly List<Transform> subjects = new List<Transform>();
 
         public LayerMask WallLayers => wallLayers;
 
@@ -148,11 +149,12 @@ namespace Strand.Modules.Camera
             float length = d.magnitude - 0.5f;
             if (length > 0.05f)
             {
+                FindSubjects();
                 int n = Physics.SphereCastNonAlloc(position, 0.2f, d.normalized, hits, length, obstacleLayers.value, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
                 {
                     var c = hits[i].collider;
-                    if (c == null) continue;
+                    if (c == null || IsSubject(c.transform)) continue;
                     foreach (var r in c.GetComponentsInChildren<Renderer>())
                     {
                         stillHidden.Add(r);
@@ -169,6 +171,31 @@ namespace Strand.Modules.Camera
                 if (r != null) r.shadowCastingMode = hidden[r];
                 hidden.Remove(r);
             }
+        }
+
+        /// <summary>What the current shot frames (Follow, Look at, group Targets): never hidden.</summary>
+        void FindSubjects()
+        {
+            subjects.Clear();
+            var host = Strand.Unity.StrandRunner.Host;
+            var shot = host != null ? CameraService.Of(host).Current : null;
+            if (shot == null) return;
+            Add(shot.Settings.Follow);
+            Add(shot.Settings.LookAt);
+            foreach (var t in shot.Settings.Targets) Add(t);
+
+            void Add(object? o)
+            {
+                if (o is GameObject go && go != null) subjects.Add(go.transform);
+                else if (o is Component c && c != null) subjects.Add(c.transform);
+            }
+        }
+
+        bool IsSubject(Transform t)
+        {
+            foreach (var s in subjects)
+                if (s != null && (t.IsChildOf(s) || s.IsChildOf(t))) return true;
+            return false;
         }
 
         void ShowAll()
