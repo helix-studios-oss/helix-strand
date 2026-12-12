@@ -1,70 +1,50 @@
 #nullable enable
 using System.Collections.Generic;
-using Strand.Modules.Input;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// Put it on the Camera. It shows the live Strand Shot with the highest priority, blends between shots,
-    /// shakes and kicks, and reads the player's look input for Orbit and First person shots. Its own Events
-    /// hear When the camera changes shot and When the camera finishes blending.
+    /// Put it on the Camera. It shows the Strand Shot Cameras: the main shot first, then the shots Events change
+    /// to. It blends between them, avoids walls, shakes and kicks. Its own Events hear When the camera changes
+    /// shot and When the camera finishes blending.
     /// </summary>
-    [AddComponentMenu("Strand/Camera Brain")]
+    [AddComponentMenu("Strand/Main Camera")]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnityEngine.Camera))]
     [DefaultExecutionOrder(10000)]
-    public sealed class StrandCameraBrain : MonoBehaviour
+    public sealed class StrandMainCamera : MonoBehaviour
     {
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static StrandCameraBrain? current;
+        static StrandMainCamera? current;
 
-        /// <summary>The enabled brain (the last one enabled).</summary>
-        public static StrandCameraBrain? Current => current;
+        /// <summary>The enabled main camera (the last one enabled).</summary>
+        public static StrandMainCamera? Current => current;
 
         [System.Serializable]
         public sealed class BlendOverride
         {
             [Tooltip("From this shot. Empty: any shot.")]
-            public StrandShot? from;
+            public StrandShotCamera? from;
 
             [Tooltip("To this shot. Empty: any shot.")]
-            public StrandShot? to;
+            public StrandShotCamera? to;
 
-            public StrandShot.Curve curve = StrandShot.Curve.EaseInOut;
+            public StrandShotCamera.Curve curve = StrandShotCamera.Curve.EaseInOut;
 
             [Min(0f)] public float duration = 0.6f;
         }
 
-        [Header("Blends")]
-        [SerializeField] StrandShot.Curve defaultCurve = StrandShot.Curve.EaseInOut;
+        [Tooltip("How the camera blends to another shot when neither the Event nor the shot says.")]
+        [SerializeField] StrandShotCamera.Curve defaultCurve = StrandShotCamera.Curve.EaseInOut;
         [SerializeField, Min(0f)] float defaultDuration = 0.6f;
 
         [Tooltip("Blends for a change from one shot to another. The first match wins.")]
         [SerializeField] List<BlendOverride> overrides = new List<BlendOverride>();
 
-        [Header("Look input (Orbit and First person shots)")]
-        [Tooltip("A stick or a Vector2 action. Empty: no stick.")]
-        [SerializeField] string lookStick = "<Gamepad>/rightStick";
-
-        [Tooltip("Degrees per second at full stick.")]
-        [SerializeField] float stickSpeed = 180f;
-
-        [Tooltip("Mouse look: held button. Empty: the mouse always turns the camera (lock the cursor).")]
-        [SerializeField] string mouseButton = "<Mouse>/rightButton";
-
-        [Tooltip("Turn off mouse look.")]
-        [SerializeField] bool mouseLook = true;
-
-        [Tooltip("Degrees per pixel of mouse movement.")]
-        [SerializeField] float mouseSpeed = 0.15f;
-
-        [SerializeField] bool invertY = false;
-
-        [Header("Walls")]
         [Tooltip("What shots avoid (move in front of).")]
         [SerializeField] LayerMask wallLayers = ~0;
 
@@ -73,7 +53,6 @@ namespace Strand.Modules.Camera
 
         [SerializeField] LayerMask obstacleLayers = ~0;
 
-        [Header("Shake")]
         [Tooltip("Seed of the shake noise: the same seed shakes the same way.")]
         [SerializeField] int seed = 1;
 
@@ -104,7 +83,7 @@ namespace Strand.Modules.Camera
             ShowAll();
         }
 
-        /// <summary>Gives the brain's Inspector settings to the Camera module (once, when it first sees this brain).</summary>
+        /// <summary>Gives the Inspector settings to the Camera module (once, when it first sees this camera).</summary>
         internal void Configure(CameraService service)
         {
             service.DefaultBlend = new Blend(defaultDuration, (BlendCurve)(int)defaultCurve);
@@ -113,15 +92,6 @@ namespace Strand.Modules.Camera
             foreach (var o in overrides)
                 service.BlendOverrides.Add((o.from != null ? o.from.gameObject : null, o.to != null ? o.to.gameObject : null,
                     new Blend(o.duration, (BlendCurve)(int)o.curve)));
-        }
-
-        internal LookInput ReadLook()
-        {
-            var look = Vector2.zero;
-            if (!string.IsNullOrEmpty(lookStick)) look += InputBinding.Vector(lookStick) * (stickSpeed * Time.unscaledDeltaTime);
-            if (mouseLook && (string.IsNullOrEmpty(mouseButton) || InputBinding.IsHeld(mouseButton)))
-                look += InputBinding.Vector("<Mouse>/delta") * mouseSpeed;
-            return new LookInput(look.x, invertY ? -look.y : look.y);
         }
 
         internal void SetPose(Vector3 position, Quaternion rotation, float fov, Vector3 focus)
@@ -169,7 +139,7 @@ namespace Strand.Modules.Camera
             foreach (var r in restore)
             {
                 if (r != null) r.shadowCastingMode = hidden[r];
-                hidden.Remove(r);
+                hidden.Remove(r!);
             }
         }
 

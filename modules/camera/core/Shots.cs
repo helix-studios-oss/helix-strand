@@ -6,22 +6,24 @@ namespace Strand.Modules.Camera
     /// <summary>How a shot places the camera (spec: modules/camera/spec/camera-v0.md, rule 1).</summary>
     public enum ShotKind
     {
-        /// <summary>Stays where the shot's object is; aims at Look at, or along the object's forward.</summary>
-        Fixed,
-        /// <summary>Third person: behind and above Follow, turning with Follow's facing.</summary>
-        Follow,
-        /// <summary>Around Follow at a yaw and pitch that the player's look input turns; Side makes it an over-the-shoulder camera.</summary>
-        Orbit,
-        /// <summary>At Follow's eyes; the player's look input turns it.</summary>
+        /// <summary>Orbits around Follow at a yaw and pitch the player turns; Side makes it over-the-shoulder; zoom with the scroll wheel.</summary>
+        ThirdPerson,
+        /// <summary>At Follow's eyes; the player turns it; head bobbing, leaning and noise.</summary>
         FirstPerson,
+        /// <summary>Behind and above Follow, turning with Follow's facing.</summary>
+        Follow,
+        /// <summary>Stays where the shot's object is; turns to Look at, or looks along the object's forward.</summary>
+        Fixed,
         /// <summary>Behind Follow, keeping Follow and Look at (an enemy) in view.</summary>
         LockOn,
-        /// <summary>Stays where the shot's object is and turns to keep Look at (or Follow) in view.</summary>
-        Track,
         /// <summary>Slides along a path to the point nearest to Follow and aims at it.</summary>
-        Rail,
+        Track,
         /// <summary>Frames every target of a list, looking along the shot object's forward.</summary>
         Group,
+        /// <summary>Anchored to an object (or the shot's own position); the player can peek around within limits.</summary>
+        Anchor,
+        /// <summary>Moves along a path over a duration, like a camera dolly in a cutscene.</summary>
+        Animation,
     }
 
     /// <summary>How a blend eases from one pose to the next.</summary>
@@ -108,30 +110,32 @@ namespace Strand.Modules.Camera
     }
 
     /// <summary>
-    /// A shot's settings, as the engine describes it when the module first sees it. Instructions change the
-    /// module's copy (<see cref="ShotState.Settings"/>), not the engine's.
+    /// A shot's settings, as the engine describes it. Instructions change the module's copy
+    /// (<see cref="ShotState.Settings"/>); engines may refresh the values they bind to variables every tick
+    /// (<see cref="ICameraWorld.Sync"/>).
     /// </summary>
     public sealed class ShotSettings
     {
-        public ShotKind Kind = ShotKind.Follow;
+        public ShotKind Kind = ShotKind.ThirdPerson;
 
-        /// <summary>Among live shots the highest priority is shown; equal priorities: the one made live last.</summary>
-        public int Priority = 10;
+        /// <summary>The shot the camera shows first, without an Instruction.</summary>
+        public bool IsMain = false;
 
-        /// <summary>Live from the start, without an Instruction.</summary>
-        public bool StartLive = false;
+        // ---- targets
 
-        /// <summary>The object the shot follows (the player, a car). Null: the shot's own object.</summary>
+        /// <summary>The object the shot follows (the player, a car); Anchor: the object it is anchored to. Null: the shot's own object.</summary>
         public object? Follow;
 
-        /// <summary>What the shot aims at (Fixed, Track, Rail) or keeps in view (Lock-on). Null: nothing.</summary>
+        /// <summary>What the shot aims at (Fixed, Track, Animation, Anchor) or keeps in view (Lock-on). Null: nothing.</summary>
         public object? LookAt;
 
         /// <summary>Group: the objects to frame (Follow is added when set).</summary>
         public List<object> Targets = new List<object>();
 
-        /// <summary>Rail: the path, in world space.</summary>
+        /// <summary>Track and Animation: the path, in world space.</summary>
         public List<Vec3> Path = new List<Vec3>();
+
+        // ---- viewport
 
         /// <summary>Vertical field of view, degrees.</summary>
         public double Fov = 60;
@@ -139,16 +143,18 @@ namespace Strand.Modules.Camera
         /// <summary>Roll, degrees (a tilted "Dutch" angle).</summary>
         public double Dutch = 0;
 
-        /// <summary>Follow, Orbit, Lock-on: meters from the look point. Group: the closest it gets.</summary>
-        public double Distance = 6;
+        // ---- distance and offsets
+
+        /// <summary>Third person, Follow, Lock-on, Anchor: meters from the look point. Group: the closest it gets.</summary>
+        public double Distance = 5;
 
         /// <summary>Follow and Lock-on: meters above the look point.</summary>
         public double Height = 1.5;
 
-        /// <summary>Follow, Orbit, Lock-on: meters to the right (negative: left). Over-the-shoulder cameras use 0.5 to 1.</summary>
+        /// <summary>Third person, Follow, Lock-on: meters to the right (negative: left). Over-the-shoulder cameras use 0.5 to 1.</summary>
         public double Side = 0;
 
-        /// <summary>The look point is this high above Follow's position (and above each target's).</summary>
+        /// <summary>The look point (the pivot) is this high above Follow's position (and above each target's).</summary>
         public double LookHeight = 1.4;
 
         /// <summary>First person: the eyes are this high above Follow's position.</summary>
@@ -157,28 +163,91 @@ namespace Strand.Modules.Camera
         /// <summary>Seconds to catch up with a moving target (0 follows at once).</summary>
         public double Damping = 0.1;
 
-        /// <summary>Track: seconds to turn toward the target (0 at once).</summary>
+        /// <summary>Fixed, Track, Animation, Anchor: seconds to turn toward Look at (0 at once).</summary>
         public double AimDamping = 0.15;
 
-        /// <summary>Orbit and First person: start angle around the target; 0 looks along +Z.</summary>
+        // ---- orbit and look input
+
+        /// <summary>Third person, First person, Anchor: start angle; 0 looks along +Z (Anchor: offset from the object's facing).</summary>
         public double Yaw = 0;
 
-        /// <summary>Orbit and First person: start angle below the horizon (negative looks up).</summary>
+        /// <summary>Start angle below the horizon (negative looks up).</summary>
         public double Pitch = 15;
 
         public double MinPitch = -40;
         public double MaxPitch = 75;
 
-        /// <summary>Orbit and First person: the player's look input turns it.</summary>
+        /// <summary>When set, the yaw stays within this many degrees of the start yaw (Anchor: of the object's facing).</summary>
+        public double? MaxYaw;
+
+        /// <summary>The player's look input turns it (Third person, First person, Anchor).</summary>
         public bool UseInput = true;
 
-        /// <summary>Multiplies the look input (degrees).</summary>
-        public double LookSpeed = 1;
+        /// <summary>Third person and First person: when it becomes current, it starts facing where the camera faces, so changing between shots the player turns keeps the view.</summary>
+        public bool MatchView = true;
+
+        /// <summary>Multiplies the look input, left-right and up-down.</summary>
+        public double SensitivityX = 1;
+        public double SensitivityY = 1;
+
+        /// <summary>Third person: after <see cref="AlignDelay"/> seconds without look input, turns back behind Follow over <see cref="AlignSmooth"/> seconds. Anchor: back to the facing.</summary>
+        public bool AutoAlign = false;
+        public double AlignDelay = 3;
+        public double AlignSmooth = 1;
+
+        // ---- zoom (Third person, Lock-on)
+
+        /// <summary>How far out the camera is, 0 (at <see cref="MinDistance"/>) to 1 (at <see cref="Distance"/>).</summary>
+        public double ZoomLevel = 1;
+
+        /// <summary>The closest the zoom gets, meters.</summary>
+        public double MinDistance = 1;
+
+        /// <summary>Seconds the zoom takes to catch up.</summary>
+        public double ZoomSmooth = 0.1;
+
+        /// <summary>Zoom level per unit of zoom input (a scroll notch).</summary>
+        public double ZoomSensitivity = 0.1;
+
+        /// <summary>The player's zoom input changes the zoom level.</summary>
+        public bool UseZoomInput = true;
+
+        // ---- first person feel
+
+        /// <summary>Meters the head bobs up and down at a run (0: none).</summary>
+        public double BobAmount = 0;
+
+        /// <summary>Steps per meter walked (two bobs per step cycle).</summary>
+        public double BobFrequency = 0.9;
+
+        /// <summary>Degrees the head leans when strafing (0: none).</summary>
+        public double LeanAngle = 0;
+
+        /// <summary>Degrees of slow handheld drift (0: none). Any kind.</summary>
+        public double NoiseAngle = 0;
+
+        /// <summary>How fast the handheld drift moves, per second.</summary>
+        public double NoiseFrequency = 0.4;
+
+        // ---- group
 
         /// <summary>Group: meters of room around the targets.</summary>
         public double Margin = 1;
 
-        /// <summary>Follow, Orbit, Lock-on: move in front of solid things between the look point and the camera.</summary>
+        // ---- animation
+
+        /// <summary>Animation: seconds to travel the path.</summary>
+        public double Duration = 4;
+
+        /// <summary>Animation: how it eases along the path.</summary>
+        public BlendCurve PathCurve = BlendCurve.EaseInOut;
+
+        /// <summary>Animation: starts over at the end.</summary>
+        public bool Loop = false;
+
+        // ---- clipping
+
+        /// <summary>Third person, Follow, Lock-on: move in front of solid things between the look point and the camera.</summary>
         public bool AvoidWalls = true;
 
         /// <summary>Radius of the camera when it avoids walls.</summary>
@@ -203,31 +272,34 @@ namespace Strand.Modules.Camera
 
         public static string Name(ShotKind kind) => kind switch
         {
-            ShotKind.Fixed => "fixed",
-            ShotKind.Follow => "follow",
-            ShotKind.Orbit => "orbit",
+            ShotKind.ThirdPerson => "third-person",
             ShotKind.FirstPerson => "first-person",
+            ShotKind.Follow => "follow",
+            ShotKind.Fixed => "fixed",
             ShotKind.LockOn => "lock-on",
             ShotKind.Track => "track",
-            ShotKind.Rail => "rail",
-            _ => "group",
+            ShotKind.Group => "group",
+            ShotKind.Anchor => "anchor",
+            _ => "animation",
         };
 
         public static bool TryParse(string text, out ShotKind kind)
         {
             foreach (ShotKind k in Enum.GetValues(typeof(ShotKind)))
                 if (Name(k) == text) { kind = k; return true; }
-            kind = ShotKind.Follow;
+            kind = ShotKind.ThirdPerson;
             return false;
         }
     }
 
-    /// <summary>The player's look input this tick, in degrees: X turns right, Y turns up.</summary>
+    /// <summary>The player's look input this tick: X turns right and Y up (degrees), Zoom moves in (scroll notches).</summary>
     public readonly struct LookInput
     {
-        public LookInput(double x, double y) { X = x; Y = y; }
+        public LookInput(double x, double y, double zoom = 0) { X = x; Y = y; Zoom = zoom; }
         public double X { get; }
         public double Y { get; }
+        public double Zoom { get; }
+        public bool IsNone => X == 0 && Y == 0 && Zoom == 0;
         public static readonly LookInput None = new LookInput(0, 0);
     }
 
@@ -252,8 +324,11 @@ namespace Strand.Modules.Camera
         /// </summary>
         double? Cast(Vec3 from, Vec3 to, double radius, object? ignore);
 
-        /// <summary>The player's look input this tick.</summary>
-        LookInput Look { get; }
+        /// <summary>The player's look and zoom input this tick for a shot (each shot picks its own controls).</summary>
+        LookInput ReadLook(object shot);
+
+        /// <summary>Called every tick for each shot before it is placed: refreshes values the engine binds to variables.</summary>
+        void Sync(object shot, ShotSettings settings);
 
         /// <summary>Width over height of the screen.</summary>
         double Aspect { get; }
@@ -287,7 +362,12 @@ namespace Strand.Modules.Camera
 
         public List<(Vec3 Min, Vec3 Max)> Walls { get; } = new List<(Vec3, Vec3)>();
 
+        /// <summary>The look input every shot reads.</summary>
         public LookInput Look { get; set; } = LookInput.None;
+
+        public LookInput ReadLook(object shot) => Look;
+
+        public void Sync(object shot, ShotSettings settings) { }
 
         public double Aspect { get; set; } = 16.0 / 9.0;
 

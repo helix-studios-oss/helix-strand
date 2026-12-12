@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.0-preview.1] - 2026-12-12
+
+Cameras are now set up in the Inspector, like the rest of Strand.
+
+- **Strand Shot Camera** replaces Strand Shot: a searchable Shot Type picker with icons (Third
+  Person, First Person, Follow Target, Fixed Position, Lock On, Follow Track, Group, Anchor Peek,
+  Animation) and foldout sections (Look, Zoom, Align, Head Bobbing, Head Leaning, Noise, Look At...).
+  Numbers can read a global or local variable every frame; targets are Player, Self or an object;
+  look input is set per shot.
+- **Strand Main Camera** replaces Strand Camera Brain (same component GUID, so scenes keep it); the
+  look input moved to the shots.
+- Shots no longer have priorities: the camera shows the main shot, Change shot shows another and
+  remembers the one it left, Revert to previous shot goes back. Camera zones change and revert.
+- New: zoom with the scroll wheel and Set zoom, auto align, max yaw, sensitivities, head bobbing,
+  leaning, handheld noise, Anchor Peek and Animation shots, When this shot is shown / stops being
+  shown / When this animation ends, and GameObject > Strand > Camera menu items.
+- Removed: Show shot, Release shot, Set shot priority, Shot is live, When this shot goes live, When
+  this shot is released. Rail is now Follow Track; the old Track is Fixed Position with Look At.
+- Camera Tour: rebuilt with Shot Cameras, a lookout deck with an Anchor Peek shot and an Animation
+  shot for the gate cutscene.
+
 ## [0.1.0-preview.1] - 2026-12-11
 
 First preview. Strand Camera Brain, Strand Shot (follow, orbit, first person, lock-on, fixed, track,

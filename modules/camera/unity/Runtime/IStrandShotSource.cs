@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// Adds shots that are not Strand Shots, such as the Character module's Strand Follow Camera. Register one
+    /// Adds shots that are not Strand Shot Cameras, such as the Character module's Strand Follow Camera. Register one
     /// with <see cref="UnityCameraWorld.AddSource"/>.
     /// </summary>
     public interface IStrandShotSource

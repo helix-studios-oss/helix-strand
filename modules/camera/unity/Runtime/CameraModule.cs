@@ -6,7 +6,7 @@ using Strand.Unity;
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// The <c>camera</c> module in Unity: adds its nodes and lets the Strand Camera Brain show Strand Shots.
+    /// The <c>camera</c> module in Unity: adds its nodes and lets the Strand Main Camera show Strand Shot Cameras.
     /// </summary>
     public sealed class CameraModule : IStrandNodeProvider, IStrandHostSetup
     {

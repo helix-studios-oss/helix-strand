@@ -54,7 +54,7 @@ public sealed class SimObject
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
 /// so), and characters (setup.characters) walk on a floor among solid boxes (setup.boxes), moved by the
 /// held keys (WASD or arrows, Space jumps, Left Shift runs, C crouches). Camera shots (setup.shots) follow
-/// those characters and agents; a look step turns orbit shots.
+/// those characters and agents; a look step turns third-person, first-person and anchor shots (and zooms).
 /// </summary>
 public sealed class Simulator
 {
@@ -662,13 +662,15 @@ public sealed class Simulator
         {
             string at = $"setup.shots.{name}";
             var o = node as JsonObject ?? throw new ToolError($"{at} must be an object.");
-            string kindText = o["kind"]?.GetValue<string>() ?? "follow";
+            string kindText = o["kind"]?.GetValue<string>() ?? "third-person";
             if (!Cam.ShotSettings.TryParse(kindText, out var kind))
-                throw new ToolError($"{at}.kind must be fixed, follow, orbit, first-person, lock-on, track, rail or group, not '{kindText}'.");
+                throw new ToolError($"{at}.kind must be third-person, first-person, follow, fixed, lock-on, track, group, anchor or animation, not '{kindText}'.");
+            if (o["live"] is not null || o["priority"] is not null)
+                throw new ToolError($"{at}: live and priority are gone (camera 0.2). Mark the first shot with \"main\": true; Events change shots with camera.shot.change@1 and camera.shot.revert@1.");
             var s = new Cam.ShotSettings { Kind = kind };
             double D(string key, double fallback) => o[key]?.GetValue<double>() ?? fallback;
-            s.Priority = o["priority"]?.GetValue<int>() ?? s.Priority;
-            s.StartLive = o["live"]?.GetValue<bool>() ?? false;
+            bool B(string key, bool fallback) => o[key]?.GetValue<bool>() ?? fallback;
+            s.IsMain = B("main", false);
             if (o["follow"]?.GetValue<string>() is string f) s.Follow = Object(f);
             if (o["look_at"]?.GetValue<string>() is string l) s.LookAt = Object(l);
             foreach (var t in o["targets"] as JsonArray ?? new JsonArray()) s.Targets.Add(Object(t!.GetValue<string>()));
@@ -686,7 +688,31 @@ public sealed class Simulator
             s.Pitch = D("pitch", s.Pitch);
             s.MinPitch = D("min_pitch", s.MinPitch);
             s.MaxPitch = D("max_pitch", s.MaxPitch);
+            if (o["max_yaw"] is JsonNode my) s.MaxYaw = my.GetValue<double>();
+            s.SensitivityX = D("sensitivity_x", s.SensitivityX);
+            s.SensitivityY = D("sensitivity_y", s.SensitivityY);
+            s.MatchView = B("match_view", s.MatchView);
+            s.AutoAlign = B("auto_align", s.AutoAlign);
+            s.AlignDelay = D("align_delay", s.AlignDelay);
+            s.AlignSmooth = D("align_smooth", s.AlignSmooth);
+            s.ZoomLevel = D("zoom_level", s.ZoomLevel);
+            s.MinDistance = D("min_distance", s.MinDistance);
+            s.ZoomSmooth = D("zoom_smooth", s.ZoomSmooth);
+            s.ZoomSensitivity = D("zoom_sensitivity", s.ZoomSensitivity);
+            s.UseZoomInput = B("zoom_input", s.UseZoomInput);
+            s.BobAmount = D("bob_amount", s.BobAmount);
+            s.BobFrequency = D("bob_frequency", s.BobFrequency);
+            s.LeanAngle = D("lean_angle", s.LeanAngle);
+            s.NoiseAngle = D("noise_angle", s.NoiseAngle);
+            s.NoiseFrequency = D("noise_frequency", s.NoiseFrequency);
             s.Margin = D("margin", s.Margin);
+            s.Duration = D("duration", s.Duration);
+            if (o["path_curve"]?.GetValue<string>() is string pc)
+            {
+                if (!Cam.Blend.TryParse(pc, out var curve)) throw new ToolError($"{at}.path_curve must be linear, ease-in-out, ease-in or ease-out, not '{pc}'.");
+                s.PathCurve = curve;
+            }
+            s.Loop = B("loop", s.Loop);
             s.UseInput = o["input"]?.GetValue<bool>() ?? s.UseInput;
             s.AvoidWalls = o["avoid_walls"]?.GetValue<bool>() ?? s.AvoidWalls;
             if (o["bounds"] is JsonNode bn)
@@ -789,7 +815,7 @@ public sealed class Simulator
             }
             if (camera.IsBlending) o["blending"] = true;
             if (camera.Trauma > 0) o["trauma"] = Round(camera.Trauma);
-            o["live"] = new JsonArray(camera.Shots.Where(x => x.Live).Select(x => (JsonNode)JsonValue.Create(host.NameOf(x.Object))!).ToArray());
+            o["history"] = new JsonArray(camera.History.Select(x => (JsonNode)JsonValue.Create(host.NameOf(x.Object))!).ToArray());
             state["camera"] = o;
             state["camera_changes"] = cameraChanges;
         }
@@ -901,8 +927,8 @@ public sealed class Simulator
         else if (step["look"] is JsonNode lookNode)
         {
             if (cameraWorld == null) throw new ToolError($"steps[{index}]: look needs the camera module's nodes in the catalog.");
-            if (lookNode is not JsonArray two || two.Count != 2) throw new ToolError($"steps[{index}].look must be [degrees right, degrees up].");
-            cameraWorld.Look = new Cam.LookInput(two[0]!.GetValue<double>(), two[1]!.GetValue<double>());
+            if (lookNode is not JsonArray two || two.Count < 2 || two.Count > 3) throw new ToolError($"steps[{index}].look must be [degrees right, degrees up] or [right, up, zoom notches in].");
+            cameraWorld.Look = new Cam.LookInput(two[0]!.GetValue<double>(), two[1]!.GetValue<double>(), two.Count == 3 ? two[2]!.GetValue<double>() : 0);
             Tick(dt, ref ticks);
         }
         else if (Str("choose") is string choose)

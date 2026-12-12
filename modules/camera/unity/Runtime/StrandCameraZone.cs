@@ -6,23 +6,24 @@ using UnityEngine;
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// A trigger volume that shows a shot while the player is inside and releases it when they leave, with
-    /// no Events. Needs a Collider marked Is Trigger (and a Rigidbody on the player or on the zone).
+    /// A trigger volume that changes to a shot while the player is inside and goes back to the previous shot
+    /// when they leave, with no Events. Needs a Collider marked Is Trigger (and a Rigidbody on the player or on
+    /// the zone).
     /// </summary>
     [AddComponentMenu("Strand/Camera Zone")]
     [DisallowMultipleComponent]
     public sealed class StrandCameraZone : MonoBehaviour
     {
         [Tooltip("The shot to show inside.")]
-        [SerializeField] StrandShot? shot = null;
+        [SerializeField] StrandShotCamera? shot = null;
 
         [Tooltip("Only objects with this tag switch the shot.")]
         [SerializeField] string playerTag = "Player";
 
-        [Tooltip("How to change to the shot and back. Usual: the shot's own blend or the brain's default.")]
+        [Tooltip("How to change to the shot and back. Usual: the shot's own blend or the Main Camera's default.")]
         [SerializeField] bool ownBlend = false;
 
-        [SerializeField] StrandShot.Curve curve = StrandShot.Curve.EaseInOut;
+        [SerializeField] StrandShotCamera.Curve curve = StrandShotCamera.Curve.EaseInOut;
 
         [SerializeField, Min(0f)] float duration = 0.8f;
 
@@ -30,14 +31,14 @@ namespace Strand.Modules.Camera
         readonly List<Collider> gone = new List<Collider>();
         Collider? volume;
 
-        public StrandShot? Shot { get => shot; set => shot = value; }
+        public StrandShotCamera? Shot { get => shot; set => shot = value; }
 
         Blend? Blend => ownBlend ? new Blend(duration, (BlendCurve)(int)curve) : (Blend?)null;
 
         void OnTriggerEnter(Collider other)
         {
             if (shot == null || !Matches(other) || !inside.Add(other)) return;
-            if (inside.Count == 1 && StrandRunner.Host is Strand.Runtime.Host host) CameraService.Of(host).Activate(shot.gameObject, Blend);
+            if (inside.Count == 1 && StrandRunner.Host is Strand.Runtime.Host host) CameraService.Of(host).Change(shot.gameObject, Blend);
         }
 
         void OnTriggerExit(Collider other)
@@ -68,10 +69,14 @@ namespace Strand.Modules.Camera
             inside.Clear();
         }
 
+        /// <summary>Goes back to the shot before when the zone's shot is shown; otherwise just takes it out of the history.</summary>
         void Release()
         {
-            if (shot != null && StrandRunner.Host is Strand.Runtime.Host host && CameraService.Of(host).TryGetShot(shot.gameObject, out _))
-                CameraService.Of(host).Release(shot.gameObject, Blend);
+            if (shot == null || !(StrandRunner.Host is Strand.Runtime.Host host)) return;
+            var service = CameraService.Of(host);
+            if (!service.TryGetShot(shot.gameObject, out var state)) return;
+            if (service.Current == state) service.Revert(Blend);
+            service.Forget(shot.gameObject);
         }
 
         bool Matches(Collider other) => string.IsNullOrEmpty(playerTag) || other.CompareTag(playerTag) ||

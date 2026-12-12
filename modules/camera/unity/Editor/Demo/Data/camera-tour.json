@@ -17,7 +17,7 @@
           {
             "type": "unity.ui.show-message@1",
             "params": {
-              "text": "Walk to each station to see a kind of camera shot. WASD moves · Shift runs · Space jumps · right mouse turns the camera · Q locks on to the dummy · F aims over the shoulder · X switches shoulder · V first person · K kicks · R restarts",
+              "text": "Walk to each station to see a type of camera shot. WASD moves · Shift runs · Space jumps · right mouse turns the camera · scroll zooms · Q locks on to the dummy · F aims over the shoulder · X switches shoulder · V first person · K kicks · R restarts",
               "seconds": 10
             }
           }
@@ -106,7 +106,7 @@
             "params": {
               "conditions": [
                 {
-                  "type": "camera.shot.is-live@1",
+                  "type": "camera.shot.is-current@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -124,11 +124,10 @@
                   }
                 },
                 {
-                  "type": "camera.shot.release@1",
+                  "type": "camera.shot.revert@1",
                   "params": {
-                    "shot": {
-                      "object": "#0"
-                    }
+                    "blend": "ease-in-out",
+                    "duration": 0.35
                   }
                 }
               ]
@@ -150,7 +149,7 @@
                   }
                 },
                 {
-                  "type": "camera.shot.activate@1",
+                  "type": "camera.shot.change@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -188,7 +187,7 @@
             "params": {
               "conditions": [
                 {
-                  "type": "camera.shot.is-live@1",
+                  "type": "camera.shot.is-current@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -198,11 +197,8 @@
               ],
               "then": [
                 {
-                  "type": "camera.shot.release@1",
+                  "type": "camera.shot.revert@1",
                   "params": {
-                    "shot": {
-                      "object": "#0"
-                    },
                     "blend": "ease-in-out",
                     "duration": 0.25
                   }
@@ -215,7 +211,7 @@
             "params": {
               "then": [
                 {
-                  "type": "camera.shot.activate@1",
+                  "type": "camera.shot.change@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -234,7 +230,7 @@
       "object": "Player",
       "references": [
         "Aim Shot",
-        "Orbit Shot"
+        "Player Shot"
       ],
       "document": {
         "format": "strand.event/0",
@@ -291,7 +287,7 @@
             "params": {
               "conditions": [
                 {
-                  "type": "camera.shot.is-live@1",
+                  "type": "camera.shot.is-current@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -301,11 +297,8 @@
               ],
               "then": [
                 {
-                  "type": "camera.shot.release@1",
+                  "type": "camera.shot.revert@1",
                   "params": {
-                    "shot": {
-                      "object": "#0"
-                    },
                     "blend": "cut"
                   }
                 }
@@ -317,7 +310,7 @@
             "params": {
               "then": [
                 {
-                  "type": "camera.shot.activate@1",
+                  "type": "camera.shot.change@1",
                   "params": {
                     "shot": {
                       "object": "#0"
@@ -453,7 +446,7 @@
       "object": "Lever",
       "references": [
         "@Audio/Click.wav",
-        "Gate Shot",
+        "Gate Dolly",
         "Gate"
       ],
       "document": {
@@ -505,19 +498,19 @@
             }
           },
           {
-            "type": "camera.shot.activate@1",
+            "type": "camera.shot.change@1",
             "params": {
               "shot": {
                 "object": "#1"
               },
               "blend": "ease-in-out",
-              "duration": 1.2
+              "duration": 1
             }
           },
           {
             "type": "core.control.wait-seconds@1",
             "params": {
-              "seconds": 1.2
+              "seconds": 1.4
             }
           },
           {
@@ -547,23 +540,30 @@
               "shot": {
                 "object": "#1"
               },
-              "fov": 35,
-              "duration": 1.2,
+              "fov": 40,
+              "duration": 1.5,
               "curve": "ease-in-out"
             }
-          },
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gate Dolly",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-gate-end",
+        "name": "Give the camera back",
+        "triggers": [
           {
-            "type": "core.control.wait-seconds@1",
-            "params": {
-              "seconds": 0.6
-            }
-          },
+            "type": "camera.event.on-animation-end@1"
+          }
+        ],
+        "instructions": [
           {
-            "type": "camera.shot.release@1",
+            "type": "camera.shot.revert@1",
             "params": {
-              "shot": {
-                "object": "#1"
-              },
               "blend": "ease-in-out",
               "duration": 1
             }
@@ -575,7 +575,7 @@
       "object": "Beacon",
       "references": [
         "@Audio/Chime.wav",
-        "Orbit Shot"
+        "Player Shot"
       ],
       "document": {
         "format": "strand.event/0",

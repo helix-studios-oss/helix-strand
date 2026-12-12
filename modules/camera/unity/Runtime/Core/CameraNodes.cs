@@ -11,28 +11,28 @@ namespace Strand.Modules.Camera
     /// <summary>Node ids of the camera module (spec: modules/camera/spec/camera-v0.md).</summary>
     public static class CameraIds
     {
-        public const string Activate = "camera.shot.activate@1";
-        public const string Release = "camera.shot.release@1";
-        public const string SetPriority = "camera.shot.set-priority@1";
+        public const string Change = "camera.shot.change@1";
+        public const string Revert = "camera.shot.revert@1";
         public const string SetFollow = "camera.shot.set-follow@1";
         public const string SetLookAt = "camera.shot.set-look-at@1";
         public const string ClearLookAt = "camera.shot.clear-look-at@1";
         public const string Orbit = "camera.shot.orbit@1";
         public const string SwitchShoulder = "camera.shot.switch-shoulder@1";
         public const string Zoom = "camera.shot.zoom@1";
+        public const string SetZoomLevel = "camera.shot.set-zoom-level@1";
         public const string Shake = "camera.effect.shake@1";
         public const string StopShake = "camera.effect.stop-shake@1";
         public const string Kick = "camera.effect.kick@1";
         public const string SetDefaultBlend = "camera.brain.set-default-blend@1";
-        public const string IsLive = "camera.shot.is-live@1";
         public const string IsCurrent = "camera.shot.is-current@1";
         public const string IsBlending = "camera.brain.is-blending@1";
         public const string Current = "camera.brain.current@1";
         public const string Fov = "camera.shot.fov@1";
         public const string OnShotChange = "camera.event.on-shot-change@1";
         public const string OnBlendEnd = "camera.event.on-blend-end@1";
-        public const string OnLive = "camera.event.on-live@1";
-        public const string OnNotLive = "camera.event.on-not-live@1";
+        public const string OnActivate = "camera.event.on-activate@1";
+        public const string OnDeactivate = "camera.event.on-deactivate@1";
+        public const string OnAnimationEnd = "camera.event.on-animation-end@1";
     }
 
     /// <summary>Adds the camera module's nodes to a catalog.</summary>
@@ -40,43 +40,44 @@ namespace Strand.Modules.Camera
     {
         public static NodeCatalog AddTo(NodeCatalog catalog)
         {
-            catalog.Add(NodeDescriptor.Instruction(CameraIds.Activate, "Show shot", () => ActivateStep.Shared, Shot(), BlendKind(), Duration())
-                .WithDescription("Makes a shot live and puts it first among the shots of its priority, so the camera blends to it (unless a live shot has a higher priority). Blend: how to change to it; Usual takes the shot's Blend in or the brain's default.")
-                .WithIcon("video").WithSummary("Show {shot}[ ({blend}, {duration} s)]"));
-            catalog.Add(NodeDescriptor.Instruction(CameraIds.Release, "Release shot", () => ReleaseStep.Shared, Shot(), BlendKind(), Duration())
-                .WithDescription("Makes a shot no longer live: the camera blends to the live shot with the highest priority. Blend: how to change to it. Finishes with ok = false when the shot was not live.")
-                .WithIcon("video-off").WithSummary("Release {shot}[ ({blend}, {duration} s)]"));
-            catalog.Add(NodeDescriptor.Instruction(CameraIds.SetPriority, "Set shot priority", () => SetPriorityStep.Shared, Shot(),
-                    Integer("priority", 10).WithDescription("Among live shots the highest priority is shown."))
-                .WithDescription("Changes a shot's priority. The camera changes shot when this makes another live shot the highest.")
-                .WithIcon("list-ordered").WithSummary("Set priority of {shot} to {priority}"));
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.Change, "Change shot", () => ChangeStep.Shared, Shot(), BlendKind(), Duration())
+                .WithDescription("Shows a shot: the camera blends to it and remembers the shot it leaves, so Revert to previous shot can go back. Blend: how to change to it; Usual takes the shot's Blend in, else the main camera's default. Nothing happens when the shot is already shown.")
+                .WithIcon("video").WithSummary("Change to {shot}[ ({blend}, {duration} s)]"));
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.Revert, "Revert to previous shot", () => RevertStep.Shared, BlendKind(), Duration())
+                .WithDescription("Goes back to the shot shown before the current one (it remembers up to 32). Finishes with ok = false when there is none.")
+                .WithIcon("undo-2").WithSummary("Revert to the previous shot[ ({blend}, {duration} s)]"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.SetFollow, "Set what the shot follows", () => SetFollowStep.Shared, Shot(),
                     Object("target").WithDescription("The object to follow."))
                 .WithDescription("Changes what a shot follows: the player, a vehicle, a projectile for a moment.")
                 .WithIcon("footprints").WithSummary("{shot} follows {target}"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.SetLookAt, "Set what the shot looks at", () => SetLookAtStep.Shared, Shot(),
                     Object("target").WithDescription("The object to aim at or keep in view."))
-                .WithDescription("Changes what a shot aims at (Fixed, Track, Rail) or keeps in view (Lock-on: the enemy). Group shots add it to the objects they frame.")
+                .WithDescription("Changes what a shot aims at (Fixed, Track, Anchor, Animation) or keeps in view (Lock-on: the enemy). Group shots add it to the objects they frame.")
                 .WithIcon("crosshair").WithSummary("{shot} looks at {target}"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.ClearLookAt, "Stop looking at", () => ClearLookAtStep.Shared, Shot())
                 .WithDescription("Clears what a shot looks at: a Lock-on shot goes back to following from behind, a Fixed shot looks along its forward.")
                 .WithIcon("circle-off").WithSummary("{shot} stops looking at anything"));
-            catalog.Add(NodeDescriptor.Instruction(CameraIds.Orbit, "Turn orbit", () => OrbitStep.Shared, Shot(),
-                    Number("yaw", 0).WithDescription("Degrees around the target; 0 looks along world +Z."),
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.Orbit, "Turn shot", () => OrbitStep.Shared, Shot(),
+                    Number("yaw", 0).WithDescription("Degrees around the target; 0 looks along world +Z. Anchor: degrees from its facing."),
                     Number("pitch", 15).WithDescription("Degrees below the horizon (negative looks up)."),
                     Enum("mode", "to", "to", "by").WithOptionLabel("to", "to").WithOptionLabel("by", "by").WithDescription("To: turn to these angles. By: turn by them."))
-                .WithDescription("Turns an Orbit or First person shot to an angle, or by an angle. Use it to look behind the player or to recenter.")
+                .WithDescription("Turns a Third person, First person or Anchor shot to an angle, or by an angle. Use it to look behind the player or to recenter.")
                 .WithIcon("rotate-3d").WithSummary("Turn {shot} {mode} yaw {yaw}, pitch {pitch}"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.SwitchShoulder, "Switch shoulder", () => SwitchShoulderStep.Shared, Shot())
                 .WithDescription("Puts an over-the-shoulder shot on the other shoulder (its Side changes sign).")
                 .WithIcon("flip-horizontal-2").WithSummary("Switch {shot} to the other shoulder"));
-            catalog.Add(NodeDescriptor.Instruction(CameraIds.Zoom, "Zoom", () => new ZoomStep(), Shot(),
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.Zoom, "Change field of view", () => new ZoomStep(), Shot(),
                     Number("fov", 40).WithLabel("Field of view").WithDescription("Vertical field of view, degrees. Smaller zooms in."),
                     Number("duration", 0.3).WithDescription("Seconds; 0 changes it at once."),
                     Curve(),
                     Enum("mode", "wait", "wait", "continue").WithOptionLabel("wait", "and wait").WithOptionLabel("continue", "and continue"))
                 .WithDescription("Changes a shot's field of view, at once or over time: aim zoom, a dramatic push-in.")
-                .WithIcon("zoom-in").WithSummary("Zoom {shot} to {fov}°[ in {duration} s][ {curve}][ {mode}]"));
+                .WithIcon("scan").WithSummary("Field of view of {shot} to {fov}°[ in {duration} s][ {curve}][ {mode}]"));
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.SetZoomLevel, "Set zoom", () => SetZoomLevelStep.Shared, Shot(),
+                    Number("level", 1).WithDescription("0 is the closest distance, 1 the farthest."),
+                    Enum("mode", "to", "to", "by").WithOptionLabel("to", "to").WithOptionLabel("by", "by").WithDescription("To: set the level. By: add to it."))
+                .WithDescription("Moves a Third person or Lock-on camera in or out between its closest distance and its distance. It eases there (the shot's zoom smooth time). The player's scroll wheel changes the same level.")
+                .WithIcon("zoom-in").WithSummary("Zoom {shot} {mode} {level}"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.Shake, "Shake camera", () => ShakeStep.Shared,
                     Enum("preset", "hit", "light", "hit", "explosion", "rumble", "custom")
                         .WithOptionLabel("light", "Light").WithOptionLabel("hit", "Hit").WithOptionLabel("explosion", "Explosion").WithOptionLabel("rumble", "Rumble").WithOptionLabel("custom", "Custom"),
@@ -99,12 +100,9 @@ namespace Strand.Modules.Camera
                 .WithIcon("arrow-up-from-dot").WithSummary("Kick the camera up {pitch}°[, {yaw}° sideways][, field of view +{fov}°]"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.SetDefaultBlend, "Set default blend", () => SetDefaultBlendStep.Shared,
                     Curve(), Duration())
-                .WithDescription("Changes how the camera changes shot when neither the Instruction nor the shot says.")
+                .WithDescription("Changes how the camera blends to another shot when neither the Instruction nor the shot says.")
                 .WithIcon("blend").WithSummary("Blend shots {curve} in {duration} s"));
 
-            catalog.Add(NodeDescriptor.ForCondition(CameraIds.IsLive, "Shot is live", c => CameraService.Of(c.Host).Shot(c.RequireObject("shot")).Live, Shot())
-                .WithDescription("True while a shot is live (shown, or waiting for higher-priority shots to be released).")
-                .WithIcon("video").WithSummary("{shot} is live"));
             catalog.Add(NodeDescriptor.ForCondition(CameraIds.IsCurrent, "Shot is shown", c =>
                     {
                         var service = CameraService.Of(c.Host);
@@ -120,7 +118,7 @@ namespace Strand.Modules.Camera
                         var current = CameraService.Of(c.Host).Current;
                         return current != null ? Value.FromText(c.Host.NameOf(current.Object)) : Value.EmptyText;
                     })
-                .WithDescription("The name of the shot the camera shows; empty when none is live.")
+                .WithDescription("The name of the shot the camera shows; empty when there is none.")
                 .WithIcon("monitor-play").WithSummary("the shown shot"));
             catalog.Add(NodeDescriptor.ForSignal(CameraIds.Fov, "Field of view", ParamType.Number, c =>
                     Value.FromNumber(CameraService.Of(c.Host).Shot(c.RequireObject("shot")).Fov), Shot())
@@ -128,21 +126,24 @@ namespace Strand.Modules.Camera
                 .WithIcon("scan").WithSummary("field of view of {shot}"));
 
             catalog.Add(NodeDescriptor.Trigger(CameraIds.OnShotChange, "When the shot changes")
-                .WithDescription("Fires on the camera's Events (the object with the Strand Camera Brain) when it changes to another shot. Target is the new shot. Args: from, to (shot names).")
+                .WithDescription("Fires on the camera's Events (the object with the Strand Main Camera) when it changes to another shot. Target is the new shot. Args: from, to (shot names).")
                 .WithIcon("clapperboard").WithSummary("When the camera changes shot"));
             catalog.Add(NodeDescriptor.Trigger(CameraIds.OnBlendEnd, "When the blend ends")
                 .WithDescription("Fires on the camera's Events when a blend to a shot finishes. Target is the shot. Args: shot.")
                 .WithIcon("check-check").WithSummary("When the camera finishes blending"));
-            catalog.Add(NodeDescriptor.Trigger(CameraIds.OnLive, "When this shot goes live")
-                .WithDescription("Fires on a shot's own Events when it becomes live.")
-                .WithIcon("video").WithSummary("When this shot goes live"));
-            catalog.Add(NodeDescriptor.Trigger(CameraIds.OnNotLive, "When this shot is released")
-                .WithDescription("Fires on a shot's own Events when it stops being live.")
-                .WithIcon("video-off").WithSummary("When this shot is released"));
+            catalog.Add(NodeDescriptor.Trigger(CameraIds.OnActivate, "When this shot is shown")
+                .WithDescription("Fires on a shot's own Events when the camera changes to it (the main shot too, when the scene starts).")
+                .WithIcon("video").WithSummary("When this shot is shown"));
+            catalog.Add(NodeDescriptor.Trigger(CameraIds.OnDeactivate, "When this shot stops being shown")
+                .WithDescription("Fires on a shot's own Events when the camera changes to another shot.")
+                .WithIcon("video-off").WithSummary("When this shot stops being shown"));
+            catalog.Add(NodeDescriptor.Trigger(CameraIds.OnAnimationEnd, "When this animation ends")
+                .WithDescription("Fires on an Animation shot's own Events when it reaches the end of its path (never when it loops). Add Revert to previous shot to end a cutscene.")
+                .WithIcon("flag").WithSummary("When this camera animation ends"));
             return catalog;
         }
 
-        static ParamDescriptor Shot() => Object("shot").WithDescription("The object with the Strand Shot. Self by default.");
+        static ParamDescriptor Shot() => Object("shot").WithDescription("The object with the Strand Shot Camera. Self by default.");
 
         static ParamDescriptor BlendKind() => Enum("blend", "usual", "usual", "cut", "linear", "ease-in-out", "ease-in", "ease-out")
             .WithOptionLabel("usual", "Usual").WithOptionLabel("cut", "Cut").WithOptionLabel("linear", "Linear")
@@ -169,34 +170,23 @@ namespace Strand.Modules.Camera
         }
     }
 
-    sealed class ActivateStep : Instruction
+    sealed class ChangeStep : Instruction
     {
-        public static readonly ActivateStep Shared = new ActivateStep();
+        public static readonly ChangeStep Shared = new ChangeStep();
 
         protected override Step Enter(InstructionContext ctx)
         {
-            CameraService.Of(ctx.Host).Activate(ctx.RequireObject("shot"), CameraNodes.ReadBlend(ctx));
+            CameraService.Of(ctx.Host).Change(ctx.RequireObject("shot"), CameraNodes.ReadBlend(ctx));
             return Step.Next;
         }
     }
 
-    sealed class ReleaseStep : Instruction
+    sealed class RevertStep : Instruction
     {
-        public static readonly ReleaseStep Shared = new ReleaseStep();
+        public static readonly RevertStep Shared = new RevertStep();
 
         protected override Step Enter(InstructionContext ctx) =>
-            CameraService.Of(ctx.Host).Release(ctx.RequireObject("shot"), CameraNodes.ReadBlend(ctx)) ? Step.Next : Step.Fail;
-    }
-
-    sealed class SetPriorityStep : Instruction
-    {
-        public static readonly SetPriorityStep Shared = new SetPriorityStep();
-
-        protected override Step Enter(InstructionContext ctx)
-        {
-            CameraService.Of(ctx.Host).SetPriority(ctx.RequireObject("shot"), (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, ctx.Integer("priority"))));
-            return Step.Next;
-        }
+            CameraService.Of(ctx.Host).Revert(CameraNodes.ReadBlend(ctx)) ? Step.Next : Step.Fail;
     }
 
     sealed class SetFollowStep : Instruction
@@ -283,6 +273,17 @@ namespace Strand.Modules.Camera
         protected override void Cancel(InstructionContext ctx)
         {
             if (shot != null) CameraService.Of(ctx.Host).StopZoom(shot, token);
+        }
+    }
+
+    sealed class SetZoomLevelStep : Instruction
+    {
+        public static readonly SetZoomLevelStep Shared = new SetZoomLevelStep();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            CameraService.Of(ctx.Host).SetZoomLevel(ctx.RequireObject("shot"), ctx.Number("level"), ctx.Enum("mode") == "by");
+            return Step.Next;
         }
     }
 
