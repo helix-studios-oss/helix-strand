@@ -206,7 +206,7 @@ jobs:
         run: |
           cargo build --release --manifest-path tools/editor/Cargo.toml
           python tools/editor/scripts/players.py --rid win-x64
-      - name: Portable zip (the editor and its players, no install)
+      - name: Portable zip and installer (the editor, its players and the Basics demo)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -215,9 +215,32 @@ jobs:
           New-Item -ItemType Directory -Force $dir | Out-Null
           Copy-Item tools/editor/target/release/strand-editor.exe $dir
           Copy-Item -Recurse tools/editor/players (Join-Path $dir "players")
+          Copy-Item -Recurse engines/stage/demo (Join-Path $dir "demo")
           Compress-Archive -Path (Join-Path $dir "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "strand-editor-$version-win-x64.zip")
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null }
+          $setup = Join-Path $env:RUNNER_TEMP "strand-editor-$version-win-x64-setup.exe"
+          & $nsis -V2 "-DVERSION=$version" "-DSRC=$dir" "-DOUT=$setup" tools/editor/installer/strand-editor.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Install and uninstall silently
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem (Join-Path $env:RUNNER_TEMP "strand-editor-*-setup.exe") | Select-Object -First 1
+          $to = Join-Path $env:RUNNER_TEMP "installed"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S", "/D=$to"
+          foreach ($f in "strand-editor.exe", "uninstall.exe", "demo\basics.scene.json", "players\monogame") {
+            if (-not (Test-Path (Join-Path $to $f))) { throw "missing after install: $f" }
+          }
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\StrandEditor"
+          if (-not (Test-Path $key)) { throw "no uninstall entry" }
+          Start-Process -Wait -FilePath (Join-Path $to "uninstall.exe") -ArgumentList "/S", "_?=$to"
+          if (Test-Path (Join-Path $to "strand-editor.exe")) { throw "still installed after uninstall" }
+          if (Test-Path $key) { throw "uninstall entry left" }
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
           name: strand-editor-rust-windows
-          path: ${{ runner.temp }}/strand-editor-*-win-x64.zip
+          path: |
+            ${{ runner.temp }}/strand-editor-*-win-x64.zip
+            ${{ runner.temp }}/strand-editor-*-win-x64-setup.exe
