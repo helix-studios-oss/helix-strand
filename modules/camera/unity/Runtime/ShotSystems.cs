@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Strand.Modules.Input;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera
 {
@@ -18,10 +19,10 @@ namespace Strand.Modules.Camera
         }
 
         /// <summary>Sets a target when describing; later, only fills a Player target that was not found yet (the player spawned late).</summary>
-        public static void Target(ShotTarget t, ref object? field, GameObject self, bool full)
+        public static void Target(StrandTarget t, ref object? field, GameObject self, bool full)
         {
             if (full) field = t.Resolve(self);
-            else if (t.Kind == ShotTarget.Mode.Player && (field == null || (field is UnityEngine.Object o && o == null))) field = t.Resolve(self);
+            else if (t.Kind == StrandTarget.Mode.Player && (field == null || (field is UnityEngine.Object o && o == null))) field = t.Resolve(self);
         }
 
         public static void Path(List<Transform> points, Transform owner, List<Vec3> path)
@@ -44,7 +45,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>How the player turns a shot: the mouse (always, or while a button is held) and a stick.</summary>
     [Serializable]
-    [ShotSection(Icon = "mouse")]
+    [StrandSection(Icon = "mouse")]
     public sealed class PlayerLook
     {
         public enum MouseMode { Off, WhileHeld, Always }
@@ -105,7 +106,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>Third person and Lock-on: how close the camera can get, and the scroll wheel.</summary>
     [Serializable]
-    [ShotSection(Icon = "zoom-in")]
+    [StrandSection(Icon = "zoom-in")]
     public sealed class ZoomSystem
     {
         [Tooltip("The closest the zoom gets, meters. The farthest is the shot's Distance.")]
@@ -144,7 +145,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>Turns the camera back by itself after the player stops turning it.</summary>
     [Serializable]
-    [ShotSection(Icon = "rotate-ccw")]
+    [StrandSection(Icon = "rotate-ccw")]
     public sealed class AlignSystem
     {
         [Tooltip("Turn back behind the target (Anchor: back to its facing) after a while without look input.")]
@@ -167,11 +168,11 @@ namespace Strand.Modules.Camera
 
     /// <summary>Third person: orbits around the target at a distance.</summary>
     [Serializable]
-    [ShotSection(Icon = "orbit")]
+    [StrandSection(Icon = "orbit")]
     public sealed class OrbitSystem
     {
         [Tooltip("What it orbits around.")]
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.Player);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.Player);
 
         [Tooltip("Meters from the pivot (the farthest the zoom goes).")]
         public StrandNumber distance = new StrandNumber(5f);
@@ -215,11 +216,11 @@ namespace Strand.Modules.Camera
 
     /// <summary>First person: at the target's eyes.</summary>
     [Serializable]
-    [ShotSection(Icon = "eye")]
+    [StrandSection(Icon = "eye")]
     public sealed class FirstPersonSystem
     {
         [Tooltip("Whose eyes.")]
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.Player);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.Player);
 
         [Tooltip("Meters above the target's position.")]
         public StrandNumber eyeHeight = new StrandNumber(1.6f);
@@ -249,7 +250,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>First person: the head bobs while walking.</summary>
     [Serializable]
-    [ShotSection(Icon = "activity")]
+    [StrandSection(Icon = "activity")]
     public sealed class HeadBobSystem
     {
         public bool enabled = true;
@@ -274,7 +275,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>First person: the head leans into a strafe.</summary>
     [Serializable]
-    [ShotSection(Icon = "person-standing")]
+    [StrandSection(Icon = "person-standing")]
     public sealed class HeadLeanSystem
     {
         public bool enabled = false;
@@ -290,7 +291,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>A slow handheld drift.</summary>
     [Serializable]
-    [ShotSection(Icon = "waves")]
+    [StrandSection(Icon = "waves")]
     public sealed class NoiseSystem
     {
         public bool enabled = false;
@@ -315,10 +316,10 @@ namespace Strand.Modules.Camera
 
     /// <summary>Follow: behind and above the target, turning with it.</summary>
     [Serializable]
-    [ShotSection(Icon = "footprints")]
+    [StrandSection(Icon = "footprints")]
     public sealed class FollowSystem
     {
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.Player);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.Player);
 
         [Tooltip("Meters behind the target.")]
         public StrandNumber distance = new StrandNumber(6f);
@@ -349,11 +350,11 @@ namespace Strand.Modules.Camera
 
     /// <summary>What a shot turns to look at.</summary>
     [Serializable]
-    [ShotSection(Icon = "crosshair")]
+    [StrandSection(Icon = "crosshair")]
     public sealed class LookAtSystem
     {
         [Tooltip("What it turns to. None: Fixed and Anchor look along their forward, Track at what it follows, Animation along the path.")]
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.None);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.None);
 
         [Tooltip("Looks this high above the target's position.")]
         public float height = 1.4f;
@@ -372,14 +373,14 @@ namespace Strand.Modules.Camera
 
     /// <summary>Lock on: behind the player, keeping an enemy in view.</summary>
     [Serializable]
-    [ShotSection(Icon = "target")]
+    [StrandSection(Icon = "target")]
     public sealed class LockOnSystem
     {
         [Tooltip("Who it stays behind.")]
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.Player);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.Player);
 
         [Tooltip("What it keeps in view. Events usually set it with Set what the shot looks at.")]
-        public ShotTarget enemy = new ShotTarget(ShotTarget.Mode.None);
+        public StrandTarget enemy = new StrandTarget(StrandTarget.Mode.None);
 
         [Tooltip("Meters behind the player (the farthest the zoom goes).")]
         public StrandNumber distance = new StrandNumber(4.5f);
@@ -409,11 +410,11 @@ namespace Strand.Modules.Camera
 
     /// <summary>Follow track: slides along a path to the point nearest to the target.</summary>
     [Serializable]
-    [ShotSection(Icon = "route")]
+    [StrandSection(Icon = "route")]
     public sealed class TrackSystem
     {
         [Tooltip("What it stays near.")]
-        public ShotTarget target = new ShotTarget(ShotTarget.Mode.Player);
+        public StrandTarget target = new StrandTarget(StrandTarget.Mode.Player);
 
         [Tooltip("The points of the track. Empty: this object's children, in order.")]
         public List<Transform> path = new List<Transform>();
@@ -432,7 +433,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>Group: frames every target, looking along this object's forward.</summary>
     [Serializable]
-    [ShotSection(Icon = "users")]
+    [StrandSection(Icon = "users")]
     public sealed class GroupSystem
     {
         [Tooltip("The objects to frame.")]
@@ -457,8 +458,8 @@ namespace Strand.Modules.Camera
             Write.Number(margin, ref s.Margin, self, full);
             if (includePlayer)
             {
-                if (full) s.Follow = ShotTarget.FindPlayer();
-                else if (s.Follow == null || (s.Follow is UnityEngine.Object o && o == null)) s.Follow = ShotTarget.FindPlayer();
+                if (full) s.Follow = StrandPlayer.Find();
+                else if (s.Follow == null || (s.Follow is UnityEngine.Object o && o == null)) s.Follow = StrandPlayer.Find();
             }
             if (!full) return;
             s.Targets.Clear();
@@ -471,11 +472,11 @@ namespace Strand.Modules.Camera
 
     /// <summary>Anchor: stays at a point (this object, or an offset from a target) and lets the player peek.</summary>
     [Serializable]
-    [ShotSection(Icon = "anchor")]
+    [StrandSection(Icon = "anchor")]
     public sealed class AnchorSystem
     {
         [Tooltip("Where it is anchored. Self: this object (and its facing). Player or Object: an offset from it that turns with it.")]
-        public ShotTarget anchor = new ShotTarget(ShotTarget.Mode.Self);
+        public StrandTarget anchor = new StrandTarget(StrandTarget.Mode.Self);
 
         [Tooltip("From the anchor target, in its space: right, up, forward (negative: behind).")]
         public Vector3 offset = new Vector3(0.5f, 1.6f, -1f);
@@ -490,7 +491,7 @@ namespace Strand.Modules.Camera
         public void WriteTo(ShotSettings s, GameObject self, bool full)
         {
             if (!full) return;
-            var a = anchor.Kind == ShotTarget.Mode.Self ? null : anchor.Resolve(self);
+            var a = anchor.Kind == StrandTarget.Mode.Self ? null : anchor.Resolve(self);
             s.Follow = a;
             s.Side = offset.x;
             s.Height = offset.y;
@@ -505,7 +506,7 @@ namespace Strand.Modules.Camera
 
     /// <summary>Animation: moves along a path over a duration, like a dolly in a cutscene.</summary>
     [Serializable]
-    [ShotSection(Icon = "clapperboard")]
+    [StrandSection(Icon = "clapperboard")]
     public sealed class AnimationSystem
     {
         [Tooltip("The points of the path. Empty: this object's children, in order.")]

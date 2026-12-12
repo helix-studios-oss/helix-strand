@@ -2,6 +2,7 @@
 using Strand.Unity.Editing;
 using UnityEditor;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera.Editing
 {
@@ -24,7 +25,7 @@ namespace Strand.Modules.Camera.Editing
         {
             serializedObject.Update();
             var curve = serializedObject.FindProperty("defaultCurve");
-            if (CameraEditorGUI.SectionHeader("Transition", StrandIcons.Get("blend"), curve, null))
+            if (StrandInspector.SectionHeader("Transition", StrandIcons.Get("blend"), curve, null))
             {
                 EditorGUI.indentLevel++;
                 EditorGUILayout.PropertyField(curve, new GUIContent("Default Curve", "How the camera blends to another shot when neither the Event nor the shot says."));
@@ -33,7 +34,7 @@ namespace Strand.Modules.Camera.Editing
                 EditorGUI.indentLevel--;
             }
             var walls = serializedObject.FindProperty("wallLayers");
-            if (CameraEditorGUI.SectionHeader("Clipping", StrandIcons.Get("brick-wall"), walls, null))
+            if (StrandInspector.SectionHeader("Clipping", StrandIcons.Get("brick-wall"), walls, null))
             {
                 EditorGUI.indentLevel++;
                 EditorGUILayout.PropertyField(walls, new GUIContent("Wall Layers", "What shots move in front of."));
@@ -43,7 +44,7 @@ namespace Strand.Modules.Camera.Editing
                 EditorGUI.indentLevel--;
             }
             var seed = serializedObject.FindProperty("seed");
-            if (CameraEditorGUI.SectionHeader("Shake", StrandIcons.Get("vibrate"), seed, null))
+            if (StrandInspector.SectionHeader("Shake", StrandIcons.Get("vibrate"), seed, null))
             {
                 EditorGUI.indentLevel++;
                 EditorGUILayout.PropertyField(seed, new GUIContent("Seed", "The same seed shakes the same way."));

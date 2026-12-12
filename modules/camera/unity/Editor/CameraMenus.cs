@@ -1,6 +1,7 @@
 #nullable enable
 using UnityEditor;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera.Editing
 {
@@ -80,7 +81,7 @@ namespace Strand.Modules.Camera.Editing
         /// <summary>A new Shot Camera of type <typeparamref name="T"/>, ready to use.</summary>
         internal static StrandShotCamera CreateShot<T>(GameObject? parent) where T : ShotType, new()
         {
-            var info = ShotType.Info(typeof(T));
+            var info = StrandTypeAttribute.Of(typeof(T));
             var go = new GameObject(info.Title + " Shot");
             GameObjectUtility.SetParentAndAlign(go, parent);
             Undo.RegisterCreatedObjectUndo(go, "Create " + info.Title + " Shot");

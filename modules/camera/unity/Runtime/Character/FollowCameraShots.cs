@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Strand.Modules.Character;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera
 {
@@ -17,7 +18,7 @@ namespace Strand.Modules.Camera
         static void Register()
         {
             UnityCameraWorld.AddSource(new FollowCameraShots());
-            ShotTarget.PlayerResolver = Player;
+            StrandPlayer.Resolver = Player;
         }
 
         static GameObject? Player()

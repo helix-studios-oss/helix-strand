@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using Strand.Unity;
 using UnityEngine;
 
 namespace Strand.Modules.Camera

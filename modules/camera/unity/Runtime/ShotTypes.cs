@@ -2,37 +2,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera
 {
-    /// <summary>Names a shot type in the Shot Camera's type picker.</summary>
-    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-    public sealed class ShotTypeAttribute : Attribute
-    {
-        public ShotTypeAttribute(string title) => Title = title;
-
-        public string Title { get; }
-
-        /// <summary>A Lucide icon name.</summary>
-        public string Icon { get; set; } = "video";
-
-        public string Description { get; set; } = "";
-
-        /// <summary>Position in the picker.</summary>
-        public int Order { get; set; }
-    }
-
-    /// <summary>The icon of a shot section (a system class) in the Shot Camera's Inspector.</summary>
-    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-    public sealed class ShotSectionAttribute : Attribute
-    {
-        /// <summary>A Lucide icon name.</summary>
-        public string Icon { get; set; } = "circle-dot";
-    }
-
     /// <summary>
     /// How a Shot Camera places the camera. Each type is made of sections (its serialized fields), picked in
-    /// the Inspector. Add your own by deriving from it and marking it [Serializable] and [ShotType].
+    /// the Inspector. Add your own by deriving from it and marking it [Serializable] and [StrandType].
     /// </summary>
     [Serializable]
     public abstract class ShotType
@@ -56,13 +32,10 @@ namespace Strand.Modules.Camera
 
         /// <summary>True when the camera sits away from what it frames, so the Shot Camera's Clipping section applies.</summary>
         public virtual bool AvoidsWalls => false;
-
-        public static ShotTypeAttribute Info(Type type) =>
-            (ShotTypeAttribute?)Attribute.GetCustomAttribute(type, typeof(ShotTypeAttribute)) ?? new ShotTypeAttribute(type.Name);
     }
 
     [Serializable]
-    [ShotType("Third Person", Icon = "orbit", Order = 0,
+    [StrandType("Third Person", Icon = "orbit", Order = 0,
         Description = "Orbits around the player, who turns it with the mouse or a stick and zooms with the scroll wheel. A Side offset makes it over-the-shoulder.")]
     public sealed class ShotTypeThirdPerson : ShotType
     {
@@ -91,7 +64,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("First Person", Icon = "eye", Order = 1,
+    [StrandType("First Person", Icon = "eye", Order = 1,
         Description = "At the player's eyes; the player looks around. Head bobbing, leaning and a handheld drift add weight.")]
     public sealed class ShotTypeFirstPerson : ShotType
     {
@@ -120,7 +93,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Follow Target", Icon = "footprints", Order = 2,
+    [StrandType("Follow Target", Icon = "footprints", Order = 2,
         Description = "Behind and above a target, turning with it, like a chase camera.")]
     public sealed class ShotTypeFollow : ShotType
     {
@@ -134,7 +107,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Fixed Position", Icon = "cctv", Order = 3,
+    [StrandType("Fixed Position", Icon = "cctv", Order = 3,
         Description = "Stays where this object is. It looks along its forward, or turns to a target like a security camera.")]
     public sealed class ShotTypeFixed : ShotType
     {
@@ -153,7 +126,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Lock On", Icon = "crosshair", Order = 4,
+    [StrandType("Lock On", Icon = "crosshair", Order = 4,
         Description = "Behind the player, keeping an enemy in view. Events set the enemy with Set what the shot looks at.")]
     public sealed class ShotTypeLockOn : ShotType
     {
@@ -174,7 +147,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Follow Track", Icon = "route", Order = 5,
+    [StrandType("Follow Track", Icon = "route", Order = 5,
         Description = "Slides along a track to the point nearest to the target and aims at it, like a camera on a rail beside a corridor.")]
     public sealed class ShotTypeTrack : ShotType
     {
@@ -193,7 +166,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Group", Icon = "users", Order = 6,
+    [StrandType("Group", Icon = "users", Order = 6,
         Description = "Frames every target (and the player), looking along this object's forward. For fights, races and puzzles with several pieces.")]
     public sealed class ShotTypeGroup : ShotType
     {
@@ -210,7 +183,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Anchor Peek", Icon = "anchor", Order = 7,
+    [StrandType("Anchor Peek", Icon = "anchor", Order = 7,
         Description = "Stays at a point, or at an offset from a target, and lets the player peek around within limits. It springs back when they let go.")]
     public sealed class ShotTypeAnchor : ShotType
     {
@@ -222,7 +195,7 @@ namespace Strand.Modules.Camera
 
         public override ShotKind Kind => ShotKind.Anchor;
 
-        public override bool StandsAtObject => anchor.anchor.Kind == ShotTarget.Mode.Self;
+        public override bool StandsAtObject => anchor.anchor.Kind == StrandTarget.Mode.Self;
 
         public override void WriteTo(ShotSettings s, GameObject self, bool full)
         {
@@ -241,7 +214,7 @@ namespace Strand.Modules.Camera
     }
 
     [Serializable]
-    [ShotType("Animation", Icon = "clapperboard", Order = 8,
+    [StrandType("Animation", Icon = "clapperboard", Order = 8,
         Description = "Moves along a path over a duration, like a dolly in a cutscene. When it ends, its Events hear When this animation ends.")]
     public sealed class ShotTypeAnimation : ShotType
     {
