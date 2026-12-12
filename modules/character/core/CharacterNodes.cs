@@ -40,7 +40,7 @@ namespace Strand.Modules.Character
         public const string OnLeaveGround = "character.event.on-leave-ground@1";
         public const string OnStep = "character.event.on-step@1";
 
-        // ---- actions (Action Sets, spec §8)
+        // ---- actions (Action Sets, spec §9)
         public const string Do = "character.action.do@1";
         public const string StopAction = "character.action.stop@1";
         public const string Play = "character.action.play@1";

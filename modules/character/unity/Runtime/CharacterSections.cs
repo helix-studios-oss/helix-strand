@@ -36,7 +36,8 @@ namespace Strand.Modules.Character
         internal void Apply(StrandCharacter character, Animator animator, float dt)
         {
             Vector3 point = default;
-            bool want = enabled && character.State?.Ragdoll != true && Point(character, out point);
+            var looking = UnityCharacterWorld.GameObjectOf(character.State?.LookTarget);
+            bool want = (enabled || looking != null) && character.State?.Ragdoll != true && Point(character, looking, out point);
             if (want)
             {
                 var to = point - character.transform.position;
@@ -52,9 +53,15 @@ namespace Strand.Modules.Character
 
         Vector3 last;
 
-        bool Point(StrandCharacter character, out Vector3 point)
+        bool Point(StrandCharacter character, GameObject? looking, out Vector3 point)
         {
             point = default;
+            // The Look at Instruction wins over the setting.
+            if (looking != null && looking != character.gameObject)
+            {
+                point = StrandCharacter.HeadOf(looking);
+                return true;
+            }
             if (mode == LookMode.CameraDirection)
             {
                 var cam = UnityEngine.Camera.main;

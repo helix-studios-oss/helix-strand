@@ -40,6 +40,7 @@ namespace Strand.Modules.Character
         [SerializeField] CharacterLean lean = new CharacterLean();
         [SerializeField] CharacterFootsteps footsteps = new CharacterFootsteps();
         [SerializeField] CharacterRagdoll ragdoll = new CharacterRagdoll();
+        [SerializeField] CharacterActions actions = new CharacterActions();
 
         CharacterSettings? settings;
         StrandCharacterIK? ikRelay;
@@ -69,9 +70,24 @@ namespace Strand.Modules.Character
         public CharacterLean Lean => lean;
         public CharacterFootsteps Footsteps => footsteps;
         public CharacterRagdoll Ragdoll => ragdoll;
+        public CharacterActions Actions => actions;
 
         /// <summary>The module's settings, built from the Motion slot. Instructions such as Set speeds change them while playing.</summary>
-        public CharacterSettings Movement => settings ??= Motion.Build(gameObject);
+        public CharacterSettings Movement => settings ??= BuildSettings();
+
+        CharacterSettings BuildSettings()
+        {
+            var built = Motion.Build(gameObject);
+            actions.Build(built, this);
+            return built;
+        }
+
+        /// <summary>Rebuilds the actions after editing the Action Sets while playing.</summary>
+        public void RefreshActions()
+        {
+            var s = State?.Settings ?? settings;
+            if (s != null) actions.Build(s, this);
+        }
 
         /// <summary>Makes the slot a new <typeparamref name="T"/> and returns it to fill in (Editor scripts, demos).</summary>
         public T Use<T>() where T : class, new()
@@ -147,13 +163,22 @@ namespace Strand.Modules.Character
 
         void OnControllerColliderHit(ControllerColliderHit hit) => Driver.OnControllerHit(this, hit);
 
+        void Update()
+        {
+            var host = StrandRunner.Host;
+            if (host == null || !PlayerControlled) return;
+            var state = State;
+            if (state == null || state.Controller != null) return;
+            actions.ReadPresses(this, CharacterService.Of(host));
+        }
+
         void LateUpdate()
         {
             var state = State;
             if (state == null) return;
             Animation.Animate(this, state, Time.deltaTime);
             lean.Apply(this, Time.deltaTime);
-            if (lookAt.enabled || feetIK.enabled)
+            if (lookAt.enabled || feetIK.enabled || state.LookTarget != null)
             {
                 var animator = Animation.FindAnimator(this);
                 if (animator != null && ikRelay == null)

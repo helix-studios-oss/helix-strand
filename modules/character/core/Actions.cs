@@ -54,7 +54,7 @@ namespace Strand.Modules.Character
     /// <summary>
     /// One action of a character, as data: what it does (<see cref="Kind"/>) and its numbers. Engines build these
     /// from the Action Sets of the character component; the "Do action" Instruction and the player's buttons start
-    /// them by <see cref="Id"/>. Spec: modules/character/spec/character-v0.md §8.
+    /// them by <see cref="Id"/>. Spec: modules/character/spec/character-v0.md §9.
     /// </summary>
     [Serializable]
     public sealed class ActionSpec
@@ -111,6 +111,9 @@ namespace Strand.Modules.Character
 
         /// <summary>Slide: the speed it starts at, at least (meters per second).</summary>
         public double Speed = 8;
+
+        /// <summary>Slide: pressing the crouch input while running slides too.</summary>
+        public bool SlideOnCrouch = true;
 
         // ---- Gesture
 
@@ -198,6 +201,7 @@ namespace Strand.Modules.Character
         ActionSpec? buffered;
         double bufferLeft;
         int idleNext;
+        bool crouchWasHeld;
         System.Random? idleRandom;
 
         /// <summary>The timed action it is doing (a dodge, a gesture), or null.</summary>
@@ -468,6 +472,15 @@ namespace Strand.Modules.Character
                 bufferLeft -= dt;
                 if (bufferLeft <= 0) buffered = null;
                 else if (Start(buffered, input.Move, world, events) != null) buffered = null;
+            }
+
+            // Crouch pressed while running: a slide, if it has one that slides on crouch.
+            bool crouchPressed = input.Crouch && !crouchWasHeld;
+            crouchWasHeld = input.Crouch;
+            if (crouchPressed && Sprinting && Action == null)
+            {
+                foreach (var spec in Settings.Actions)
+                    if (spec != null && spec.Kind == ActionKind.Slide && spec.SlideOnCrouch && Start(spec, input.Move, world, events) != null) break;
             }
 
             // Standing still on the ground with nothing to do: the idle rule plays a gesture now and then.

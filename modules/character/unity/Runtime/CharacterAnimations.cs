@@ -40,7 +40,8 @@ namespace Strand.Modules.Character
 
         Animator? found;
         Dictionary<int, AnimatorControllerParameterType>? has;
-        int hashSpeed, hashMoveX, hashMoveZ, hashVertical, hashGrounded, hashCrouching, hashStand, hashJump, hashAirJump, hashLand, hashRagdoll;
+        int hashSpeed, hashMoveX, hashMoveZ, hashVertical, hashGrounded, hashCrouching, hashStand, hashJump, hashAirJump, hashLand, hashRagdoll, hashProne;
+        int resumeState, resumeLayer = -1;
 
         public override Animator? FindAnimator(StrandCharacter character)
         {
@@ -68,6 +69,7 @@ namespace Strand.Modules.Character
                 hashAirJump = Animator.StringToHash(parameters.airJump);
                 hashLand = Animator.StringToHash(parameters.land);
                 hashRagdoll = Animator.StringToHash(parameters.ragdoll);
+                hashProne = Animator.StringToHash(parameters.prone);
             }
             return true;
         }
@@ -125,6 +127,7 @@ namespace Strand.Modules.Character
             Bool(a, hashCrouching, state.Crouching, dt);
             Bool(a, hashStand, !state.Crouching, dt);
             Bool(a, hashRagdoll, state.Ragdoll, dt);
+            Bool(a, hashProne, state.Prone, dt);
         }
 
         public override void OnEvent(StrandCharacter character, CharacterState state, CharacterEvent e)
@@ -133,6 +136,39 @@ namespace Strand.Modules.Character
             if (e.Kind == CharacterEventKind.Jumped)
                 Trigger(a, e.Air && has!.ContainsKey(hashAirJump) ? hashAirJump : hashJump);
             else if (e.Kind == CharacterEventKind.Landed) Trigger(a, hashLand);
+            else if (e.Kind == CharacterEventKind.ActionStarted) PlayAction(a, e.Animation, state);
+            else if (e.Kind == CharacterEventKind.ActionEnded && !e.Completed && resumeLayer >= 0)
+            {
+                // Stopped or interrupted: go back to what was playing before, rather than wait for the state's exit.
+                a.CrossFadeInFixedTime(resumeState, 0.15f, resumeLayer);
+                resumeLayer = -1;
+            }
+        }
+
+        /// <summary>
+        /// Plays an action's animation: a Trigger parameter of that name, else a state of that name (on the first
+        /// layer that has it), cross-faded in the action's fade time.
+        /// </summary>
+        void PlayAction(Animator a, string animation, CharacterState state)
+        {
+            resumeLayer = -1;
+            if (string.IsNullOrEmpty(animation)) return;
+            int hash = Animator.StringToHash(animation);
+            if (has!.TryGetValue(hash, out var type) && type == AnimatorControllerParameterType.Trigger)
+            {
+                a.SetTrigger(hash);
+                return;
+            }
+            float fade = (float)(state.Action?.Spec.Fade ?? 0.1);
+            for (int layer = 0; layer < a.layerCount; layer++)
+            {
+                if (!a.HasState(layer, hash)) continue;
+                resumeState = a.GetCurrentAnimatorStateInfo(layer).fullPathHash;
+                resumeLayer = layer;
+                a.CrossFadeInFixedTime(hash, fade, layer);
+                return;
+            }
+            Debug.LogWarning($"Strand Character: {a.name} has no Animator state or trigger named '{animation}'.", a);
         }
     }
 
@@ -173,5 +209,8 @@ namespace Strand.Modules.Character
 
         [Tooltip("Bool: its ragdoll is on.")]
         public string ragdoll = "Ragdoll";
+
+        [Tooltip("Bool (or a float that gets 1 or 0): lying prone.")]
+        public string prone = "Prone";
     }
 }

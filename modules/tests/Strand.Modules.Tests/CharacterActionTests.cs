@@ -6,7 +6,7 @@ using static Strand.Modules.Tests.TestWorld;
 
 namespace Strand.Modules.Tests;
 
-/// <summary>Action Sets of the Character module (spec character-v0 §8).</summary>
+/// <summary>Action Sets of the Character module (spec character-v0 §9).</summary>
 public class CharacterActionTests
 {
     const double Dt = 1.0 / 60;
@@ -131,6 +131,18 @@ public class CharacterActionTests
         Assert.Null(state.Action);
         Assert.True(state.Crouching);
         Assert.Equal(Stance.Crouched, state.Stance);
+    }
+
+    [Fact]
+    public void CrouchWhileRunningSlides()
+    {
+        var hero = Hero();
+        Run(0.1);
+        hero.Input = new CharacterInput(new Vec3(0, 0, 1), false, true, false);
+        Run(0.5);
+        hero.Input = new CharacterInput(new Vec3(0, 0, 1), false, true, true);
+        Run(Dt * 2);
+        Assert.Equal("slide", Service.Character("Hero").Action?.Id);
     }
 
     [Fact]

@@ -86,6 +86,44 @@ CHARACTER_NODES = {
   [("Getting up after a knockout, a few seconds after Start ragdoll.", "Levantarse después de un knockout, unos segundos después de Start ragdoll.")],
   tips=[("> Finishes as not done when the character was not limp.", "> Termina como no cumplido cuando el personaje no estaba flojo.")],
   related=["character.action.ragdoll@1", "character.state.is-ragdoll@1"]),
+# ---------------------------------------------------------------- actions of the Action Sets
+"character.action.do@1": N(
+  ("Makes a character do one of the actions of its Action Sets: a dodge, a roll, a slide, a gesture, a stance, a stroll.", "Hace que un personaje haga una de las acciones de sus Action Sets: esquivar, rodar, deslizarse, un gesto, una postura, caminar lento."),
+  [("Characters the player does not control: an enemy that dodges, a guard that waves.", "Personajes que no controla el jugador: un enemigo que esquiva, un guardia que saluda."),
+   ("Scripted moments: the hero opens the chest (a Gesture with a moment where the lid opens).", "Momentos armados: el héroe abre el cofre (un Gesture con un momento en que se abre la tapa).")],
+  [("The player's own actions: each action already has an Input; the character does it when the button is pressed.", "Las acciones del propio jugador: cada acción ya tiene su Input; el personaje la hace al apretar el botón.")],
+  tips=[("> Add actions in the Actions section of the Strand Character, or in an Action Set asset (Assets > Create > Strand > Character Action Set) shared by many characters.", "> Las acciones se agregan en la sección Actions del Strand Character, o en un asset Action Set (Assets > Create > Strand > Character Action Set) que comparten muchos personajes."),
+        ("> Finishes as not done when the character has no action with that id or cannot do it now: in the air, on cooldown, prone, already busy.", "> Termina como no cumplido cuando el personaje no tiene una acción con ese id o no puede hacerla ahora: en el aire, en enfriamiento, cuerpo a tierra, ocupado.")],
+  related=["character.event.on-action-start@1", "character.event.on-action-moment@1", "character.state.is-doing@1", "character.action.stop@1"],
+  examples=[ex(("Open the chest", "Abrir el cofre"), ("On the chest. The hero's Gesture \"open\" has a moment \"lid\" at 0.6 s; the chest listens for it.", "En el cofre. El Gesture \"open\" del héroe tiene un momento \"lid\" a los 0,6 s; el cofre lo escucha."),
+     ev(("Open", "Abrir"), [n("unity.physics.on-trigger-enter@1", tag="Player")], [n("character.action.face@1", character=TARGET), n("character.action.do@1", character=TARGET, action="open")]))]),
+"character.action.stop@1": N(
+  ("Cuts short the timed action a character is doing.", "Corta la acción con duración que está haciendo un personaje."),
+  [("A hit interrupts a gesture; a cutscene starts in the middle of a slide.", "Un golpe interrumpe un gesto; una cinemática empieza en medio de un deslizamiento.")],
+  tips=[("> When an action ends fires with completed = false. The Animator goes back to what it was playing.", "> When an action ends se dispara con completed = false. El Animator vuelve a lo que estaba reproduciendo.")],
+  related=["character.action.do@1", "character.event.on-action-end@1"]),
+"character.action.play@1": N(
+  ("Plays a one-off animation on a character, as an action named after the animation, and waits for it.", "Reproduce una animación suelta en un personaje, como una acción con el nombre de la animación, y la espera."),
+  [("Cutscenes and NPCs: point, bow, look around, without adding a Gesture to a set.", "Cinemáticas y NPCs: señalar, hacer una reverencia, mirar alrededor, sin agregar un Gesture a un set.")],
+  [("Gestures with moments or the player's buttons: add a Gesture action instead.", "Gestos con momentos o con botón del jugador: mejor agregá una acción Gesture.")],
+  tips=[("> *face* turns the character to that object first. *Stand still* off lets it walk (an upper-body animation on its own Animator layer).", "> *face* gira primero al personaje hacia ese objeto. Con *Stand still* apagado puede caminar (una animación de torso en su propia capa del Animator).")],
+  related=["character.action.do@1", "character.action.face@1"]),
+"character.action.stance@1": N(
+  ("Makes a character stand, crouch or lie prone, and stay so without holding any input.", "Hace que un personaje se pare, se agache o se tire cuerpo a tierra, y quede así sin mantener ningún input."),
+  [("Hiding spots and crawl spaces; NPCs that sit down low or lie in wait.", "Escondites y pasadizos bajos; NPCs que se agachan o esperan tirados.")],
+  tips=[("> Prone is low and slow and cannot jump: the jump input gets it up to a crouch. Standing up needs room above the head.", "> Cuerpo a tierra es bajo y lento y no puede saltar: el input de salto lo levanta a agachado. Pararse necesita lugar sobre la cabeza.")],
+  related=["character.state.is-prone@1", "character.state.stance@1", "character.action.crouch@1"]),
+"character.action.face@1": N(
+  ("Turns a character in place toward an object, and keeps it facing there while it stands.", "Gira a un personaje en el lugar hacia un objeto, y lo deja mirando hacia ahí mientras está quieto."),
+  [("Taking a position: Walk to the counter, then Face the shopkeeper.", "Posicionarse: Walk to hasta el mostrador y después Face al vendedor."),
+   ("Turning to whoever speaks in a dialogue.", "Girarse hacia quien habla en un diálogo.")],
+  tips=[("> It turns at the character's turn speed. Moving lets it turn freely again.", "> Gira a la velocidad de giro del personaje. Al moverse vuelve a girar libremente.")],
+  related=["character.action.walk-to@1", "character.action.look-at@1"]),
+"character.action.look-at@1": N(
+  ("Turns a character's head and chest toward an object, over its animation.", "Gira la cabeza y el pecho de un personaje hacia un objeto, encima de su animación."),
+  [("NPCs that follow the player with their eyes; a guard that looks at a noise.", "NPCs que siguen al jugador con la mirada; un guardia que mira hacia un ruido.")],
+  tips=[("> Needs a humanoid model with IK Pass on its Animator layer. *Look* off goes back to the IK Look At setting.", "> Necesita un modelo humanoide con IK Pass en su capa del Animator. Con *Look* apagado vuelve a lo que diga IK Look At.")],
+  related=["character.action.face@1"]),
 # ---------------------------------------------------------------- settings
 "character.settings.speeds@1": N(
   ("Changes how fast a character walks and runs.", "Cambia qué tan rápido camina y corre un personaje."),
@@ -104,6 +142,31 @@ CHARACTER_NODES = {
   tips=[("> The default 25 feels snappier than real gravity (9.8). Jumps keep their height: they just take longer.", "> El 25 de fábrica se siente más ágil que la gravedad real (9,8). Los saltos mantienen su altura: solo tardan más.")],
   related=["character.settings.jump@1"]),
 # ---------------------------------------------------------------- state
+"character.state.is-doing@1": N(
+  ("True while the character does an action: a timed one running, or a stance or stroll it is in.", "Verdadera mientras el personaje hace una acción: una con duración en curso, o una postura o caminata lenta en la que está."),
+  [("No attacking in the middle of a roll; quieter footsteps while strolling.", "No atacar en medio de una rodada; pasos más silenciosos mientras camina lento.")],
+  related=["character.action.do@1", "character.state.action@1"]),
+"character.state.is-prone@1": N(
+  ("True while the character lies prone.", "Verdadera mientras el personaje está cuerpo a tierra."),
+  [("Stealth: prone characters are hard to see.", "Sigilo: un personaje cuerpo a tierra es difícil de ver.")],
+  related=["character.action.stance@1"]),
+"character.state.is-invulnerable@1": N(
+  ("True inside the invulnerable window of the action the character does, such as the middle of a dodge.", "Verdadera dentro de la ventana de invulnerabilidad de la acción que hace el personaje, como el medio de una esquiva."),
+  [("Dodging through hits: skip the damage while it is true.", "Esquivar golpes: no aplicar el daño mientras sea verdadera.")],
+  related=["character.action.do@1"]),
+"character.state.is-idle@1": N(
+  ("True while the character has stood still on the ground, doing nothing, for at least some seconds.", "Verdadera mientras el personaje está quieto en el piso, sin hacer nada, hace al menos unos segundos."),
+  [("Showing a hint after a while; a sleepy animation.", "Mostrar una ayuda después de un rato; una animación de sueño.")],
+  tips=[("> For gestures that play by themselves, use Idle Gestures in the Actions section.", "> Para gestos que se hacen solos, usá Idle Gestures en la sección Actions.")],
+  related=["character.state.is-moving@1"]),
+"character.state.action@1": N(
+  ("The id of the timed action the character does, or empty.", "El id de la acción con duración que hace el personaje, o vacío."),
+  [("Showing what the character does in a debug label.", "Mostrar qué hace el personaje en una etiqueta de depuración.")],
+  related=["character.state.is-doing@1"]),
+"character.state.stance@1": N(
+  ("The stance of the character: standing, crouched or prone.", "La postura del personaje: standing, crouched o prone."),
+  [("Saving it, or choosing an animation by stance.", "Guardarla, o elegir una animación según la postura.")],
+  related=["character.action.stance@1"]),
 "character.state.is-grounded@1": N(
   ("True while the character stands on something.", "Verdadera mientras el personaje está parado sobre algo."),
   [("Ground-only actions: attacks, dashes, interacting.", "Acciones solo desde el piso: ataques, dashes, interactuar.")],
@@ -161,6 +224,21 @@ CHARACTER_NODES = {
   related=["character.event.on-jump@1", "topic:jumps-and-landings"],
   examples=[ex(("Footsteps", "Pasos"), ("On the player, with an Audio Source.", "En el jugador, con un Audio Source."),
      ev(("Step", "Paso"), [n("character.event.on-step@1")], [sound()]))]),
+"character.event.on-action-start@1": N(
+  ("Fires on a character's own Events when it starts an action of its Action Sets.", "Se dispara en los Events del propio personaje cuando empieza una acción de sus Action Sets."),
+  [("Sounds, dust and particles of a dodge or a roll; spending stamina.", "Sonidos, polvo y partículas de una esquiva o una rodada; gastar energía.")],
+  tips=[("> The action's own Animation plays by itself; use this for everything else. Args: `action`.", "> La Animation de la acción se reproduce sola; usá esto para todo lo demás. Args: `action`.")],
+  related=["character.event.on-action-end@1", "character.action.do@1"]),
+"character.event.on-action-end@1": N(
+  ("Fires on a character's own Events when an action ends.", "Se dispara en los Events del propio personaje cuando termina una acción."),
+  [("Giving control back after a gesture; a cooldown icon.", "Devolver el control después de un gesto; un icono de enfriamiento.")],
+  tips=[("> Args: `action`, `completed` (false when it was stopped or interrupted).", "> Args: `action`, `completed` (false cuando se cortó o se interrumpió).")],
+  related=["character.event.on-action-start@1", "character.action.stop@1"]),
+"character.event.on-action-moment@1": N(
+  ("Fires on a character's own Events at a named moment of a timed action.", "Se dispara en los Events del propio personaje en un momento con nombre de una acción con duración."),
+  [("The lid opens when the hands reach it; the item is taken when the hand gets to the ground; a footstep in a roll.", "La tapa se abre cuando llegan las manos; el objeto se agarra cuando la mano llega al piso; un paso en una rodada.")],
+  tips=[("> Add moments to a Gesture (name and seconds). Args: `action`, `moment`.", "> Los momentos se agregan en un Gesture (nombre y segundos). Args: `action`, `moment`.")],
+  related=["character.action.do@1", "character.event.on-action-start@1"]),
 }
 
 def topic(id_, title, icon, order, summary, body, related): return T(id_, title, icon, order, summary, body, related=related)
@@ -180,8 +258,11 @@ topic("character-movement", ("Characters that move", "Personajes que se mueven")
    ("## Instructions", "## Instructions"),
    ("[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back, and [[character.action.ragdoll@1|Start ragdoll]] knocks it out.",
     "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve, y [[character.action.ragdoll@1|Start ragdoll]] lo noquea."),
-   ("> It rides moving platforms by itself: anything it stands on carries it.", "> Se sube solo a plataformas móviles: lo que pisa lo lleva.")],
-  ["character.action.jump@1", "character.action.walk-to@1", "character.control.set-player@1"]),
+   ("> It rides moving platforms by itself: anything it stands on carries it.", "> Se sube solo a plataformas móviles: lo que pisa lo lleva."),
+   ("## Actions", "## Acciones"),
+   ("The *Actions* section adds what the character can do besides walking: Dodge, Roll, Slide, Gesture (an animation with named moments), Stance (crouch or prone as a toggle) and Walk Toggle. Each has an id, an input and an animation. Put them in **Action Sets** (Assets > Create > Strand > Character Action Set) to share them; *Idle Gestures* plays gestures after standing still. [[character.action.do@1|Do action]] starts one from any Event, and [[character.event.on-action-moment@1|When an action reaches a moment]] syncs things to the animation.",
+    "La sección *Actions* suma lo que el personaje puede hacer además de caminar: Dodge, Roll, Slide, Gesture (una animación con momentos con nombre), Stance (agacharse o cuerpo a tierra como interruptor) y Walk Toggle. Cada una tiene un id, un input y una animación. Ponelas en **Action Sets** (Assets > Create > Strand > Character Action Set) para compartirlas; *Idle Gestures* hace gestos después de estar quieto. [[character.action.do@1|Do action]] las inicia desde cualquier Event, y [[character.event.on-action-moment@1|When an action reaches a moment]] sincroniza cosas con la animación.")],
+  ["character.action.jump@1", "character.action.walk-to@1", "character.action.do@1", "character.control.set-player@1"]),
 topic("jumps-and-landings", ("Jumps, landings and steps", "Saltos, aterrizajes y pasos"), "arrow-big-up", 47,
   ("Jumps forgive late and early presses; the character's own Events hear its jumps, landings and steps.", "Los saltos perdonan los botones tarde y temprano; los Events del propio personaje escuchan sus saltos, aterrizajes y pasos."),
   [("## Jumps that feel good", "## Saltos que se sienten bien"),

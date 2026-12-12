@@ -316,6 +316,131 @@
         "character.state.is-ragdoll@1"
       ]
     },
+    "character.action.do@1": {
+      "summary": "Hace que un personaje haga una de las acciones de sus Action Sets: esquivar, rodar, deslizarse, un gesto, una postura, caminar lento.",
+      "use": [
+        "Personajes que no controla el jugador: un enemigo que esquiva, un guardia que saluda.",
+        "Momentos armados: el héroe abre el cofre (un Gesture con un momento en que se abre la tapa)."
+      ],
+      "avoid": [
+        "Las acciones del propio jugador: cada acción ya tiene su Input; el personaje la hace al apretar el botón."
+      ],
+      "tips": [
+        "> Las acciones se agregan en la sección Actions del Strand Character, o en un asset Action Set (Assets > Create > Strand > Character Action Set) que comparten muchos personajes.",
+        "> Termina como no cumplido cuando el personaje no tiene una acción con ese id o no puede hacerla ahora: en el aire, en enfriamiento, cuerpo a tierra, ocupado."
+      ],
+      "related": [
+        "character.event.on-action-start@1",
+        "character.event.on-action-moment@1",
+        "character.state.is-doing@1",
+        "character.action.stop@1"
+      ],
+      "examples": [
+        {
+          "title": "Abrir el cofre",
+          "context": "En el cofre. El Gesture \"open\" del héroe tiene un momento \"lid\" a los 0,6 s; el cofre lo escucha.",
+          "event": {
+            "name": "Abrir",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.face@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "character.action.do@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "action": "open"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.stop@1": {
+      "summary": "Corta la acción con duración que está haciendo un personaje.",
+      "use": [
+        "Un golpe interrumpe un gesto; una cinemática empieza en medio de un deslizamiento."
+      ],
+      "tips": [
+        "> When an action ends se dispara con completed = false. El Animator vuelve a lo que estaba reproduciendo."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.event.on-action-end@1"
+      ]
+    },
+    "character.action.play@1": {
+      "summary": "Reproduce una animación suelta en un personaje, como una acción con el nombre de la animación, y la espera.",
+      "use": [
+        "Cinemáticas y NPCs: señalar, hacer una reverencia, mirar alrededor, sin agregar un Gesture a un set."
+      ],
+      "avoid": [
+        "Gestos con momentos o con botón del jugador: mejor agregá una acción Gesture."
+      ],
+      "tips": [
+        "> *face* gira primero al personaje hacia ese objeto. Con *Stand still* apagado puede caminar (una animación de torso en su propia capa del Animator)."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.action.face@1"
+      ]
+    },
+    "character.action.stance@1": {
+      "summary": "Hace que un personaje se pare, se agache o se tire cuerpo a tierra, y quede así sin mantener ningún input.",
+      "use": [
+        "Escondites y pasadizos bajos; NPCs que se agachan o esperan tirados."
+      ],
+      "tips": [
+        "> Cuerpo a tierra es bajo y lento y no puede saltar: el input de salto lo levanta a agachado. Pararse necesita lugar sobre la cabeza."
+      ],
+      "related": [
+        "character.state.is-prone@1",
+        "character.state.stance@1",
+        "character.action.crouch@1"
+      ]
+    },
+    "character.action.face@1": {
+      "summary": "Gira a un personaje en el lugar hacia un objeto, y lo deja mirando hacia ahí mientras está quieto.",
+      "use": [
+        "Posicionarse: Walk to hasta el mostrador y después Face al vendedor.",
+        "Girarse hacia quien habla en un diálogo."
+      ],
+      "tips": [
+        "> Gira a la velocidad de giro del personaje. Al moverse vuelve a girar libremente."
+      ],
+      "related": [
+        "character.action.walk-to@1",
+        "character.action.look-at@1"
+      ]
+    },
+    "character.action.look-at@1": {
+      "summary": "Gira la cabeza y el pecho de un personaje hacia un objeto, encima de su animación.",
+      "use": [
+        "NPCs que siguen al jugador con la mirada; un guardia que mira hacia un ruido."
+      ],
+      "tips": [
+        "> Necesita un modelo humanoide con IK Pass en su capa del Animator. Con *Look* apagado vuelve a lo que diga IK Look At."
+      ],
+      "related": [
+        "character.action.face@1"
+      ]
+    },
     "character.settings.speeds@1": {
       "summary": "Cambia qué tan rápido camina y corre un personaje.",
       "use": [
@@ -380,6 +505,64 @@
       ],
       "related": [
         "character.settings.jump@1"
+      ]
+    },
+    "character.state.is-doing@1": {
+      "summary": "Verdadera mientras el personaje hace una acción: una con duración en curso, o una postura o caminata lenta en la que está.",
+      "use": [
+        "No atacar en medio de una rodada; pasos más silenciosos mientras camina lento."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.state.action@1"
+      ]
+    },
+    "character.state.is-prone@1": {
+      "summary": "Verdadera mientras el personaje está cuerpo a tierra.",
+      "use": [
+        "Sigilo: un personaje cuerpo a tierra es difícil de ver."
+      ],
+      "related": [
+        "character.action.stance@1"
+      ]
+    },
+    "character.state.is-invulnerable@1": {
+      "summary": "Verdadera dentro de la ventana de invulnerabilidad de la acción que hace el personaje, como el medio de una esquiva.",
+      "use": [
+        "Esquivar golpes: no aplicar el daño mientras sea verdadera."
+      ],
+      "related": [
+        "character.action.do@1"
+      ]
+    },
+    "character.state.is-idle@1": {
+      "summary": "Verdadera mientras el personaje está quieto en el piso, sin hacer nada, hace al menos unos segundos.",
+      "use": [
+        "Mostrar una ayuda después de un rato; una animación de sueño."
+      ],
+      "tips": [
+        "> Para gestos que se hacen solos, usá Idle Gestures en la sección Actions."
+      ],
+      "related": [
+        "character.state.is-moving@1"
+      ]
+    },
+    "character.state.action@1": {
+      "summary": "El id de la acción con duración que hace el personaje, o vacío.",
+      "use": [
+        "Mostrar qué hace el personaje en una etiqueta de depuración."
+      ],
+      "related": [
+        "character.state.is-doing@1"
+      ]
+    },
+    "character.state.stance@1": {
+      "summary": "La postura del personaje: standing, crouched o prone.",
+      "use": [
+        "Guardarla, o elegir una animación según la postura."
+      ],
+      "related": [
+        "character.action.stance@1"
       ]
     },
     "character.state.is-grounded@1": {
@@ -548,6 +731,45 @@
           }
         }
       ]
+    },
+    "character.event.on-action-start@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando empieza una acción de sus Action Sets.",
+      "use": [
+        "Sonidos, polvo y partículas de una esquiva o una rodada; gastar energía."
+      ],
+      "tips": [
+        "> La Animation de la acción se reproduce sola; usá esto para todo lo demás. Args: `action`."
+      ],
+      "related": [
+        "character.event.on-action-end@1",
+        "character.action.do@1"
+      ]
+    },
+    "character.event.on-action-end@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando termina una acción.",
+      "use": [
+        "Devolver el control después de un gesto; un icono de enfriamiento."
+      ],
+      "tips": [
+        "> Args: `action`, `completed` (false cuando se cortó o se interrumpió)."
+      ],
+      "related": [
+        "character.event.on-action-start@1",
+        "character.action.stop@1"
+      ]
+    },
+    "character.event.on-action-moment@1": {
+      "summary": "Se dispara en los Events del propio personaje en un momento con nombre de una acción con duración.",
+      "use": [
+        "La tapa se abre cuando llegan las manos; el objeto se agarra cuando la mano llega al piso; un paso en una rodada."
+      ],
+      "tips": [
+        "> Los momentos se agregan en un Gesture (nombre y segundos). Args: `action`, `moment`."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.event.on-action-start@1"
+      ]
     }
   },
   "topics": [
@@ -567,11 +789,14 @@
         "Agregá **Strand Follow Camera** a la cámara. Sigue al jugador desde atrás, gira con el botón derecho del mouse o el stick derecho, y se acerca cuando una pared se interpone.",
         "## Instructions",
         "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] y [[character.action.walk-to@1|Walk to]] lo mueven desde cualquier Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] y [[character.settings.gravity@1|Set gravity]] cambian cómo se mueve. [[character.control.set-player@1|Set player control]] se lo pasa a las cinemáticas y lo devuelve, y [[character.action.ragdoll@1|Start ragdoll]] lo noquea.",
-        "> Se sube solo a plataformas móviles: lo que pisa lo lleva."
+        "> Se sube solo a plataformas móviles: lo que pisa lo lleva.",
+        "## Acciones",
+        "La sección *Actions* suma lo que el personaje puede hacer además de caminar: Dodge, Roll, Slide, Gesture (una animación con momentos con nombre), Stance (agacharse o cuerpo a tierra como interruptor) y Walk Toggle. Cada una tiene un id, un input y una animación. Ponelas en **Action Sets** (Assets > Create > Strand > Character Action Set) para compartirlas; *Idle Gestures* hace gestos después de estar quieto. [[character.action.do@1|Do action]] las inicia desde cualquier Event, y [[character.event.on-action-moment@1|When an action reaches a moment]] sincroniza cosas con la animación."
       ],
       "related": [
         "character.action.jump@1",
         "character.action.walk-to@1",
+        "character.action.do@1",
         "character.control.set-player@1"
       ]
     },

@@ -86,13 +86,30 @@ namespace Strand.Modules.Character
         /// <summary>Its height crouching, in meters.</summary>
         public double CrouchHeight = 1.1;
 
+        /// <summary>Meters per second when prone (lying down).</summary>
+        public double ProneSpeed = 1;
+
+        /// <summary>Its height when prone, in meters.</summary>
+        public double ProneHeight = 0.5;
+
+        /// <summary>The actions it can do (Action Sets): dodges, rolls, slides, gestures, stances, a stroll.</summary>
+        public List<ActionSpec> Actions = new List<ActionSpec>();
+
+        /// <summary>Idle gestures it plays after standing still for a while. Null: none.</summary>
+        public IdleRule? Idle;
+
         /// <summary>Its radius, in meters (headless worlds; engines use their collider).</summary>
         public double Radius = 0.35;
 
         /// <summary>Meters between footsteps ("When it takes a step").</summary>
         public double StepLength = 1.6;
 
-        public CharacterSettings Clone() => (CharacterSettings)MemberwiseClone();
+        public CharacterSettings Clone()
+        {
+            var copy = (CharacterSettings)MemberwiseClone();
+            copy.Actions = Actions.ConvertAll(a => a.Clone());
+            return copy;
+        }
     }
 
     /// <summary>What the player asks a character to do this tick.</summary>

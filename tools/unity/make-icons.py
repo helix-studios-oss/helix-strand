@@ -47,6 +47,7 @@ UI = [
 # Other components of a module (besides its main one): module id → {file name: glyph}, in the module's color.
 MODULE_BADGES = {
     "camera": {"strand-shot-camera": "camera", "strand-camera-zone": "scan"},
+    "character": {"strand-action-set": "zap"},
 }
 
 # Component icons: file name → (glyph, badge color).
