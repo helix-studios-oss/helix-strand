@@ -7,7 +7,9 @@ Rust with [egui](https://github.com/emilk/egui). No web view, no Node: one progr
 
 - **Scene files** (`strand.scene/0`, [spec](../../spec/scene-v0.md)): the canvas draws objects the way
   Strand Stage does (layers, children, rotation, scale, fading); select and drag them (Shift snaps to
-  10 px), drag the background to pan, wheel to zoom. The Hierarchy adds, duplicates, reorders, parents and
+  10 px), drag the background to pan, wheel to zoom. The Hierarchy's **Create** menu (+) adds ready-made
+  objects (Empty, Box, Circle, Text, and Player, Wall, Pickup, Zone, Spinner, Mover with their colliders,
+  tags and Events; Shift puts them inside the selected object); it also duplicates, reorders, parents and
   deletes objects. The Inspector edits the scene (name, size, background, global variables) or the
   selected object in sections: Transform, Look, Collider and tags, Local variables, Save, and its Events.
 - **Event documents** (`strand.event/0`): one Event on its own, for Strand Stage, Unity (with the official
@@ -16,6 +18,8 @@ Rust with [egui](https://github.com/emilk/egui). No web view, no Node: one progr
   ([strand-model](../../core/rust/)); the Problems panel takes you to the object.
 - **Play** (F5) saves the scene and runs it with the MonoGame player (`strand-play`) or LÖVE, from the
   scene's folder; what the player prints shows in Output. F5 again stops it.
+- **Drafts**: every few seconds the unsaved document is kept in the app's settings; after a crash or a
+  forced quit the next start offers to restore it.
 - Undo and redo, unsaved changes marked in the title and asked about on close, files dropped on the
   window open, `strand-editor path/to/scene.json` opens a file. Panels can be moved and docked.
 
@@ -64,7 +68,11 @@ OpenGL driver).
 Play looks for players in this order: `STRAND_PLAY` (strand-play) and `STRAND_LOVE` + `STRAND_LOVE_GAME`
 (LÖVE and strand.love), then `players/monogame` and `players/love` next to the program, then (debug builds)
 the repository's own builds, then `PATH`. `python3 scripts/players.py --rid win-x64` puts the players in
-`players/` for a release; CI's Windows job zips `strand-editor.exe` with them.
+`players/` for a release. CI's Windows job builds `strand-editor-<version>-win-x64.zip` (portable) and
+`strand-editor-<version>-win-x64-setup.exe` ([installer/strand-editor.nsi](installer/strand-editor.nsi), NSIS:
+per-user, no admin rights, Start menu entries for the editor and the Basics demo, optional desktop shortcut,
+uninstaller in Apps), with the players and the Basics demo, and installs and uninstalls it silently as a
+test. The builds are not signed yet, so SmartScreen may warn.
 
 ## How it is built
 

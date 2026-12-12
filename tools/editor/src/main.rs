@@ -9,6 +9,7 @@ mod editor;
 mod files;
 mod icons;
 mod player;
+mod presets;
 mod theme;
 mod ui;
 
