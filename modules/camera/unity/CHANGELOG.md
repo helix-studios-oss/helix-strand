@@ -9,6 +9,9 @@
   **Add Shot Camera** button with the shot type list, so the shots are easy to find from the camera.
 - Strand Main Camera, Shot Camera and Camera Zone have their own icons.
 - A scene with cameras and no Strand Event works: Strand Main Camera starts Strand by itself.
+- Strand Main Camera has a **Cursor** section: **Lock Cursor** hides the cursor and keeps it in the
+  game while playing, so shots with Mouse: Always turn with the mouse alone; the release key (Esc)
+  frees it and a click takes it back. While it is free, the mouse does not turn the camera.
 
 ## [0.2.0-preview.1] - 2026-12-12
 

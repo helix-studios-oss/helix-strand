@@ -51,6 +51,18 @@ namespace Strand.Modules.Camera.Editing
                 EditorGUILayout.PropertyField(seed, new GUIContent("Seed", "The same seed shakes the same way."));
                 EditorGUI.indentLevel--;
             }
+            var lockCursor = serializedObject.FindProperty("lockCursor");
+            if (StrandInspector.SectionHeader("Cursor", StrandIcons.Get("mouse-pointer-click"), lockCursor, null))
+            {
+                EditorGUI.indentLevel++;
+                EditorGUILayout.PropertyField(lockCursor, new GUIContent("Lock Cursor", "While playing, hide the cursor and keep it inside the game, so the mouse turns the camera without a button (shots with Mouse: Always)."));
+                if (lockCursor.boolValue)
+                {
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("releaseKey"), new GUIContent("Release Key", "The key that frees the cursor."));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("lockButton"), new GUIContent("Lock Again With", "The button that takes the cursor back after it was freed."));
+                }
+                EditorGUI.indentLevel--;
+            }
             serializedObject.ApplyModifiedProperties();
 
             if (!Application.isPlaying) return;

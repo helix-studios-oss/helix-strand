@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using Strand.Modules.Input;
+using Strand.Unity;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -57,6 +59,15 @@ namespace Strand.Modules.Camera
         [Tooltip("Seed of the shake noise: the same seed shakes the same way.")]
         [SerializeField] int seed = 1;
 
+        [Tooltip("While playing, hide the cursor and keep it inside the game, so the mouse turns the camera without a button (shots with Mouse: Always). The release key frees it; a click in the game takes it back.")]
+        [SerializeField] bool lockCursor = false;
+
+        [Tooltip("The key that frees the cursor.")]
+        [SerializeField, StrandInput] string releaseKey = "<Keyboard>/escape";
+
+        [Tooltip("The button that takes the cursor back after it was freed.")]
+        [SerializeField, StrandInput] string lockButton = "<Mouse>/leftButton";
+
         UnityEngine.Camera? cam;
         bool hasPose;
         Vector3 position, focus;
@@ -76,6 +87,25 @@ namespace Strand.Modules.Camera
 
         public bool HideObstacles { get => hideObstacles; set => hideObstacles = value; }
 
+        /// <summary>Hide the cursor and keep it in the game while playing (see the Cursor section).</summary>
+        public bool LockCursor
+        {
+            get => lockCursor;
+            set
+            {
+                lockCursor = value;
+                wantLocked = value;
+            }
+        }
+
+        /// <summary>
+        /// The cursor is the player's again (freed with the release key): shots that turn with the mouse always wait
+        /// until a click takes it back.
+        /// </summary>
+        public static bool CursorFreed => current != null && current.lockCursor && !current.cursorLocked;
+
+        bool wantLocked = true, cursorLocked, releaseWasHeld, lockWasHeld;
+
         void OnEnable()
         {
             current = this;
@@ -87,6 +117,30 @@ namespace Strand.Modules.Camera
         {
             if (current == this) current = null;
             ShowAll();
+            if (cursorLocked) SetCursor(false);
+        }
+
+        void Update()
+        {
+            if (!Application.isPlaying) return;
+            bool release = !string.IsNullOrEmpty(releaseKey) && InputBinding.IsHeld(releaseKey);
+            bool click = !string.IsNullOrEmpty(lockButton) && InputBinding.IsHeld(lockButton);
+            if (lockCursor)
+            {
+                if (release && !releaseWasHeld) wantLocked = false;
+                else if (click && !lockWasHeld && !wantLocked) wantLocked = true;
+            }
+            releaseWasHeld = release;
+            lockWasHeld = click;
+            bool on = lockCursor && wantLocked && Application.isFocused;
+            if (on != cursorLocked || (on && Cursor.lockState != CursorLockMode.Locked)) SetCursor(on);
+        }
+
+        void SetCursor(bool locked)
+        {
+            cursorLocked = locked;
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
         }
 
         /// <summary>Gives the Inspector settings to the Camera module (once, when it first sees this camera).</summary>

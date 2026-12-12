@@ -53,7 +53,7 @@ namespace Strand.Modules.Camera
         [Tooltip("The player turns the camera.")]
         public bool enabled = true;
 
-        [Tooltip("Off, while a button is held, or always (lock the cursor for this).")]
+        [Tooltip("Off, while a button is held, or always (turn on Lock Cursor on the Main Camera for this).")]
         public MouseMode mouse = MouseMode.WhileHeld;
 
         [Tooltip("The button to hold for mouse look.")]
@@ -97,7 +97,8 @@ namespace Strand.Modules.Camera
             if (!enabled) return Vector2.zero;
             var look = Vector2.zero;
             if (!string.IsNullOrEmpty(stick)) look += InputBinding.Vector(stick) * (stickSpeed * Time.unscaledDeltaTime);
-            if (mouse == MouseMode.Always || (mouse == MouseMode.WhileHeld && InputBinding.IsHeld(mouseButton)))
+            // Always: not while the Main Camera has freed a locked cursor (the player is clicking around).
+            if ((mouse == MouseMode.Always && !StrandMainCamera.CursorFreed) || (mouse == MouseMode.WhileHeld && InputBinding.IsHeld(mouseButton)))
                 look += InputBinding.Vector("<Mouse>/delta") * mouseSpeed;
             if (invertY) look.y = -look.y;
             return look;
