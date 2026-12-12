@@ -75,6 +75,10 @@ movement model is the same in every engine; engines provide collisions, input an
       seconds, it starts one of the listed gestures (at random or in order), then waits again.
 10. **Face** turns it in place toward an object at its turn speed and keeps that facing while it does
    not move by itself; moving lets it turn freely. **Look at** names what engines turn the head to.
+11. **Locomotion hook.** Another module (the [Locomotion module](../../locomotion/spec/locomotion-v0.md))
+   may shape the movement: once per tick, after the stance and before the speed, it gets the input and
+   sets the top speed, whether the character sprints, a facing direction and a turn rate. A facing it
+   sets wins over the world's rotation while no action runs; a turn rate of 0 keeps the character's own.
 
 ## Nodes
 

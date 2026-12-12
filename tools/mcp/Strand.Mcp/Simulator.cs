@@ -19,6 +19,7 @@ using Strand.Modules.Shooter;
 using Strand.Modules.Melee;
 using StrandJson = Strand.Json.JsonValue;
 using Cam = Strand.Modules.Camera;
+using Loco = Strand.Modules.Locomotion;
 
 namespace Strand.Mcp;
 
@@ -48,7 +49,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -81,6 +82,7 @@ public sealed class Simulator
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
+    Loco.SimpleLocomotionWorld? locomotionWorld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -132,6 +134,7 @@ public sealed class Simulator
         ("shooter.", ShooterNodes.AddTo),
         ("melee.", MeleeNodes.AddTo),
         ("camera.", Cam.CameraNodes.AddTo),
+        ("locomotion.", Loco.LocomotionNodes.AddTo),
     };
 
     /// <summary>
@@ -278,6 +281,11 @@ public sealed class Simulator
         {
             meleeWorld = new SimpleMeleeWorld();
             MeleeService.Of(host).World = meleeWorld;
+        }
+        if (modules.Contains("locomotion"))
+        {
+            locomotionWorld = new Loco.SimpleLocomotionWorld();
+            Loco.LocomotionService.Of(host).World = locomotionWorld;
         }
         if (modules.Contains("camera"))
         {
@@ -428,6 +436,18 @@ public sealed class Simulator
             if (o["gravity"] is JsonNode g) s.Gravity = g.GetValue<double>();
             if (o["height"] is JsonNode h) s.Height = h.GetValue<double>();
             if (o["radius"] is JsonNode r) s.Radius = r.GetValue<double>();
+            if (o["locomotion"] is JsonObject lo)
+            {
+                if (locomotionWorld == null) throw new ToolError("setup.characters.*.locomotion needs the locomotion module's nodes in the catalog.");
+                var ls = new Loco.LocomotionSettings();
+                if (lo["gait"]?.GetValue<string>() is string gait) ls.DefaultGait = gait == "walk" ? Loco.Gait.Walking : gait == "sprint" ? Loco.Gait.Sprinting : Loco.Gait.Running;
+                if (lo["rotation"]?.GetValue<string>() == "view") ls.DefaultRotation = Loco.RotationMode.ViewDirection;
+                foreach (var ov in lo["overlays"] as JsonArray ?? new JsonArray())
+                    if (ov?.GetValue<string>() is string ovName) ls.Overlays.Add(new Loco.OverlaySpec { Name = ovName });
+                if (lo["overlay"]?.GetValue<string>() is string start) ls.StartOverlay = start;
+                locomotionWorld.Settings[Object(name)] = ls;
+                if (lo["view"] is JsonNode view) locomotionWorld.Views[Object(name)] = Vec(view, $"setup.characters.{name}.locomotion.view");
+            }
         }
         foreach (var (box, i) in (setup["boxes"] as JsonArray ?? new JsonArray()).Select((b, i) => (b, i)))
         {
@@ -797,6 +817,12 @@ public sealed class Simulator
                 if (c.Crouching) o["crouching"] = true;
                 if (!c.Player) o["player"] = false;
                 if (c.Walk != null) o["walking"] = true;
+                if (locomotionWorld != null && Loco.LocomotionService.Of(host).TryGet(c.Object, out var lm))
+                {
+                    o["gait"] = Loco.LocomotionService.GaitName(lm.Model.Gait);
+                    o["facing"] = Loco.LocomotionService.RotationName(lm.Model.RotationMode);
+                    if (lm.OverlayName.Length > 0) o["overlay"] = lm.OverlayName;
+                }
                 if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }

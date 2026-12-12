@@ -93,6 +93,15 @@ namespace Strand.Modules.Character
         const double StickDown = 2;
         const double StuckSeconds = 2;
 
+        Vec3? shapeFacing;
+        double shapeTurn;
+
+        /// <summary>
+        /// Shapes the movement every tick: another module (Locomotion) sets the top speed, cancels a sprint
+        /// and turns the body (facing the camera, aiming). Null: the character's own settings.
+        /// </summary>
+        public ICharacterLocomotion? Locomotion { get; set; }
+
         internal CharacterState(object obj, CharacterSettings settings, bool player)
         {
             Object = obj;
@@ -306,6 +315,21 @@ namespace Strand.Modules.Character
             }
             Sprinting = input.Sprint && !Crouching && !Prone && input.Move.Length > 0.1;
 
+            // Another module (Locomotion) may shape the speed and the facing.
+            double topSpeed = Prone ? s.ProneSpeed : Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed
+                : s.WalkSpeed * (Strolling ? StrollScale : 1);
+            shapeFacing = null;
+            shapeTurn = 0;
+            if (Locomotion != null)
+            {
+                var shape = new MotionShape { Speed = topSpeed, Sprinting = Sprinting };
+                Locomotion.Shape(this, world, input, dt, ref shape);
+                topSpeed = Math.Max(0, shape.Speed);
+                Sprinting = shape.Sprinting;
+                shapeFacing = shape.Facing is Vec3 f && f.Flat.Length > 1e-6 ? f.Flat.Normalized : (Vec3?)null;
+                shapeTurn = Math.Max(0, shape.TurnSpeed);
+            }
+
             // Horizontal speed.
             var horizontal = Velocity.Flat;
             if (ActionVelocity() is Vec3 acting)
@@ -325,9 +349,7 @@ namespace Strand.Modules.Character
             }
             else
             {
-                double speed = Prone ? s.ProneSpeed : Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed
-                    : s.WalkSpeed * (Strolling ? StrollScale : 1);
-                var desired = input.Move * speed;
+                var desired = input.Move * topSpeed;
                 if (s.SmoothSpeed)
                 {
                     horizontal = SmoothTowards(horizontal, desired, s, dt);
@@ -414,6 +436,7 @@ namespace Strand.Modules.Character
             if (input.Move.Length > 0.1 && Action == null) FaceGoal = null;
             Vec3 moving;
             if (ActionTurn(out var actionFacing)) moving = actionFacing;
+            else if (shapeFacing is Vec3 shaped) moving = shaped;
             else if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
             else moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
             Turn(world, moving, dt);
@@ -458,13 +481,16 @@ namespace Strand.Modules.Character
         void Turn(ICharacterWorld world, Vec3 moving, double dt)
         {
             var s = Settings;
-            if (s.TurnSpeed <= 0) return;
-            var wanted = FaceGoal is Vec3 goal && moving.Length < 0.1 ? goal : world.FacingDirection(Object, this, moving);
+            double turnSpeed = shapeTurn > 0 && Action == null ? shapeTurn : s.TurnSpeed;
+            if (turnSpeed <= 0) return;
+            var wanted = FaceGoal is Vec3 goal && moving.Length < 0.1 ? goal
+                : shapeFacing is Vec3 shaped && Action == null ? shaped
+                : world.FacingDirection(Object, this, moving);
             bool has = wanted is Vec3 w && w.Flat.Length > 1e-6;
             if (s.TurnSmoothing <= 0)
             {
                 turnTarget = null;
-                if (has) world.Face(Object, Vec3.RotateTowards(world.Forward(Object), wanted!.Value.Flat, s.TurnSpeed * dt));
+                if (has) world.Face(Object, Vec3.RotateTowards(world.Forward(Object), wanted!.Value.Flat, turnSpeed * dt));
                 return;
             }
             var forward = world.Forward(Object).Flat;
@@ -479,7 +505,7 @@ namespace Strand.Modules.Character
             // Without a new direction it finishes the turn it was making.
             if (has) turnTarget = Yaw(wanted!.Value.Flat);
             if (turnTarget is not double target) return;
-            double next = SmoothDampAngle(yaw, target, ref turnVelocity, s.TurnSmoothing, s.TurnSpeed, dt);
+            double next = SmoothDampAngle(yaw, target, ref turnVelocity, s.TurnSmoothing, turnSpeed, dt);
             if (Math.Abs(DeltaAngle(next, target)) < 0.01 && Math.Abs(turnVelocity) < 0.5)
             {
                 next = target;

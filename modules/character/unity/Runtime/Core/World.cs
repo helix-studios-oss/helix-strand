@@ -113,6 +113,29 @@ namespace Strand.Modules.Character
     }
 
     /// <summary>What the player asks a character to do this tick.</summary>
+    /// <summary>What a <see cref="ICharacterLocomotion"/> may change in one tick of movement.</summary>
+    public struct MotionShape
+    {
+        /// <summary>The top speed for this tick, m/s. Comes in as the character's own.</summary>
+        public double Speed;
+
+        /// <summary>The character sprints. Comes in from the input; set false to cancel the sprint.</summary>
+        public bool Sprinting;
+
+        /// <summary>Where the body should face (horizontal). Null: the character's own rotation.</summary>
+        public Vec3? Facing;
+
+        /// <summary>Degrees per second the body may turn. 0: the character's own Turn Speed.</summary>
+        public double TurnSpeed;
+    }
+
+    /// <summary>Shapes a character's movement every tick (the Locomotion module). Set on <see cref="CharacterState.Locomotion"/>.</summary>
+    public interface ICharacterLocomotion
+    {
+        /// <summary>Called once per tick of movement, after the stance and before the speed, with the input it moves by.</summary>
+        void Shape(CharacterState character, ICharacterWorld world, CharacterInput input, double dt, ref MotionShape shape);
+    }
+
     public readonly struct CharacterInput
     {
         public CharacterInput(Vec3 move, bool jump, bool sprint, bool crouch)

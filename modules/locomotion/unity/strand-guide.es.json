@@ -1,0 +1,253 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "locomotion.action.set-gait@1": {
+      "summary": "Fija el paso que mantiene un personaje cuando no se aprieta correr: caminar, trotar o correr.",
+      "use": [
+        "Un guardia que camina mientras patrulla y corre cuando ve al jugador.",
+        "Caminar dentro de un pueblo, trotar afuera."
+      ],
+      "tips": [
+        "> Su overlay igual puede dejarlo caminando (una caja pesada). Las velocidades de cada paso están en la sección Gaits de Strand Locomotion."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1",
+        "locomotion.event.on-gait-change@1",
+        "topic:locomotion"
+      ],
+      "examples": [
+        {
+          "title": "Caminar en el pueblo",
+          "context": "En una zona trigger en la entrada del pueblo.",
+          "event": {
+            "name": "Pueblo",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "locomotion.action.set-gait@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "gait": "walk"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "locomotion.action.set-rotation@1": {
+      "summary": "Hace que un personaje mire hacia donde va, o hacia donde mira la cámara.",
+      "use": [
+        "Una parte de tiros donde el héroe se mueve de costado; exploración donde gira libre."
+      ],
+      "tips": [
+        "> Mirando a la cámara camina de costado y hacia atrás a las velocidades Strafe y Backward, y al correr igual gira hacia donde va. Apuntar mira a la cámara diga lo que diga esto."
+      ],
+      "related": [
+        "locomotion.state.rotation-is@1",
+        "locomotion.action.aim@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.action.aim@1": {
+      "summary": "Hace que un personaje apunte: mira a la cámara, gira rápido y no puede correr.",
+      "use": [
+        "Apuntar en un disparo guionado; un compañero que apunta a lo que apunta el jugador."
+      ],
+      "tips": [
+        "> El jugador también apunta mientras mantiene el botón de Aiming (botón derecho del mouse por defecto). Su overlay toma la pose de apuntar."
+      ],
+      "related": [
+        "locomotion.state.is-aiming@1",
+        "locomotion.event.on-aim@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.action.set-overlay@1": {
+      "summary": "Pone uno de los overlays del personaje sobre su locomoción: un rifle en las manos, una caja cargada, un brazo herido.",
+      "use": [
+        "Levantar una caja: los brazos la sostienen mientras las piernas siguen caminando.",
+        "Sacar un arma; renguear después de un golpe fuerte."
+      ],
+      "tips": [
+        "> El que está sale y después entra el nuevo, así nunca se mezclan dos. Vacío lo saca. Termina como no cumplido si el personaje no tiene un overlay con ese nombre."
+      ],
+      "related": [
+        "locomotion.action.next-overlay@1",
+        "locomotion.state.overlay-is@1",
+        "locomotion.event.on-overlay-change@1",
+        "topic:locomotion"
+      ],
+      "examples": [
+        {
+          "title": "Guardar y sacar",
+          "context": "En el jugador, con Strand Locomotion y un overlay llamado Rifle.",
+          "event": {
+            "name": "Sacar",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/1"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "locomotion.action.set-overlay@1",
+                "params": {
+                  "overlay": "Rifle"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "locomotion.action.next-overlay@1": {
+      "summary": "Pasa al siguiente overlay de la lista del personaje, o al anterior, dando la vuelta por ninguno.",
+      "use": [
+        "Un botón que va cambiando el arma en las manos."
+      ],
+      "tips": [
+        "> La sección Overlays tiene un Next Input que hace esto sin ningún Event."
+      ],
+      "related": [
+        "locomotion.action.set-overlay@1"
+      ]
+    },
+    "locomotion.state.gait-is@1": {
+      "summary": "Verdadera mientras el personaje realmente se mueve a ese paso.",
+      "use": [
+        "Pasos más fuertes al correr; stamina que baja solo mientras corre."
+      ],
+      "tips": [
+        "> Es el paso que alcanza la velocidad, nunca más del que permiten las reglas: correr agachado es trotar."
+      ],
+      "related": [
+        "locomotion.state.gait@1",
+        "locomotion.event.on-gait-change@1"
+      ]
+    },
+    "locomotion.state.rotation-is@1": {
+      "summary": "Verdadera mientras el personaje mira hacia donde va, hacia donde mira la cámara, o apunta.",
+      "use": [
+        "Mostrar la mira solo mientras mira a la cámara."
+      ],
+      "related": [
+        "locomotion.action.set-rotation@1",
+        "locomotion.state.is-aiming@1"
+      ]
+    },
+    "locomotion.state.is-aiming@1": {
+      "summary": "Verdadera mientras el personaje apunta.",
+      "use": [
+        "Disparar solo apuntando; acercar la cámara."
+      ],
+      "tips": [
+        "> Falsa durante una acción (una esquiva) y en el aire si Allow In Air está apagado, aunque se mantenga el botón."
+      ],
+      "related": [
+        "locomotion.action.aim@1",
+        "locomotion.event.on-aim@1"
+      ]
+    },
+    "locomotion.state.overlay-is@1": {
+      "summary": "Verdadera mientras el personaje tiene pedido este overlay. Vacío: verdadera si no tiene ninguno.",
+      "use": [
+        "Abrir puertas solo con las manos libres."
+      ],
+      "related": [
+        "locomotion.state.overlay@1",
+        "locomotion.action.set-overlay@1"
+      ]
+    },
+    "locomotion.state.gait@1": {
+      "summary": "walk, run o sprint: el paso al que realmente se mueve el personaje.",
+      "use": [
+        "Mostrar el paso en un texto de prueba; elegir un sonido de pasos."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1"
+      ]
+    },
+    "locomotion.state.overlay@1": {
+      "summary": "El nombre del overlay que el personaje tiene pedido, o vacío.",
+      "use": [
+        "Mostrar en el HUD qué lleva el héroe."
+      ],
+      "related": [
+        "locomotion.state.overlay-is@1"
+      ]
+    },
+    "locomotion.event.on-gait-change@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando cambia el paso al que realmente se mueve.",
+      "use": [
+        "Sonido de respiración al empezar a correr; polvo al frenar."
+      ],
+      "tips": [
+        "> *gait* filtra. Args: `gait`, `from` (walk, run o sprint)."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.event.on-aim@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando empieza o deja de apuntar.",
+      "use": [
+        "Mostrar y esconder la mira; mover la cámara sobre el hombro."
+      ],
+      "tips": [
+        "> *when* filtra: start o stop. Args: `aiming`."
+      ],
+      "related": [
+        "locomotion.state.is-aiming@1",
+        "locomotion.action.aim@1"
+      ]
+    },
+    "locomotion.event.on-overlay-change@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando se pide otro overlay.",
+      "use": [
+        "Un sonido al sacar un arma; una ayuda con lo que permite la nueva pose."
+      ],
+      "tips": [
+        "> *overlay* filtra. Args: `overlay` (vacío si es ninguno), `from`."
+      ],
+      "related": [
+        "locomotion.action.set-overlay@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "locomotion",
+      "title": "Pasos, strafe, apuntar y overlays",
+      "icon": "footprints",
+      "group": "concepts",
+      "order": 47,
+      "summary": "Strand Locomotion le da a un Strand Character caminar, trotar y correr, strafe, apuntar y poses sobre las piernas.",
+      "body": [
+        "## Pasos",
+        "Agregá **Strand Locomotion** junto a un Strand Character. *Gaits* fija el paso que mantiene (caminar o trotar; el botón de correr corre) y la velocidad máxima de cada uno, hacia adelante, de costado y hacia atrás, de pie, agachado y cuerpo a tierra. Correr tiene reglas: es trotar si está agachado, apuntando o yendo de costado mirando a la cámara.",
+        "## Rotación y apuntar",
+        "*Rotation* elige hacia dónde mira: hacia donde va, o hacia donde mira la cámara (entonces se mueve de costado y hacia atrás). Mantener el botón de *Aiming* mira a la cámara, girando rápido, y no deja correr.",
+        "## Overlays",
+        "Un asset **Locomotion Overlay** (Assets > Create > Strand > Locomotion Overlay) es una pose del torso que se pone sobre lo que hagan las piernas: desde un clip, por región, y con objetivos para las manos resueltos con IK, con un objeto en la mano. Listalos en *Overlays* y cambiá con [[locomotion.action.set-overlay@1|Set overlay]]. Una esquiva, trepar o estar cuerpo a tierra suelta el overlay; después vuelve."
+      ],
+      "related": [
+        "locomotion.action.set-gait@1",
+        "locomotion.action.aim@1",
+        "locomotion.action.set-overlay@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}

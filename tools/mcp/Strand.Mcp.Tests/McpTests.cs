@@ -638,6 +638,29 @@ public class McpTests
     }
 
     [Fact]
+    public void LocomotionStrafesFacingTheViewAndSwapsOverlays()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "box", "name": "Box",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "locomotion.action.set-overlay@1", "params": {"overlay": "Box"}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "forward": [0, 0, 1],
+               "locomotion": {"rotation": "view", "overlays": ["Rifle", "Box"], "overlay": "Rifle", "view": [0, 0, 1]}}}}
+            """;
+        const string Steps = """[{"hold": "<Keyboard>/d"}, {"wait": 1}]""";
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.Equal("Box", hero["overlay"]!.GetValue<string>());
+        Assert.Equal("view", hero["facing"]!.GetValue<string>());
+        Assert.True(hero["gait"]!.GetValue<string>() == "run", hero.ToJsonString());
+        Assert.Equal(3.5, hero["speed"]!.GetValue<double>(), 2); // the run's strafe speed
+        Assert.True(hero["position"]![0]!.GetValue<double>() > 3, hero.ToJsonString());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """

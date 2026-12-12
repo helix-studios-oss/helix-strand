@@ -113,6 +113,15 @@
       "tags": ["camera", "cinematic", "third person", "lock-on", "first person", "camera shake"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
       "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.7.0-preview.1" } }
+    },
+    {
+      "id": "locomotion", "name": "Locomotion", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Gaits, strafing, aiming and overlays (rifle, box, injured) for Strand Characters.",
+      "icon": "footprints", "color": "#2DD4BF", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["locomotion", "third person", "strafe", "aiming", "overlay"],
+      "dependencies": { "character": "0.3.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/locomotion",
+      "engines": { "unity": { "package": "com.helixstudios.strand.locomotion", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/locomotion/unity", "minStrand": "0.7.0-preview.1" } }
     }
   ]
 }

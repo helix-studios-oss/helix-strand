@@ -48,6 +48,7 @@ UI = [
 MODULE_BADGES = {
     "camera": {"strand-shot-camera": "camera", "strand-camera-zone": "scan"},
     "character": {"strand-action-set": "zap"},
+    "locomotion": {"strand-overlay": "layers"},
 }
 
 # Component icons: file name → (glyph, badge color).

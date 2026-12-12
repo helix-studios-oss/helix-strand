@@ -16,6 +16,7 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 | [shooter](shooter/) | `com.helixstudios.strand.shooter` | 0.1.0-preview.1: guns with ammo, reloading, spread, pellets, projectiles and blasts (needs Stats) |
 | [melee](melee/) | `com.helixstudios.strand.melee` | 0.1.0-preview.1: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers (needs Stats), the Arena Trial demo |
 | [camera](camera/) | `com.helixstudios.strand.camera` | 0.2.0-preview.1: Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, follow track, group, anchor peek, animation), a Main Camera that changes and reverts shots with blends, wall avoidance, shake, kick and zoom, the Camera Tour demo |
+| [locomotion](locomotion/) | `com.helixstudios.strand.locomotion` | 0.1.0-preview.1: gaits with forward, sideways and backward speeds, facing where it goes or the camera, aiming, overlays laid over the legs (clip regions, hand IK, props) for Strand Characters |
 | [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
 
 Each official module has:

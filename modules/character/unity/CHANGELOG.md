@@ -17,6 +17,8 @@ Actions, set up in the Inspector and shared in Action Sets.
 - New nodes: Do action, Stop action, Play animation, Set stance, Face, Look at; Is doing action, Is
   prone, Is invulnerable, Is idle; Current action, Stance; When an action starts, ends, reaches a moment.
   Parameters naming an action offer a menu of the character's actions.
+- A locomotion hook: the Locomotion module (Strand Locomotion) shapes top speeds, sprinting and
+  facing. Without it nothing changes.
 
 ## [0.2.0-preview.1] - 2026-12-12
 
