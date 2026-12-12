@@ -10,19 +10,39 @@ namespace Strand.Modules.Character
         Landed,
         LeftGround,
         Step,
+        ActionStarted,
+        ActionEnded,
+        ActionMoment,
     }
 
     /// <summary>One thing a character did: a jump (in the air or not), a landing (from a height), a footstep.</summary>
     public readonly struct CharacterEvent
     {
-        public CharacterEvent(CharacterEventKind kind, bool air = false, double height = 0, double speed = 0, string foot = "")
+        public CharacterEvent(CharacterEventKind kind, bool air = false, double height = 0, double speed = 0, string foot = "",
+            string action = "", string moment = "", string animation = "", bool completed = false)
         {
             Kind = kind;
             Air = air;
             Height = height;
             Speed = speed;
             Foot = foot;
+            Action = action;
+            Moment = moment;
+            Animation = animation;
+            Completed = completed;
         }
+
+        /// <summary>ActionStarted, ActionEnded, ActionMoment: the action's id.</summary>
+        public string Action { get; }
+
+        /// <summary>ActionMoment: the moment's name.</summary>
+        public string Moment { get; }
+
+        /// <summary>ActionStarted: the animation to play (empty: none).</summary>
+        public string Animation { get; }
+
+        /// <summary>ActionEnded: it ran its whole length (false: stopped or interrupted).</summary>
+        public bool Completed { get; }
 
         public CharacterEventKind Kind { get; }
 
@@ -66,7 +86,7 @@ namespace Strand.Modules.Character
     /// The state of one character: velocity, ground, stance, jumps, the player or a script in control.
     /// Its <see cref="Step"/> is the movement model of spec character-v0 §3.
     /// </summary>
-    public sealed class CharacterState
+    public sealed partial class CharacterState
     {
         const double StickDown = 2;
         const double StuckSeconds = 2;
@@ -114,7 +134,8 @@ namespace Strand.Modules.Character
         /// <summary>The input it used in its last tick (the player's, a walk's or none).</summary>
         public CharacterInput LastInput { get; private set; }
 
-        public double Height => Crouching ? Settings.CrouchHeight : Settings.Height;
+        public double Height =>
+            Prone ? Settings.ProneHeight : Crouching ? Settings.CrouchHeight : ActionHeight > 0 ? ActionHeight : Settings.Height;
 
         public double HorizontalSpeed => Velocity.Flat.Length;
 
@@ -248,6 +269,8 @@ namespace Strand.Modules.Character
             jumpBuffer = 0;
             turnTarget = null;
             turnVelocity = 0;
+            FaceGoal = null;
+            ClearActions(null);
         }
 
         // ---- the movement model
@@ -263,16 +286,31 @@ namespace Strand.Modules.Character
 
             var input = Walk != null ? WalkInput(world, position) : Player ? playerInput : CharacterInput.None;
             LastInput = input;
+            var actionMove = input.Move;
+            input = FilterInput(input, events);
+            TickActions(world, Action == null ? input : new CharacterInput(actionMove, false, false, false), dt, events);
+            input = FilterInput(input, events);
 
-            // Stance.
-            bool wantCrouch = input.Crouch || ForceCrouch;
-            if (wantCrouch && !Crouching && Grounded) Crouching = true;
+            // Stance: prone stays until an action or Set stance gets it up; a slide stays low by itself.
+            bool wantCrouch = input.Crouch || ForceCrouch || CrouchToggled;
+            if (Prone) Crouching = false;
+            else if (wantCrouch && !Crouching && Grounded) Crouching = true;
             else if (!wantCrouch && Crouching && world.HasRoom(Object, s.Height)) Crouching = false;
-            Sprinting = input.Sprint && !Crouching && input.Move.Length > 0.1;
+            if (Prone && input.Jump && !jumpHeld && world.HasRoom(Object, s.CrouchHeight))
+            {
+                // From prone the jump input gets up to a crouch instead of jumping.
+                SetStance(Stance.Crouched, world);
+                jumpHeld = true; // the press is spent: no jump until it is let go
+            }
+            Sprinting = input.Sprint && !Crouching && !Prone && input.Move.Length > 0.1;
 
             // Horizontal speed.
             var horizontal = Velocity.Flat;
-            if (dashLeft > 0)
+            if (ActionVelocity() is Vec3 acting)
+            {
+                horizontal = acting;
+            }
+            else if (dashLeft > 0)
             {
                 horizontal = dashVelocity;
                 dashLeft -= dt;
@@ -285,7 +323,8 @@ namespace Strand.Modules.Character
             }
             else
             {
-                double speed = Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed : s.WalkSpeed;
+                double speed = Prone ? s.ProneSpeed : Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed
+                    : s.WalkSpeed * (Strolling ? StrollScale : 1);
                 var desired = input.Move * speed;
                 if (s.SmoothSpeed)
                 {
@@ -300,7 +339,7 @@ namespace Strand.Modules.Character
             }
 
             // Jumps: buffered presses, coyote time, a short hop when the input is let go early.
-            bool pressed = input.Jump && !jumpHeld;
+            bool pressed = input.Jump && !jumpHeld && !Prone;
             jumpHeld = input.Jump;
             Velocity = horizontal + Vec3.Up * Velocity.Y;
             if (pressed) jumpBuffer = Math.Max(s.JumpBuffer, 1e-6);
@@ -370,8 +409,10 @@ namespace Strand.Modules.Character
 
             // Turn: where it goes, unless the world says otherwise (its rotation setting).
             var flat = Velocity.Flat;
+            if (input.Move.Length > 0.1 && Action == null) FaceGoal = null;
             Vec3 moving;
-            if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
+            if (ActionTurn(out var actionFacing)) moving = actionFacing;
+            else if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
             else moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
             Turn(world, moving, dt);
 
@@ -416,7 +457,7 @@ namespace Strand.Modules.Character
         {
             var s = Settings;
             if (s.TurnSpeed <= 0) return;
-            var wanted = world.FacingDirection(Object, this, moving);
+            var wanted = FaceGoal is Vec3 goal && moving.Length < 0.1 ? goal : world.FacingDirection(Object, this, moving);
             bool has = wanted is Vec3 w && w.Flat.Length > 1e-6;
             if (s.TurnSmoothing <= 0)
             {
