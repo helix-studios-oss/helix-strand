@@ -27,6 +27,8 @@ pub const GOOD: Color32 = Color32::from_rgb(0x4a, 0xde, 0x80);
 pub const INPUT: Color32 = Color32::from_rgb(0x17, 0x17, 0x1b);
 
 pub fn apply(ctx: &egui::Context) {
+    // Debug builds only: egui has no debug options in release builds.
+    #[cfg(debug_assertions)]
     if std::env::var_os("STRAND_DEBUG_LAYOUT").is_some() {
         ctx.global_style_mut(|s| {
             s.debug.show_expand_width = true;

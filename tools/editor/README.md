@@ -56,7 +56,7 @@ cargo run --release                 # or: cargo run -- ../../engines/stage/demo/
 cargo test                          # the editor's state, files, Play, and the UI driven headless (egui_kittest)
 ```
 
-`STRAND_DEBUG_LAYOUT=1` marks in red the widgets that grew past their room.
+In debug builds, `STRAND_DEBUG_LAYOUT=1` marks in red the widgets that grew past their room.
 
 On Linux the program needs the usual desktop libraries at run time (X11 or Wayland, `libxkbcommon`, an
 OpenGL driver).
