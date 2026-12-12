@@ -3,7 +3,7 @@
 Engines with an editor of their own (Unity, Godot) keep Events in their scenes. Engines without one
 (MonoGame, LÖVE, the browser) use **scene files**: plain JSON with objects, their shapes and
 colliders, variables and the Event documents of each object. [Strand Stage](../engines/stage/) runs
-them, and the [web editor](../tools/editor-web/) writes them. Schema:
+them, and [Strand Editor](../tools/editor/) writes them. Schema:
 [scene-v0.schema.json](schema/scene-v0.schema.json).
 
 Scene files are flat (2D). Positions are **pixels with y pointing down**, the origin at the top left

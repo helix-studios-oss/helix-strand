@@ -64,6 +64,6 @@ the catalog into the plugin, and `python3 tools/unreal/check_plugin.py` checks t
 ## Not yet
 
 - A visual editor for the document in the Details panel (cards like Unity and Godot). For now the
-  document is JSON text; the [web editor](../../tools/editor-web/) and the MCP server help write it.
+  document is JSON text; [Strand Editor](../../tools/editor/) and the MCP server help write it.
 - The debugger and traces, the Guide, and the gameplay modules (Inventory, Quest, Dialogue,
   Behavior, Character, Traversal, Stats, Shooter, Melee), which are Unity only for now.

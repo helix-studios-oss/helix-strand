@@ -1,0 +1,21 @@
+[package]
+name = "strand-model"
+version = "0.1.0-preview.1"
+description = "Strand's document model in Rust: Event documents, scene files, node catalogs, sentences and validation, for the Strand Editor."
+authors = ["Helix Studios"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/helix-studios-oss/helix-strand"
+edition = "2021"
+rust-version = "1.94"
+publish = false
+
+[features]
+default = ["bundled"]
+# The node catalogs of the repository, compiled in (see build.rs).
+bundled = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+unicode-normalization = "0.1"
+fastrand = "2"

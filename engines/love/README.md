@@ -16,7 +16,7 @@ complete LÖVE game: it draws the scene, reads the keyboard, mouse and gamepad a
 | `demo/` | The Basics demo (a copy of `engines/stage/demo`) |
 | `tests/` | The Stage tests (a port of the C# ones) |
 
-Make scenes with the [web editor](../../tools/editor-web/), by hand, or with an agent through the
+Make scenes with the [Strand Editor](../../tools/editor/), by hand, or with an agent through the
 [MCP server](../../tools/mcp/) (`scene_validate`, engine `stage`: LÖVE uses the same catalog).
 
 ## Play a scene

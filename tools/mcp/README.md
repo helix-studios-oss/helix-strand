@@ -37,7 +37,7 @@ Without `--unity-project` the server uses the Unity catalog snapshot it was buil
 without `--godot-project` the snapshot of the [Godot addon](../../engines/godot/)
 ([`engines/godot/catalog/godot.catalog.json`](../../engines/godot/catalog/godot.catalog.json)). Engine
 `stage` is [Strand Stage](../../engines/stage/), the runtime of scene files that the MonoGame player and the
-web editor use ([`engines/stage/catalog/stage.catalog.json`](../../engines/stage/catalog/stage.catalog.json)).
+Strand Editor use ([`engines/stage/catalog/stage.catalog.json`](../../engines/stage/catalog/stage.catalog.json)).
 Engine `unreal` is the [Unreal plugin](../../engines/unreal/) (a preview), from
 [`engines/unreal/catalog/unreal.catalog.json`](../../engines/unreal/catalog/unreal.catalog.json) unless
 `--unreal-project` is given.

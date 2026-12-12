@@ -186,15 +186,17 @@ the same scene files as MonoGame.
 ## Edit and play without an engine
 
 <p align="center">
-  <img src="docs/images/editor-desktop-play.jpg" alt="Strand Editor playing the Basics scene with F5" width="800">
+  <img src="tools/editor/docs/editor-scene.png" alt="Strand Editor: the Basics scene as the world, with the Hierarchy, the Inspector and the Lamp's Event floating on it" width="800">
 </p>
 
 **Strand Editor** edits scene files and single Event documents (for Stage, Unity or Godot) with the
-same sentence cards as the Inspector, and checks them as you type.
+same sentences as the Inspector, and checks them as you type.
 
-- The [desktop editor](tools/editor-desktop/) (Tauri) opens and saves files natively and plays the
-  scene in MonoGame or LÖVE with **F5**. Installers come from the CI's `desktop` job.
-- The [web editor](tools/editor-web/) is one HTML file you can open in any browser.
+- [Strand Editor](tools/editor/) is a native app written in Rust ([egui](https://github.com/emilk/egui)):
+  the game's world fills the window and the panels float on it. Events read as When and Do, step by
+  step, with a type picker that searches every node, and values that are constants, variables or
+  Signals. It opens and saves files natively and plays the scene in MonoGame or LÖVE with **F5**. A
+  Windows build comes from the CI's `editor` job.
 
 Scenes use [Strand Stage](engines/stage/), a small JSON format for 2D scenes with objects,
 colliders and Events ([scene spec](spec/scene-v0.md)).

@@ -106,7 +106,7 @@ public sealed class Knowledge
             "snapshot of com.helixstudios.strand" + (moduleNames.Count > 0 ? " and the modules " + string.Join(", ", moduleNames) : ""), unityNodes);
         // godot: the snapshot of the Godot addon (godot.* nodes plus the Tween, Audio, Input and Save ports).
         engines["godot"] = new EngineCatalog("godot", "snapshot of the Strand Godot addon (addons/strand)", ParseCatalog(Resource("catalog/godot.catalog.json")!));
-        // stage: Strand Stage, the engine-free runtime of scene files (MonoGame player, web editor).
+        // stage: Strand Stage, the engine-free runtime of scene files (MonoGame player, Strand Editor).
         engines["stage"] = new EngineCatalog("stage", "snapshot of Strand Stage (engines/stage), for scene files played with MonoGame or LÖVE", ParseCatalog(Resource("catalog/stage.catalog.json")!));
         // unreal: the catalog of the Unreal plugin (unreal.* nodes plus the Tween, Audio, Input and Save ports).
         engines["unreal"] = new EngineCatalog("unreal", "catalog of the Strand Unreal plugin (engines/unreal/Strand, preview)", ParseCatalog(Resource("catalog/unreal.catalog.json")!));
