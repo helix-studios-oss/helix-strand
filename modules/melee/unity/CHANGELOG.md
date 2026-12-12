@@ -18,7 +18,9 @@ Weapons and defense. Needs Strand 0.7, Stats 0.1 and Character 0.3.
   Switch Weapon go in a Character Action Set, so a set Defense or Weapon can be shared between
   characters.
 - **Animation** section: plays the Animator states named after the attacks, Counter, Hit React,
-  Draw and Sheathe, sets a Blocking bool, and cross-fades to an end state when a move ends.
+  Parry, Block Hit, Draw and Sheathe, sets a Blocking bool, and cross-fades to an end state when a
+  move ends. Weapons keep their size in the hand and in the holster, even on scaled bones.
+- `MeleeService.Happened` tells engines about every block, parry, evaded hit and perfect dodge.
 - The Inspector is laid out in sections (Attacks, Defense, Weapons, Player, Hits, Animation, Simple
   Visuals) with buttons to try the moves in Play mode, and a component icon.
 - New nodes: Parry, Draw weapon, Put weapon away, Switch weapon, Slow fighter; Is weapon out, Can

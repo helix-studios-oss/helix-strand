@@ -88,6 +88,7 @@ namespace Strand.Modules.Melee
         StrandMeleeIK? ikRelay;
         int attackLayer = -1;
         bool drawAnimated;
+        Vector3[] weaponScales = new Vector3[0];
         float animatorSpeed = 1f;
         bool slowed;
 
@@ -99,7 +100,11 @@ namespace Strand.Modules.Melee
 
         void Start()
         {
-            // Weapons start in the hand (the first one, Start Drawn) or in their holsters.
+            // Weapons keep the size they have in the scene wherever they go (bones are often scaled), and start in the
+            // hand (the first one, Start Drawn) or in their holsters.
+            weaponScales = new Vector3[weapons.weapons.Count];
+            for (int i = 0; i < weapons.weapons.Count; i++)
+                weaponScales[i] = weapons.weapons[i]?.model != null ? weapons.weapons[i].model!.lossyScale : Vector3.one;
             for (int i = 0; i < weapons.weapons.Count; i++) Attach(i, weapons.startDrawn && i == 0);
         }
 
@@ -187,6 +192,16 @@ namespace Strand.Modules.Melee
             }
         }
 
+        /// <summary>Called by the module when this fighter blocks, parries or evades a hit.</summary>
+        public void ShowDefense(MeleeEventKind what)
+        {
+            if (!animations.enabled) return;
+            var a = FindAnimator();
+            if (a == null || a.runtimeAnimatorController == null) return;
+            if (what == MeleeEventKind.Parried) Play(a, animations.parryState);
+            else if (what == MeleeEventKind.Blocked) Play(a, animations.blockHitState);
+        }
+
         /// <summary>Cross-fades to a state on the first layer that has it. False when no layer has it.</summary>
         bool Play(Animator a, string state)
         {
@@ -231,6 +246,12 @@ namespace Strand.Modules.Melee
             bool grip = inHand && w.handSocket == null;
             w.model.localPosition = grip ? w.gripPosition : Vector3.zero;
             w.model.localRotation = grip ? Quaternion.Euler(w.gripRotation) : Quaternion.identity;
+            if (index < weaponScales.Length)
+            {
+                var parent = socket.lossyScale;
+                var size = weaponScales[index];
+                w.model.localScale = new Vector3(Ratio(size.x, parent.x), Ratio(size.y, parent.y), Ratio(size.z, parent.z));
+            }
         }
 
         Transform? HandOf(StrandMeleeWeapon w)
@@ -314,6 +335,8 @@ namespace Strand.Modules.Melee
         Quaternion SwingEnd() => attack >= 2 ? Quaternion.Euler(50f, 0f, 0f) : Quaternion.Euler(0f, attack == 1 ? swingAngle : -swingAngle, 0f);
 
         static float Smooth(float t) => t * t * (3f - 2f * t);
+
+        static float Ratio(float a, float b) => Mathf.Abs(b) > 1e-6f ? a / b : a;
 
         void OnValidate()
         {

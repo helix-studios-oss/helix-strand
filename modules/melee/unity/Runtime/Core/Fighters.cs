@@ -206,6 +206,19 @@ namespace Strand.Modules.Melee
     /// <summary>What a fighter is doing.</summary>
     public enum MeleePhase { Idle, Windup, Active, Recovery, Stagger, Draw, Sheathe }
 
+    /// <summary>What happened to a fighter's defense, for <see cref="MeleeService.Happened"/>.</summary>
+    public enum MeleeEventKind
+    {
+        /// <summary>Its guard stopped a hit (some damage may go through).</summary>
+        Blocked,
+        /// <summary>It parried a hit.</summary>
+        Parried,
+        /// <summary>A hit missed it while it dodged.</summary>
+        Evaded,
+        /// <summary>It dodged just before a hit (once per dodge, before the caught attacks' Evaded).</summary>
+        PerfectDodge,
+    }
+
     /// <summary>What the Melee module needs from an engine.</summary>
     public interface IMeleeWorld
     {

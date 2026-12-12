@@ -16,6 +16,9 @@ namespace Strand.Modules.Melee.Editing
     {
         public override bool RequiresConstantRepaint() => Application.isPlaying;
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly (string Field, string Label, string Tip)[] AttackFields =
         {
             ("Attacks", "Attacks", "The combo: pressing attack again during an attack goes on to the next one, and after the last back to the first. Weapons with their own combo replace it."),
@@ -24,6 +27,9 @@ namespace Strand.Modules.Melee.Editing
             ("Kind", "Damage Kind", "The kind of damage it deals (When it is damaged can filter by it)."),
         };
 
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly (string Field, string Label, string Tip)[] DefenseFields =
         {
             ("BlockReduction", "Block Reduction %", "Percent of a blocked hit's damage the guard stops (100: all)."),

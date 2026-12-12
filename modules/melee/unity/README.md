@@ -27,8 +27,8 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   makes it miss and slows the attacker), counters that go through any guard, unblockable attacks.
 - **Action Sets**: Block, Parry, Counter, Attack, Draw Weapon, Put Away and Switch Weapon are
   Character action types, so a Defense or Weapon set can be shared between characters.
-- **Animation**: Animator states named after the attacks, Counter, Hit React, Draw and Sheathe, and a
-  Blocking bool.
+- **Animation**: Animator states named after the attacks, Counter, Hit React, Parry, Block Hit, Draw
+  and Sheathe, and a Blocking bool.
 - Instructions: Attack, Block, Stop blocking, Parry, Cancel attack, Stagger, Draw weapon, Put weapon
   away, Switch weapon, Slow fighter, Set melee power. Conditions and Signals: Is attacking, Is
   blocking, Is staggered, Is weapon out, Can counter, In reach, Combo step, Weapon.

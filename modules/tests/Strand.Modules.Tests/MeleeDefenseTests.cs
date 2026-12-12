@@ -156,6 +156,8 @@ public class MeleeDefenseTests
         Orc(new MeleeSettings { Attacks = new List<MeleeAttack> { new MeleeAttack { Windup = 0.5 } } });
         w.On("Knight", MeleeIds.OnParry, "{}", LogNode("parry"));
         var k = Service.Fighter("Knight");
+        var happened = new List<string>();
+        Service.Happened += (defender, what, attacker) => happened.Add($"{defender} {what} {attacker}");
 
         // Too early: the window closes before the strike, the guard drops and the knight is open for a moment.
         Service.Attack("Orc");
@@ -176,6 +178,7 @@ public class MeleeDefenseTests
         Assert.True(Service.Parry("Knight"));
         Run(0.15);
         Assert.Equal(new[] { "parry" }, w.Log);
+        Assert.Equal(new[] { "Knight Parried Orc" }, happened);
         Assert.Equal(90, Health("Knight"));
         Assert.False(k.Blocking);
         Assert.True(Service.Fighter("Orc").Staggered);

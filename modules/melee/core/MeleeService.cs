@@ -152,6 +152,12 @@ namespace Strand.Modules.Melee
 
         public IReadOnlyList<FighterState> Fighters => order;
 
+        /// <summary>
+        /// Every block, parry, evaded hit and perfect dodge, before its Triggers fire: the defender, what
+        /// happened and the attacker. Engines use it for animations and sounds.
+        /// </summary>
+        public event Action<object, MeleeEventKind, object>? Happened;
+
         /// <summary>The state of a fighter. Fails with a clear error when the object is not one.</summary>
         public FighterState Fighter(object obj)
         {
@@ -561,6 +567,7 @@ namespace Strand.Modules.Melee
                 f.hit.Add(t.Object);
                 if (Evading(t.Object))
                 {
+                    Happened?.Invoke(t.Object, MeleeEventKind.Evaded, f.Object);
                     FireOwn(t.Object, MeleeIds.OnEvade, _ => true, f.Object, Args(("attack", Value.FromText(a.Name)), ("perfect", Value.FromBool(false))));
                     continue;
                 }
@@ -590,6 +597,7 @@ namespace Strand.Modules.Melee
                 defender.counterUntil = defender.Clock + Math.Max(0, defender.Settings.CounterWindow);
                 defender.CounterTarget = f.Object;
                 if (defender.parrying) { defender.parrying = false; SetBlocking(defender, false); }
+                Happened?.Invoke(t.Object, MeleeEventKind.Parried, f.Object);
                 FireOwn(t.Object, MeleeIds.OnParry, _ => true, f.Object, Args(("attack", Value.FromText(a.Name))));
                 Stagger(f.Object, defender.Settings.ParryStagger, t.Object);
                 return;
@@ -599,6 +607,7 @@ namespace Strand.Modules.Melee
                 double left = damage * (100 - Clamp(defender.Settings.BlockReduction, 0, 100)) / 100;
                 if (left > 0) stats.Damage(t.Object, left, f.Settings.Kind, f.Object);
                 FireOwn(f.Object, MeleeIds.OnHit, AttackFilter(a.Name), t.Object, HitArgs(a, left, blocked: true, parried: false, counter: false));
+                Happened?.Invoke(t.Object, MeleeEventKind.Blocked, f.Object);
                 FireOwn(t.Object, MeleeIds.OnBlock, _ => true, f.Object, Args(("damage", Value.FromNumber(left)), ("attack", Value.FromText(a.Name))));
                 World.Push(t.Object, t.Point, direction * (a.Force * 0.25));
                 return;
@@ -659,11 +668,13 @@ namespace Strand.Modules.Melee
                 df.counterUntil = df.Clock + Math.Max(0, s.CounterWindow);
                 df.CounterTarget = first.Object;
             }
+            Happened?.Invoke(dodger, MeleeEventKind.PerfectDodge, first.Object);
             FireOwn(dodger, MeleeIds.OnPerfectDodge, _ => true, first.Object, Args(("attack", Value.FromText(first.Current?.Name ?? ""))));
             foreach (var f in caught)
             {
                 // The attacks it caught miss it, however long their strike lasts.
                 f.hit.Add(dodger);
+                Happened?.Invoke(dodger, MeleeEventKind.Evaded, f.Object);
                 FireOwn(dodger, MeleeIds.OnEvade, _ => true, f.Object, Args(("attack", Value.FromText(f.Current?.Name ?? "")), ("perfect", Value.FromBool(true))));
                 if (s.SlowSeconds > 0 && s.SlowScale < 1) Slow(f.Object, s.SlowScale, s.SlowSeconds);
             }

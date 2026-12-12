@@ -111,6 +111,12 @@ namespace Strand.Modules.Melee
         [Tooltip("State played when the fighter is staggered (hit, parried).")]
         public string hitState = "Hit React";
 
+        [Tooltip("State played when the fighter parries a hit (the guard catches it in its window).")]
+        public string parryState = "Parry";
+
+        [Tooltip("State played when the raised guard stops a hit. Empty or missing: the guard just stays up.")]
+        public string blockHitState = "Block Hit";
+
         [Tooltip("States played while drawing and putting the weapon away; when the Animator has them the hand IK stays off.")]
         public string drawState = "Draw";
         public string sheatheState = "Sheathe";

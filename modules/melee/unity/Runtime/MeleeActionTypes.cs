@@ -79,7 +79,7 @@ namespace Strand.Modules.Melee
         public ActionMeleeCounter()
         {
             id = "counter";
-            input = "<Keyboard>/c|<Gamepad>/buttonNorth";
+            input = "<Keyboard>/v|<Gamepad>/buttonNorth";
         }
 
         protected override string Command => MeleeService.Commands.Counter;

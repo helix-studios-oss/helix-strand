@@ -24,7 +24,7 @@ namespace Strand.Modules.Melee
             return null;
         }
 
-        static StrandMelee? MeleeOf(object? obj)
+        internal static StrandMelee? MeleeOf(object? obj)
         {
             var go = GameObjectOf(obj);
             return go != null && go.TryGetComponent<StrandMelee>(out var m) ? m : null;
