@@ -14,6 +14,9 @@ namespace Strand.Modules.Inventory.Editing
     [InitializeOnLoad]
     static class ItemField
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static Dictionary<string, StrandItem>? cache;
 
         static ItemField()

@@ -28,18 +28,24 @@ movement model is the same in every engine; engines provide collisions, input an
       fall speed. On the ground it presses down lightly to stay on slopes and steps.
    5. *Collisions.* It moves by velocity × time, stopping at what it hits and sliding along it. Its
       head stops upward speed. Landing restores the air jumps.
-   6. *Facing.* It turns toward the input direction at its turn speed.
+   6. *Facing.* It turns toward the input direction at its turn speed, or toward the direction the
+      engine's world asks for (Unity: the Rotation slot, such as where the camera looks or a target).
    7. *Footsteps* come every step length of ground travelled while moving faster than 0.5 m/s.
 4. **Dash** moves it at `distance / seconds` in a straight line with no gravity; afterwards it keeps
    at most its walking speed. **Launch** and **Push** set its velocity at once and ignore the input
    for 0.25 s; Launch restores the air jumps.
 5. **Walk to** ends as arrived within the stop distance, and with `ok = false` when the target is
    gone, when another walk replaces it, or when the character moved less than 0.25 m in 2 seconds.
-6. **Triggers** fire only on the character's own Events: `on-jump` (args `air`), `on-leave-ground`
+   It heads for the next waypoint the world gives on the way (Unity: a NavMesh path with the NavMesh
+   Agent driver; headless and the Character Controller driver: a straight line).
+6. **Ragdoll.** Start ragdoll takes control of the character (as in rule 2) and asks the world to make
+   it limp, keeping its velocity; it fails when the world has no ragdoll for it or another module holds
+   it. Recover gives control back where the body lies; it fails when the character was not limp.
+7. **Triggers** fire only on the character's own Events: `on-jump` (args `air`), `on-leave-ground`
    (args `jumped`), `on-land` (args `height` fallen from the highest point, `speed`; the trigger's
    `height` param filters smaller falls) and `on-step` (args `foot` left or right, `speed`). The
    first tick of a character fires no landing.
-7. **Headless** hosts use a simple world: a floor at height 0 and solid boxes, characters as boxes
+8. **Headless** hosts use a simple world: a floor at height 0 and solid boxes, characters as boxes
    of their radius and height.
 
 ## Nodes
@@ -53,8 +59,10 @@ movement model is the same in every engine; engines provide collisions, input an
 | `character.action.launch@1` | instruction | `character`, `height`, `forward` | Throws a character up into the air: jump pads, springs, geysers. It gets its air jumps back. |
 | `character.action.push@1` | instruction | `character`, `from`, `force`, `up` | Knocks a character back, away from an object (a hit, an explosion, a bumper). The player cannot steer for a moment. |
 | `character.action.teleport@1` | instruction | `character`, `to` | Moves a character somewhere at once and stops it. |
-| `character.action.walk-to@1` | instruction | `character`, `to`, `stop`, `run` | Walks a character to an object in a straight line and waits until it arrives, even if the player controls it (cutscenes). Finishes with ok = false when it gets stuck for 2 seconds or the object disappears. |
+| `character.action.walk-to@1` | instruction | `character`, `to`, `stop`, `run` | Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds or the object disappears. |
 | `character.action.crouch@1` | instruction | `character`, `crouch` | Makes a character crouch (lower and slower) or stand up. The player's crouch input also crouches it. |
+| `character.action.ragdoll@1` | instruction | `character` | Makes a character fall limp with its ragdoll (a knockout, a death), keeping the speed it had. Nothing moves it until Recover from ragdoll. Finishes with ok = false when it has no ragdoll or another module holds it. |
+| `character.action.recover@1` | instruction | `character` | Stands a limp character up where its body lies and gives it back its movement. Finishes with ok = false when it was not limp. |
 | `character.settings.speeds@1` | instruction | `character`, `walk`, `run` | Changes how fast a character walks and runs: slowed by mud, hasted by a potion. |
 | `character.settings.jump@1` | instruction | `character`, `height`, `airJumps` | Changes how high a character jumps and how many times it can jump in the air. |
 | `character.settings.gravity@1` | instruction | `character`, `gravity` | Changes the gravity of a character: low gravity zones, water, the moon. |
@@ -63,6 +71,7 @@ movement model is the same in every engine; engines provide collisions, input an
 | `character.state.is-running@1` | condition | `character` | True while the character runs (the run input held while moving). |
 | `character.state.is-moving@1` | condition | `character` | True while the character moves sideways (walking, running, sliding through the air). |
 | `character.state.is-falling@1` | condition | `character` | True while the character is in the air and going down. |
+| `character.state.is-ragdoll@1` | condition | `character` | True while the character lies limp with its ragdoll. |
 | `character.state.speed@1` | signal | `character` | How fast the character moves sideways, in meters per second (falling not counted). |
 | `character.state.velocity@1` | signal | `character` | The character's velocity in meters per second; Y is up. |
 | `character.event.on-jump@1` | trigger | — | Fires on a character's own Events when it jumps. Args: air (true for an air jump). |

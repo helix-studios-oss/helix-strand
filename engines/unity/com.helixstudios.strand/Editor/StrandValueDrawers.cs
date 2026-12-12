@@ -1,9 +1,8 @@
 #nullable enable
-using Strand.Unity.Editing;
 using UnityEditor;
 using UnityEngine;
 
-namespace Strand.Modules.Camera.Editing
+namespace Strand.Unity.Editing
 {
     /// <summary>
     /// A Strand Number in one line: a small button picks where the number comes from (a constant, a global
@@ -42,8 +41,8 @@ namespace Strand.Modules.Camera.Editing
                 StrandNumber.Source.LocalVariable => StrandIcons.Get("variable"),
                 _ => StrandIcons.Get("hash"),
             };
-            CameraEditorGUI.Icon(new Rect(button.x + 4, button.y + 2, button.width - 8, button.height - 4), icon,
-                kind == StrandNumber.Source.Constant ? StrandEditorStyles.Muted : CameraEditorGUI.IconColor);
+            StrandInspector.Icon(new Rect(button.x + 4, button.y + 2, button.width - 8, button.height - 4), icon,
+                kind == StrandNumber.Source.Constant ? StrandEditorStyles.Muted : StrandInspector.IconColor);
 
             var rest = new Rect(field.x + Button + 2, field.y, field.width - Button - 2, field.height);
             if (kind == StrandNumber.Source.Constant)
@@ -57,12 +56,12 @@ namespace Strand.Modules.Camera.Editing
                 var other = new Rect(name.xMax + 2, rest.y, second, rest.height);
                 EditorGUI.PropertyField(name, variable, GUIContent.none);
                 if (string.IsNullOrEmpty(variable.stringValue) && !variable.hasMultipleDifferentValues)
-                    GUI.Label(new Rect(name.x + 4, name.y, name.width - 4, name.height), "variable name", CameraEditorGUI.Muted);
+                    GUI.Label(new Rect(name.x + 4, name.y, name.width - 4, name.height), "variable name", StrandInspector.Muted);
                 if (kind == StrandNumber.Source.LocalVariable)
                 {
                     EditorGUI.PropertyField(other, owner, GUIContent.none);
                     if (owner.objectReferenceValue == null && !owner.hasMultipleDifferentValues && Event.current.type == EventType.Repaint)
-                        GUI.Label(new Rect(other.x + 4, other.y, other.width - 22, other.height), "of this object", CameraEditorGUI.Muted);
+                        GUI.Label(new Rect(other.x + 4, other.y, other.width - 22, other.height), "of this object", StrandInspector.Muted);
                 }
                 else
                 {
@@ -92,15 +91,15 @@ namespace Strand.Modules.Camera.Editing
         }
     }
 
-    /// <summary>A shot target in one line: Player, Self, an object, or None.</summary>
-    [CustomPropertyDrawer(typeof(ShotTarget))]
-    sealed class ShotTargetDrawer : PropertyDrawer
+    /// <summary>A Strand Target in one line: Player, Self, an object, or None.</summary>
+    [CustomPropertyDrawer(typeof(StrandTarget))]
+    sealed class StrandTargetDrawer : PropertyDrawer
     {
         static readonly GUIContent[] Modes =
         {
             new GUIContent("None", "Nothing."),
             new GUIContent("Player", "The character the player controls (else the object tagged Player)."),
-            new GUIContent("Self", "This shot's own object."),
+            new GUIContent("Self", "This object."),
             new GUIContent("Object", "The object you pick."),
         };
 
@@ -114,7 +113,7 @@ namespace Strand.Modules.Camera.Editing
             var field = EditorGUI.PrefixLabel(position, label);
             int indent = EditorGUI.indentLevel;
             EditorGUI.indentLevel = 0;
-            bool isObject = mode.enumValueIndex == (int)ShotTarget.Mode.Object;
+            bool isObject = mode.enumValueIndex == (int)StrandTarget.Mode.Object;
             var popup = isObject ? new Rect(field.x, field.y, Mathf.Min(78f, field.width * 0.4f), field.height) : field;
             EditorGUI.BeginChangeCheck();
             EditorGUI.showMixedValue = mode.hasMultipleDifferentValues;

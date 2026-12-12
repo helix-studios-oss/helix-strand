@@ -14,6 +14,9 @@ namespace Strand.Modules.Quests.Editing
     [InitializeOnLoad]
     static class QuestFields
     {
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static Dictionary<string, StrandQuest>? cache;
 
         static QuestFields()

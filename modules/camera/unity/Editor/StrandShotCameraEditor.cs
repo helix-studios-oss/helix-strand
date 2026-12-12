@@ -5,6 +5,7 @@ using Strand.Unity.Editing;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
+using Strand.Unity;
 
 namespace Strand.Modules.Camera.Editing
 {
@@ -29,39 +30,19 @@ namespace Strand.Modules.Camera.Editing
 #endif
         }
 
-        Type? SharedType()
-        {
-            Type? type = null;
-            foreach (var t in targets)
-            {
-                var shotType = ((StrandShotCamera)t).Type.GetType();
-                if (type == null) type = shotType;
-                else if (type != shotType) return null;
-            }
-            return type;
-        }
+        Type? SharedType() => StrandInspector.ManagedType(serializedObject.FindProperty("type"));
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
             EditorGUILayout.PropertyField(serializedObject.FindProperty("isMain"), new GUIContent("Main Shot"));
-            var type = SharedType();
-            TypePicker(type);
-
             var typeProp = serializedObject.FindProperty("type");
+            StrandInspector.TypePicker(new GUIContent("Shot Type", "How this shot places the camera."), typeProp, typeof(ShotType), pickerState);
+            var type = SharedType();
             if (type != null)
             {
-                var info = ShotType.Info(type);
-                if (info.Description.Length > 0) EditorGUILayout.LabelField(info.Description, CameraEditorGUI.Muted);
-                var it = typeProp.Copy();
-                var end = it.GetEndProperty();
-                bool enter = true;
-                while (it.NextVisible(enter) && !SerializedProperty.EqualContents(it, end))
-                {
-                    enter = false;
-                    if (it.propertyType == SerializedPropertyType.Generic) CameraEditorGUI.Section(it.Copy());
-                    else EditorGUILayout.PropertyField(it, true);
-                }
+                StrandInspector.Description(typeProp);
+                StrandInspector.Fields(typeProp);
             }
             else EditorGUILayout.HelpBox("The selected shots have different types.", MessageType.None);
 
@@ -74,37 +55,10 @@ namespace Strand.Modules.Camera.Editing
             Status();
         }
 
-        void TypePicker(Type? type)
-        {
-            var row = EditorGUILayout.GetControlRect(true, 24);
-            var field = EditorGUI.PrefixLabel(row, new GUIContent("Shot Type", "How this shot places the camera."));
-            if (EditorGUI.DropdownButton(field, GUIContent.none, FocusType.Keyboard))
-                new ShotTypeDropdown(pickerState, Pick).Show(field);
-            if (Event.current.type != EventType.Repaint) return;
-            var info = type != null ? ShotType.Info(type) : null;
-            CameraEditorGUI.Icon(new Rect(field.x + 6, field.y + 4, 16, 16), StrandIcons.Get(info?.Icon ?? "circle-dot"), CameraEditorGUI.IconColor);
-            GUI.Label(new Rect(field.x + 28, field.y, field.width - 44, field.height), info?.Title ?? "—", EditorStyles.boldLabel);
-        }
-
-        void Pick(Type type)
-        {
-            foreach (var t in targets)
-            {
-                var shot = (StrandShotCamera)t;
-                if (shot.Type.GetType() == type) continue;
-                Undo.RecordObject(shot, "Change Shot Type");
-                shot.Type = (ShotType)Activator.CreateInstance(type);
-                EditorUtility.SetDirty(shot);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(shot);
-            }
-            serializedObject.Update();
-            Repaint();
-        }
-
         void Viewport()
         {
             var fov = serializedObject.FindProperty("fieldOfView");
-            if (!CameraEditorGUI.SectionHeader("Viewport", StrandIcons.Get("aperture"), fov, null)) return;
+            if (!StrandInspector.SectionHeader("Viewport", StrandIcons.Get("aperture"), fov)) return;
             EditorGUI.indentLevel++;
             EditorGUILayout.PropertyField(fov, new GUIContent("Field Of View"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("dutch"));
@@ -114,7 +68,7 @@ namespace Strand.Modules.Camera.Editing
         void Transition()
         {
             var own = serializedObject.FindProperty("ownBlend");
-            if (!CameraEditorGUI.SectionHeader("Transition", StrandIcons.Get("blend"), own, null)) return;
+            if (!StrandInspector.SectionHeader("Transition", StrandIcons.Get("blend"), own)) return;
             EditorGUI.indentLevel++;
             EditorGUILayout.PropertyField(own, new GUIContent("Own Blend In", "Use its own blend when the camera changes to it (unless the Event gives one). Off: the Main Camera's default."));
             using (new EditorGUI.DisabledScope(!own.boolValue && !own.hasMultipleDifferentValues))
@@ -128,7 +82,7 @@ namespace Strand.Modules.Camera.Editing
         void Clipping(Type? type)
         {
             var walls = serializedObject.FindProperty("avoidWalls");
-            if (!CameraEditorGUI.SectionHeader("Clipping", StrandIcons.Get("brick-wall"), walls, null)) return;
+            if (!StrandInspector.SectionHeader("Clipping", StrandIcons.Get("brick-wall"), walls)) return;
             EditorGUI.indentLevel++;
             bool avoids = type != null && ((ShotType)Activator.CreateInstance(type)).AvoidsWalls;
             if (avoids)

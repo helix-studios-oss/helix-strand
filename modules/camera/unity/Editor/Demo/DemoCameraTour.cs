@@ -145,7 +145,7 @@ namespace Strand.Modules.Camera.Demo
             // ---- station 1: a fixed tower camera that turns to the player
             b.Primitive(PrimitiveType.Cube, "Tower", new Vector3(-20, 5, 0), new Vector3(3, 10, 3), stone, park);
             var tower = Shot<ShotTypeFixed>("Tower Shot", shots, new Vector3(-20, 10.8f, 0));
-            tower.Type.lookAt.target.Kind = ShotTarget.Mode.Player;
+            tower.Type.lookAt.target.Kind = StrandTarget.Mode.Player;
             tower.Type.lookAt.height = 1;
             Zone(b, "Tower Zone", new Vector3(-12, 1.5f, 4), new Vector3(10, 3, 10), tower.Shot, accent);
 

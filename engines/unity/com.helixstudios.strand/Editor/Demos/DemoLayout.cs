@@ -22,6 +22,9 @@ namespace Strand.Unity.Editing
         public const string Scenes = Root + "/Scenes";
 
         /// <summary>Paths used by earlier previews and where they go now, in order: folders first, then the files inside them.</summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         static readonly (string From, string To)[] Moves =
         {
             ("Assets/Strand Demo", Root + "/1 Basics"),

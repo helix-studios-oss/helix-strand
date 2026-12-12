@@ -6,7 +6,9 @@ UI list below, so adding a node with a new icon only needs a re-run:
 
     python3 tools/unity/make-icons.py --lucide <path to lucide-static/icons>
 
-A module renders only the icons Strand does not ship, into <module>/Editor/StrandIcons:
+A module renders only the icons Strand does not ship, plus a badge for its main component
+(strand-<module id>.png, in the module's icon and color) and for the others listed in MODULE_BADGES,
+into <module>/Editor/StrandIcons:
 
     python3 tools/unity/make-icons.py --lucide <path> --package <module package folder>
 
@@ -41,6 +43,11 @@ UI = [
     "graduation-cap", "book-marked", "lightbulb", "arrow-left", "arrow-right", "circle-check-big", "octagon-x",
     "corner-down-right", "sliders-horizontal", "rotate-ccw", "languages",
 ]
+
+# Other components of a module (besides its main one): module id → {file name: glyph}, in the module's color.
+MODULE_BADGES = {
+    "camera": {"strand-shot-camera": "camera", "strand-camera-zone": "scan"},
+}
 
 # Component icons: file name → (glyph, badge color).
 BADGES = {
@@ -134,10 +141,17 @@ def module_icons(lucide, package):
         for pattern in PATTERNS:
             for match in pattern.findall(text):
                 names.update(match if isinstance(match, tuple) else (match,))
+    badges = {}
     for path in glob.glob(os.path.join(package, "**", "strand-module.json"), recursive=True):
-        icon = json.load(open(path, encoding="utf-8")).get("icon")
+        data = json.load(open(path, encoding="utf-8"))
+        icon = data.get("icon")
         if icon:
             names.add(icon)
+        # The module's main component gets a badge in the module's icon and color (used with [Icon]).
+        if icon and data.get("color") and data.get("id"):
+            badges["strand-" + data["id"]] = (icon, data["color"])
+            for file, glyph in MODULE_BADGES.get(data["id"], {}).items():
+                badges[file] = (glyph, data["color"])
     shipped = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(OUT, "*.png"))}
     names = sorted(names - shipped)
     out = os.path.join(package, "Editor", "StrandIcons")
@@ -150,7 +164,10 @@ def module_icons(lucide, package):
             missing.append(name)
             continue
         white(render(svg, SIZE)).save(os.path.join(out, name + ".png"), optimize=True)
-    print(f"{len(names) - len(missing)} icons in {out} (the rest ship with Strand)")
+    for file, (glyph, color) in badges.items():
+        os.makedirs(out, exist_ok=True)
+        badge(lucide, glyph, color).save(os.path.join(out, file + ".png"), optimize=True)
+    print(f"{len(names) - len(missing)} icons and {len(badges)} badge(s) in {out} (the rest ship with Strand)")
     if missing:
         print("missing in Lucide: " + ", ".join(missing), file=sys.stderr)
         sys.exit(1)

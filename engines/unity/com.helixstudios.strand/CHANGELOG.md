@@ -1,6 +1,20 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0-preview.1] - 2026-12-12
+
+Pieces for modules that are set up in the Inspector, like Game Creator: the Camera and Character
+modules use them, and so will the others.
+
+### Inspector kit
+- `[StrandType]` and `[StrandSection]`: classes picked for a `[SerializeReference]` field from a
+  searchable list with icons and descriptions, and foldout sections with an icon and an on/off
+  checkbox. `StrandInspector` draws them (`TypePicker`, `Description`, `Fields`, `Section`).
+- `StrandNumber`: a number that is a constant or reads a global or local variable every time.
+- `StrandTarget` (None, Player, Self or an object) and `StrandPlayer`, which finds the player (the
+  Character module tells it who that is; else the object tagged Player).
+- Input module: `[StrandInput]` shows a string field as an input binding with a menu of keys,
+  buttons, sticks and the project's Input Actions.
+- Module authoring guide: a section on Inspector-first components.
 
 ### Core
 - The node hooks (`Enter`, `Tick`, `ChildEnded`, `Cancel`, `Check`, `Get`) are `protected` instead of
