@@ -109,6 +109,7 @@ fn event_dock() -> DockState<Tab> {
 
 const ENGINE_KEY: &str = "strand-editor/engine";
 const PLAYER_KEY: &str = "strand-editor/player";
+const DRAFT_KEY: &str = "strand-editor/draft";
 
 pub struct App {
     pub ed: Editor,
@@ -118,6 +119,10 @@ pub struct App {
     event_dock: DockState<Tab>,
     confirm_close: bool,
     allow_close: bool,
+    /// A draft left by the last session, offered on start.
+    pending_draft: Option<String>,
+    /// "Don't save" on close: forget the draft too.
+    discard_draft: bool,
     show_help: bool,
     title: String,
 }
@@ -129,10 +134,12 @@ impl App {
         let mut ed = Editor::new();
         let ctx = cc.egui_ctx.clone();
         ed.set_wake(move || ctx.request_repaint());
+        let mut draft = None;
         if let Some(storage) = cc.storage {
             if let Some(engine) = storage.get_string(ENGINE_KEY).filter(|e| ed.catalogs.iter().any(|c| c.engine == *e)) {
                 ed.engine = engine;
             }
+            draft = storage.get_string(DRAFT_KEY).filter(|d| Editor::draft_name(d).is_some());
             if storage.get_string(PLAYER_KEY).as_deref() == Some("love") {
                 ed.player = PlayerKind::Love;
             }
@@ -140,7 +147,9 @@ impl App {
         if let Some(path) = start {
             let _ = ed.open_path(&path);
         }
-        Self::with_editor(ed)
+        let mut app = Self::with_editor(ed);
+        app.pending_draft = draft;
+        app
     }
 
     pub fn with_editor(ed: Editor) -> Self {
@@ -152,6 +161,8 @@ impl App {
             event_dock: event_dock(),
             confirm_close: false,
             allow_close: false,
+            pending_draft: None,
+            discard_draft: false,
             show_help: false,
             title: String::new(),
         }
@@ -409,6 +420,7 @@ impl App {
                     }
                     if ui.button("Don't save").clicked() {
                         self.allow_close = true;
+                        self.discard_draft = true;
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                     }
                     if ui.button("Cancel").clicked() {
@@ -418,6 +430,29 @@ impl App {
             });
             if modal.should_close() {
                 self.confirm_close = false;
+            }
+        }
+        if let Some(draft) = self.pending_draft.clone() {
+            let name = Editor::draft_name(&draft).unwrap_or_default();
+            let modal = egui::Modal::new(egui::Id::unique("draft")).show(ctx, |ui| {
+                ui.set_width(380.0);
+                ui.heading("Unsaved changes found");
+                ui.label(format!("Strand Editor closed with unsaved changes to {name}. Restore them?"));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.add(egui::Button::new("Restore").fill(theme::BRAND)).clicked() {
+                        if self.ed.restore_draft(&draft) {
+                            self.ed.say(format!("Restored the unsaved changes to {name}"), false);
+                        }
+                        self.pending_draft = None;
+                    }
+                    if ui.button("Discard").clicked() {
+                        self.pending_draft = None;
+                    }
+                });
+            });
+            if modal.should_close() {
+                self.pending_draft = None;
             }
         }
         if self.show_help {
@@ -471,6 +506,10 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.ed.poll_player();
+        // egui draws only on input; wake up so the draft is kept even when nothing else happens.
+        if self.ed.dirty() {
+            ctx.request_repaint_after(self.auto_save_interval());
+        }
 
         // Files dropped on the window.
         let dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()).collect());
@@ -514,6 +553,16 @@ impl eframe::App for App {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         storage.set_string(ENGINE_KEY, self.ed.engine.clone());
         storage.set_string(PLAYER_KEY, if self.ed.player == PlayerKind::Love { "love" } else { "monogame" }.into());
+        // The unsaved document, so a crash or a forced quit loses at most a few seconds. While the last
+        // session's draft is still being offered, keep it.
+        if self.pending_draft.is_none() {
+            let draft = if self.discard_draft { None } else { self.ed.draft() };
+            storage.set_string(DRAFT_KEY, draft.unwrap_or_default());
+        }
+    }
+
+    fn auto_save_interval(&self) -> std::time::Duration {
+        std::time::Duration::from_secs(5)
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -618,5 +667,39 @@ mod tests {
         h.key_press_modifiers(Modifiers::COMMAND, Key::Z);
         h.run();
         assert_eq!(h.state().ed.doc().data["instructions"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn offers_the_last_draft_and_restores_it() {
+        let mut h = harness();
+        let mut data = h.state().ed.doc().data.clone();
+        data.insert("name".into(), serde_json::json!("From the draft"));
+        let mut ed = Editor::new();
+        ed.change(data.clone(), None);
+        h.state_mut().pending_draft = ed.draft();
+        h.run();
+        h.get_by_label("Unsaved changes found");
+        h.get_by_label("Restore").click();
+        h.run();
+        assert!(h.state().pending_draft.is_none());
+        assert_eq!(h.state().ed.doc().data, data);
+        assert!(h.state().ed.dirty());
+    }
+
+    #[test]
+    fn the_create_menu_adds_ready_made_objects() {
+        let mut h = harness();
+        let count = strand_model::scene::roots(h.state().ed.scene().unwrap()).len();
+        h.get_by_label("Create an object (hold Shift to put it inside the selected one)").click();
+        h.run();
+        h.get_by_label("Pickup").click();
+        h.run();
+        let scene = h.state().ed.scene().unwrap().clone();
+        assert_eq!(strand_model::scene::roots(&scene).len(), count + 1);
+        let at = h.state().ed.selection().unwrap();
+        let o = strand_model::scene::object_at(&scene, &at).unwrap();
+        assert_eq!(o["collider"], "area");
+        assert_eq!(o["position"], serde_json::json!([480, 270]));
+        assert!(h.state_mut().ed.problems().is_empty());
     }
 }

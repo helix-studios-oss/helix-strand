@@ -3,12 +3,19 @@
 use super::widgets::tool;
 use crate::editor::Editor;
 use crate::icons::icon;
+use crate::presets::PRESETS;
 use crate::theme;
 use egui::{Sense, Ui};
 use serde_json::json;
 use std::collections::HashSet;
 use strand_model::scene::{add_object, children, duplicate_object, indent, outdent, remove_object, reorder, roots, view};
 use strand_model::JsonObject;
+
+/// The middle of the scene's view, where new root objects go.
+fn scene_center(scene: &JsonObject) -> [f64; 2] {
+    let size = scene.get("size").and_then(|s| s.as_array()).map(|a| [a[0].as_f64().unwrap_or(960.0), a[1].as_f64().unwrap_or(540.0)]).unwrap_or([960.0, 540.0]);
+    [size[0] / 2.0, size[1] / 2.0]
+}
 
 pub fn new_object() -> JsonObject {
     json!({ "name": "Box", "position": [480, 270], "size": [80, 80], "color": "#A78BFA" }).as_object().unwrap().clone()
@@ -37,11 +44,29 @@ pub fn show(ui: &mut Ui, ed: &mut Editor, state: &mut HierarchyState) {
 
     ui.horizontal(|ui| {
         let shift = ui.input(|i| i.modifiers.shift);
-        if tool(ui, "plus", "Add an object (inside the selected one with Shift)", true).clicked() {
-            let parent = if shift { selected.clone().unwrap_or_default() } else { vec![] };
-            let (s, at) = add_object(&scene, &parent, &new_object(), None);
-            result = Some((s, Some(at)));
-        }
+        let create = tool(ui, "plus", "Create an object (hold Shift to put it inside the selected one)", true);
+        egui::Popup::menu(&create).show(|ui| {
+            ui.set_min_width(220.0);
+            let inside = shift && selected.is_some();
+            ui.label(
+                egui::RichText::new(if inside { "Create inside the selected object" } else { "Create (Shift: inside the selected one)" })
+                    .small()
+                    .color(theme::MUTED),
+            );
+            for p in PRESETS {
+                if p.group_start {
+                    ui.separator();
+                }
+                let item = ui.add(egui::Button::image_and_text(icon(p.icon, 15.0, theme::TEXT), p.name)).on_hover_text(p.description);
+                if item.clicked() {
+                    let parent = if inside { selected.clone().unwrap_or_default() } else { vec![] };
+                    let at = if parent.is_empty() { scene_center(&scene) } else { [0.0, 0.0] };
+                    let (s, at) = add_object(&scene, &parent, &p.object(&scene, at), None);
+                    result = Some((s, Some(at)));
+                    ui.close();
+                }
+            }
+        });
         if tool(ui, "indent-increase", "Add a child of the selected object", has).clicked() {
             let mut child = new_object();
             child.insert("position".into(), json!([0, 0]));

@@ -215,6 +215,44 @@ impl Editor {
         }
     }
 
+    /// The unsaved document, to keep in case the program closes (`None` when nothing is unsaved).
+    pub fn draft(&self) -> Option<String> {
+        if !self.dirty() {
+            return None;
+        }
+        let kind = if self.doc().kind == DocKind::Scene { "scene" } else { "event" };
+        let path = self.file.path.as_ref().map(|p| p.to_string_lossy().into_owned());
+        Some(
+            json!({ "format": "strand-editor.draft/0", "kind": kind, "name": self.file.name, "path": path, "engine": self.engine, "data": self.doc().data })
+                .to_string(),
+        )
+    }
+
+    /// The file name a draft is for, if it is one.
+    pub fn draft_name(text: &str) -> Option<String> {
+        let v: Json = serde_json::from_str(text).ok()?;
+        (v.get("format")?.as_str()? == "strand-editor.draft/0").then(|| v.get("name").and_then(Json::as_str).unwrap_or("untitled").to_string())
+    }
+
+    /// Opens a draft as an unsaved document. False when the text is not a draft.
+    pub fn restore_draft(&mut self, text: &str) -> bool {
+        let Ok(v) = serde_json::from_str::<Json>(text) else { return false };
+        if v.get("format").and_then(Json::as_str) != Some("strand-editor.draft/0") {
+            return false;
+        }
+        let Some(data) = v.get("data").and_then(Json::as_object).cloned() else { return false };
+        let kind = if v.get("kind").and_then(Json::as_str) == Some("event") { DocKind::Event } else { DocKind::Scene };
+        let path = v.get("path").and_then(Json::as_str).map(PathBuf::from);
+        // Saved: what the file holds now, so the draft shows as unsaved changes to it.
+        let saved = path.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| parse_document(&t, "").ok()).map(|(_, d)| d);
+        let name = v.get("name").and_then(Json::as_str).unwrap_or("untitled").to_string();
+        if let Some(engine) = v.get("engine").and_then(Json::as_str).filter(|e| self.catalogs.iter().any(|c| c.engine == *e)) {
+            self.engine = engine.to_string();
+        }
+        self.open_doc(kind, data, FileState { name, path, saved });
+        true
+    }
+
     pub fn undo(&mut self) {
         self.hist.undo();
     }
@@ -358,6 +396,27 @@ mod tests {
     use super::*;
     use crate::ui::events::{place, Owner, PickRequest, PickTarget};
     use strand_model::{path, Kind, ParamType};
+
+    #[test]
+    fn drafts_keep_unsaved_documents_and_restore_them() {
+        let mut ed = Editor::new();
+        assert_eq!(ed.draft(), None);
+        let mut data = ed.doc().data.clone();
+        data.insert("name".into(), json!("Changed"));
+        ed.change(data.clone(), None);
+        let draft = ed.draft().unwrap();
+        assert_eq!(Editor::draft_name(&draft).as_deref(), Some("basics.scene.json"));
+        assert_eq!(Editor::draft_name("{}"), None);
+
+        let mut other = Editor::new();
+        other.engine = "godot".into();
+        assert!(!other.restore_draft("not json"));
+        assert!(other.restore_draft(&draft));
+        assert_eq!(other.doc().data, data);
+        assert_eq!(other.file.name, "basics.scene.json");
+        assert_eq!(other.engine, "stage");
+        assert!(other.dirty(), "a restored draft is unsaved");
+    }
 
     #[test]
     fn picked_nodes_land_in_object_events_and_signal_values() {
