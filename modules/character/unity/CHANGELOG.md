@@ -13,7 +13,8 @@ Actions, set up in the Inspector and shared in Action Sets.
   standing still. The player does them with their buttons; a press just before landing is remembered.
 - **Module actions**: other modules add their own action types to Action Sets (Melee: Block, Parry,
   Counter, Attack, Draw, Sheathe, Switch Weapon). The Character module checks when they may start and
-  hands them to the module; held actions hear when the button is let go.
+  hands them to the module; held actions hear when the button is let go. While a module holds the
+  character, its own actions still start (a freeflow strike pressed in the middle of a glide).
 - **Time scale** per character: another module can slow one character (a perfect dodge slows the
   attacker) and its Animator slows with it.
 - Prone: low, slow, no jumping (jump gets up to a crouch), a **Prone** Animator parameter.

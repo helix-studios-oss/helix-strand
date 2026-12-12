@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Freeflow",
+    "rootNamespace": "Strand.Modules.Freeflow",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Input",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Freeflow.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

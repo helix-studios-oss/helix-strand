@@ -1,0 +1,25 @@
+{
+  "name": "com.helixstudios.strand.freeflow",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Freeflow",
+  "description": "Freeflow combat for Strand Characters: strikes that glide to the enemy pointed at, counters on warned attacks, evades and vaults, perfect dodges with slow motion, stuns, takedowns, a combo meter and enemies that take turns. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "freeflow",
+    "combat",
+    "brawler",
+    "third person"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.stats": "0.1.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
+  }
+}

@@ -22,6 +22,7 @@ using Cam = Strand.Modules.Camera;
 using Loco = Strand.Modules.Locomotion;
 using Inter = Strand.Modules.Interaction;
 using Rag = Strand.Modules.Ragdoll;
+using Ff = Strand.Modules.Freeflow;
 
 namespace Strand.Mcp;
 
@@ -51,7 +52,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll, Freeflow) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -88,6 +89,8 @@ public sealed class Simulator
     Loco.SimpleLocomotionWorld? locomotionWorld;
     Inter.SimpleInteractionWorld? interactionWorld;
     Rag.SimpleRagdollWorld? ragdollWorld;
+    Ff.SimpleFreeflowWorld? freeflowWorld;
+    readonly JsonArray freeflowLog = new();
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -142,6 +145,7 @@ public sealed class Simulator
         ("locomotion.", Loco.LocomotionNodes.AddTo),
         ("interaction.", Inter.InteractionNodes.AddTo),
         ("ragdoll.", Rag.RagdollNodes.AddTo),
+        ("freeflow.", Ff.FreeflowNodes.AddTo),
     };
 
     /// <summary>
@@ -309,6 +313,18 @@ public sealed class Simulator
             ragdollWorld = new Rag.SimpleRagdollWorld();
             Rag.RagdollService.Of(host).World = ragdollWorld;
         }
+        if (modules.Contains("freeflow") && characterWorld != null)
+        {
+            freeflowWorld = new Ff.SimpleFreeflowWorld { Characters = characterWorld };
+            var freeflow = Ff.FreeflowService.Of(host);
+            freeflow.World = freeflowWorld;
+            freeflow.Random = new Random(seed);
+            freeflow.BlowLanded += (attacker, target, point, kind, combo) => Add(freeflowLog, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["by"] = host.NameOf(attacker), ["on"] = host.NameOf(target),
+                ["kind"] = Ff.FreeflowService.KindName(kind), ["combo"] = combo,
+            });
+        }
         if (modules.Contains("camera"))
         {
             cameraWorld = new Cam.SimpleCameraWorld { Locate = LocateForCamera };
@@ -404,6 +420,7 @@ public sealed class Simulator
         ApplyCharacters(setup);
         ApplyGuns(setup);
         ApplyFighters(setup);
+        ApplyFreeflow(setup);
         ApplyShots(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
@@ -771,6 +788,53 @@ public sealed class Simulator
     }
 
     /// <summary>Camera shots (setup.shots) and the brain (setup.camera).</summary>
+    /// <summary>Freeflow fights (setup.freeflow): a fighter (one of setup.characters) and its enemies.</summary>
+    void ApplyFreeflow(JsonObject setup)
+    {
+        if (setup["freeflow"] is null) return;
+        if (freeflowWorld == null || characterWorld == null) throw new ToolError("setup.freeflow needs the freeflow and character modules' nodes in the catalog.");
+        foreach (var (name, node) in setup["freeflow"] as JsonObject ?? throw new ToolError("setup.freeflow must be an object of fights."))
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.freeflow.{name} must be an object.");
+            var fighterName = o["fighter"]?.GetValue<string>() ?? throw new ToolError($"setup.freeflow.{name} needs fighter (a name from setup.characters).");
+            var fighter = Object(fighterName);
+            if (!characterWorld.Bodies.TryGetValue(fighter, out var body) || body.Settings == null)
+                throw new ToolError($"setup.freeflow.{name}.fighter: '{fighterName}' must be one of setup.characters.");
+            if (!freeflowWorld.IsFighter(fighter))
+            {
+                var fs = new Ff.FreeflowSettings();
+                if (o["blow_damage"] is JsonNode bd) fs.BlowDamage = bd.GetValue<double>();
+                if (o["strike_range"] is JsonNode sr) fs.MaxStrikeRange = sr.GetValue<double>();
+                if (o["counter_range"] is JsonNode cr) fs.CounterRange = cr.GetValue<double>();
+                if (o["takedown_combo"] is JsonNode tc) fs.TakedownCombo = tc.GetValue<int>();
+                freeflowWorld.AddFighter(fighter, body.Position, fs);
+            }
+            var enemies = new List<object>();
+            foreach (var (enemyName, en) in o["enemies"] as JsonObject ?? throw new ToolError($"setup.freeflow.{name} needs enemies."))
+            {
+                var e = en as JsonObject ?? new JsonObject();
+                var es = new Ff.FreeflowEnemySettings();
+                if (e["health"] is JsonNode h) es.Health = h.GetValue<double>();
+                if (e["damage"] is JsonNode d) es.Damage = d.GetValue<double>();
+                if (e["attack_reach"] is JsonNode ar) es.AttackReach = ar.GetValue<double>();
+                var enemy = Object(enemyName);
+                var at = e["position"] is JsonNode p ? Vec(p, $"setup.freeflow.{name}.enemies.{enemyName}.position") : Vec3.Zero;
+                var eb = freeflowWorld.AddEnemy(enemy, at, es);
+                var toFighter = (body.Position - at).Flat;
+                eb.Forward = e["forward"] is JsonNode f ? Vec(f, $"setup.freeflow.{name}.enemies.{enemyName}.forward").Flat.Normalized
+                    : toFighter.Length > 1e-6 ? toFighter.Normalized : Vec3.Forward;
+                freeflowWorld.Face(enemy, eb.Forward);
+                enemies.Add(enemy);
+            }
+            var fight = freeflowWorld.AddFight(Object(name), fighter, enemies.ToArray());
+            var ts = fight.Settings;
+            if (o["start_radius"] is JsonNode r) ts.StartRadius = r.GetValue<double>();
+            if (o["first_delay"] is JsonNode fd) ts.FirstDelay = fd.GetValue<double>();
+            if (o["min_delay"] is JsonNode mn) ts.MinDelay = mn.GetValue<double>();
+            if (o["max_delay"] is JsonNode mx) ts.MaxDelay = mx.GetValue<double>();
+        }
+    }
+
     void ApplyShots(JsonObject setup)
     {
         if (setup["shots"] is null && setup["camera"] is null) return;
@@ -999,6 +1063,32 @@ public sealed class Simulator
                 list[host.NameOf(f.Object)] = o;
             }
             state["fighters"] = list;
+        }
+        if (freeflowWorld != null && host.TryGetService<Ff.FreeflowService>(out var freeflow))
+        {
+            var list = new JsonObject();
+            foreach (var fight in freeflow.Fights)
+            {
+                var o = new JsonObject { ["phase"] = Ff.FreeflowService.PhaseName(fight.Phase), ["left"] = fight.AliveCount };
+                if (fight.Fighter is Ff.FreeflowFighter f)
+                    o["fighter"] = new JsonObject
+                    {
+                        ["name"] = host.NameOf(f.Object), ["phase"] = Ff.FreeflowService.PhaseName(f.Phase), ["combo"] = f.Combo, ["best_combo"] = f.BestCombo,
+                        ["takedown_ready"] = f.TakedownReady ? true : null, ["hits_taken"] = f.HitsTaken,
+                    };
+                var es = new JsonObject();
+                foreach (var e in fight.Enemies)
+                {
+                    var eo = new JsonObject { ["phase"] = Ff.FreeflowService.PhaseName(e.Phase) };
+                    if (e.Daze.IsDazed) eo["dazed"] = true;
+                    if (!(statsWorld != null && StatsService.Of(host).TryGetBlock(e.Object, out _))) eo["health"] = Round(e.OwnHealth);
+                    es[host.NameOf(e.Object)] = eo;
+                }
+                o["enemies"] = es;
+                list[host.NameOf(fight.Object)] = o;
+            }
+            state["freeflow"] = list;
+            state["freeflow_blows"] = freeflowLog;
         }
         if (modules.Contains("dialogue"))
         {

@@ -19,6 +19,7 @@ A module adds Triggers, Instructions, Conditions and Signals to Strand. Read
 | [locomotion](locomotion/) | `com.helixstudios.strand.locomotion` | 0.1.0-preview.1: gaits with forward, sideways and backward speeds, facing where it goes or the camera, aiming, overlays laid over the legs (clip regions, hand IK, props) for Strand Characters |
 | [interaction](interaction/) | `com.helixstudios.strand.interaction` | 0.1.0-preview.1: buttons, levers, valves, things to pick up and carry, crates to push, seats and cover that Strand Characters use with hand IK; focus, prompts and When used |
 | [ragdoll](ragdoll/) | `com.helixstudios.strand.ragdoll` | 0.1.0-preview.1: hits that swing a limb or knock the body down, falls, get-ups from the back or the belly and limp body parts for Strand Characters |
+| [freeflow](freeflow/) | `com.helixstudios.strand.freeflow` | 0.1.0-preview.1: freeflow fights for Strand Characters: strikes that glide to the enemy pointed at, counters on warned attacks, evades and vaults, perfect dodges with slow motion, stuns, takedowns, a combo meter, enemies that take turns and a Fight camera shot (needs Stats and Character) |
 | [example-lights](example-lights/unity/) | `com.example.strand.lights` | Example module used by the authoring guide |
 
 Each official module has:

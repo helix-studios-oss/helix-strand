@@ -23,6 +23,10 @@
   <Folder Name="/ragdoll/core/">
     <Project Path="ragdoll/core/Strand.Ragdoll.csproj" />
   </Folder>
+  <Folder Name="/freeflow/" />
+  <Folder Name="/freeflow/core/">
+    <Project Path="freeflow/core/Strand.Freeflow.csproj" />
+  </Folder>
   <Folder Name="/inventory/" />
   <Folder Name="/inventory/core/">
     <Project Path="inventory/core/Strand.Inventory.csproj" />

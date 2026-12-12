@@ -24,5 +24,6 @@
     <ProjectReference Include="../../locomotion/core/Strand.Locomotion.csproj" />
     <ProjectReference Include="../../interaction/core/Strand.Interaction.csproj" />
     <ProjectReference Include="../../ragdoll/core/Strand.Ragdoll.csproj" />
+    <ProjectReference Include="../../freeflow/core/Strand.Freeflow.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,35 @@
+{
+  "format": "strand.module/0",
+  "id": "freeflow",
+  "name": "Freeflow",
+  "version": "0.1.0-preview.1",
+  "summary": "Freeflow brawls: strikes that glide to the enemy, counters, evades, perfect dodges, stuns, takedowns and combos.",
+  "description": "Add a Strand Freeflow Fighter to the player's Strand Character and put enemies under a Strand Freeflow Director: the fight starts when the player comes near. Each strike glides to the enemy the player points at and lands on the clip's impact frame; enemies circle the fighter and take turns to attack, with a warning over the head while the attack can be countered. Evades hop away or vault over an enemy, and one just before a blow lands is a perfect dodge: the enemies slow down and the next strike is a dodge counter. Stuns daze a group for a fast beatdown, heavy blows fill a daze meter, and a long combo readies a takedown that finishes an enemy at once. Freeflow actions go in Character Action Sets, damage goes through Strand Stats, and with the Strand Camera module a Fight shot frames the fight.",
+  "icon": "hand-fist",
+  "color": "#F97316",
+  "category": "Combat",
+  "nodes": "freeflow.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/helix-studios-oss/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "freeflow",
+    "combat",
+    "brawler",
+    "counter",
+    "combo"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Freeflow",
+      "editorAssembly": "HelixStudios.Strand.Freeflow.Editor"
+    }
+  },
+  "dependencies": {
+    "stats": "0.1.0-preview.1",
+    "character": "0.3.0-preview.1"
+  }
+}

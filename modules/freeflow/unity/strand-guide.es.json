@@ -1,0 +1,337 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "freeflow.fighter.press@1": {
+      "summary": "Aprieta un botón de freeflow por un luchador: golpe, contraataque, esquiva, aturdir o derribo, ahora o apenas el movimiento en curso lo deje.",
+      "use": [
+        "Un tutorial que muestra un contraataque solo.",
+        "Un luchador compañero manejado con Events."
+      ],
+      "tips": [
+        "> El apretón se guarda el *Buffer time* del luchador, como un botón apretado durante un golpe. Los botones del jugador (la sección *Player*, o las acciones Freeflow de un Action Set) no lo necesitan."
+      ],
+      "related": [
+        "freeflow.fighter.is@1",
+        "freeflow.event.on-hit@1",
+        "topic:freeflow"
+      ],
+      "examples": [
+        {
+          "title": "Contraataque a tiempo",
+          "context": "En cada enemigo (un Strand Freeflow Enemy): su aviso hace que el luchador contraataque solo.",
+          "event": {
+            "name": "Enseñar contraataque",
+            "triggers": [
+              {
+                "type": "freeflow.event.on-telegraph@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "freeflow.fighter.press@1",
+                "params": {
+                  "fighter": {
+                    "object": "target"
+                  },
+                  "action": "counter"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "freeflow.fighter.is@1": {
+      "summary": "Verdadera mientras un luchador de freeflow hace eso: libre, golpeando, contraatacando, esquivando, aturdiendo, derribando, recibiendo un golpe o muerto.",
+      "use": [
+        "Ocultar el contador de combo cuando el luchador está libre.",
+        "Un sonido de aire solo mientras esquiva."
+      ],
+      "related": [
+        "freeflow.fighter.press@1",
+        "freeflow.fight.is@1"
+      ]
+    },
+    "freeflow.fighter.takedown-ready@1": {
+      "summary": "Verdadera cuando el combo cargó el derribo: el botón Takedown termina al enemigo de enfrente de una.",
+      "use": [
+        "Encender un ícono de derribo en el HUD."
+      ],
+      "tips": [
+        "> Se carga a los *Takedown combo* (6) golpes y el derribo lo gasta. A los enemigos en el suelo siempre se los puede terminar con un derribo en el suelo."
+      ],
+      "related": [
+        "freeflow.event.on-combo@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.fighter.combo@1": {
+      "summary": "Golpes acertados seguidos. Un golpe al aire, recibir un golpe o una pausa más larga que la ventana de combo lo cortan.",
+      "use": [
+        "El contador de combo del HUD.",
+        "Un bonus de puntaje al final de la pelea."
+      ],
+      "related": [
+        "freeflow.fighter.best-combo@1",
+        "freeflow.event.on-combo@1"
+      ]
+    },
+    "freeflow.fighter.best-combo@1": {
+      "summary": "El combo más largo del luchador hasta ahora.",
+      "use": [
+        "Una pantalla de resultados: mejor combo."
+      ],
+      "related": [
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.enemy.attack@1": {
+      "summary": "Le da a un enemigo su turno de atacar ya, fuera del orden del Director: se le enciende el aviso y corre a golpear.",
+      "use": [
+        "Un jefe que ataca cuando el jugador agarra un objeto.",
+        "Ataques guionados en un tutorial."
+      ],
+      "tips": [
+        "> Termina como no cumplido si el enemigo está ocupado (aturdido, en el suelo, atacando) o su pelea no empezó."
+      ],
+      "related": [
+        "freeflow.event.on-telegraph@1",
+        "freeflow.enemy.is@1"
+      ]
+    },
+    "freeflow.enemy.is@1": {
+      "summary": "Verdadera mientras un enemigo de una pelea freeflow hace eso: rodeando, corriendo a atacar, atacando, recibiendo un golpe, aturdido, mareado, en el suelo, levantándose o muerto.",
+      "use": [
+        "Un quejido en loop solo mientras está aturdido."
+      ],
+      "tips": [
+        "> *Dazed* es aturdido porque se le rompió el medidor de mareo (los golpes pesados lo llenan)."
+      ],
+      "related": [
+        "freeflow.event.on-dazed@1",
+        "freeflow.event.on-knocked-down@1"
+      ]
+    },
+    "freeflow.fight.begin@1": {
+      "summary": "Empieza una pelea freeflow ya, a cualquier distancia. Las peleas también empiezan solas cuando el luchador se acerca a un enemigo.",
+      "use": [
+        "Una emboscada cuando se abre una puerta.",
+        "Una arena que empieza después de una cuenta regresiva."
+      ],
+      "tips": [
+        "> Poné el *Start radius* del Director en 0 para que empiece solo desde acá. Termina como no cumplido si ya empezó o terminó, o no tiene luchador o enemigos en pie."
+      ],
+      "related": [
+        "freeflow.event.on-fight-start@1",
+        "freeflow.fight.is@1"
+      ],
+      "examples": [
+        {
+          "title": "Emboscada",
+          "context": "En el objeto Fight (el Strand Freeflow Director).",
+          "event": {
+            "name": "Emboscada",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "freeflow.fight.begin@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "freeflow.fight.slow-enemies@1": {
+      "summary": "Hace más lentos a los enemigos de una pelea (animaciones, movimiento y tiempos) mientras el luchador sigue a su ritmo.",
+      "use": [
+        "Un power-up de concentración: tres segundos en cámara lenta.",
+        "Un último golpe dramático."
+      ],
+      "tips": [
+        "> Una esquiva perfecta lo hace sola. Los *seconds* son segundos reales; gana el pedido más lento."
+      ],
+      "related": [
+        "freeflow.event.on-evade@1"
+      ]
+    },
+    "freeflow.fight.is@1": {
+      "summary": "Verdadera mientras la pelea freeflow está en ese estado: esperando al luchador, en curso, ganada o perdida.",
+      "use": [
+        "Cerrar las puertas de la arena mientras dura la pelea."
+      ],
+      "related": [
+        "freeflow.event.on-fight-end@1",
+        "freeflow.fight.enemies-left@1"
+      ]
+    },
+    "freeflow.fight.enemies-left@1": {
+      "summary": "Cuántos enemigos de la pelea siguen vivos.",
+      "use": [
+        "Un contador en el HUD: enemigos restantes."
+      ],
+      "related": [
+        "freeflow.fight.is@1"
+      ]
+    },
+    "freeflow.event.on-hit@1": {
+      "summary": "Se dispara en los Events del propio luchador por cada golpe que acierta. Target es el enemigo.",
+      "use": [
+        "Un sonido de piña, chispas y una pausa corta.",
+        "Efectos más grandes solo en los golpes pesados (kind: heavy)."
+      ],
+      "tips": [
+        "> *Kind* filtra. Args: `kind` (strike, heavy, counter, stun, takedown), `combo` (después del golpe), `beatdown` (un golpe a un enemigo aturdido)."
+      ],
+      "related": [
+        "freeflow.event.on-hurt@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.event.on-hurt@1": {
+      "summary": "Se dispara en los Events de quien recibe un golpe freeflow: un enemigo golpeado por el luchador, o el luchador golpeado por un enemigo. Target es quien pegó.",
+      "use": [
+        "Un quejido del enemigo golpeado.",
+        "Un destello rojo en pantalla cuando golpean al jugador."
+      ],
+      "tips": [
+        "> Args: `kind` (el tipo de golpe, o *enemy* para golpes al luchador) y `damage`."
+      ],
+      "related": [
+        "freeflow.event.on-hit@1"
+      ]
+    },
+    "freeflow.event.on-counter@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza un contraataque: sobre un ataque avisado, o el contraataque después de una esquiva perfecta. Target es el atacante.",
+      "use": [
+        "Un sonido de contraataque y un destello en el atacante."
+      ],
+      "tips": [
+        "> Args: `dodge` (true para el contraataque de esquiva)."
+      ],
+      "related": [
+        "freeflow.event.on-telegraph@1",
+        "freeflow.event.on-evade@1"
+      ]
+    },
+    "freeflow.event.on-evade@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando esquiva. Target es el enemigo que salta, si hay uno.",
+      "use": [
+        "Un sonido de cámara lenta y un tinte azul en una esquiva perfecta."
+      ],
+      "tips": [
+        "> Args: `perfect` (empezó justo antes de que pegara un enemigo: los enemigos se ponen lentos y el próximo golpe es un contraataque de esquiva) y `vault`."
+      ],
+      "related": [
+        "freeflow.fight.slow-enemies@1",
+        "freeflow.event.on-counter@1"
+      ]
+    },
+    "freeflow.event.on-combo@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando su combo llega a un momento: empieza el freeflow, se carga el derribo, o cada 10 golpes.",
+      "use": [
+        "Un grito del público cada 10 golpes.",
+        "Un brillo en el luchador mientras está en freeflow."
+      ],
+      "tips": [
+        "> *Event* filtra. Args: `event` y `combo`."
+      ],
+      "related": [
+        "freeflow.fighter.takedown-ready@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.event.on-telegraph@1": {
+      "summary": "Se dispara en los Events del propio enemigo cuando le toca atacar y se le enciende el aviso: desde ahora se lo puede contraatacar. Target es el luchador.",
+      "use": [
+        "Un sonido de aviso sobre el enemigo."
+      ],
+      "tips": [
+        "> El Strand Freeflow Enemy también muestra un marcador sobre la cabeza (su sección *Warning*). Args: `attack` (el estado de su golpe)."
+      ],
+      "related": [
+        "freeflow.event.on-counter@1",
+        "freeflow.enemy.attack@1"
+      ]
+    },
+    "freeflow.event.on-dazed@1": {
+      "summary": "Se dispara en los Events del propio enemigo cuando se le rompe el medidor de mareo: queda tambaleando, abierto a los golpes. Target es el luchador.",
+      "use": [
+        "Estrellitas sobre la cabeza."
+      ],
+      "tips": [
+        "> Args: `seconds` (cuánto dura el mareo)."
+      ],
+      "related": [
+        "freeflow.enemy.is@1"
+      ]
+    },
+    "freeflow.event.on-knocked-down@1": {
+      "summary": "Se dispara en los Events del propio enemigo cuando lo tiran al suelo. Target es el luchador.",
+      "use": [
+        "Un golpe seco y una nube de polvo."
+      ],
+      "related": [
+        "freeflow.enemy.is@1",
+        "freeflow.fighter.takedown-ready@1"
+      ]
+    },
+    "freeflow.event.on-fight-start@1": {
+      "summary": "Se dispara en los Events de la pelea (el Strand Freeflow Director) cuando empieza.",
+      "use": [
+        "Música de pelea.",
+        "Cerrar las puertas de la sala."
+      ],
+      "related": [
+        "freeflow.event.on-fight-end@1",
+        "freeflow.fight.begin@1"
+      ]
+    },
+    "freeflow.event.on-fight-end@1": {
+      "summary": "Se dispara en los Events de la pelea cuando termina: ganada (todos los enemigos caídos para siempre) o perdida (el luchador murió).",
+      "use": [
+        "Abrir las puertas y mostrar los resultados."
+      ],
+      "tips": [
+        "> Args: `won`."
+      ],
+      "related": [
+        "freeflow.event.on-fight-start@1",
+        "freeflow.fighter.best-combo@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "freeflow",
+      "title": "Peleas freeflow",
+      "icon": "hand-fist",
+      "group": "concepts",
+      "order": 54,
+      "summary": "Strand Freeflow pelea contra un grupo de enemigos con golpes que se deslizan hasta ellos, contraataques, esquivas, aturdimientos y derribos.",
+      "body": [
+        "## Prepararlo",
+        "Agregá **Strand Freeflow Fighter** al Strand Character del jugador, y después **GameObject > Strand > Freeflow > Fight**: un Director con tres enemigos. Cambiá las cápsulas de los enemigos por tus modelos y apuntá *Moves* y la *Animation* de los enemigos a tus estados del Animator, con los segundos de inicio, impacto y fin de cada clip.",
+        "## Pelear",
+        "Strike se desliza hasta el enemigo al que apuntás y pega en el cuadro de impacto del clip. Cuando a un enemigo se le enciende el aviso, Counter antes de que pegue. Evade salta lejos o por encima de un enemigo; justo antes de que pegue un golpe es una esquiva perfecta: los enemigos se ponen lentos y tu próximo golpe es un contraataque. Stun marea a un grupo, y un combo largo carga un derribo.",
+        "## Cámara",
+        "Con el módulo Strand Camera, **GameObject > Strand > Freeflow > Fight Shot** (con el Director seleccionado) arma un plano Fight que se aleja a medida que los enemigos se abren; el Director lo muestra mientras dura la pelea."
+      ],
+      "related": [
+        "freeflow.fighter.press@1",
+        "freeflow.event.on-hit@1",
+        "topic:melee-combat"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "freeflow.fighter.press@1": {
+      "summary": "Presses a freeflow button for a fighter: strike, counter, evade, stun or takedown, done now or as soon as the move under way lets it.",
+      "use": [
+        "A tutorial that shows a counter by itself.",
+        "A companion fighter driven by Events."
+      ],
+      "tips": [
+        "> The press is kept for the fighter's *Buffer time*, like a button pressed during a blow. The player's own buttons (the *Player* section, or the Freeflow actions of an Action Set) do not need it."
+      ],
+      "related": [
+        "freeflow.fighter.is@1",
+        "freeflow.event.on-hit@1",
+        "topic:freeflow"
+      ],
+      "examples": [
+        {
+          "title": "Counter on cue",
+          "context": "On each enemy (a Strand Freeflow Enemy): its warning makes the fighter counter by itself.",
+          "event": {
+            "name": "Teach counter",
+            "triggers": [
+              {
+                "type": "freeflow.event.on-telegraph@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "freeflow.fighter.press@1",
+                "params": {
+                  "fighter": {
+                    "object": "target"
+                  },
+                  "action": "counter"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "freeflow.fighter.is@1": {
+      "summary": "True while a freeflow fighter is doing that: free, striking, countering, evading, stunning, doing a takedown, reeling from a hit, or dead.",
+      "use": [
+        "Hiding the combo counter while the fighter is free.",
+        "Playing a whoosh only while it evades."
+      ],
+      "related": [
+        "freeflow.fighter.press@1",
+        "freeflow.fight.is@1"
+      ]
+    },
+    "freeflow.fighter.takedown-ready@1": {
+      "summary": "True when the combo has charged the takedown: the Takedown button finishes the enemy in front at once.",
+      "use": [
+        "Lighting up a takedown icon on the HUD."
+      ],
+      "tips": [
+        "> It is charged at *Takedown combo* (6) blows and spent by the takedown. Enemies lying down can always be finished with a ground takedown."
+      ],
+      "related": [
+        "freeflow.event.on-combo@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.fighter.combo@1": {
+      "summary": "Blows landed in a row. A miss, a hit taken or a pause longer than the combo window breaks it.",
+      "use": [
+        "The combo counter of the HUD.",
+        "A score bonus at the end of the fight."
+      ],
+      "related": [
+        "freeflow.fighter.best-combo@1",
+        "freeflow.event.on-combo@1"
+      ]
+    },
+    "freeflow.fighter.best-combo@1": {
+      "summary": "The longest combo of a fighter so far.",
+      "use": [
+        "A results screen: best combo."
+      ],
+      "related": [
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.enemy.attack@1": {
+      "summary": "Gives an enemy its turn to attack now, out of the Director's order: its warning goes on and it runs in to strike.",
+      "use": [
+        "A boss that attacks when the player picks up an item.",
+        "Scripted attacks in a tutorial."
+      ],
+      "tips": [
+        "> Finishes as not done when the enemy is busy (stunned, down, attacking) or its fight is not on."
+      ],
+      "related": [
+        "freeflow.event.on-telegraph@1",
+        "freeflow.enemy.is@1"
+      ]
+    },
+    "freeflow.enemy.is@1": {
+      "summary": "True while an enemy of a freeflow fight is doing that: circling, running in, attacking, reeling, stunned, dazed, down, getting up or dead.",
+      "use": [
+        "A groan loop only while it is stunned."
+      ],
+      "tips": [
+        "> *Dazed* is stunned because its daze meter broke (heavy blows fill it)."
+      ],
+      "related": [
+        "freeflow.event.on-dazed@1",
+        "freeflow.event.on-knocked-down@1"
+      ]
+    },
+    "freeflow.fight.begin@1": {
+      "summary": "Starts a freeflow fight now, whatever the distance. Fights also start by themselves when the fighter comes near an enemy.",
+      "use": [
+        "An ambush when a door opens.",
+        "An arena that starts after a countdown."
+      ],
+      "tips": [
+        "> Set the Director's *Start radius* to 0 to start it only from here. Finishes as not done when it already started or ended, or it has no fighter or no enemy standing."
+      ],
+      "related": [
+        "freeflow.event.on-fight-start@1",
+        "freeflow.fight.is@1"
+      ],
+      "examples": [
+        {
+          "title": "Ambush",
+          "context": "On the Fight object (the Strand Freeflow Director).",
+          "event": {
+            "name": "Ambush",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 2
+                }
+              },
+              {
+                "type": "freeflow.fight.begin@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "freeflow.fight.slow-enemies@1": {
+      "summary": "Slows a fight's enemies (their animations, movement and timers) while the fighter keeps its pace.",
+      "use": [
+        "A focus power-up: three seconds of slow motion.",
+        "A dramatic last blow."
+      ],
+      "tips": [
+        "> A perfect dodge does this by itself. *Seconds* are real seconds; the slowest request wins."
+      ],
+      "related": [
+        "freeflow.event.on-evade@1"
+      ]
+    },
+    "freeflow.fight.is@1": {
+      "summary": "True while a freeflow fight is in that state: waiting for the fighter, on, won or lost.",
+      "use": [
+        "Locking the arena doors while the fight is on."
+      ],
+      "related": [
+        "freeflow.event.on-fight-end@1",
+        "freeflow.fight.enemies-left@1"
+      ]
+    },
+    "freeflow.fight.enemies-left@1": {
+      "summary": "How many enemies of a fight are still alive.",
+      "use": [
+        "A counter on the HUD: enemies left."
+      ],
+      "related": [
+        "freeflow.fight.is@1"
+      ]
+    },
+    "freeflow.event.on-hit@1": {
+      "summary": "Fires on a fighter's own Events for every blow that lands. Target is the enemy.",
+      "use": [
+        "A punch sound, sparks and a short hit stop.",
+        "Bigger effects on heavy blows only (kind: heavy)."
+      ],
+      "tips": [
+        "> *Kind* filters. Args: `kind` (strike, heavy, counter, stun, takedown), `combo` (after the blow), `beatdown` (a blow on a stunned enemy)."
+      ],
+      "related": [
+        "freeflow.event.on-hurt@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.event.on-hurt@1": {
+      "summary": "Fires on the Events of whoever a freeflow blow lands on: an enemy hit by the fighter, or the fighter hit by an enemy. Target is who hit it.",
+      "use": [
+        "A grunt from the enemy that was hit.",
+        "A red flash on the screen when the player is hit."
+      ],
+      "tips": [
+        "> Args: `kind` (the blow's kind, or *enemy* for blows on the fighter) and `damage`."
+      ],
+      "related": [
+        "freeflow.event.on-hit@1"
+      ]
+    },
+    "freeflow.event.on-counter@1": {
+      "summary": "Fires on a fighter's own Events when it starts a counter: on a warned attack, or the dodge counter after a perfect dodge. Target is the attacker.",
+      "use": [
+        "A counter sound and a flash on the attacker."
+      ],
+      "tips": [
+        "> Args: `dodge` (true for the dodge counter)."
+      ],
+      "related": [
+        "freeflow.event.on-telegraph@1",
+        "freeflow.event.on-evade@1"
+      ]
+    },
+    "freeflow.event.on-evade@1": {
+      "summary": "Fires on a fighter's own Events when it evades. Target is the enemy it vaults over, if any.",
+      "use": [
+        "A slow-motion sound and a blue tint on a perfect dodge."
+      ],
+      "tips": [
+        "> Args: `perfect` (it started just before an enemy blow landed: the enemies slow down and the next strike is a dodge counter) and `vault`."
+      ],
+      "related": [
+        "freeflow.fight.slow-enemies@1",
+        "freeflow.event.on-counter@1"
+      ]
+    },
+    "freeflow.event.on-combo@1": {
+      "summary": "Fires on a fighter's own Events when its combo reaches a moment: freeflow starts, the takedown is charged, or every 10 blows.",
+      "use": [
+        "A crowd cheer every 10 blows.",
+        "A glow on the fighter while in freeflow."
+      ],
+      "tips": [
+        "> *Event* filters. Args: `event` and `combo`."
+      ],
+      "related": [
+        "freeflow.fighter.takedown-ready@1",
+        "freeflow.fighter.combo@1"
+      ]
+    },
+    "freeflow.event.on-telegraph@1": {
+      "summary": "Fires on an enemy's own Events when it gets its turn to attack and its warning goes on: it can be countered from now on. Target is the fighter.",
+      "use": [
+        "A warning sound over the enemy."
+      ],
+      "tips": [
+        "> The Strand Freeflow Enemy also shows a marker over its head (its *Warning* section). Args: `attack` (the state of its blow)."
+      ],
+      "related": [
+        "freeflow.event.on-counter@1",
+        "freeflow.enemy.attack@1"
+      ]
+    },
+    "freeflow.event.on-dazed@1": {
+      "summary": "Fires on an enemy's own Events when its daze meter breaks: it staggers on the spot, open to blows. Target is the fighter.",
+      "use": [
+        "Little stars over its head."
+      ],
+      "tips": [
+        "> Args: `seconds` (how long the daze lasts)."
+      ],
+      "related": [
+        "freeflow.enemy.is@1"
+      ]
+    },
+    "freeflow.event.on-knocked-down@1": {
+      "summary": "Fires on an enemy's own Events when it is knocked to the ground. Target is the fighter.",
+      "use": [
+        "A thud and a dust puff."
+      ],
+      "related": [
+        "freeflow.enemy.is@1",
+        "freeflow.fighter.takedown-ready@1"
+      ]
+    },
+    "freeflow.event.on-fight-start@1": {
+      "summary": "Fires on the fight's own Events (the Strand Freeflow Director) when the fight starts.",
+      "use": [
+        "Fight music.",
+        "Locking the doors of the room."
+      ],
+      "related": [
+        "freeflow.event.on-fight-end@1",
+        "freeflow.fight.begin@1"
+      ]
+    },
+    "freeflow.event.on-fight-end@1": {
+      "summary": "Fires on the fight's own Events when the fight ends: won (every enemy down for good) or lost (the fighter died).",
+      "use": [
+        "Opening the doors and showing the results."
+      ],
+      "tips": [
+        "> Args: `won`."
+      ],
+      "related": [
+        "freeflow.event.on-fight-start@1",
+        "freeflow.fighter.best-combo@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "freeflow",
+      "title": "Freeflow fights",
+      "icon": "hand-fist",
+      "group": "concepts",
+      "order": 54,
+      "summary": "Strand Freeflow fights a group of enemies with strikes that glide to them, counters, evades, stuns and takedowns.",
+      "body": [
+        "## Setting it up",
+        "Add **Strand Freeflow Fighter** to the player's Strand Character, then **GameObject > Strand > Freeflow > Fight**: a Director with three enemies. Swap the enemies' capsules for your models and point *Moves* and the enemies' *Animation* at your Animator states, with the start, impact and end seconds of each clip.",
+        "## Fighting",
+        "Strike glides to the enemy you point at and lands on the clip's impact frame. When an enemy's warning lights up, Counter before it lands. Evade hops away or vaults over an enemy; just before a blow lands it is a perfect dodge: the enemies slow down and your next strike is a dodge counter. Stun dazes a group, and a long combo readies a takedown.",
+        "## Camera",
+        "With the Strand Camera module, **GameObject > Strand > Freeflow > Fight Shot** (with the Director selected) makes a Fight shot that pulls back as the enemies spread out; the Director shows it while the fight is on."
+      ],
+      "related": [
+        "freeflow.fighter.press@1",
+        "freeflow.event.on-hit@1",
+        "topic:melee-combat"
+      ]
+    }
+  ]
+}

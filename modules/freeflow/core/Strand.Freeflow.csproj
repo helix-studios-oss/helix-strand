@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Freeflow module: strikes that glide to the enemy picked by direction, counters, evades that vault, stuns, ground takedowns, the combo meter, enemies that circle and take turns to attack, daze and perfect dodges, and their nodes. Damage goes through the Stats module; the fighter is a Character module character. Engines add positions, movement and animations. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Freeflow</RootNamespace>
+    <AssemblyName>Strand.Freeflow</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../stats/core/Strand.Stats.csproj" />
+    <ProjectReference Include="../../character/core/Strand.Character.csproj" />
+  </ItemGroup>
+</Project>

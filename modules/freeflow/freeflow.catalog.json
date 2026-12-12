@@ -1,0 +1,438 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.freeflow",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "freeflow.fighter.press@1",
+      "kind": "instruction",
+      "title": "Freeflow action",
+      "description": "Presses a freeflow button for a fighter: it is done now, or as soon as the move under way lets it (the press is kept for the fighter's buffer time). For demos, tutorials and AI fighters.",
+      "icon": "hand-fist",
+      "summary": "{fighter} does {action}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Freeflow Fighter). Self by default."
+        },
+        {
+          "name": "action",
+          "type": "enum",
+          "required": false,
+          "default": "strike",
+          "values": [
+            "strike",
+            "counter",
+            "evade",
+            "stun",
+            "takedown"
+          ],
+          "description": "What to do, as if its button was pressed.",
+          "optionLabels": {
+            "strike": "Strike",
+            "counter": "Counter",
+            "evade": "Evade",
+            "stun": "Stun",
+            "takedown": "Takedown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fighter.is@1",
+      "kind": "condition",
+      "title": "Fighter is",
+      "description": "True while a freeflow fighter does that: free (moving on its own), striking, countering, evading, stunning, doing a takedown, reeling from a hit, or dead.",
+      "icon": "hand-fist",
+      "summary": "{fighter} is {state}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Freeflow Fighter). Self by default."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "free",
+          "values": [
+            "free",
+            "striking",
+            "countering",
+            "evading",
+            "stunning",
+            "takedown",
+            "hit",
+            "dead"
+          ],
+          "optionLabels": {
+            "free": "Free",
+            "striking": "Striking",
+            "countering": "Countering",
+            "evading": "Evading",
+            "stunning": "Stunning",
+            "takedown": "Doing a takedown",
+            "hit": "Hit",
+            "dead": "Dead"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fighter.takedown-ready@1",
+      "kind": "condition",
+      "title": "Takedown ready",
+      "description": "True when the combo has charged the special takedown: the Takedown button finishes the enemy in front at once.",
+      "icon": "zap",
+      "summary": "{fighter} has a takedown ready",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Freeflow Fighter). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fighter.combo@1",
+      "kind": "signal",
+      "title": "Combo",
+      "description": "Blows landed in a row. A miss, a pause longer than the combo window or a hit taken breaks it.",
+      "icon": "list-ordered",
+      "summary": "combo of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Freeflow Fighter). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fighter.best-combo@1",
+      "kind": "signal",
+      "title": "Best combo",
+      "description": "The longest combo of a fighter so far.",
+      "icon": "trophy",
+      "summary": "best combo of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Freeflow Fighter). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.enemy.attack@1",
+      "kind": "instruction",
+      "title": "Enemy attacks",
+      "description": "Gives an enemy its turn to attack now, out of the Director's order: its warning goes on and it runs in to strike. Finishes with ok = false when it is busy (stunned, down, attacking) or its fight is not on.",
+      "icon": "swords",
+      "summary": "{enemy} attacks",
+      "params": [
+        {
+          "name": "enemy",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The enemy (an object with a Strand Freeflow Enemy). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.enemy.is@1",
+      "kind": "condition",
+      "title": "Enemy is",
+      "description": "True while an enemy of a freeflow fight does that. Dazed: stunned because its daze meter broke.",
+      "icon": "user-round",
+      "summary": "{enemy} is {state}",
+      "params": [
+        {
+          "name": "enemy",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The enemy (an object with a Strand Freeflow Enemy). Self by default."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "circling",
+          "values": [
+            "circling",
+            "approach",
+            "attacking",
+            "hit",
+            "stunned",
+            "dazed",
+            "down",
+            "getting-up",
+            "dead"
+          ],
+          "optionLabels": {
+            "circling": "Circling",
+            "approach": "Running in to attack",
+            "attacking": "Attacking",
+            "hit": "Reeling from a blow",
+            "stunned": "Stunned",
+            "dazed": "Dazed",
+            "down": "Knocked down",
+            "getting-up": "Getting up",
+            "dead": "Dead"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fight.begin@1",
+      "kind": "instruction",
+      "title": "Begin fight",
+      "description": "Starts a freeflow fight now, whatever the distance (fights also start when the fighter comes near an enemy). Finishes with ok = false when it already started or ended, or it has no fighter or no enemy standing.",
+      "icon": "flag",
+      "summary": "Begin the fight {fight}",
+      "params": [
+        {
+          "name": "fight",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fight (an object with a Strand Freeflow Director). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fight.slow-enemies@1",
+      "kind": "instruction",
+      "title": "Slow enemies",
+      "description": "Slows a fight's enemies (their animations, movement and timers) while the fighter keeps its pace. A perfect dodge does this by itself.",
+      "icon": "hourglass",
+      "summary": "Slow the enemies of {fight} to ×{scale} for {seconds} s",
+      "params": [
+        {
+          "name": "fight",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fight (an object with a Strand Freeflow Director). Self by default."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": 0.2,
+          "description": "How fast their time runs: 0.2 is a fifth, 1 is normal."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "For how long, in real seconds."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fight.is@1",
+      "kind": "condition",
+      "title": "Fight is",
+      "description": "True while a freeflow fight is in that state: waiting for the fighter, on, won (every enemy down for good) or lost (the fighter died).",
+      "icon": "flag",
+      "summary": "the fight {fight} is {state}",
+      "params": [
+        {
+          "name": "fight",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fight (an object with a Strand Freeflow Director). Self by default."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "fighting",
+          "values": [
+            "waiting",
+            "fighting",
+            "won",
+            "lost"
+          ],
+          "optionLabels": {
+            "waiting": "Waiting to start",
+            "fighting": "On",
+            "won": "Won",
+            "lost": "Lost"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.fight.enemies-left@1",
+      "kind": "signal",
+      "title": "Enemies left",
+      "description": "How many enemies of a fight are still alive.",
+      "icon": "users",
+      "summary": "enemies left in {fight}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fight",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fight (an object with a Strand Freeflow Director). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "freeflow.event.on-hit@1",
+      "kind": "trigger",
+      "title": "When its blow lands",
+      "description": "Fires on a fighter's own Events for every blow that lands. Target is the enemy. Args: kind (strike, heavy, counter, stun, takedown), combo (after the blow), beatdown (a blow on a stunned enemy).",
+      "icon": "hand-fist",
+      "summary": "When its[ {kind}] blow lands",
+      "params": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "strike",
+            "heavy",
+            "counter",
+            "stun",
+            "takedown"
+          ],
+          "description": "Only this kind of blow.",
+          "optionLabels": {
+            "any": "Any blow",
+            "strike": "Strike",
+            "heavy": "Heavy",
+            "counter": "Counter",
+            "stun": "Stun",
+            "takedown": "Takedown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.event.on-hurt@1",
+      "kind": "trigger",
+      "title": "When it is hit in a fight",
+      "description": "Fires on the Events of whoever a freeflow blow lands on: an enemy hit by the fighter, or the fighter hit by an enemy. Target is who hit it. Args: kind (strike, heavy, counter, stun, takedown, or enemy for the fighter), damage.",
+      "icon": "zap",
+      "summary": "When it is hit in a fight",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-counter@1",
+      "kind": "trigger",
+      "title": "When it counters",
+      "description": "Fires on a fighter's own Events when it starts a counter: on a telegraphed attack, or the dodge counter after a perfect dodge. Target is the attacker. Args: dodge (true for the dodge counter).",
+      "icon": "swords",
+      "summary": "When it counters",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-evade@1",
+      "kind": "trigger",
+      "title": "When it evades",
+      "description": "Fires on a fighter's own Events when it evades. Target is the enemy it vaults over, if any. Args: perfect (it started just before an enemy blow landed: the enemies slow down and the next strike is a dodge counter), vault.",
+      "icon": "wind",
+      "summary": "When it evades",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-combo@1",
+      "kind": "trigger",
+      "title": "When the combo grows",
+      "description": "Fires on a fighter's own Events when its combo reaches a moment: freeflow starts, the takedown is charged, or every 10 blows. Args: event, combo.",
+      "icon": "flame",
+      "summary": "When the combo reaches[ {event}]",
+      "params": [
+        {
+          "name": "event",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "freeflow",
+            "takedown-ready",
+            "milestone"
+          ],
+          "description": "Which moment.",
+          "optionLabels": {
+            "any": "Any of them",
+            "freeflow": "Freeflow starts (faster blows)",
+            "takedown-ready": "Takedown ready",
+            "milestone": "Every 10 blows"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeflow.event.on-telegraph@1",
+      "kind": "trigger",
+      "title": "When it warns of an attack",
+      "description": "Fires on an enemy's own Events when it gets its turn to attack and its warning goes on (it can be countered from now on). Target is the fighter. Args: attack (the state of its blow).",
+      "icon": "triangle-alert",
+      "summary": "When it warns of an attack",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-dazed@1",
+      "kind": "trigger",
+      "title": "When it is dazed",
+      "description": "Fires on an enemy's own Events when its daze meter breaks: it staggers on the spot, open to blows. Target is the fighter. Args: seconds.",
+      "icon": "stars",
+      "summary": "When it is dazed",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-knocked-down@1",
+      "kind": "trigger",
+      "title": "When it is knocked down",
+      "description": "Fires on an enemy's own Events when a heavy blow, a counter or a takedown throws it to the ground (it can be finished there). Target is the fighter.",
+      "icon": "arrow-down",
+      "summary": "When it is knocked down",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-fight-start@1",
+      "kind": "trigger",
+      "title": "When the fight starts",
+      "description": "Fires on a Freeflow Director's own Events when its fight starts. Target is the fighter.",
+      "icon": "flag",
+      "summary": "When the fight starts",
+      "params": []
+    },
+    {
+      "id": "freeflow.event.on-fight-end@1",
+      "kind": "trigger",
+      "title": "When the fight ends",
+      "description": "Fires on a Freeflow Director's own Events when its fight ends. Target is the fighter. Args: won (true: every enemy is down for good; false: the fighter died).",
+      "icon": "flag",
+      "summary": "When the fight ends",
+      "params": []
+    }
+  ]
+}

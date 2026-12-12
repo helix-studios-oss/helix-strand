@@ -365,7 +365,10 @@ namespace Strand.Modules.Character
 
         bool CanStart(ActionSpec spec, ICharacterWorld world)
         {
-            if (Controller != null || Ragdoll) return false;
+            if (Ragdoll) return false;
+            // A module that holds the character still takes its own actions (a freeflow strike pressed mid-glide).
+            if (Controller != null && !(spec.Kind == ActionKind.Module && Controller is ICharacterActionHandler holder &&
+                                        ReferenceEquals(holder, FindHandler?.Invoke(spec.Handler)))) return false;
             if (CooldownOf(spec.Id) > 0) return false;
             if (spec.NeedsGround && !Grounded) return false;
             if (spec.NotProne && Prone && !(spec.Kind == ActionKind.Stance)) return false;

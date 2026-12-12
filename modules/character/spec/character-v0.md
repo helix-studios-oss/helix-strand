@@ -88,6 +88,9 @@ movement model is the same in every engine; engines provide collisions, input an
    and an `argument`. It starts like an instant action (the rules of 9 decide whether it may), and the
    handler registered under that name starts it or refuses (then nothing fires and no cooldown starts).
    A `hold` action tells its handler when the player lets go of its button. `is-doing` asks the handler.
+   While a module controls the character, no action starts, except the Module actions of that same
+   module when it is their handler (the [Freeflow module](../../freeflow/spec/freeflow-v0.md) takes
+   strikes pressed in the middle of a glide).
 14. **Time scale.** Each character has a time scale (1 by default) that multiplies its tick: another
    module slows a character (Melee's perfect dodge slows the attacker) and engines slow its animation
    to match.

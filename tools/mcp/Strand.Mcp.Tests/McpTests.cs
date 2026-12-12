@@ -730,6 +730,35 @@ public class McpTests
     }
 
     [Fact]
+    public void FreeflowStrikesGlideToTheEnemyAndWinTheFight()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "fight", "name": "Fight",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "freeflow.fight.begin@1", "params": {"fight": {"object": "Fight"}}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}},
+                                {"type": "core.control.wait-seconds@1", "params": {"seconds": 1}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}},
+                                {"type": "core.control.wait-seconds@1", "params": {"seconds": 1}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}}]}},
+             {"object": "Fight", "document": {"format": "strand.event/0", "id": "end", "name": "End",
+               "triggers": [{"type": "freeflow.event.on-fight-end@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "won"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0]}},
+             "freeflow": {"Fight": {"fighter": "Hero", "start_radius": 0, "first_delay": 100, "enemies": {"Thug": {"position": [0, 0, 3]}}}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 3.5}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var fight = r["modules"]!["freeflow"]!["Fight"]!;
+        Assert.Equal("won", fight["phase"]!.GetValue<string>());
+        Assert.Equal(3, r["modules"]!["freeflow_blows"]!.AsArray().Count);
+        Assert.Equal(new[] { "true" }, r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToArray());
+        Assert.True(r["modules"]!["characters"]!["Hero"]!["position"]![2]!.GetValue<double>() > 1.5, r["modules"]!.ToJsonString());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """
