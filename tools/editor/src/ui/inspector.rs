@@ -350,10 +350,16 @@ fn object(ui: &mut Ui, ed: &mut Editor, scene: &JsonObject, at: &[usize]) {
     });
     ui.add_space(4.0);
     let catalog = ed.catalog().clone();
+    let object_paths: Vec<String> = strand_model::scene::all_paths(scene).into_iter().map(|(_, p)| p).collect();
+    let mut variables: events::Variables =
+        scene.get("variables").and_then(Json::as_object).map(|g| g.keys().map(|k| (k.clone(), false)).collect()).unwrap_or_default();
+    variables.extend(o.get("locals").and_then(Json::as_object).map(|l| l.keys().map(|k| (k.clone(), true)).collect::<Vec<_>>()).unwrap_or_default());
     let mut events_change: Option<(Vec<Json>, Option<String>)> = None;
     for (i, e) in list.iter().enumerate() {
         let entry = e.as_object().cloned().unwrap_or_default();
-        let Some(action) = events::entry_panel(ui, &format!("{id}/events/{i}"), &entry, &catalog, i, list.len()) else { continue };
+        let mut cx = events::PanelContext { catalog: &catalog, object_paths: &object_paths, variables: &variables, shared: &mut ed.shared };
+        let owner = events::Owner::Object { at: at.to_vec(), event: i };
+        let Some(action) = events::entry_panel(ui, &format!("{id}/events/{i}"), &entry, &mut cx, owner, i, list.len()) else { continue };
         let mut next = list.clone();
         let mut key = None;
         match action {

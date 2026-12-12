@@ -9,7 +9,7 @@ use crate::theme;
 use crate::ui::hierarchy::HierarchyState;
 use crate::ui::scene_view::SceneViewState;
 use crate::ui::widgets::{button, tool};
-use crate::ui::{events, hierarchy, inspector, panels, scene_view};
+use crate::ui::{events, hierarchy, inspector, panels, picker, scene_view};
 use egui::{Key, KeyboardShortcut, Modifiers, RichText};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabViewer};
 use std::path::PathBuf;
@@ -67,7 +67,11 @@ impl TabViewer for Viewer<'_> {
             Tab::Event => {
                 let doc = self.ed.doc().data.clone();
                 let catalog = self.ed.catalog().clone();
-                events::document(ui, &doc, &catalog);
+                let variables = events::Variables::new();
+                let mut cx = events::PanelContext { catalog: &catalog, object_paths: &[], variables: &variables, shared: &mut self.ed.shared };
+                if let Some((next, key)) = events::document(ui, &doc, &mut cx) {
+                    self.ed.change(next, key.as_deref());
+                }
             }
             Tab::Problems => panels::problems(ui, self.ed),
             Tab::Output => panels::output(ui, self.ed),
@@ -375,6 +379,23 @@ impl App {
     }
 
     fn dialogs(&mut self, ctx: &egui::Context) {
+        if let Some(request) = self.ed.shared.pick.clone() {
+            let catalog = self.ed.catalog().clone();
+            match picker::show(ctx, &catalog, &request) {
+                picker::Outcome::Open => {}
+                picker::Outcome::Cancel => self.ed.shared.pick = None,
+                picker::Outcome::Choose(node) => {
+                    self.ed.shared.pick = None;
+                    let prefix = match &request.owner {
+                        events::Owner::Document => "document".to_string(),
+                        events::Owner::Object { at, event } => format!("{}/events/{event}", at.iter().map(usize::to_string).collect::<Vec<_>>().join(".")),
+                    };
+                    if let Some(card) = self.ed.edit_entry(&request.owner, |entry| events::place(entry, &request, &node, &prefix)) {
+                        self.ed.shared.open.insert(card);
+                    }
+                }
+            }
+        }
         if self.confirm_close {
             let modal = egui::Modal::new(egui::Id::unique("unsaved")).show(ctx, |ui| {
                 ui.set_width(340.0);
@@ -555,5 +576,47 @@ mod tests {
         h.get_by_label("Do");
         h.get_by_label("Engine");
         assert!(h.query_by_label("Hierarchy").is_none());
+    }
+
+    #[test]
+    fn picks_a_trigger_and_an_instruction_by_search() {
+        let mut h = harness();
+        h.get_by_label("Event").click();
+        h.run();
+        h.get_by_label("Add Trigger").click();
+        h.run();
+        assert!(h.state().ed.shared.pick.is_some());
+        h.get_by_label("Add a Trigger");
+        h.get_by_label("On start");
+        h.event(egui::Event::Text("start".into()));
+        h.run();
+        h.key_press(Key::Enter);
+        h.run();
+        assert!(h.state().ed.shared.pick.is_none());
+        let doc = &h.state().ed.doc().data;
+        let triggers = doc["triggers"].as_array().unwrap();
+        assert_eq!(triggers.len(), 1);
+        assert!(triggers[0]["type"].as_str().unwrap().contains("start"), "{}", triggers[0]);
+
+        h.get_by_label("Add Instruction").click();
+        h.run();
+        h.key_press(Key::ArrowDown);
+        h.run();
+        h.key_press(Key::Escape);
+        h.run();
+        assert!(h.state().ed.shared.pick.is_none());
+        assert_eq!(h.state().ed.doc().data["instructions"].as_array().unwrap().len(), 0);
+
+        h.get_by_label("Add Instruction").click();
+        h.run();
+        h.event(egui::Event::Text("log".into()));
+        h.run();
+        h.key_press(Key::Enter);
+        h.run();
+        let instructions = h.state().ed.doc().data["instructions"].as_array().unwrap().clone();
+        assert_eq!(instructions.len(), 1);
+        h.key_press_modifiers(Modifiers::COMMAND, Key::Z);
+        h.run();
+        assert_eq!(h.state().ed.doc().data["instructions"].as_array().unwrap().len(), 0);
     }
 }

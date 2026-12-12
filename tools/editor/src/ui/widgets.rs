@@ -68,7 +68,8 @@ pub fn section_with<R>(
 /// A label + field row.
 pub fn row<R>(ui: &mut Ui, label: &str, tip: Option<&str>, field: impl FnOnce(&mut Ui) -> R) -> R {
     ui.horizontal(|ui| {
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(LABEL_WIDTH, ui.spacing().interact_size.y), Sense::hover());
+        let (rect, resp) =
+            ui.allocate_exact_size(Vec2::new((ui.available_width() * 0.3).clamp(64.0, LABEL_WIDTH), ui.spacing().interact_size.y), Sense::hover());
         ui.painter().text(rect.left_center(), egui::Align2::LEFT_CENTER, label, egui::TextStyle::Body.resolve(ui.style()), theme::MUTED);
         if let Some(tip) = tip {
             resp.on_hover_text(tip);
@@ -97,24 +98,30 @@ pub fn number(ui: &mut Ui, value: f64, integer: bool) -> Option<f64> {
 pub fn vector(ui: &mut Ui, value: &[f64], labels: &[&str]) -> Option<Vec<f64>> {
     let mut out = value.to_vec();
     let mut changed = false;
-    let width = ((ui.available_width() - 14.0 * value.len() as f32) / value.len() as f32 - ui.spacing().item_spacing.x).clamp(36.0, 80.0);
+    // DragValue is at least interact_size.x wide; let narrow rows shrink it.
+    let min = ui.spacing().interact_size.x;
+    ui.spacing_mut().interact_size.x = 24.0;
+    let per = 14.0 + 2.0 * ui.spacing().item_spacing.x;
+    let width = ((ui.available_width() - per * value.len() as f32) / value.len() as f32).clamp(28.0, 80.0);
     for (i, x) in out.iter_mut().enumerate() {
         if let Some(l) = labels.get(i) {
             ui.label(RichText::new(*l).small().color(theme::MUTED));
         }
         changed |= ui.add_sized([width, 20.0], egui::DragValue::new(x).speed(1.0).max_decimals(4)).changed();
     }
+    ui.spacing_mut().interact_size.x = min;
     (changed && out != value).then(|| out.into_iter().map(round).collect())
 }
 
 /// A one-line text field; returns the new text when it changed.
 pub fn text(ui: &mut Ui, value: &str, hint: &str, mono: bool) -> Option<String> {
     let mut s = value.to_string();
-    let mut edit = egui::TextEdit::singleline(&mut s).hint_text(hint).desired_width(f32::INFINITY);
+    let mut edit = egui::TextEdit::singleline(&mut s).hint_text(hint);
     if mono {
         edit = edit.font(egui::TextStyle::Monospace);
     }
-    let changed = ui.add(edit).changed();
+    // add_sized keeps the frame inside the row; desired_width would add the frame's margins to it.
+    let changed = ui.add_sized([ui.available_width(), ui.spacing().interact_size.y], edit).changed();
     (changed && s != value).then_some(s)
 }
 

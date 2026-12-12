@@ -76,6 +76,8 @@ pub struct Editor {
     pub catalogs: Vec<Catalog>,
     pub selected: Option<Vec<usize>>,
     pub toast: Option<Toast>,
+    /// Event panels' shared state: the open type picker, the copied node, cards to open.
+    pub shared: crate::ui::events::Shared,
     problems: Option<(Doc, String, Vec<SceneProblem>)>,
     clock: Instant,
     // Play.
@@ -99,6 +101,7 @@ impl Editor {
             catalogs: bundled::catalogs(),
             selected: None,
             toast: None,
+            shared: Default::default(),
             problems: None,
             clock: Instant::now(),
             players: player::list(&lookup()),
@@ -183,6 +186,33 @@ impl Editor {
         let kind = self.doc().kind;
         let now = self.now();
         self.hist.commit_from(Doc { kind, data: before }, Doc { kind, data }, now);
+    }
+
+    /// Changes one Event entry (`{ "document": … }`) of the open Event document or of a scene object.
+    pub fn edit_entry<R>(&mut self, owner: &crate::ui::events::Owner, f: impl FnOnce(&mut JsonObject) -> R) -> Option<R> {
+        use crate::ui::events::Owner;
+        let data = self.doc().data.clone();
+        match owner {
+            Owner::Document => {
+                let mut entry = JsonObject::new();
+                entry.insert("document".into(), Json::Object(data));
+                let r = f(&mut entry);
+                let Some(Json::Object(doc)) = entry.shift_remove("document") else { return None };
+                self.change(doc, None);
+                Some(r)
+            }
+            Owner::Object { at, event } => {
+                let mut events: Vec<Json> = strand_model::scene::object_at(&data, at)?.get("events")?.as_array()?.clone();
+                let mut entry = events.get(*event)?.as_object()?.clone();
+                let r = f(&mut entry);
+                events[*event] = Json::Object(entry);
+                let next = strand_model::scene::update_object(&data, at, |o| {
+                    o.insert("events".into(), Json::Array(events));
+                });
+                self.change(next, None);
+                Some(r)
+            }
+        }
     }
 
     pub fn undo(&mut self) {
@@ -326,6 +356,54 @@ impl Default for Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ui::events::{place, Owner, PickRequest, PickTarget};
+    use strand_model::{path, Kind, ParamType};
+
+    #[test]
+    fn picked_nodes_land_in_object_events_and_signal_values() {
+        let mut ed = Editor::new();
+        let scene = ed.scene().unwrap().clone();
+        let (at, i) = strand_model::scene::all_paths(&scene)
+            .into_iter()
+            .find_map(|(at, _)| {
+                strand_model::scene::object_at(&scene, &at)?.get("events")?.as_array()?.iter().position(|e| e.get("document").is_some()).map(|i| (at, i))
+            })
+            .unwrap();
+        let owner = Owner::Object { at: at.clone(), event: i };
+        let catalog = ed.catalog().clone();
+        let wait = catalog.by_id("core.control.wait-seconds@1").unwrap().clone();
+        let request = PickRequest {
+            owner: owner.clone(),
+            kind: Kind::Instruction,
+            param_type: None,
+            title: String::new(),
+            target: PickTarget::Append(path!["document", "instructions"]),
+        };
+        let before = ed.doc().data.clone();
+        let card = ed.edit_entry(&owner, |e| place(e, &request, &wait, "x")).unwrap();
+        let entry = |ed: &Editor| strand_model::scene::object_at(&ed.doc().data, &at).unwrap()["events"][i].clone();
+        let list = entry(&ed)["document"]["instructions"].as_array().unwrap().clone();
+        assert_eq!(list.last().unwrap()["type"], "core.control.wait-seconds@1");
+        assert_eq!(card, format!("x/document/instructions/{}", list.len() - 1));
+        assert!(ed.problems().is_empty(), "{:?}", ed.problems());
+
+        // A Signal as the value of the new node's seconds.
+        let var = catalog.by_id("core.variables.get@1").unwrap().clone();
+        let seconds = path!["document", "instructions", list.len() - 1, "params", "seconds"];
+        let request = PickRequest {
+            owner: owner.clone(),
+            kind: Kind::Signal,
+            param_type: Some(ParamType::Number),
+            title: String::new(),
+            target: PickTarget::Set(seconds.clone()),
+        };
+        ed.edit_entry(&owner, |e| place(e, &request, &var, "x"));
+        let value = strand_model::edit::get_in(&entry(&ed), &seconds).cloned().unwrap();
+        assert_eq!(value["signal"], "core.variables.get@1");
+        ed.undo();
+        ed.undo();
+        assert_eq!(ed.doc().data, before);
+    }
 
     #[test]
     fn starts_with_the_basics_scene_saved_and_valid() {
