@@ -206,13 +206,135 @@
         "melee.event.on-attack@1"
       ]
     },
+    "melee.fighter.parry@1": {
+      "summary": "Raises a fighter's guard for its parry window only.",
+      "use": [
+        "A parry button: perfect timing, or open for a moment.",
+        "Enemies that parry the player's predictable combos."
+      ],
+      "tips": [
+        "> A hit within *Parry Window* is parried: no damage, the attacker is staggered and the next attack is a counter. If nothing comes, the guard drops and the fighter cannot attack or block for *Parry Recovery* seconds.",
+        "> Players get it from the **Parry** action of an Action Set (Defense)."
+      ],
+      "related": [
+        "melee.event.on-parry@1",
+        "melee.fighter.can-counter@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.fighter.draw@1": {
+      "summary": "Takes a fighter's weapon out.",
+      "use": [
+        "Guards that draw their swords when they see the player.",
+        "Taking a specific weapon out for a cutscene."
+      ],
+      "tips": [
+        "> With a name it switches to that weapon (the one in hand goes away first). Attacking or blocking with the weapon away draws it by itself (*Auto Draw*)."
+      ],
+      "related": [
+        "melee.fighter.sheathe@1",
+        "melee.fighter.switch-weapon@1",
+        "melee.event.on-draw@1",
+        "topic:melee-weapons"
+      ],
+      "examples": [
+        {
+          "title": "Draw when the player is seen",
+          "context": "On a guard with a Strand Melee with a weapon, and the Behavior module.",
+          "event": {
+            "name": "Alert",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-see@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "melee.fighter.draw@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.sheathe@1": {
+      "summary": "Puts a fighter's weapon back in its holster.",
+      "use": [
+        "Putting swords away in town.",
+        "Both hands free to climb."
+      ],
+      "tips": [
+        "> Weapons also go back by themselves after *Sheathe After* seconds without fighting (*In Combat* while an enemy is near)."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.event.on-sheathe@1",
+        "topic:melee-weapons"
+      ]
+    },
+    "melee.fighter.switch-weapon@1": {
+      "summary": "Changes a fighter's weapon and its combo.",
+      "use": [
+        "A weapon wheel; picking up a new weapon.",
+        "A boss that changes to its axe at half health."
+      ],
+      "tips": [
+        "> With *weapon* empty it goes to the next one. The weapon in hand goes away, then the new one comes out."
+      ],
+      "related": [
+        "melee.fighter.weapon@1",
+        "melee.event.on-switch-weapon@1",
+        "topic:melee-weapons"
+      ]
+    },
+    "melee.fighter.slow@1": {
+      "summary": "Slows a fighter's time.",
+      "use": [
+        "Bullet time on one enemy; a freezing spell."
+      ],
+      "tips": [
+        "> Its attacks, and the movement and animation of its Strand Character, run at *scale*. Perfect dodges do this to the attacker by themselves."
+      ],
+      "related": [
+        "melee.event.on-perfect-dodge@1"
+      ]
+    },
+    "melee.fighter.is-drawn@1": {
+      "summary": "True while a fighter's weapon is out.",
+      "use": [
+        "Shopkeepers that only talk to unarmed players."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.fighter.sheathe@1"
+      ]
+    },
+    "melee.fighter.can-counter@1": {
+      "summary": "True while the fighter's next attack would be a counter.",
+      "use": [
+        "A prompt on screen: counter now!"
+      ],
+      "related": [
+        "melee.event.on-counter@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.fighter.weapon@1": {
+      "summary": "The name of the weapon a fighter uses.",
+      "use": [
+        "Showing the weapon on the HUD."
+      ],
+      "related": [
+        "melee.fighter.switch-weapon@1"
+      ]
+    },
     "melee.event.on-attack@1": {
       "summary": "Fires on a fighter's own Events when an attack starts.",
       "use": [
         "Playing the swing animation; a grunt."
       ],
       "tips": [
-        "> Args: `attack` (its name), `combo` (its place, from 1). Set *attack* to listen to one attack only."
+        "> Args: `attack` (its name), `combo` (its place, from 1), `counter`. Set *attack* to listen to one attack only."
       ],
       "related": [
         "melee.event.on-strike@1"
@@ -252,7 +374,7 @@
         "Hit sparks, a short freeze, points."
       ],
       "tips": [
-        "> Target is what it hit. Args: `damage`, `attack`, `blocked`, `parried`. The thing hit also gets When it is damaged (kind melee)."
+        "> Target is what it hit. Args: `damage`, `attack`, `blocked`, `parried`, `counter`. The thing hit also gets When it is damaged (kind melee)."
       ],
       "related": [
         "stats.damage.on-damage@1"
@@ -318,6 +440,100 @@
       "related": [
         "melee.fighter.is-staggered@1"
       ]
+    },
+    "melee.event.on-draw@1": {
+      "summary": "Fires on a fighter's own Events when it starts taking a weapon out.",
+      "use": [
+        "The sound of the blade leaving the sheath."
+      ],
+      "tips": [
+        "> Args: `weapon`. Set *weapon* to listen to one weapon only."
+      ],
+      "related": [
+        "melee.fighter.draw@1"
+      ]
+    },
+    "melee.event.on-sheathe@1": {
+      "summary": "Fires on a fighter's own Events when it starts putting a weapon away.",
+      "use": [
+        "The sound of the blade going back."
+      ],
+      "related": [
+        "melee.fighter.sheathe@1"
+      ]
+    },
+    "melee.event.on-switch-weapon@1": {
+      "summary": "Fires on a fighter's own Events when the weapon it uses changes.",
+      "use": [
+        "Updating the weapon icon on the HUD."
+      ],
+      "tips": [
+        "> Args: `weapon` (the new one), `previous`."
+      ],
+      "related": [
+        "melee.fighter.switch-weapon@1",
+        "melee.fighter.weapon@1"
+      ]
+    },
+    "melee.event.on-evade@1": {
+      "summary": "Fires on a character that a melee attack missed because it was dodging.",
+      "use": [
+        "A whoosh and a blur when the blade passes by."
+      ],
+      "tips": [
+        "> Target is the attacker. Args: `attack`, `perfect`. Hits miss inside the *Invulnerable* window of a Dodge or Roll action (Character Action Sets)."
+      ],
+      "related": [
+        "melee.event.on-perfect-dodge@1",
+        "character.state.is-invulnerable@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.event.on-perfect-dodge@1": {
+      "summary": "Fires on a character whose dodge started just before an attack aimed at it struck.",
+      "use": [
+        "A flash, a slow-motion sound, a counter prompt."
+      ],
+      "tips": [
+        "> Target is the attacker, now slowed (*Slow Scale* for *Slow Seconds*). The attack misses, and a fighter's next attack is a counter."
+      ],
+      "related": [
+        "melee.event.on-counter@1",
+        "melee.fighter.slow@1",
+        "topic:melee-defense"
+      ],
+      "examples": [
+        {
+          "title": "Flash on a perfect dodge",
+          "context": "On the player, with a Strand Character with a Dodge action and a Strand Melee.",
+          "event": {
+            "name": "Perfect",
+            "triggers": [
+              {
+                "type": "melee.event.on-perfect-dodge@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.effect.shake@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-counter@1": {
+      "summary": "Fires on a fighter's own Events when it starts a counter.",
+      "use": [
+        "A special animation or sound for counters."
+      ],
+      "tips": [
+        "> Target is who it parried or dodged. A counter hits *Counter Multiplier* times harder, cannot be blocked and staggers at least *Counter Stagger* seconds."
+      ],
+      "related": [
+        "melee.fighter.can-counter@1",
+        "topic:melee-defense"
+      ]
     }
   },
   "topics": [
@@ -343,8 +559,57 @@
         "melee.fighter.attack@1",
         "melee.fighter.block@1",
         "melee.event.on-hit@1",
+        "topic:melee-defense",
+        "topic:melee-weapons",
         "topic:health-and-damage",
         "demo:arena-trial"
+      ]
+    },
+    {
+      "id": "melee-defense",
+      "title": "Parry, perfect dodge and counter",
+      "icon": "shield-check",
+      "group": "concepts",
+      "order": 52,
+      "summary": "Defend in time and hit back harder.",
+      "body": [
+        "## The Defense set",
+        "Add a **Character Action Set** to the player's Strand Character with the Melee actions **Block** (held), **Parry** and **Counter**, plus a Character **Dodge** or **Roll**. Each one gets its own button.",
+        "## Parry",
+        "A parry raises the guard for *Parry Window* seconds only. A hit inside it does nothing and staggers the attacker; pressed too early, the fighter is left open for *Parry Recovery* seconds.",
+        "## Perfect dodge",
+        "A dodge that starts within *Perfect Dodge Before* seconds of an enemy's strike is perfect: the strike misses and the attacker slows down to *Slow Scale* for *Slow Seconds*.",
+        "## Counter",
+        "After a parry or a perfect dodge the next attack, within *Counter Window* seconds, is a counter: it cannot be blocked, does *Counter Multiplier* times the damage and staggers longer. Attacks marked *Unblockable* can only be dodged."
+      ],
+      "related": [
+        "melee.fighter.parry@1",
+        "melee.event.on-perfect-dodge@1",
+        "melee.event.on-counter@1",
+        "melee.fighter.can-counter@1",
+        "topic:melee-combat"
+      ]
+    },
+    {
+      "id": "melee-weapons",
+      "title": "Weapons: draw, put away, switch",
+      "icon": "sword",
+      "group": "concepts",
+      "order": 53,
+      "summary": "Weapons that come out when needed and go back by themselves.",
+      "body": [
+        "## Weapons",
+        "In the **Weapons** section of Strand Melee, add one entry per weapon: its name, its combo (empty: the fighter's attacks), how long drawing and putting it away take, its model, the hand bone and the holster it hangs from.",
+        "## Drawing",
+        "Attacking or blocking with the weapon away takes it out first (*Auto Draw*). The **Weapon** set has **Draw** (pressed again: put away), **Put Away** and **Switch Weapon** actions; Instructions use [[melee.fighter.draw@1|Draw weapon]] and [[melee.fighter.switch-weapon@1|Switch weapon]].",
+        "> After *Sheathe After* seconds without fighting the weapon goes back by itself; with an enemy within *Threat Radius* it waits *In Combat* seconds instead."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.fighter.sheathe@1",
+        "melee.fighter.switch-weapon@1",
+        "melee.event.on-draw@1",
+        "topic:melee-combat"
       ]
     }
   ]

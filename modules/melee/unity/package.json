@@ -1,8 +1,8 @@
 {
   "name": "com.helixstudios.strand.melee",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "displayName": "Strand Melee",
-  "description": "Melee combat from Events: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers, with reach and angle checks. Damage goes through Strand Stats. A Strand module by Helix Studios.",
+  "description": "Melee combat from Events: attacks with wind-up, strike and recovery, combos, blocks, parries, perfect dodges with slow motion, counters and weapons that are drawn, put away and switched, with reach and angle checks. Damage goes through Strand Stats. A Strand module by Helix Studios.",
   "unity": "2022.3",
   "license": "MIT OR Apache-2.0",
   "author": {
@@ -18,7 +18,8 @@
     "parry"
   ],
   "dependencies": {
-    "com.helixstudios.strand": "0.6.0-preview.1",
-    "com.helixstudios.strand.stats": "0.1.0-preview.1"
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.stats": "0.1.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
   }
 }

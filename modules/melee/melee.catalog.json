@@ -1,7 +1,7 @@
 {
   "format": "strand.catalog/0",
   "package": "com.helixstudios.strand.melee",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "nodes": [
     {
       "id": "melee.fighter.attack@1",
@@ -143,6 +143,145 @@
       ]
     },
     {
+      "id": "melee.fighter.parry@1",
+      "kind": "instruction",
+      "title": "Parry",
+      "description": "Raises a fighter's guard for its parry window only: a hit inside it is parried (no damage, the attacker is staggered, a counter is ready). When nothing comes the guard drops and the fighter is open for a moment. Finishes with ok = false when it cannot block now.",
+      "icon": "shield-check",
+      "summary": "{fighter} parries",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.draw@1",
+      "kind": "instruction",
+      "title": "Draw weapon",
+      "description": "Takes a fighter's weapon out (another weapon: puts the one in hand away first). Finishes with ok = false without weapons, while attacking, staggered or dead, or when it is interrupted.",
+      "icon": "sword",
+      "summary": "{fighter} draws[ {weapon}]",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The weapon's name. Empty: the one in use.",
+          "hint": "melee-weapon"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until it is out.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.sheathe@1",
+      "kind": "instruction",
+      "title": "Put weapon away",
+      "description": "Puts a fighter's weapon back in its holster. Finishes with ok = false without weapons, while attacking, staggered or dead, or when it is interrupted.",
+      "icon": "sword",
+      "summary": "{fighter} puts its weapon away",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until it is away.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.switch-weapon@1",
+      "kind": "instruction",
+      "title": "Switch weapon",
+      "description": "Changes a fighter's weapon and its combo: the one in hand goes away, then the new one comes out. Finishes with ok = false without weapons, while attacking, staggered or dead, or when it is interrupted.",
+      "icon": "repeat",
+      "summary": "{fighter} switches to[ {weapon}][ the next weapon]",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The weapon's name. Empty: the next one.",
+          "hint": "melee-weapon"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until the new weapon is out.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.slow@1",
+      "kind": "instruction",
+      "title": "Slow fighter",
+      "description": "Slows a fighter's time: its attacks, and its character's movement and animation. Perfect dodges do this to the attacker by themselves.",
+      "icon": "hourglass",
+      "summary": "Slow {fighter} to ×{scale} for {seconds} s",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": 0.2,
+          "description": "How fast its time runs: 0.2 is a fifth, 1 is normal."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "For how long, in game time. 0: back to normal now."
+        }
+      ]
+    },
+    {
       "id": "melee.fighter.is-attacking@1",
       "kind": "condition",
       "title": "Is attacking",
@@ -236,10 +375,62 @@
       ]
     },
     {
+      "id": "melee.fighter.is-drawn@1",
+      "kind": "condition",
+      "title": "Is weapon out",
+      "description": "True while a fighter's weapon is out and ready (always for fighters without weapons).",
+      "icon": "sword",
+      "summary": "{fighter} has its weapon out",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.can-counter@1",
+      "kind": "condition",
+      "title": "Can counter",
+      "description": "True right after a parry or a perfect dodge, while the fighter's next attack would be a counter.",
+      "icon": "swords",
+      "summary": "{fighter} can counter",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.weapon@1",
+      "kind": "signal",
+      "title": "Weapon",
+      "description": "The name of the weapon a fighter uses (out or away); empty for fighters without weapons.",
+      "icon": "sword",
+      "summary": "weapon of {fighter}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
       "id": "melee.event.on-attack@1",
       "kind": "trigger",
       "title": "When it attacks",
-      "description": "Fires on a fighter's own Events when an attack starts (its wind-up). Args: attack, combo (its place, from 1). Play the swing animation here.",
+      "description": "Fires on a fighter's own Events when an attack starts (its wind-up). Args: attack, combo (its place, from 1), counter. Play the swing animation here.",
       "icon": "sword",
       "summary": "When it attacks[ with {attack}]",
       "params": [
@@ -275,7 +466,7 @@
       "id": "melee.event.on-hit@1",
       "kind": "trigger",
       "title": "When its attack hits",
-      "description": "Fires on a fighter's own Events for each object one of its attacks hits. Target is what it hit. Args: damage, attack, blocked, parried.",
+      "description": "Fires on a fighter's own Events for each object one of its attacks hits. Target is what it hit. Args: damage, attack, blocked, parried, counter.",
       "icon": "target",
       "summary": "When its attack hits[ with {attack}]",
       "params": [
@@ -315,6 +506,96 @@
       "icon": "orbit",
       "summary": "When it is staggered",
       "params": []
+    },
+    {
+      "id": "melee.event.on-draw@1",
+      "kind": "trigger",
+      "title": "When it draws",
+      "description": "Fires on a fighter's own Events when it starts taking a weapon out. Args: weapon. Play the draw sound here.",
+      "icon": "sword",
+      "summary": "When it draws[ {weapon}]",
+      "params": [
+        {
+          "name": "weapon",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this weapon. Empty: any.",
+          "hint": "melee-weapon"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-sheathe@1",
+      "kind": "trigger",
+      "title": "When it puts its weapon away",
+      "description": "Fires on a fighter's own Events when it starts putting a weapon away. Args: weapon.",
+      "icon": "sword",
+      "summary": "When it puts away[ {weapon}]",
+      "params": [
+        {
+          "name": "weapon",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this weapon. Empty: any.",
+          "hint": "melee-weapon"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-switch-weapon@1",
+      "kind": "trigger",
+      "title": "When it switches weapon",
+      "description": "Fires on a fighter's own Events when the weapon it uses changes (before the new one comes out). Args: weapon (the new one), previous.",
+      "icon": "repeat",
+      "summary": "When it switches to[ {weapon}]",
+      "params": [
+        {
+          "name": "weapon",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this weapon. Empty: any.",
+          "hint": "melee-weapon"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-evade@1",
+      "kind": "trigger",
+      "title": "When it evades",
+      "description": "Fires on the Events of a character that a melee attack missed because it was dodging or rolling (inside the action's invulnerable window, or caught by a perfect dodge). Target is the attacker. Args: attack, perfect.",
+      "icon": "wind",
+      "summary": "When it evades",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-perfect-dodge@1",
+      "kind": "trigger",
+      "title": "When it dodges perfectly",
+      "description": "Fires on the Events of a character whose dodge or roll started just before an attack aimed at it struck: that attack misses, the attacker slows down and, for a fighter, the next attack is a counter. Target is the attacker. Args: attack.",
+      "icon": "sparkles",
+      "summary": "When it dodges perfectly",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-counter@1",
+      "kind": "trigger",
+      "title": "When it counters",
+      "description": "Fires on a fighter's own Events when it starts a counter (the first attack after a parry or a perfect dodge): more damage, cannot be blocked. Target is who it parried or dodged. Args: attack.",
+      "icon": "swords",
+      "summary": "When it counters[ with {attack}]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
     }
   ]
 }

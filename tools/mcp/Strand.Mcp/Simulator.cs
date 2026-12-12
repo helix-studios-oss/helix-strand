@@ -19,6 +19,11 @@ using Strand.Modules.Shooter;
 using Strand.Modules.Melee;
 using StrandJson = Strand.Json.JsonValue;
 using Cam = Strand.Modules.Camera;
+using Loco = Strand.Modules.Locomotion;
+using Inter = Strand.Modules.Interaction;
+using Rag = Strand.Modules.Ragdoll;
+using Ff = Strand.Modules.Freeflow;
+using Mt = Strand.Modules.Mounts;
 
 namespace Strand.Mcp;
 
@@ -48,7 +53,7 @@ public sealed class SimObject
 /// calls (and wait when they have a duration and wait for it), Conditions and Signals return
 /// values from <c>stubs</c> or a sensible default. A few are simulated (their unity.*, godot.*, stage.* and unreal.* forms):
 /// send command, set active, destroy (free), random, vectors, object names, tags (groups) and held input buttons. The official modules (Inventory,
-/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera) run for real when the engine catalog has their nodes: unknown
+/// Quest, Dialogue, Behavior, Character, Traversal, Stats, Shooter, Melee, Camera, Locomotion, Interaction, Ragdoll, Freeflow, Mounts) run for real when the engine catalog has their nodes: unknown
 /// items and quests are created on the fly, conversations play headless (lines go on by themselves,
 /// menus pick the first option or the next <c>choose</c> step), Behavior agents live in a flat world
 /// where objects are points (setup.world places them; nothing blocks the view unless setup.walls says
@@ -81,6 +86,14 @@ public sealed class Simulator
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
+    SimpleParkourWorld? parkourWorld;
+    Loco.SimpleLocomotionWorld? locomotionWorld;
+    Inter.SimpleInteractionWorld? interactionWorld;
+    Rag.SimpleRagdollWorld? ragdollWorld;
+    Ff.SimpleFreeflowWorld? freeflowWorld;
+    readonly JsonArray freeflowLog = new();
+    Mt.SimpleMountsWorld? mountsWorld;
+    bool mountHeld, whistleHeld;
     SimpleStatsWorld? statsWorld;
     SimpleShooterWorld? shooterWorld;
     SimpleMeleeWorld? meleeWorld;
@@ -132,6 +145,11 @@ public sealed class Simulator
         ("shooter.", ShooterNodes.AddTo),
         ("melee.", MeleeNodes.AddTo),
         ("camera.", Cam.CameraNodes.AddTo),
+        ("locomotion.", Loco.LocomotionNodes.AddTo),
+        ("interaction.", Inter.InteractionNodes.AddTo),
+        ("ragdoll.", Rag.RagdollNodes.AddTo),
+        ("freeflow.", Ff.FreeflowNodes.AddTo),
+        ("mounts.", Mt.MountsNodes.AddTo),
     };
 
     /// <summary>
@@ -263,6 +281,11 @@ public sealed class Simulator
         {
             traversalWorld = new SimpleTraversalWorld();
             TraversalService.Of(host).World = traversalWorld;
+            if (characterWorld != null)
+            {
+                parkourWorld = new SimpleParkourWorld(characterWorld);
+                TraversalService.Of(host).Parkour = parkourWorld;
+            }
         }
         if (modules.Contains("stats"))
         {
@@ -278,6 +301,38 @@ public sealed class Simulator
         {
             meleeWorld = new SimpleMeleeWorld();
             MeleeService.Of(host).World = meleeWorld;
+        }
+        if (modules.Contains("locomotion"))
+        {
+            locomotionWorld = new Loco.SimpleLocomotionWorld();
+            Loco.LocomotionService.Of(host).World = locomotionWorld;
+        }
+        if (modules.Contains("interaction"))
+        {
+            interactionWorld = new Inter.SimpleInteractionWorld();
+            Inter.InteractionService.Of(host).World = interactionWorld;
+        }
+        if (modules.Contains("ragdoll"))
+        {
+            ragdollWorld = new Rag.SimpleRagdollWorld();
+            Rag.RagdollService.Of(host).World = ragdollWorld;
+        }
+        if (modules.Contains("freeflow") && characterWorld != null)
+        {
+            freeflowWorld = new Ff.SimpleFreeflowWorld { Characters = characterWorld };
+            var freeflow = Ff.FreeflowService.Of(host);
+            freeflow.World = freeflowWorld;
+            freeflow.Random = new Random(seed);
+            freeflow.BlowLanded += (attacker, target, point, kind, combo) => Add(freeflowLog, new JsonObject
+            {
+                ["t"] = Round(host.Time), ["by"] = host.NameOf(attacker), ["on"] = host.NameOf(target),
+                ["kind"] = Ff.FreeflowService.KindName(kind), ["combo"] = combo,
+            });
+        }
+        if (modules.Contains("mounts") && characterWorld != null)
+        {
+            mountsWorld = new Mt.SimpleMountsWorld(characterWorld);
+            Mt.MountsService.Of(host).World = mountsWorld;
         }
         if (modules.Contains("camera"))
         {
@@ -374,6 +429,8 @@ public sealed class Simulator
         ApplyCharacters(setup);
         ApplyGuns(setup);
         ApplyFighters(setup);
+        ApplyFreeflow(setup);
+        ApplyMounts(setup);
         ApplyShots(setup);
         if (setup["world"] is not JsonObject places && setup["walls"] is null) return;
         if (world == null && characterWorld == null) throw new ToolError("setup.world needs the behavior or character module's nodes in the catalog.");
@@ -412,7 +469,7 @@ public sealed class Simulator
 
     void ApplyCharacters(JsonObject setup)
     {
-        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null && setup["traversables"] is null) return;
+        if (setup["characters"] is null && setup["boxes"] is null && setup["floor"] is null && setup["traversables"] is null && setup["interactives"] is null) return;
         if (characterWorld == null) throw new ToolError("setup.characters, setup.boxes and setup.floor need the character module's nodes in the catalog.");
         foreach (var (name, node) in setup["characters"] as JsonObject ?? new JsonObject())
         {
@@ -428,6 +485,45 @@ public sealed class Simulator
             if (o["gravity"] is JsonNode g) s.Gravity = g.GetValue<double>();
             if (o["height"] is JsonNode h) s.Height = h.GetValue<double>();
             if (o["radius"] is JsonNode r) s.Radius = r.GetValue<double>();
+            if (o["locomotion"] is JsonObject lo)
+            {
+                if (locomotionWorld == null) throw new ToolError("setup.characters.*.locomotion needs the locomotion module's nodes in the catalog.");
+                var ls = new Loco.LocomotionSettings();
+                if (lo["gait"]?.GetValue<string>() is string gait) ls.DefaultGait = gait == "walk" ? Loco.Gait.Walking : gait == "sprint" ? Loco.Gait.Sprinting : Loco.Gait.Running;
+                if (lo["rotation"]?.GetValue<string>() == "view") ls.DefaultRotation = Loco.RotationMode.ViewDirection;
+                foreach (var ov in lo["overlays"] as JsonArray ?? new JsonArray())
+                    if (ov?.GetValue<string>() is string ovName) ls.Overlays.Add(new Loco.OverlaySpec { Name = ovName });
+                if (lo["overlay"]?.GetValue<string>() is string start) ls.StartOverlay = start;
+                locomotionWorld.Settings[Object(name)] = ls;
+                if (lo["view"] is JsonNode view) locomotionWorld.Views[Object(name)] = Vec(view, $"setup.characters.{name}.locomotion.view");
+            }
+            if (o["parkour"] is JsonNode pk && (pk is JsonObject || pk.GetValue<bool>()))
+            {
+                if (parkourWorld == null) throw new ToolError("setup.characters.*.parkour needs the traversal module's nodes in the catalog.");
+                var ps = new ParkourSettings();
+                if (pk is JsonObject po && po["auto"] is JsonNode auto) ps.AutoWhenSprinting = auto.GetValue<bool>();
+                parkourWorld.Settings[Object(name)] = ps;
+            }
+            if (o["ragdoll"] is JsonNode rg && (rg is JsonObject || rg.GetValue<bool>()))
+            {
+                if (ragdollWorld == null) throw new ToolError("setup.characters.*.ragdoll needs the ragdoll module's nodes in the catalog.");
+                var rs = new Rag.RagdollSettings();
+                if (rg is JsonObject ro)
+                {
+                    if (ro["full"] is JsonNode full) rs.FullImpulse = full.GetValue<double>();
+                    if (ro["partial"] is JsonNode partial) rs.PartialImpulse = partial.GetValue<double>();
+                    if (ro["landing"] is JsonNode landing) rs.LandingSpeed = landing.GetValue<double>();
+                    if (ro["autoGetUp"] is JsonNode auto) rs.AutoGetUp = auto.GetValue<bool>();
+                    if (ro["getUp"] is JsonNode hold) rs.GetUpSeconds = hold.GetValue<double>();
+                }
+                var rb = ragdollWorld.Add(Object(name), rs);
+                if (rg is JsonObject ro2 && ro2["faceUp"] is JsonNode fu) rb.FaceUp = fu.GetValue<bool>();
+            }
+            if (o["interactor"]?.GetValue<bool>() == true)
+            {
+                if (interactionWorld == null) throw new ToolError("setup.characters.*.interactor needs the interaction module's nodes in the catalog.");
+                interactionWorld.Interactors.Add(Object(name));
+            }
         }
         foreach (var (box, i) in (setup["boxes"] as JsonArray ?? new JsonArray()).Select((b, i) => (b, i)))
         {
@@ -459,6 +555,26 @@ public sealed class Simulator
             else if (kind == TraversalKind.Zipline) t.Speed = 10;
             else if (kind == TraversalKind.Hang) t.Speed = 1.5;
             traversalWorld.Items.Add(t);
+        }
+        foreach (var (name, node) in setup["interactives"] as JsonObject ?? new JsonObject())
+        {
+            if (interactionWorld == null) throw new ToolError("setup.interactives needs the interaction module's nodes in the catalog.");
+            var o = node as JsonObject ?? throw new ToolError($"setup.interactives.{name} must be an object.");
+            string kindName = o["kind"]?.GetValue<string>() ?? "use";
+            Inter.InteractionKind? kind = null;
+            foreach (Inter.InteractionKind k in Enum.GetValues(typeof(Inter.InteractionKind)))
+                if (Inter.Interactive.Name(k) == kindName) kind = k;
+            if (kind == null) throw new ToolError($"setup.interactives.{name}.kind must be use, button, switch, wheel, pick, carry, push, seat or cover, not '{kindName}'.");
+            var at = Vec(o["position"] ?? throw new ToolError($"setup.interactives.{name} needs position."), $"setup.interactives.{name}.position");
+            var facing = o["facing"] is JsonNode fn ? Vec(fn, $"setup.interactives.{name}.facing") : Vec3.Zero;
+            var item = new Inter.Interactive(Object(name), kind.Value, at, facing);
+            if (o["verb"]?.GetValue<string>() is string verb) item.Verb = verb;
+            if (o["enabled"] is JsonNode en) item.Enabled = en.GetValue<bool>();
+            if (o["on"] is JsonNode on) item.On = on.GetValue<bool>();
+            if (o["range"] is JsonNode range) item.Range = range.GetValue<double>();
+            if (o["approach"] is JsonNode approach) item.Approach = approach.GetValue<double>();
+            if (o["crouch"] is JsonNode crouch) item.Crouch = crouch.GetValue<bool>();
+            interactionWorld.Items.Add(item);
         }
     }
 
@@ -544,8 +660,14 @@ public sealed class Simulator
     /// Melee fighters (setup.fighters: {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true,
     /// "attacks": [{"name": "Slash", "damage": 10, "windup": 0.15, "active": 0.12, "recovery": 0.3, "reach": 1.8,
     /// "arc": 100, "force": 2, "stagger": 0.25}], "combo_window": 0.5, "block_reduction": 80, "block_arc": 120,
-    /// "parry_window": 0.2, "parry_stagger": 1, "kind": "melee"}}). Positions are the fighters' middles; fighters that
-    /// are also characters or Behavior agents (setup.world) follow them. setup.targets are also things attacks can hit.
+    /// "parry_window": 0.2, "parry_stagger": 1, "parry_recovery": 0.35, "kind": "melee", "perfect_dodge_before": 0.25,
+    /// "perfect_dodge_after": 0.05, "perfect_dodge_cooldown": 0.6, "slow_scale": 0.15, "slow_seconds": 1.1,
+    /// "counter_window": 1.1, "counter_multiplier": 2, "counter_stagger": 1, "weapons": [{"name": "Sword", "attacks": [...],
+    /// "draw_seconds": 0.26, "sheathe_seconds": 0.55, "grab_at": 0, "release_at": 0.55}], "start_drawn": false,
+    /// "auto_draw": true, "sheathe_after": 1.8, "sheathe_after_in_combat": 6, "threat_radius": 8}}). Attacks may be
+    /// "unblockable". Positions are the fighters' middles; fighters that are also characters or Behavior agents
+    /// (setup.world) follow them. setup.targets are also things attacks can hit. The player's buttons: left mouse attacks,
+    /// right mouse blocks, X draws or puts away, Q switches weapon.
     /// </summary>
     void ApplyFighters(JsonObject setup)
     {
@@ -561,24 +683,54 @@ public sealed class Simulator
         {
             var o = node as JsonObject ?? throw new ToolError($"setup.fighters.{name} must be an object.");
             double D(JsonObject from, string key, double fallback) => from[key]?.GetValue<double>() ?? fallback;
+            var defaults = new MeleeSettings();
             var s = new MeleeSettings
             {
                 ComboWindow = D(o, "combo_window", 0.5), BlockReduction = D(o, "block_reduction", 80), BlockArc = D(o, "block_arc", 120),
                 ParryWindow = D(o, "parry_window", 0.2), ParryStagger = D(o, "parry_stagger", 1), Kind = o["kind"]?.GetValue<string>() ?? "melee",
+                ParryRecovery = D(o, "parry_recovery", defaults.ParryRecovery),
+                PerfectDodgeBefore = D(o, "perfect_dodge_before", defaults.PerfectDodgeBefore), PerfectDodgeAfter = D(o, "perfect_dodge_after", defaults.PerfectDodgeAfter),
+                PerfectDodgeCooldown = D(o, "perfect_dodge_cooldown", defaults.PerfectDodgeCooldown),
+                SlowScale = D(o, "slow_scale", defaults.SlowScale), SlowSeconds = D(o, "slow_seconds", defaults.SlowSeconds),
+                CounterWindow = D(o, "counter_window", defaults.CounterWindow), CounterMultiplier = D(o, "counter_multiplier", defaults.CounterMultiplier),
+                CounterStagger = D(o, "counter_stagger", defaults.CounterStagger),
+                StartDrawn = o["start_drawn"]?.GetValue<bool>() ?? defaults.StartDrawn, AutoDraw = o["auto_draw"]?.GetValue<bool>() ?? defaults.AutoDraw,
+                SheatheAfter = D(o, "sheathe_after", defaults.SheatheAfter), SheatheAfterInCombat = D(o, "sheathe_after_in_combat", defaults.SheatheAfterInCombat),
+                ThreatRadius = D(o, "threat_radius", defaults.ThreatRadius),
             };
-            if (o["attacks"] is JsonArray attacks)
+            List<MeleeAttack> Attacks(JsonArray list, string where)
             {
-                s.Attacks.Clear();
+                var result = new List<MeleeAttack>();
                 int i = 0;
-                foreach (var a in attacks)
+                foreach (var a in list)
                 {
-                    var ao = a as JsonObject ?? throw new ToolError($"setup.fighters.{name}.attacks[{i}] must be an object.");
+                    var ao = a as JsonObject ?? throw new ToolError($"{where}[{i}] must be an object.");
                     var d = new MeleeAttack();
-                    s.Attacks.Add(new MeleeAttack
+                    result.Add(new MeleeAttack
                     {
                         Name = ao["name"]?.GetValue<string>() ?? $"Attack {i + 1}", Damage = D(ao, "damage", d.Damage), Windup = D(ao, "windup", d.Windup),
                         Active = D(ao, "active", d.Active), Recovery = D(ao, "recovery", d.Recovery), Reach = D(ao, "reach", d.Reach),
                         Arc = D(ao, "arc", d.Arc), Force = D(ao, "force", d.Force), Stagger = D(ao, "stagger", d.Stagger),
+                        Unblockable = ao["unblockable"]?.GetValue<bool>() ?? false,
+                    });
+                    i++;
+                }
+                return result;
+            }
+            if (o["attacks"] is JsonArray attacks) s.Attacks = Attacks(attacks, $"setup.fighters.{name}.attacks");
+            if (o["weapons"] is JsonArray weapons)
+            {
+                int i = 0;
+                foreach (var wn in weapons)
+                {
+                    var wo = wn as JsonObject ?? throw new ToolError($"setup.fighters.{name}.weapons[{i}] must be an object.");
+                    var d = new MeleeWeapon();
+                    s.Weapons.Add(new MeleeWeapon
+                    {
+                        Name = wo["name"]?.GetValue<string>() ?? $"Weapon {i + 1}",
+                        Attacks = wo["attacks"] is JsonArray wa ? Attacks(wa, $"setup.fighters.{name}.weapons[{i}].attacks") : new List<MeleeAttack>(),
+                        DrawSeconds = D(wo, "draw_seconds", d.DrawSeconds), SheatheSeconds = D(wo, "sheathe_seconds", d.SheatheSeconds),
+                        GrabAt = D(wo, "grab_at", d.GrabAt), ReleaseAt = D(wo, "release_at", d.ReleaseAt),
                     });
                     i++;
                 }
@@ -646,6 +798,77 @@ public sealed class Simulator
     }
 
     /// <summary>Camera shots (setup.shots) and the brain (setup.camera).</summary>
+    /// <summary>Mounts (setup.mounts): each with a position, a heading in degrees and optional gait speeds.</summary>
+    void ApplyMounts(JsonObject setup)
+    {
+        if (setup["mounts"] is null) return;
+        if (mountsWorld == null) throw new ToolError("setup.mounts needs the mounts and character modules' nodes in the catalog.");
+        foreach (var (name, node) in setup["mounts"] as JsonObject ?? throw new ToolError("setup.mounts must be an object of mounts."))
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.mounts.{name} must be an object.");
+            var settings = new Mt.MountSettings();
+            var p = settings.Profile;
+            double Num(string key, double fallback) => o[key] is JsonNode n ? n.GetValue<double>() : fallback;
+            p.WalkSpeed = Num("walk", p.WalkSpeed);
+            p.TrotSpeed = Num("trot", p.TrotSpeed);
+            p.CanterSpeed = Num("canter", p.CanterSpeed);
+            p.GallopSpeed = Num("gallop", p.GallopSpeed);
+            p.StaminaMax = Num("breath", p.StaminaMax);
+            p.JumpHeight = Num("jump_height", p.JumpHeight);
+            settings.Reach = Num("reach", settings.Reach);
+            if (o["callable"] is JsonNode c) settings.Callable = c.GetValue<bool>();
+            var at = o["position"] is JsonNode pos ? Vec(pos, $"setup.mounts.{name}.position") : Vec3.Zero;
+            mountsWorld.Add(Object(name), at, Num("heading", 0), settings);
+        }
+    }
+
+    /// <summary>Freeflow fights (setup.freeflow): a fighter (one of setup.characters) and its enemies.</summary>
+    void ApplyFreeflow(JsonObject setup)
+    {
+        if (setup["freeflow"] is null) return;
+        if (freeflowWorld == null || characterWorld == null) throw new ToolError("setup.freeflow needs the freeflow and character modules' nodes in the catalog.");
+        foreach (var (name, node) in setup["freeflow"] as JsonObject ?? throw new ToolError("setup.freeflow must be an object of fights."))
+        {
+            var o = node as JsonObject ?? throw new ToolError($"setup.freeflow.{name} must be an object.");
+            var fighterName = o["fighter"]?.GetValue<string>() ?? throw new ToolError($"setup.freeflow.{name} needs fighter (a name from setup.characters).");
+            var fighter = Object(fighterName);
+            if (!characterWorld.Bodies.TryGetValue(fighter, out var body) || body.Settings == null)
+                throw new ToolError($"setup.freeflow.{name}.fighter: '{fighterName}' must be one of setup.characters.");
+            if (!freeflowWorld.IsFighter(fighter))
+            {
+                var fs = new Ff.FreeflowSettings();
+                if (o["blow_damage"] is JsonNode bd) fs.BlowDamage = bd.GetValue<double>();
+                if (o["strike_range"] is JsonNode sr) fs.MaxStrikeRange = sr.GetValue<double>();
+                if (o["counter_range"] is JsonNode cr) fs.CounterRange = cr.GetValue<double>();
+                if (o["takedown_combo"] is JsonNode tc) fs.TakedownCombo = tc.GetValue<int>();
+                freeflowWorld.AddFighter(fighter, body.Position, fs);
+            }
+            var enemies = new List<object>();
+            foreach (var (enemyName, en) in o["enemies"] as JsonObject ?? throw new ToolError($"setup.freeflow.{name} needs enemies."))
+            {
+                var e = en as JsonObject ?? new JsonObject();
+                var es = new Ff.FreeflowEnemySettings();
+                if (e["health"] is JsonNode h) es.Health = h.GetValue<double>();
+                if (e["damage"] is JsonNode d) es.Damage = d.GetValue<double>();
+                if (e["attack_reach"] is JsonNode ar) es.AttackReach = ar.GetValue<double>();
+                var enemy = Object(enemyName);
+                var at = e["position"] is JsonNode p ? Vec(p, $"setup.freeflow.{name}.enemies.{enemyName}.position") : Vec3.Zero;
+                var eb = freeflowWorld.AddEnemy(enemy, at, es);
+                var toFighter = (body.Position - at).Flat;
+                eb.Forward = e["forward"] is JsonNode f ? Vec(f, $"setup.freeflow.{name}.enemies.{enemyName}.forward").Flat.Normalized
+                    : toFighter.Length > 1e-6 ? toFighter.Normalized : Vec3.Forward;
+                freeflowWorld.Face(enemy, eb.Forward);
+                enemies.Add(enemy);
+            }
+            var fight = freeflowWorld.AddFight(Object(name), fighter, enemies.ToArray());
+            var ts = fight.Settings;
+            if (o["start_radius"] is JsonNode r) ts.StartRadius = r.GetValue<double>();
+            if (o["first_delay"] is JsonNode fd) ts.FirstDelay = fd.GetValue<double>();
+            if (o["min_delay"] is JsonNode mn) ts.MinDelay = mn.GetValue<double>();
+            if (o["max_delay"] is JsonNode mx) ts.MaxDelay = mx.GetValue<double>();
+        }
+    }
+
     void ApplyShots(JsonObject setup)
     {
         if (setup["shots"] is null && setup["camera"] is null) return;
@@ -797,6 +1020,22 @@ public sealed class Simulator
                 if (c.Crouching) o["crouching"] = true;
                 if (!c.Player) o["player"] = false;
                 if (c.Walk != null) o["walking"] = true;
+                if (locomotionWorld != null && Loco.LocomotionService.Of(host).TryGet(c.Object, out var lm))
+                {
+                    o["gait"] = Loco.LocomotionService.GaitName(lm.Model.Gait);
+                    o["facing"] = Loco.LocomotionService.RotationName(lm.Model.RotationMode);
+                    if (lm.OverlayName.Length > 0) o["overlay"] = lm.OverlayName;
+                }
+                if (interactionWorld != null && Inter.InteractionService.Of(host).TryGet(c.Object, out var who))
+                {
+                    if (who.Focus != null) o["focus"] = host.NameOf(who.Focus.Object);
+                    if (who.Current != null) o["interacting"] = Inter.Interactive.Name(who.Current.Item.Kind) + " " + host.NameOf(who.Current.Item.Object);
+                    if (who.Carrying != null) o["carrying"] = host.NameOf(who.Carrying.Object);
+                    if (who.Hidden) o["hidden"] = true;
+                }
+                if (traversalWorld != null && TraversalService.Of(host).ParkourOf(c.Object) is ParkourRun pr) o["parkour"] = pr.Name;
+                if (ragdollWorld != null && Rag.RagdollService.Of(host).Get(c.Object) is Rag.RagdollBody rbody && (rbody.Mode != Rag.RagdollMode.Off || rbody.GettingUp > 0))
+                    o["ragdoll"] = rbody.GettingUp > 0 ? "getting up" : Rag.RagdollStateMachine.Name(rbody.Mode);
                 if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }
@@ -850,10 +1089,63 @@ public sealed class Simulator
             {
                 var o = new JsonObject { ["phase"] = f.Phase.ToString().ToLowerInvariant(), ["attacks"] = f.Swings };
                 if (f.Attacking) { o["attack"] = f.Current?.Name; o["combo"] = f.Combo; }
+                if (f.Counter) o["counter"] = true;
                 if (f.Blocking) o["blocking"] = true;
+                if (f.CurrentWeapon != null) { o["weapon"] = f.WeaponName; o["drawn"] = f.Drawn; }
+                if (f.CounterReady) o["can_counter"] = true;
+                if (f.Slowed) o["slowed"] = f.TimeScale;
                 list[host.NameOf(f.Object)] = o;
             }
             state["fighters"] = list;
+        }
+        if (freeflowWorld != null && host.TryGetService<Ff.FreeflowService>(out var freeflow))
+        {
+            var list = new JsonObject();
+            foreach (var fight in freeflow.Fights)
+            {
+                var o = new JsonObject { ["phase"] = Ff.FreeflowService.PhaseName(fight.Phase), ["left"] = fight.AliveCount };
+                if (fight.Fighter is Ff.FreeflowFighter f)
+                    o["fighter"] = new JsonObject
+                    {
+                        ["name"] = host.NameOf(f.Object), ["phase"] = Ff.FreeflowService.PhaseName(f.Phase), ["combo"] = f.Combo, ["best_combo"] = f.BestCombo,
+                        ["takedown_ready"] = f.TakedownReady ? true : null, ["hits_taken"] = f.HitsTaken,
+                    };
+                var es = new JsonObject();
+                foreach (var e in fight.Enemies)
+                {
+                    var eo = new JsonObject { ["phase"] = Ff.FreeflowService.PhaseName(e.Phase) };
+                    if (e.Daze.IsDazed) eo["dazed"] = true;
+                    if (!(statsWorld != null && StatsService.Of(host).TryGetBlock(e.Object, out _))) eo["health"] = Round(e.OwnHealth);
+                    es[host.NameOf(e.Object)] = eo;
+                }
+                o["enemies"] = es;
+                list[host.NameOf(fight.Object)] = o;
+            }
+            state["freeflow"] = list;
+            state["freeflow_blows"] = freeflowLog;
+        }
+        if (mountsWorld != null && host.TryGetService<Mt.MountsService>(out var mounts))
+        {
+            var list = new JsonObject();
+            var all = new List<object>();
+            mountsWorld.Mounts(all);
+            foreach (var obj in all)
+            {
+                if (!mounts.TryGetMount(obj, out var m) || m == null) continue;
+                var body = mountsWorld.Bodies[obj];
+                var o = new JsonObject
+                {
+                    ["position"] = new JsonArray(Round(body.Position.X), Round(body.Position.Y), Round(body.Position.Z)),
+                    ["heading"] = Round(body.Heading), ["gait"] = Mt.MountsService.GaitName(m.Model.Gait), ["speed"] = Round(m.Model.Speed),
+                    ["breath"] = Round(m.Model.StaminaShare),
+                };
+                if (m.Rider != null) { o["rider"] = host.NameOf(m.Rider); o["phase"] = Mt.MountsService.PhaseName(m.Phase); }
+                if (m.IsCalled) o["called"] = true;
+                if (m.Model.Exhausted) o["exhausted"] = true;
+                if (m.Model.Airborne) o["airborne"] = true;
+                list[host.NameOf(obj)] = o;
+            }
+            state["mounts"] = list;
         }
         if (modules.Contains("dialogue"))
         {
@@ -994,9 +1286,19 @@ public sealed class Simulator
             var guns = new GunInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/rightTrigger"), IsHeld("<Keyboard>/r"));
             foreach (var g in shooterWorld.Guns.Values) g.Input = guns;
         }
+        if (mountsWorld != null)
+        {
+            // E gets on and off, U whistles: once per press, like the Strand Rider's buttons.
+            bool mount = IsHeld("<Keyboard>/e|<Gamepad>/buttonNorth"), whistle = IsHeld("<Keyboard>/u|<Gamepad>/dpad/up");
+            var riderButtons = new Mt.RiderButtons(mount && !mountHeld, whistle && !whistleHeld);
+            mountHeld = mount;
+            whistleHeld = whistle;
+            mountsWorld.Buttons = _ => riderButtons;
+        }
         if (meleeWorld != null)
         {
-            var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"));
+            var buttons = new MeleeInput(IsHeld("<Mouse>/leftButton") || IsHeld("<Gamepad>/buttonWest"), IsHeld("<Mouse>/rightButton") || IsHeld("<Gamepad>/leftShoulder"),
+                IsHeld("<Keyboard>/x") || IsHeld("<Gamepad>/dpad/up"), IsHeld("<Keyboard>/q") || IsHeld("<Gamepad>/dpad/right"));
             var agents = world?.Bodies.ToDictionary(x => x.Object);
             foreach (var (obj, b) in meleeWorld.Bodies)
             {

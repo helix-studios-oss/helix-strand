@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Locomotion.Core",
+    "rootNamespace": "Strand.Modules.Locomotion",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Character.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

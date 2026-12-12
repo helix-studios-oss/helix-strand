@@ -25,11 +25,16 @@ namespace Strand.Modules.Traversal
         readonly Dictionary<object, double> lastHands = new Dictionary<object, double>();
         readonly Dictionary<object, double> cooldownUntil = new Dictionary<object, double>();
         readonly List<CharacterState> buffer = new List<CharacterState>();
+        readonly Dictionary<object, ParkourRun> runs = new Dictionary<object, ParkourRun>();
+        readonly Dictionary<object, bool> crouchHeld = new Dictionary<object, bool>();
+        readonly List<Traversable> ledges = new List<Traversable>();
+        readonly ParkourReflex reflex;
 
         TraversalService(Host host)
         {
             this.host = host;
             characters = CharacterService.Of(host);
+            reflex = new ParkourReflex(this);
             host.Ticked += OnTicked;
         }
 
@@ -37,6 +42,18 @@ namespace Strand.Modules.Traversal
 
         /// <summary>The engine's traversables. Defaults to a <see cref="SimpleTraversalWorld"/>.</summary>
         public ITraversalWorld World { get; set; } = new SimpleTraversalWorld();
+
+        /// <summary>The engine's parkour (who does it, rays). Null: no parkour.</summary>
+        public IParkourWorld? Parkour { get; set; }
+
+        /// <summary>A parkour move starts.</summary>
+        public event Action<ParkourRun>? ParkourStarted;
+
+        /// <summary>A parkour move ends (landed, standing on top, or hanging from the ledge).</summary>
+        public event Action<ParkourRun>? ParkourEnded;
+
+        /// <summary>The parkour move a character is doing, or null.</summary>
+        public ParkourRun? ParkourOf(object character) => runs.TryGetValue(character, out var r) ? r : null;
 
         public CharacterService Characters => characters;
 
@@ -52,6 +69,7 @@ namespace Strand.Modules.Traversal
         public bool Grab(object character, Traversable on)
         {
             var state = characters.Character(character);
+            if (runs.ContainsKey(character)) EndParkour(character, false);
             if (holds.ContainsKey(character)) LetGo(character, "let-go", Vec3.Zero);
             if (!characters.TakeControl(character, this)) return false;
             characters.World.TryGetPosition(character, out var feet);
@@ -69,7 +87,8 @@ namespace Strand.Modules.Traversal
                     along = Clamp(Vec3.Dot(feet + Vec3.Up * state.Settings.Height - on.A, on.Direction), 0, Math.Max(0, on.Length - 0.5));
                     break;
             }
-            var hold = new Hold(on, along, side, characters.PlayerInput(character).Jump);
+            var input = characters.PlayerInput(character);
+            var hold = new Hold(on, along, side, input.Jump) { CrouchHeld = input.Crouch };
             holds[character] = hold;
             Place(state, hold);
             FireOwn(character, TraversalIds.OnStart, on, new Dictionary<string, Value> { ["kind"] = Value.FromText(Traversable.Name(on.Kind)) });
@@ -108,10 +127,16 @@ namespace Strand.Modules.Traversal
                 var obj = state.Object;
                 if (!world.IsPresent(obj))
                 {
+                    if (runs.ContainsKey(obj)) EndParkour(obj, false);
                     if (holds.ContainsKey(obj)) LetGo(obj, "gone", Vec3.Zero);
                     continue;
                 }
-                if (holds.TryGetValue(obj, out var hold))
+                if (Parkour != null && !state.Reflexes.Contains(reflex) && Parkour.HasParkour(obj)) state.Reflexes.Add(reflex);
+                if (runs.TryGetValue(obj, out var run))
+                {
+                    AdvanceParkour(state, run, step);
+                }
+                else if (holds.TryGetValue(obj, out var hold))
                 {
                     var now = Fresh(hold.On);
                     if (now == null) LetGo(obj, "gone", Vec3.Zero);
@@ -142,6 +167,8 @@ namespace Strand.Modules.Traversal
             var on = hold.On;
             bool jump = input.Jump && !hold.JumpHeld;
             hold.JumpHeld = input.Jump;
+            bool crouch = input.Crouch && !hold.CrouchHeld; // a press: a crouch held from before does not let go
+            hold.CrouchHeld = input.Crouch;
             double toward = Vec3.Dot(input.Move, -on.Normal);
             double gravity = Math.Max(0.01, state.Settings.Gravity);
             switch (on.Kind)
@@ -181,7 +208,7 @@ namespace Strand.Modules.Traversal
                         LetGo(obj, "top", Vec3.Zero, grounded: true);
                         return;
                     }
-                    if (toward < -0.5 || input.Crouch)
+                    if (toward < -0.5 || crouch)
                     {
                         LetGo(obj, "drop", Vec3.Zero);
                         return;
@@ -197,7 +224,7 @@ namespace Strand.Modules.Traversal
                         LetGo(obj, "jump", velocity.Flat + Vec3.Up * Math.Sqrt(2 * gravity * 0.8));
                         return;
                     }
-                    if (input.Crouch)
+                    if (crouch)
                     {
                         LetGo(obj, "drop", velocity);
                         return;
@@ -228,7 +255,7 @@ namespace Strand.Modules.Traversal
                     facing = -on.Normal;
                     break;
                 case TraversalKind.Hang:
-                    feet = on.A + on.Direction * hold.Along + on.Normal * (s.Radius + 0.1) - Vec3.Up * s.Height;
+                    feet = HangFeet(on, hold.Along, s);
                     facing = -on.Normal;
                     break;
                 default:
@@ -289,6 +316,186 @@ namespace Strand.Modules.Traversal
                     }
                 }
             }
+        }
+
+        // ---- parkour
+
+        /// <summary>
+        /// What the probes find in front of a character (toward <paramref name="forward"/>), for parkour. Empty
+        /// without a parkour world.
+        /// </summary>
+        public ObstacleScan Scan(object character, Vec3 forward)
+        {
+            if (Parkour == null || !characters.World.TryGetPosition(character, out var feet)) return ObstacleScan.Empty;
+            var state = characters.Character(character);
+            ledges.Clear();
+            ledges.AddRange(World.Traversables);
+            return ParkourScanner.Scan(Parkour, character, feet, forward, Parkour.SettingsOf(character), state.Settings.Radius, state.Settings.Height, ledges);
+        }
+
+        /// <summary>
+        /// Makes a character try the parkour move its button would do in front of it (or at the edge under its
+        /// feet). Returns the run, or null when there is none, it is not on the ground, or it is busy.
+        /// </summary>
+        public ParkourRun? DoParkour(object character, ParkourButton button, Vec3? direction = null)
+        {
+            if (Parkour == null || runs.ContainsKey(character) || holds.ContainsKey(character)) return null;
+            var state = characters.Character(character);
+            if (!state.Grounded || state.Controller != null || state.Ragdoll) return null;
+            var forward = direction is Vec3 d && d.Flat.Length > 1e-3 ? d.Flat.Normalized : characters.World.Forward(character).Flat.Normalized;
+            var settings = Parkour.SettingsOf(character);
+            var scan = Scan(character, forward);
+            var move = ParkourSelector.Choose(scan, button, Running(state), settings.Rules);
+            return move != ParkourMove.None && settings.Moves.Contains(move) ? StartParkour(state, move, scan, forward, settings) : null;
+        }
+
+        static bool Running(CharacterState state) => state.Sprinting || state.HorizontalSpeed >= state.Settings.RunSpeed * 0.8;
+
+        // Before the character moves: the jump or crouch press (or a sprint at an obstacle) may start a move.
+        bool React(CharacterState state, CharacterInput input, bool jumpPressed)
+        {
+            var obj = state.Object;
+            bool crouch = input.Crouch;
+            bool crouchPressed = crouch && !(crouchHeld.TryGetValue(obj, out var was) && was);
+            crouchHeld[obj] = crouch;
+            if (Parkour == null || !state.Grounded || state.Ragdoll || !Parkour.HasParkour(obj)) return false;
+            var settings = Parkour.SettingsOf(obj);
+            bool moving = input.Move.Flat.Length > 0.1;
+            bool auto = settings.AutoWhenSprinting && input.Sprint && moving && Running(state);
+            if (!jumpPressed && !crouchPressed && !auto) return false;
+            var forward = moving ? input.Move.Flat.Normalized : characters.World.Forward(obj).Flat.Normalized;
+            var scan = Scan(obj, forward);
+            bool running = Running(state);
+            var move = jumpPressed ? ParkourSelector.Choose(scan, ParkourButton.Jump, running, settings.Rules)
+                : crouchPressed ? ParkourSelector.Choose(scan, ParkourButton.Crouch, running, settings.Rules)
+                : ParkourMove.None;
+            if (move == ParkourMove.None && auto) move = ParkourSelector.ChooseAutomatic(scan, settings.Rules);
+            if (move == ParkourMove.None || !settings.Moves.Contains(move)) return false;
+            return StartParkour(state, move, scan, forward, settings) != null;
+        }
+
+        ParkourRun? StartParkour(CharacterState state, ParkourMove move, ObstacleScan scan, Vec3 forward, ParkourSettings settings)
+        {
+            var obj = state.Object;
+            var world = characters.World;
+            world.TryGetPosition(obj, out var feet);
+            double speed = state.HorizontalSpeed;
+            var s = state.Settings;
+            var run = new ParkourRun(obj, move) { from = feet, fromFacing = world.Forward(obj).Flat.Normalized };
+            switch (move)
+            {
+                case ParkourMove.Vault:
+                case ParkourMove.VaultOver:
+                {
+                    run.Playback = ParkourSelector.PlaybackScale(speed, settings.ClipSpeed, settings.MaxPlaybackScale);
+                    double total = move == ParkourMove.Vault ? settings.VaultSeconds : settings.VaultOverSeconds;
+                    run.Delay = settings.VaultDelay / run.Playback;
+                    run.Seconds = Math.Max(0.2, total - settings.VaultDelay) / run.Playback;
+                    run.to = scan.Landing;
+                    run.toFacing = scan.Inward;
+                    run.path = settings.LiftBody ? ParkourRun.Path.Arc : ParkourRun.Path.Line;
+                    // Over the top with a little room: the arc's peak above the line's middle.
+                    run.arc = Math.Max(0.3, scan.TopHeight + 0.15 - scan.LandingHeight / 2);
+                    run.exitVelocity = scan.Inward * Math.Max(settings.ExitSpeed, speed);
+                    run.grounded = true;
+                    break;
+                }
+                case ParkourMove.Slide:
+                {
+                    run.to = scan.SlideExit;
+                    double distance = (run.to - feet).Flat.Length;
+                    run.Seconds = Math.Max(1.0, distance / Math.Max(0.5, settings.SlideSpeed));
+                    run.Delay = 0.05;
+                    run.toFacing = forward;
+                    run.path = ParkourRun.Path.Line;
+                    run.exitVelocity = forward * Math.Max(settings.ExitSpeed, Math.Min(speed, settings.SlideSpeed));
+                    run.grounded = true;
+                    break;
+                }
+                case ParkourMove.StepUp:
+                case ParkourMove.ClimbUp:
+                    run.to = scan.Top + scan.Inward * (s.Radius + 0.15);
+                    run.Seconds = move == ParkourMove.StepUp ? settings.StepUpSeconds : settings.ClimbUpSeconds;
+                    run.toFacing = scan.Inward;
+                    run.path = ParkourRun.Path.Rise;
+                    run.grounded = true;
+                    break;
+                case ParkourMove.LedgeGrab:
+                case ParkourMove.DropToLedge:
+                {
+                    var ledge = move == ParkourMove.LedgeGrab ? scan.Ledge : scan.DropLedge;
+                    if (ledge == null) return null;
+                    run.ledge = ledge;
+                    double along = Clamp(Vec3.Dot((feet - ledge.A).Flat, ledge.Direction.Flat.Normalized), 0, ledge.Length);
+                    run.to = HangFeet(ledge, along, s);
+                    run.Seconds = move == ParkourMove.LedgeGrab ? settings.GrabSeconds : settings.DropSeconds;
+                    run.toFacing = -ledge.Normal;
+                    run.path = move == ParkourMove.LedgeGrab ? ParkourRun.Path.Rise : ParkourRun.Path.Lower;
+                    break;
+                }
+                case ParkourMove.JumpDown:
+                    run.Seconds = Math.Max(0.05, settings.JumpDownSeconds);
+                    run.to = feet + forward * (settings.JumpDownSpeed * run.Seconds);
+                    run.toFacing = forward;
+                    run.path = ParkourRun.Path.Line;
+                    run.exitVelocity = forward * settings.JumpDownSpeed;
+                    break;
+                default:
+                    return null;
+            }
+            if (!characters.TakeControl(obj, this)) return null;
+            runs[obj] = run;
+            ParkourStarted?.Invoke(run);
+            FireParkour(obj, run, "start");
+            return run;
+        }
+
+        void AdvanceParkour(CharacterState state, ParkourRun run, double dt)
+        {
+            run.Elapsed += dt;
+            characters.World.Teleport(state.Object, run.Position, run.Facing);
+            if (run.Elapsed >= run.Duration) EndParkour(state.Object, true);
+        }
+
+        void EndParkour(object obj, bool arrived)
+        {
+            if (!runs.TryGetValue(obj, out var run)) return;
+            runs.Remove(obj);
+            run.Ended = true;
+            if (arrived && run.ledge != null)
+            {
+                // Hands on the ledge: hanging, as if it had grabbed it (it keeps the control).
+                if (Fresh(run.ledge) is Traversable now) Grab(obj, now);
+                else characters.ReleaseControl(obj, this, Vec3.Zero);
+            }
+            else characters.ReleaseControl(obj, this, arrived ? run.exitVelocity : Vec3.Zero, arrived && run.grounded);
+            ParkourEnded?.Invoke(run);
+            FireParkour(obj, run, "end");
+        }
+
+        static Vec3 HangFeet(Traversable on, double along, CharacterSettings s) =>
+            on.A + on.Direction * along + on.Normal * (s.Radius + 0.1) - Vec3.Up * s.Height;
+
+        void FireParkour(object character, ParkourRun run, string when)
+        {
+            string move = run.Name;
+            var args = new Dictionary<string, Value> { ["move"] = Value.FromText(move), ["when"] = Value.FromText(when) };
+            host.FireAll(TraversalIds.OnParkour, (ev, node) => Equals(characters.OwnerOf(ev), character) && Literal(node, "move", move) && Literal(node, "when", when),
+                _ => new RunArgs(null, null, args));
+        }
+
+        static bool Literal(CompiledNode node, string name, string value)
+        {
+            if (!node.TryGetLiteral(name, out var v) || v.Kind != ValueKind.Text) return true;
+            return v.AsText.Length == 0 || v.AsText == "any" || v.AsText == value;
+        }
+
+        sealed class ParkourReflex : ICharacterReflex
+        {
+            readonly TraversalService service;
+            public ParkourReflex(TraversalService service) => this.service = service;
+            public bool React(CharacterState character, ICharacterWorld world, CharacterInput input, bool jumpPressed, double dt) =>
+                service.React(character, input, jumpPressed);
         }
 
         /// <summary>The highest the feet go on a climb before climbing out on top.</summary>

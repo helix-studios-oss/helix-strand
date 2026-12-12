@@ -2,9 +2,9 @@
   "format": "strand.module/0",
   "id": "melee",
   "name": "Melee",
-  "version": "0.1.0-preview.1",
-  "summary": "Swords and fists: attacks with wind-up, strike and recovery, combos, blocks, parries and staggers.",
-  "description": "Add a Strand Melee to a fighter: the player attacks with the left mouse button and blocks with the right one, and enemies fight with the Attack and Block Instructions. Each attack has a wind-up, a strike and a recovery, a reach and an angle; pressing again during an attack goes on with the combo. A raised guard stops most of the damage from the front, and raising it just in time parries: no damage, and the attacker is staggered. Hits stagger fighters and interrupt their attacks. Damage goes through Strand Stats, so When it is damaged and health work the same as for guns. When it attacks, When it strikes, When its attack hits, When it blocks, When it parries and When it is staggered fire on the fighter's own Events for animations, sounds and effects.",
+  "version": "0.2.0-preview.1",
+  "summary": "Swords and fists: combos, blocks, parries, perfect dodges, counters and weapons drawn and put away.",
+  "description": "Add a Strand Melee to a fighter: the player attacks with the left mouse button and blocks with the right one, and enemies fight with the Attack and Block Instructions. Each attack has a wind-up, a strike and a recovery, a reach and an angle; pressing again during an attack goes on with the combo. A raised guard stops most of the damage from the front, and raising it just in time parries: no damage, and the attacker is staggered. Hits stagger fighters and interrupt their attacks. Weapons are drawn and put away (by themselves when needed), each with its own combo. A dodge just before a strike is perfect: the attacker slows down and the next attack is a counter that cannot be blocked. Melee actions (Block, Parry, Counter, Draw, Switch Weapon) go in Character Action Sets. Damage goes through Strand Stats, so When it is damaged and health work the same as for guns. When it attacks, When it strikes, When its attack hits, When it blocks, When it parries and When it is staggered fire on the fighter's own Events for animations, sounds and effects.",
   "icon": "swords",
   "color": "#C084FC",
   "category": "Combat",
@@ -29,6 +29,7 @@
     }
   },
   "dependencies": {
-    "stats": "0.1.0-preview.1"
+    "stats": "0.1.0-preview.1",
+    "character": "0.3.0-preview.1"
   }
 }

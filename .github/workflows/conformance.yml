@@ -45,6 +45,8 @@ jobs:
         run: python3 tools/unreal/check_plugin.py
       - name: Unity assemblies reference the Strand assemblies they use (asmdef references are not transitive)
         run: python3 tools/unity/check-asmdefs.py
+      - name: No borrowed third-party assets (animations, models) or private packages in the repository
+        run: python3 tools/unity/check-borrowed.py
 
   dotnet:
     runs-on: ubuntu-latest

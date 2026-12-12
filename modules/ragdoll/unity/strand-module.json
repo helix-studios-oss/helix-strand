@@ -1,0 +1,33 @@
+{
+  "format": "strand.module/0",
+  "id": "ragdoll",
+  "name": "Ragdoll",
+  "version": "0.1.0-preview.1",
+  "summary": "Hits that swing a limb or knock the body down, falls, get-ups and limp body parts for Strand Characters.",
+  "description": "Add a Strand Ragdoll next to a Strand Character with a humanoid model: it builds the bodies, colliders and joints at start (or uses the ones the Character's Build button made). The Ragdoll hit Instruction swings a limb for a moment or drops the whole body, depending on the force; Fall limp drops it whatever the force (a death, an explosion), and with Stay down it lies there until Get up. A fallen body gets up by itself once it is still, from its back or its belly, blending from the pose it was left in into the get-up animation, and the character is held still meanwhile. Go limp leaves an arm, both or the head and arms to physics while the rest stays animated.",
+  "icon": "person-standing",
+  "color": "#F472B6",
+  "category": "Gameplay",
+  "nodes": "ragdoll.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/helix-studios-oss/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "ragdoll",
+    "physics",
+    "hit reaction",
+    "third person"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Ragdoll",
+      "editorAssembly": "HelixStudios.Strand.Ragdoll.Editor"
+    }
+  },
+  "dependencies": {
+    "character": "0.3.0-preview.1"
+  }
+}

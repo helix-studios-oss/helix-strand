@@ -1,0 +1,183 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "ragdoll.action.hit@1": {
+      "summary": "Golpea el cuerpo de un personaje: según la fuerza no pasa nada, un brazo se sacude un momento o cae todo el cuerpo.",
+      "use": [
+        "Una piña que sacude la cabeza y los brazos para atrás.",
+        "Un martillazo que tumba a un guardia."
+      ],
+      "tips": [
+        "> Con las Reactions por defecto, 40 sacude un brazo y 260 tumba el cuerpo. *From* empuja alejándolo de ese objeto; vacío, empuja hacia atrás.",
+        "> Termina como no cumplido si no causó nada: muy débil, ya está en el suelo, sin Strand Ragdoll. Un personaje en una escalera o un borde solo se sacude."
+      ],
+      "related": [
+        "ragdoll.action.fall@1",
+        "ragdoll.event.on-hit@1",
+        "topic:ragdoll"
+      ],
+      "examples": [
+        {
+          "title": "Tumbado por el ogro",
+          "context": "En el jugador, con el ogro como referencia de escena.",
+          "event": {
+            "name": "Golpe",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "ragdoll.action.hit@1",
+                "params": {
+                  "force": 400,
+                  "from": {
+                    "object": "#0"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "ragdoll.action.fall@1": {
+      "summary": "Hace caer todo el cuerpo de un personaje, sin importar la fuerza: una muerte, una explosión, una trampa.",
+      "use": [
+        "Un enemigo que muere y queda en el piso.",
+        "Una trampa que tira al jugador."
+      ],
+      "tips": [
+        "> Con *Stay down* nunca se levanta solo; [[ragdoll.action.get-up@1|Get up]] lo levanta (revivir)."
+      ],
+      "related": [
+        "ragdoll.action.get-up@1",
+        "ragdoll.state.is-down@1"
+      ]
+    },
+    "ragdoll.action.get-up@1": {
+      "summary": "Hace que un personaje caído se levante ya: se para donde quedó el cuerpo, de espaldas o boca abajo.",
+      "use": [
+        "Revivir a un compañero."
+      ],
+      "tips": [
+        "> Queda quieto mientras se levanta (*Get Up > Hold Seconds*). Con *Wait* encendido, la siguiente Instruction corre cuando ya se puede mover."
+      ],
+      "related": [
+        "ragdoll.event.on-get-up@1",
+        "ragdoll.action.fall@1"
+      ]
+    },
+    "ragdoll.action.limp@1": {
+      "summary": "Deja una parte del cuerpo a la física mientras el resto sigue animado, hasta Stop going limp.",
+      "use": [
+        "Un brazo herido que cuelga.",
+        "Un enemigo aturdido al que le cuelgan la cabeza y los brazos."
+      ],
+      "tips": [
+        "> Falla mientras el cuerpo está en el suelo o levantándose. Una caída lo termina."
+      ],
+      "related": [
+        "ragdoll.action.unlimp@1"
+      ]
+    },
+    "ragdoll.action.unlimp@1": {
+      "summary": "Le devuelve la parte floja a la animación, mezclando desde donde la dejó la física.",
+      "use": [
+        "Curar el brazo herido."
+      ],
+      "related": [
+        "ragdoll.action.limp@1"
+      ]
+    },
+    "ragdoll.state.mode-is@1": {
+      "summary": "Verdadera mientras el ragdoll del personaje está en ese modo: off, partial, full o recovering.",
+      "use": [
+        "No contar golpes sobre un cuerpo que ya está en el suelo."
+      ],
+      "related": [
+        "ragdoll.state.mode@1",
+        "ragdoll.event.on-change@1"
+      ]
+    },
+    "ragdoll.state.is-down@1": {
+      "summary": "Verdadera mientras un personaje está tirado o levantándose.",
+      "use": [
+        "Enemigos que dejan de atacar al jugador cuando está en el suelo."
+      ],
+      "related": [
+        "ragdoll.action.get-up@1"
+      ]
+    },
+    "ragdoll.state.mode@1": {
+      "summary": "El modo del ragdoll del personaje como texto: off, partial, full o recovering.",
+      "use": [
+        "Mostrarlo en una etiqueta de depuración."
+      ],
+      "related": [
+        "ragdoll.state.mode-is@1"
+      ]
+    },
+    "ragdoll.event.on-change@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando su ragdoll cambia de modo.",
+      "use": [
+        "Un golpe seco cuando el cuerpo cae; un quejido cuando se sacude un brazo."
+      ],
+      "tips": [
+        "> *Mode* filtra: *full* se dispara al caer, *off* cuando vuelve a estar animado. Args: `mode`, `previous`."
+      ],
+      "related": [
+        "ragdoll.state.mode-is@1"
+      ]
+    },
+    "ragdoll.event.on-hit@1": {
+      "summary": "Se dispara en los Events del propio personaje en cada Ragdoll hit, aunque sea muy débil para hacer algo.",
+      "use": [
+        "Un sonido de golpe y un destello."
+      ],
+      "tips": [
+        "> Args: `reaction` (off, partial o full) y `force`."
+      ],
+      "related": [
+        "ragdoll.action.hit@1"
+      ]
+    },
+    "ragdoll.event.on-get-up@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando su cuerpo caído empieza a levantarse.",
+      "use": [
+        "Devolver un poco de vida; una nube de polvo."
+      ],
+      "tips": [
+        "> Args: `faceUp` (true: se levanta de espaldas)."
+      ],
+      "related": [
+        "ragdoll.action.get-up@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "ragdoll",
+      "title": "Ragdolls: golpes, caídas y levantarse",
+      "icon": "person-standing",
+      "group": "concepts",
+      "order": 52,
+      "summary": "Strand Ragdoll le da a un Strand Character un cuerpo que se sacude, cae y se levanta.",
+      "body": [
+        "## Prepararlo",
+        "Agregá **Strand Ragdoll** junto a un Strand Character con un modelo humanoide. Arma los cuerpos al empezar. Dejá el modelo en un hijo del personaje para que el personaje, y la cámara, sigan al cuerpo caído. Apuntá *Get Up* a tus estados de levantarse del Animator.",
+        "## Golpes y caídas",
+        "[[ragdoll.action.hit@1|Ragdoll hit]] sacude el brazo más cercano al golpe, o tumba todo el cuerpo si es bastante fuerte (*Reactions*). [[ragdoll.action.fall@1|Fall limp]] lo hace caer sin importar la fuerza; con *Stay down* espera a [[ragdoll.action.get-up@1|Get up]].",
+        "## Levantarse",
+        "Cuando el cuerpo queda quieto se levanta solo, de espaldas o boca abajo, mezclando desde la pose en la que quedó. Jugando, el Inspector de Strand Ragdoll tiene botones para probar todo."
+      ],
+      "related": [
+        "ragdoll.action.hit@1",
+        "ragdoll.action.fall@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@
     "references": [
         "HelixStudios.Strand.Core",
         "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
         "HelixStudios.Strand.Traversal.Core",
         "HelixStudios.Strand.Unity"
     ],

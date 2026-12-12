@@ -1,8 +1,8 @@
 {
   "name": "com.helixstudios.strand.traversal",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "displayName": "Strand Traversal",
-  "description": "Climbing, ledges and zip lines for Strand Characters: ladders and climbing walls, hanging and shimmying, riding lines, with Triggers when they grab and let go. A Strand module by Helix Studios.",
+  "description": "Climbing, ledges, zip lines and parkour for Strand Characters: ladders and climbing walls, hanging and shimmying, riding lines, vaulting, climbing onto blocks, sliding under bars and jumping to ledges, with Triggers when they grab, let go and move. A Strand module by Helix Studios.",
   "unity": "2022.3",
   "license": "MIT OR Apache-2.0",
   "author": {
@@ -15,10 +15,11 @@
     "climbing",
     "ledge",
     "zip line",
-    "platformer"
+    "platformer",
+    "parkour"
   ],
   "dependencies": {
-    "com.helixstudios.strand": "0.6.0-preview.1",
-    "com.helixstudios.strand.character": "0.1.0-preview.1"
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
   }
 }

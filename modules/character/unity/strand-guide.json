@@ -316,6 +316,131 @@
         "character.state.is-ragdoll@1"
       ]
     },
+    "character.action.do@1": {
+      "summary": "Makes a character do one of the actions of its Action Sets: a dodge, a roll, a slide, a gesture, a stance, a stroll.",
+      "use": [
+        "Characters the player does not control: an enemy that dodges, a guard that waves.",
+        "Scripted moments: the hero opens the chest (a Gesture with a moment where the lid opens)."
+      ],
+      "avoid": [
+        "The player's own actions: each action already has an Input; the character does it when the button is pressed."
+      ],
+      "tips": [
+        "> Add actions in the Actions section of the Strand Character, or in an Action Set asset (Assets > Create > Strand > Character Action Set) shared by many characters.",
+        "> Finishes as not done when the character has no action with that id or cannot do it now: in the air, on cooldown, prone, already busy."
+      ],
+      "related": [
+        "character.event.on-action-start@1",
+        "character.event.on-action-moment@1",
+        "character.state.is-doing@1",
+        "character.action.stop@1"
+      ],
+      "examples": [
+        {
+          "title": "Open the chest",
+          "context": "On the chest. The hero's Gesture \"open\" has a moment \"lid\" at 0.6 s; the chest listens for it.",
+          "event": {
+            "name": "Open",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.action.face@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  }
+                }
+              },
+              {
+                "type": "character.action.do@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "action": "open"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.action.stop@1": {
+      "summary": "Cuts short the timed action a character is doing.",
+      "use": [
+        "A hit interrupts a gesture; a cutscene starts in the middle of a slide."
+      ],
+      "tips": [
+        "> When an action ends fires with completed = false. The Animator goes back to what it was playing."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.event.on-action-end@1"
+      ]
+    },
+    "character.action.play@1": {
+      "summary": "Plays a one-off animation on a character, as an action named after the animation, and waits for it.",
+      "use": [
+        "Cutscenes and NPCs: point, bow, look around, without adding a Gesture to a set."
+      ],
+      "avoid": [
+        "Gestures with moments or the player's buttons: add a Gesture action instead."
+      ],
+      "tips": [
+        "> *face* turns the character to that object first. *Stand still* off lets it walk (an upper-body animation on its own Animator layer)."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.action.face@1"
+      ]
+    },
+    "character.action.stance@1": {
+      "summary": "Makes a character stand, crouch or lie prone, and stay so without holding any input.",
+      "use": [
+        "Hiding spots and crawl spaces; NPCs that sit down low or lie in wait."
+      ],
+      "tips": [
+        "> Prone is low and slow and cannot jump: the jump input gets it up to a crouch. Standing up needs room above the head."
+      ],
+      "related": [
+        "character.state.is-prone@1",
+        "character.state.stance@1",
+        "character.action.crouch@1"
+      ]
+    },
+    "character.action.face@1": {
+      "summary": "Turns a character in place toward an object, and keeps it facing there while it stands.",
+      "use": [
+        "Taking a position: Walk to the counter, then Face the shopkeeper.",
+        "Turning to whoever speaks in a dialogue."
+      ],
+      "tips": [
+        "> It turns at the character's turn speed. Moving lets it turn freely again."
+      ],
+      "related": [
+        "character.action.walk-to@1",
+        "character.action.look-at@1"
+      ]
+    },
+    "character.action.look-at@1": {
+      "summary": "Turns a character's head and chest toward an object, over its animation.",
+      "use": [
+        "NPCs that follow the player with their eyes; a guard that looks at a noise."
+      ],
+      "tips": [
+        "> Needs a humanoid model with IK Pass on its Animator layer. *Look* off goes back to the IK Look At setting."
+      ],
+      "related": [
+        "character.action.face@1"
+      ]
+    },
     "character.settings.speeds@1": {
       "summary": "Changes how fast a character walks and runs.",
       "use": [
@@ -380,6 +505,64 @@
       ],
       "related": [
         "character.settings.jump@1"
+      ]
+    },
+    "character.state.is-doing@1": {
+      "summary": "True while the character does an action: a timed one running, or a stance or stroll it is in.",
+      "use": [
+        "No attacking in the middle of a roll; quieter footsteps while strolling."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.state.action@1"
+      ]
+    },
+    "character.state.is-prone@1": {
+      "summary": "True while the character lies prone.",
+      "use": [
+        "Stealth: prone characters are hard to see."
+      ],
+      "related": [
+        "character.action.stance@1"
+      ]
+    },
+    "character.state.is-invulnerable@1": {
+      "summary": "True inside the invulnerable window of the action the character does, such as the middle of a dodge.",
+      "use": [
+        "Dodging through hits: skip the damage while it is true."
+      ],
+      "related": [
+        "character.action.do@1"
+      ]
+    },
+    "character.state.is-idle@1": {
+      "summary": "True while the character has stood still on the ground, doing nothing, for at least some seconds.",
+      "use": [
+        "Showing a hint after a while; a sleepy animation."
+      ],
+      "tips": [
+        "> For gestures that play by themselves, use Idle Gestures in the Actions section."
+      ],
+      "related": [
+        "character.state.is-moving@1"
+      ]
+    },
+    "character.state.action@1": {
+      "summary": "The id of the timed action the character does, or empty.",
+      "use": [
+        "Showing what the character does in a debug label."
+      ],
+      "related": [
+        "character.state.is-doing@1"
+      ]
+    },
+    "character.state.stance@1": {
+      "summary": "The stance of the character: standing, crouched or prone.",
+      "use": [
+        "Saving it, or choosing an animation by stance."
+      ],
+      "related": [
+        "character.action.stance@1"
       ]
     },
     "character.state.is-grounded@1": {
@@ -548,6 +731,45 @@
           }
         }
       ]
+    },
+    "character.event.on-action-start@1": {
+      "summary": "Fires on a character's own Events when it starts an action of its Action Sets.",
+      "use": [
+        "Sounds, dust and particles of a dodge or a roll; spending stamina."
+      ],
+      "tips": [
+        "> The action's own Animation plays by itself; use this for everything else. Args: `action`."
+      ],
+      "related": [
+        "character.event.on-action-end@1",
+        "character.action.do@1"
+      ]
+    },
+    "character.event.on-action-end@1": {
+      "summary": "Fires on a character's own Events when an action ends.",
+      "use": [
+        "Giving control back after a gesture; a cooldown icon."
+      ],
+      "tips": [
+        "> Args: `action`, `completed` (false when it was stopped or interrupted)."
+      ],
+      "related": [
+        "character.event.on-action-start@1",
+        "character.action.stop@1"
+      ]
+    },
+    "character.event.on-action-moment@1": {
+      "summary": "Fires on a character's own Events at a named moment of a timed action.",
+      "use": [
+        "The lid opens when the hands reach it; the item is taken when the hand gets to the ground; a footstep in a roll."
+      ],
+      "tips": [
+        "> Add moments to a Gesture (name and seconds). Args: `action`, `moment`."
+      ],
+      "related": [
+        "character.action.do@1",
+        "character.event.on-action-start@1"
+      ]
     }
   },
   "topics": [
@@ -567,11 +789,14 @@
         "Add **Strand Follow Camera** to the camera. It follows the player from behind, orbits with the right mouse button or the right stick, and moves in when a wall is in the way.",
         "## Instructions",
         "[[character.action.jump@1|Jump]], [[character.action.dash@1|Dash]], [[character.action.launch@1|Launch]], [[character.action.push@1|Push]], [[character.action.teleport@1|Teleport]] and [[character.action.walk-to@1|Walk to]] move it from any Event; [[character.settings.speeds@1|Set speeds]], [[character.settings.jump@1|Set jump]] and [[character.settings.gravity@1|Set gravity]] change how it moves. [[character.control.set-player@1|Set player control]] hands it to cutscenes and back, and [[character.action.ragdoll@1|Start ragdoll]] knocks it out.",
-        "> It rides moving platforms by itself: anything it stands on carries it."
+        "> It rides moving platforms by itself: anything it stands on carries it.",
+        "## Actions",
+        "The *Actions* section adds what the character can do besides walking: Dodge, Roll, Slide, Gesture (an animation with named moments), Stance (crouch or prone as a toggle) and Walk Toggle. Each has an id, an input and an animation. Put them in **Action Sets** (Assets > Create > Strand > Character Action Set) to share them; *Idle Gestures* plays gestures after standing still. [[character.action.do@1|Do action]] starts one from any Event, and [[character.event.on-action-moment@1|When an action reaches a moment]] syncs things to the animation."
       ],
       "related": [
         "character.action.jump@1",
         "character.action.walk-to@1",
+        "character.action.do@1",
         "character.control.set-player@1"
       ]
     },

@@ -104,5 +104,6 @@ namespace Strand.Modules.Traversal
         public double Side { get; internal set; }
 
         internal bool JumpHeld { get; set; }
+        internal bool CrouchHeld { get; set; }
     }
 }

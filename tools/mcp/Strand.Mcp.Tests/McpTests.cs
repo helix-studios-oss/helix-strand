@@ -638,6 +638,154 @@ public class McpTests
     }
 
     [Fact]
+    public void LocomotionStrafesFacingTheViewAndSwapsOverlays()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "box", "name": "Box",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "locomotion.action.set-overlay@1", "params": {"overlay": "Box"}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "forward": [0, 0, 1],
+               "locomotion": {"rotation": "view", "overlays": ["Rifle", "Box"], "overlay": "Rifle", "view": [0, 0, 1]}}}}
+            """;
+        const string Steps = """[{"hold": "<Keyboard>/d"}, {"wait": 1}]""";
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.Equal("Box", hero["overlay"]!.GetValue<string>());
+        Assert.Equal("view", hero["facing"]!.GetValue<string>());
+        Assert.True(hero["gait"]!.GetValue<string>() == "run", hero.ToJsonString());
+        Assert.Equal(3.5, hero["speed"]!.GetValue<double>(), 2); // the run's strafe speed
+        Assert.True(hero["position"]![0]!.GetValue<double>() > 3, hero.ToJsonString());
+    }
+
+    [Fact]
+    public void InteractorWalksToALeverPullsItAndPicksUpAKey()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "go", "name": "Go",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "interaction.action.interact@1", "params": {"with": {"object": "Lever"}}},
+                                {"type": "interaction.action.interact@1", "params": {"with": {"object": "Key"}}},
+                                {"type": "core.debug.log@1", "params": {"text": "done"}}]}},
+             {"object": "Lever", "document": {"format": "strand.event/0", "id": "use", "name": "Use",
+               "triggers": [{"type": "interaction.event.on-use@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "kind"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "forward": [0, 0, 1], "interactor": true}},
+             "interactives": {"Lever": {"kind": "switch", "position": [0, 1, 2], "facing": [0, 0, 1]},
+                              "Key": {"kind": "pick", "position": [1.5, 0, 2]}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 8}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "switch", "done" }, log);
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.True(hero["carrying"]?.GetValue<string>() == "Key", hero.ToJsonString());
+    }
+
+    [Fact]
+    public void ParkourVaultsALowWallOnTheJumpButton()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "pk", "name": "Parkour",
+               "triggers": [{"type": "traversal.event.on-parkour@1", "params": {"when": "any"}}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.text.concat@1", "params": {"parts": [{"signal": "core.args.param@1", "params": {"name": "move"}}, " ", {"signal": "core.args.param@1", "params": {"name": "when"}}]}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 1], "forward": [0, 0, 1], "parkour": true}}, "boxes": [[-3, 0, 2, 3, 1, 2.3]]}
+            """;
+        const string Steps = """[{"wait": 0.1}, {"hold": "<Keyboard>/w"}, {"wait": 0.1}, {"press": "<Keyboard>/space"}, {"wait": 0.1}, {"release": "<Keyboard>/space"}, {"wait": 1}]""";
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "vault start", "vault end" }, log);
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.True(hero["position"]![2]!.GetValue<double>() > 2.6, hero.ToJsonString());
+    }
+
+    [Fact]
+    public void RagdollFallsLimpAndGetsUpOnceStill()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "fall", "name": "Fall",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "ragdoll.action.fall@1"}, {"type": "core.debug.log@1", "params": {"text": "down"}}]}},
+             {"object": "Hero", "document": {"format": "strand.event/0", "id": "up", "name": "Up",
+               "triggers": [{"type": "ragdoll.event.on-get-up@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "faceUp"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "ragdoll": {"faceUp": false}}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 1}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal("full", r["modules"]!["characters"]!["Hero"]!["ragdoll"]?.GetValue<string>());
+        r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 2}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "down", "false" }, log);
+        Assert.Equal("getting up", r["modules"]!["characters"]!["Hero"]!["ragdoll"]?.GetValue<string>());
+    }
+
+    [Fact]
+    public void MountsGetOnWithEAndGallopWithTheHeldKeys()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "ride", "name": "Ride",
+               "triggers": [{"type": "mounts.event.on-mount@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "side"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [-1, 0, 0], "player": true}},
+             "mounts": {"Horse": {"position": [0, 0, 0], "heading": 0}}}
+            """;
+        const string Steps = """
+            [{"press":"<Keyboard>/e"},{"ticks":1},{"release":"<Keyboard>/e"},{"wait":2},
+             {"press":"<Keyboard>/w"},{"press":"<Keyboard>/leftShift"},{"wait":4}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        Assert.Equal(new[] { "left" }, r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToArray());
+        var horse = r["modules"]!["mounts"]!["Horse"]!;
+        Assert.Equal("riding", horse["phase"]!.GetValue<string>());
+        Assert.Equal("Hero", horse["rider"]!.GetValue<string>());
+        Assert.Equal("gallop", horse["gait"]!.GetValue<string>());
+        Assert.True(horse["position"]![2]!.GetValue<double>() > 10, horse.ToJsonString());
+        Assert.True(horse["breath"]!.GetValue<double>() < 1, horse.ToJsonString());
+    }
+
+    [Fact]
+    public void FreeflowStrikesGlideToTheEnemyAndWinTheFight()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "fight", "name": "Fight",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "freeflow.fight.begin@1", "params": {"fight": {"object": "Fight"}}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}},
+                                {"type": "core.control.wait-seconds@1", "params": {"seconds": 1}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}},
+                                {"type": "core.control.wait-seconds@1", "params": {"seconds": 1}},
+                                {"type": "freeflow.fighter.press@1", "params": {"action": "strike"}}]}},
+             {"object": "Fight", "document": {"format": "strand.event/0", "id": "end", "name": "End",
+               "triggers": [{"type": "freeflow.event.on-fight-end@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "won"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0]}},
+             "freeflow": {"Fight": {"fighter": "Hero", "start_radius": 0, "first_delay": 100, "enemies": {"Thug": {"position": [0, 0, 3]}}}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 3.5}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var fight = r["modules"]!["freeflow"]!["Fight"]!;
+        Assert.Equal("won", fight["phase"]!.GetValue<string>());
+        Assert.Equal(3, r["modules"]!["freeflow_blows"]!.AsArray().Count);
+        Assert.Equal(new[] { "true" }, r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToArray());
+        Assert.True(r["modules"]!["characters"]!["Hero"]!["position"]![2]!.GetValue<double>() > 1.5, r["modules"]!.ToJsonString());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """
@@ -757,6 +905,39 @@ public class McpTests
         Assert.True(r["variables"]!["global"]!["won"]!.GetValue<bool>(), r.ToJsonString());
         Assert.Equal(100, r["modules"]!["stats"]!["Knight"]!["health"]!.GetValue<double>(), 3);
         Assert.Equal(3, r["modules"]!["fighters"]!["Knight"]!["attacks"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void FightersDrawSwitchWeaponsAndCounterAfterAParry()
+    {
+        const string Events = """
+            [{"object": "Knight", "document": {"format": "strand.event/0", "id": "counter", "name": "Counter",
+               "triggers": [{"type": "melee.event.on-counter@1"}],
+               "instructions": [{"type": "core.variables.set@1", "params": {"name": "countered", "scope": "global", "value": true}}]}},
+             {"object": "Orc", "document": {"format": "strand.event/0", "id": "fight", "name": "Fight",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "core.control.wait-seconds@1", "params": {"seconds": 0.6}},
+                                {"type": "melee.fighter.attack@1", "params": {}}]}}]
+            """;
+        const string Setup = """
+            {"stats": {"Knight": {"max-health": 100}, "Orc": {"max-health": 100}},
+             "fighters": {"Knight": {"position": [0, 1, 0], "forward": [0, 0, 1], "player": true,
+                                     "weapons": [{"name": "Sword"}, {"name": "Axe", "attacks": [{"name": "Chop", "damage": 25}]}]},
+                          "Orc": {"position": [0, 1, 1.2], "forward": [0, 0, -1], "attacks": [{"name": "Slam", "damage": 15, "windup": 0.4}]}}}
+            """;
+        const string Steps = """
+            [{"hold": "<Keyboard>/q"}, {"wait": 0.05}, {"release": "<Keyboard>/q"}, {"wait": 0.8},
+             {"hold": "<Mouse>/rightButton"}, {"wait": 0.25}, {"release": "<Mouse>/rightButton"},
+             {"hold": "<Mouse>/leftButton"}, {"wait": 0.05}, {"release": "<Mouse>/leftButton"}, {"wait": 0.6}]
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), globals: Json("""{"countered": false}""")));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var knight = r["modules"]!["fighters"]!["Knight"]!;
+        Assert.Equal("Axe", knight["weapon"]!.GetValue<string>());
+        Assert.True(knight["drawn"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.True(r["variables"]!["global"]!["countered"]!.GetValue<bool>(), r.ToJsonString());
+        Assert.Equal(50, r["modules"]!["stats"]!["Orc"]!["health"]!.GetValue<double>(), 3);   // the axe's 25, doubled
+        Assert.Equal(100, r["modules"]!["stats"]!["Knight"]!["health"]!.GetValue<double>(), 3);
     }
 
     [Fact]

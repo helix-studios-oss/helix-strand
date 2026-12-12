@@ -1,0 +1,24 @@
+{
+  "name": "com.helixstudios.strand.locomotion",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Locomotion",
+  "description": "Gaits, rotation modes, aiming and overlays for Strand Characters, the way ALS layers them: walk, run and sprint with their own speeds forwards, sideways and backwards, facing where it goes or where the camera looks, aiming, and poses laid over the legs (a rifle, a box, an injured arm) from clips or hand targets. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "locomotion",
+    "third person",
+    "overlay",
+    "aiming"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
+  }
+}

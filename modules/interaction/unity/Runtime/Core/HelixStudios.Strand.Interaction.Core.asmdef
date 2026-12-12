@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Interaction.Core",
+    "rootNamespace": "Strand.Modules.Interaction",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Character.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

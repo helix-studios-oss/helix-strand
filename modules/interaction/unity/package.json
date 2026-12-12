@@ -1,0 +1,24 @@
+{
+  "name": "com.helixstudios.strand.interaction",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Interaction",
+  "description": "Things Strand Characters use with their hands and body: buttons, levers, valves, things to pick up and carry, crates to push, seats and cover. The character walks there, turns, reaches with IK and uses it; scripts hear each use on the object's own Events. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "interaction",
+    "third person",
+    "pick up",
+    "cover"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.character": "0.3.0-preview.1"
+  }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Mounts module: how a mount moves (gaits, turning, breath, jumps), how it is steered, a rider getting on and off along measured tracks, calls (whistles), what its animation shows, and their nodes. The rider is a Character module character. Engines add ground, walls, seats and animations. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Mounts</RootNamespace>
+    <AssemblyName>Strand.Mounts</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../character/core/Strand.Character.csproj" />
+  </ItemGroup>
+</Project>

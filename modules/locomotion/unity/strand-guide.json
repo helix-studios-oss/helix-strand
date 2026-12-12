@@ -1,0 +1,253 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "locomotion.action.set-gait@1": {
+      "summary": "Sets the gait a character keeps when the sprint input is not held: walk, run or sprint.",
+      "use": [
+        "A guard that walks while it patrols and runs once it sees the player.",
+        "Walking inside a town, running outside."
+      ],
+      "tips": [
+        "> Its overlay can still hold it to a walk (a heavy box). The speeds of each gait are in the Gaits section of Strand Locomotion."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1",
+        "locomotion.event.on-gait-change@1",
+        "topic:locomotion"
+      ],
+      "examples": [
+        {
+          "title": "Walk in town",
+          "context": "On a trigger zone at the town gate.",
+          "event": {
+            "name": "Town",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "locomotion.action.set-gait@1",
+                "params": {
+                  "character": {
+                    "object": "target"
+                  },
+                  "gait": "walk"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "locomotion.action.set-rotation@1": {
+      "summary": "Makes a character face where it goes, or where the camera looks.",
+      "use": [
+        "A shooter section where the hero strafes; exploration where it turns freely."
+      ],
+      "tips": [
+        "> Facing the camera it walks sideways and backwards at the Strafe and Backward speeds, and still turns to where it goes when it sprints. Aiming faces the camera whatever this says."
+      ],
+      "related": [
+        "locomotion.state.rotation-is@1",
+        "locomotion.action.aim@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.action.aim@1": {
+      "summary": "Makes a character aim: it faces the camera, turns fast and cannot sprint.",
+      "use": [
+        "Aiming for a scripted shot; a companion that aims at what the player aims at."
+      ],
+      "tips": [
+        "> The player also aims while holding the Aiming input (right mouse button by default). Its overlay takes its aimed pose."
+      ],
+      "related": [
+        "locomotion.state.is-aiming@1",
+        "locomotion.event.on-aim@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.action.set-overlay@1": {
+      "summary": "Lays one of the character's overlays over its locomotion: a rifle held, a box carried, an injured arm.",
+      "use": [
+        "Picking up a box: the arms hold it while the legs keep walking.",
+        "Drawing a weapon; limping after a heavy hit."
+      ],
+      "tips": [
+        "> The one on goes out, then the new one comes in, so two are never mixed. Empty takes it off. Finishes as not done when the character has no overlay with that name."
+      ],
+      "related": [
+        "locomotion.action.next-overlay@1",
+        "locomotion.state.overlay-is@1",
+        "locomotion.event.on-overlay-change@1",
+        "topic:locomotion"
+      ],
+      "examples": [
+        {
+          "title": "Holster and draw",
+          "context": "On the player, with Strand Locomotion and an overlay named Rifle.",
+          "event": {
+            "name": "Draw",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/1"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "locomotion.action.set-overlay@1",
+                "params": {
+                  "overlay": "Rifle"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "locomotion.action.next-overlay@1": {
+      "summary": "Goes to the next overlay of the character's list, or the one before, going round through none.",
+      "use": [
+        "A button that cycles weapons held in the hands."
+      ],
+      "tips": [
+        "> The Overlays section has a Next Input that does this without any Event."
+      ],
+      "related": [
+        "locomotion.action.set-overlay@1"
+      ]
+    },
+    "locomotion.state.gait-is@1": {
+      "summary": "True while the character really moves at that gait.",
+      "use": [
+        "Louder footsteps while sprinting; stamina that drains only while sprinting."
+      ],
+      "tips": [
+        "> It is the gait the speed reaches, never above what the rules allow: a sprint asked for while crouched is a run."
+      ],
+      "related": [
+        "locomotion.state.gait@1",
+        "locomotion.event.on-gait-change@1"
+      ]
+    },
+    "locomotion.state.rotation-is@1": {
+      "summary": "True while the character faces where it goes, where the camera looks, or aims.",
+      "use": [
+        "Showing a crosshair only while it faces the camera."
+      ],
+      "related": [
+        "locomotion.action.set-rotation@1",
+        "locomotion.state.is-aiming@1"
+      ]
+    },
+    "locomotion.state.is-aiming@1": {
+      "summary": "True while the character aims.",
+      "use": [
+        "Shooting only while aiming; zooming the camera in."
+      ],
+      "tips": [
+        "> False during an action (a dodge) and in the air when Allow In Air is off, even with the input held."
+      ],
+      "related": [
+        "locomotion.action.aim@1",
+        "locomotion.event.on-aim@1"
+      ]
+    },
+    "locomotion.state.overlay-is@1": {
+      "summary": "True while the character has this overlay asked for. Empty: true when it has none.",
+      "use": [
+        "Opening doors only with free hands."
+      ],
+      "related": [
+        "locomotion.state.overlay@1",
+        "locomotion.action.set-overlay@1"
+      ]
+    },
+    "locomotion.state.gait@1": {
+      "summary": "walk, run or sprint: the gait the character really moves at.",
+      "use": [
+        "Showing the gait on a debug label; choosing a footstep sound."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1"
+      ]
+    },
+    "locomotion.state.overlay@1": {
+      "summary": "The name of the overlay the character has asked for, or empty.",
+      "use": [
+        "Showing what the hero carries in the HUD."
+      ],
+      "related": [
+        "locomotion.state.overlay-is@1"
+      ]
+    },
+    "locomotion.event.on-gait-change@1": {
+      "summary": "Fires on a character's own Events when the gait it really moves at changes.",
+      "use": [
+        "Breathing sounds when it starts sprinting; dust when it stops."
+      ],
+      "tips": [
+        "> *gait* filters. Args: `gait`, `from` (walk, run or sprint)."
+      ],
+      "related": [
+        "locomotion.state.gait-is@1",
+        "topic:locomotion"
+      ]
+    },
+    "locomotion.event.on-aim@1": {
+      "summary": "Fires on a character's own Events when it starts or stops aiming.",
+      "use": [
+        "Showing and hiding a crosshair; moving the camera over the shoulder."
+      ],
+      "tips": [
+        "> *when* filters: start or stop. Args: `aiming`."
+      ],
+      "related": [
+        "locomotion.state.is-aiming@1",
+        "locomotion.action.aim@1"
+      ]
+    },
+    "locomotion.event.on-overlay-change@1": {
+      "summary": "Fires on a character's own Events when another overlay is asked for.",
+      "use": [
+        "A sound when a weapon is drawn; a hint for what the new pose allows."
+      ],
+      "tips": [
+        "> *overlay* filters. Args: `overlay` (empty for none), `from`."
+      ],
+      "related": [
+        "locomotion.action.set-overlay@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "locomotion",
+      "title": "Gaits, strafing, aiming and overlays",
+      "icon": "footprints",
+      "group": "concepts",
+      "order": 47,
+      "summary": "Strand Locomotion gives a Strand Character walk, run and sprint, strafing, aiming and poses laid over the legs.",
+      "body": [
+        "## Gaits",
+        "Add **Strand Locomotion** next to a Strand Character. *Gaits* sets the gait it keeps (walk or run; the sprint input sprints) and the top speed of each, going forwards, sideways and backwards, standing, crouched and prone. A sprint needs room: it becomes a run while crouched, aiming, or going sideways facing the camera.",
+        "## Rotation and aiming",
+        "*Rotation* picks where it faces: where it goes, or where the camera looks (it then strafes and backs up). Holding the *Aiming* input faces the camera, turning fast, and forbids sprinting.",
+        "## Overlays",
+        "A **Locomotion Overlay** asset (Assets > Create > Strand > Locomotion Overlay) is a pose for the upper body laid over whatever the legs do: from a clip, region by region, and from hand targets solved with IK, with an object in the hand. List them in *Overlays* and switch with [[locomotion.action.set-overlay@1|Set overlay]]. A dodge, a climb or lying prone lets the overlay go; it comes back afterwards."
+      ],
+      "related": [
+        "locomotion.action.set-gait@1",
+        "locomotion.action.aim@1",
+        "locomotion.action.set-overlay@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}

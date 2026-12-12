@@ -10,6 +10,11 @@ namespace Strand.Modules.Melee
     {
         public void AddNodes(NodeCatalog catalog) => MeleeNodes.AddTo(catalog);
 
-        public void SetUp(Host host) => MeleeService.Of(host).World = new UnityMeleeWorld();
+        public void SetUp(Host host)
+        {
+            var melee = MeleeService.Of(host);
+            melee.World = new UnityMeleeWorld();
+            melee.Happened += (defender, what, attacker) => UnityMeleeWorld.MeleeOf(defender)?.ShowDefense(what);
+        }
     }
 }

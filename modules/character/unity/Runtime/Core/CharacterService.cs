@@ -22,6 +22,7 @@ namespace Strand.Modules.Character
         readonly ConditionalWeakTable<EventInstance, object?[]> ownerOf = new ConditionalWeakTable<EventInstance, object?[]>();
         readonly List<CharacterEvent> events = new List<CharacterEvent>();
         readonly List<object> present = new List<object>();
+        readonly Dictionary<string, ICharacterActionHandler> handlers = new Dictionary<string, ICharacterActionHandler>(StringComparer.OrdinalIgnoreCase);
 
         CharacterService(Host host)
         {
@@ -47,6 +48,7 @@ namespace Strand.Modules.Character
             if (!World.IsCharacter(obj))
                 throw new StrandException(ErrorCodes.InvalidValue, $"{host.NameOf(obj)} is not a character. Add a Strand Character to it.");
             state = new CharacterState(obj, World.SettingsOf(obj), World.StartsAsPlayer(obj));
+            state.FindHandler = HandlerOf;
             states.Add(obj, state);
             order.Add(state);
             return state;
@@ -119,6 +121,12 @@ namespace Strand.Modules.Character
         {
             var state = Character(obj);
             if (state.Controller != null && !ReferenceEquals(state.Controller, controller)) return false;
+            if (state.Action != null)
+            {
+                events.Clear();
+                state.StopAction(events, false);
+                Fire(state, events);
+            }
             state.Controller = controller;
             state.EndWalk(false);
             state.ResetMotion();
@@ -174,6 +182,78 @@ namespace Strand.Modules.Character
             return true;
         }
 
+        // ---- actions (Action Sets)
+
+        /// <summary>
+        /// Starts one of a character's actions by id, now or not at all. <paramref name="move"/> is the direction
+        /// for a dodge or a roll (null: where the player points). Returns the run (already ended for stances and
+        /// strolls), or null when the character has no such action or cannot do it now.
+        /// </summary>
+        public ActionRun? Do(object obj, string id, Vec3? move = null)
+        {
+            var state = Character(obj);
+            var spec = state.Find(id);
+            return spec == null ? null : Start(state, spec, move ?? PlayerInput(obj).Move, false);
+        }
+
+        /// <summary>Starts an action that is not in the character's sets (the Play animation Instruction).</summary>
+        public ActionRun? Do(object obj, ActionSpec spec, Vec3? move = null) =>
+            Start(Character(obj), spec, move ?? PlayerInput(obj).Move, false);
+
+        /// <summary>
+        /// The player pressed an action's button: it starts now, or is remembered for its buffer time (a dodge
+        /// pressed just before landing). Engines call it from their input.
+        /// </summary>
+        public ActionRun? Press(object obj, string id)
+        {
+            var state = Character(obj);
+            var spec = state.Find(id);
+            return spec == null ? null : Start(state, spec, PlayerInput(obj).Move, true);
+        }
+
+        ActionRun? Start(CharacterState state, ActionSpec spec, Vec3 move, bool press)
+        {
+            events.Clear();
+            var run = press ? state.Press(spec, move, World, events) : state.Start(spec, move, World, events);
+            Fire(state, events);
+            return run;
+        }
+
+        /// <summary>
+        /// The player let go of an action's button. Engines call it for every release; only Module actions that
+        /// <see cref="ActionSpec.Hold"/> care (a block lowers the guard).
+        /// </summary>
+        public void Release(object obj, string id)
+        {
+            if (!states.TryGetValue(obj, out var state)) return;
+            var spec = state.Find(id);
+            if (spec == null || spec.Kind != ActionKind.Module || !spec.Hold) return;
+            HandlerOf(spec.Handler)?.Release(state, spec);
+        }
+
+        /// <summary>Registers the handler of another module's actions (Kind Module, Handler = <paramref name="name"/>).</summary>
+        public void AddHandler(string name, ICharacterActionHandler handler)
+        {
+            if (string.IsNullOrEmpty(name)) throw new ArgumentException("A handler needs a name.", nameof(name));
+            handlers[name] = handler ?? throw new ArgumentNullException(nameof(handler));
+        }
+
+        ICharacterActionHandler? HandlerOf(string name) => name != null && handlers.TryGetValue(name, out var h) ? h : null;
+
+        /// <summary>Stops the timed action a character does (only if it is <paramref name="id"/>, when given). Returns false when there was none.</summary>
+        public bool Stop(object obj, string id = "")
+        {
+            if (!states.TryGetValue(obj, out var state) || state.Action == null) return false;
+            if (!string.IsNullOrEmpty(id) && state.Action.Id != id) return false;
+            events.Clear();
+            state.StopAction(events, false);
+            Fire(state, events);
+            return true;
+        }
+
+        /// <summary>Puts a character in a stance (standing and crouched need room above the head).</summary>
+        public void SetStance(object obj, Stance stance) => Character(obj).SetStance(stance, World);
+
         /// <summary>The player's input for a character this tick, or none when the player does not control it.</summary>
         public CharacterInput PlayerInput(object obj) =>
             states.TryGetValue(obj, out var state) && state.Player ? World.ReadPlayerInput(obj) : CharacterInput.None;
@@ -195,7 +275,7 @@ namespace Strand.Modules.Character
                 World.Sync(obj, state);
                 var input = state.Player ? World.ReadPlayerInput(obj) : CharacterInput.None;
                 events.Clear();
-                state.Step(World, input, step, events);
+                state.Step(World, input, step * Math.Max(0, state.TimeScale), events);
                 Fire(state, events);
             }
 
@@ -236,9 +316,25 @@ namespace Strand.Modules.Character
                     case CharacterEventKind.Step:
                         FireOwn(state, CharacterIds.OnStep, null, new Dictionary<string, Value> { ["foot"] = Value.FromText(e.Foot), ["speed"] = Value.FromNumber(e.Speed) });
                         break;
+                    case CharacterEventKind.ActionStarted:
+                        FireOwn(state, CharacterIds.OnActionStart, node => Matches(node, "action", e.Action),
+                            new Dictionary<string, Value> { ["action"] = Value.FromText(e.Action) });
+                        break;
+                    case CharacterEventKind.ActionEnded:
+                        FireOwn(state, CharacterIds.OnActionEnd, node => Matches(node, "action", e.Action),
+                            new Dictionary<string, Value> { ["action"] = Value.FromText(e.Action), ["completed"] = Value.FromBool(e.Completed) });
+                        break;
+                    case CharacterEventKind.ActionMoment:
+                        FireOwn(state, CharacterIds.OnActionMoment, node => Matches(node, "action", e.Action) && Matches(node, "moment", e.Moment),
+                            new Dictionary<string, Value> { ["action"] = Value.FromText(e.Action), ["moment"] = Value.FromText(e.Moment) });
+                        break;
                 }
             }
         }
+
+        /// <summary>A Trigger's text filter: empty (or not a literal) matches everything.</summary>
+        static bool Matches(CompiledNode node, string param, string value) =>
+            !node.TryGetLiteral(param, out var v) || v.Kind != ValueKind.Text || v.AsText.Length == 0 || v.AsText == value;
 
         void FireOwn(CharacterState state, string trigger, Func<CompiledNode, bool>? match, Dictionary<string, Value> args)
         {

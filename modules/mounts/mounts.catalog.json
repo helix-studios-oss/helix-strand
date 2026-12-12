@@ -1,0 +1,425 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.mounts",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "mounts.rider.get-on@1",
+      "kind": "instruction",
+      "title": "Get on mount",
+      "description": "A character gets on a mount from the nearest free side, along the way its animation takes; its body is the mount's until it gets off. Finishes with ok = false when it cannot: no free mount within reach, the mount is moving, there is no room on any side, or the character is busy.",
+      "icon": "log-in",
+      "summary": "{rider} gets on[ {mount}]",
+      "params": [
+        {
+          "name": "rider",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The rider (a Strand Character with a Strand Rider). Self by default."
+        },
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Empty: the nearest free mount within reach."
+        }
+      ]
+    },
+    {
+      "id": "mounts.rider.get-off@1",
+      "kind": "instruction",
+      "title": "Get off mount",
+      "description": "A rider asks to get off: the mount stops first, then it gets off on the side it got on from (another one when there is no room there). Finishes with ok = false when it rides nothing.",
+      "icon": "log-out",
+      "summary": "{rider} gets off its mount",
+      "params": [
+        {
+          "name": "rider",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The rider (a Strand Character with a Strand Rider). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.rider.call@1",
+      "kind": "instruction",
+      "title": "Call mount",
+      "description": "A whistle: the mount neighs, then comes at a canter (a gallop from far away) and stops beside the character. It gives up when something keeps it from getting there. Finishes with ok = false when no mount hears it.",
+      "icon": "megaphone",
+      "summary": "{rider} calls[ {mount}]",
+      "params": [
+        {
+          "name": "rider",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The rider (a Strand Character with a Strand Rider). Self by default."
+        },
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount to call. Empty: the nearest free mount within the rider's whistle range."
+        }
+      ]
+    },
+    {
+      "id": "mounts.rider.is@1",
+      "kind": "condition",
+      "title": "Rider is",
+      "description": "True while a character is on foot, getting on a mount, riding it or getting off.",
+      "icon": "carrot",
+      "summary": "{rider} is {state}",
+      "params": [
+        {
+          "name": "rider",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The rider (a Strand Character with a Strand Rider). Self by default."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "riding",
+          "values": [
+            "on-foot",
+            "getting-on",
+            "riding",
+            "getting-off"
+          ],
+          "optionLabels": {
+            "on-foot": "On foot",
+            "getting-on": "Getting on",
+            "riding": "Riding",
+            "getting-off": "Getting off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.jump@1",
+      "kind": "instruction",
+      "title": "Mount jumps",
+      "description": "The mount jumps on its next step, ridden or not, if it is on the ground and rested from its last jump.",
+      "icon": "arrow-up",
+      "summary": "{mount} jumps",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.gesture@1",
+      "kind": "instruction",
+      "title": "Mount gesture",
+      "description": "A neigh or a shake of the head, if the mount is standing with nothing else to show. Finishes with ok = false when it cannot now.",
+      "icon": "audio-lines",
+      "summary": "{mount} does {gesture}",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        },
+        {
+          "name": "gesture",
+          "type": "enum",
+          "required": false,
+          "default": "neigh",
+          "values": [
+            "neigh",
+            "shake"
+          ],
+          "optionLabels": {
+            "neigh": "Neigh",
+            "shake": "Shake its head"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.rest@1",
+      "kind": "instruction",
+      "title": "Rest mount",
+      "description": "Gives a mount all its breath back: it can gallop again at once.",
+      "icon": "heart-pulse",
+      "summary": "Rest {mount}",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.throw-off@1",
+      "kind": "instruction",
+      "title": "Throw off rider",
+      "description": "Ends a ride at once: the rider is let go where it is, whatever it was doing. Finishes with ok = false when nobody rides the mount.",
+      "icon": "zap",
+      "summary": "{mount} throws off its rider",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        },
+        {
+          "name": "ragdoll",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "The rider falls limp (when it has a ragdoll)."
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.is@1",
+      "kind": "condition",
+      "title": "Mount is",
+      "description": "True while a mount is in that state. Out of breath, it will not gallop until it has some back.",
+      "icon": "carrot",
+      "summary": "{mount} is {state}",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "free",
+          "values": [
+            "free",
+            "ridden",
+            "called",
+            "airborne",
+            "galloping",
+            "exhausted"
+          ],
+          "optionLabels": {
+            "free": "Free (nobody on it)",
+            "ridden": "Ridden",
+            "called": "Coming to a call",
+            "airborne": "In the air",
+            "galloping": "Galloping on its breath",
+            "exhausted": "Out of breath"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.speed@1",
+      "kind": "signal",
+      "title": "Mount speed",
+      "description": "How fast a mount goes along its heading, in m/s (negative backing up).",
+      "icon": "gauge",
+      "summary": "speed of {mount}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.gait@1",
+      "kind": "signal",
+      "title": "Mount gait",
+      "description": "A mount's gait: idle, walk, trot, canter or gallop.",
+      "icon": "footprints",
+      "summary": "gait of {mount}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.mount.breath@1",
+      "kind": "signal",
+      "title": "Mount breath",
+      "description": "How much breath a mount has for galloping, from 0 (none) to 1 (full).",
+      "icon": "wind",
+      "summary": "breath of {mount}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "mount",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The mount (an object with a Strand Mount). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "mounts.event.on-mount@1",
+      "kind": "trigger",
+      "title": "When riding starts",
+      "description": "Fires when a rider is seated on a mount, on the Events of both: Target is the other one. Args: side (left, right, back).",
+      "icon": "log-in",
+      "summary": "When riding starts",
+      "params": []
+    },
+    {
+      "id": "mounts.event.on-dismount@1",
+      "kind": "trigger",
+      "title": "When riding ends",
+      "description": "Fires when a rider is back on foot, on the Events of both the rider and the mount: Target is the other one. Args: how (got-off, or thrown: the ride ended at once), side.",
+      "icon": "log-out",
+      "summary": "When riding ends",
+      "params": []
+    },
+    {
+      "id": "mounts.event.on-blocked@1",
+      "kind": "trigger",
+      "title": "When it cannot get off",
+      "description": "Fires on a rider's own Events when it asked to get off and there is no room on any side. Target is the mount.",
+      "icon": "triangle-alert",
+      "summary": "When it cannot get off",
+      "params": []
+    },
+    {
+      "id": "mounts.event.on-call@1",
+      "kind": "trigger",
+      "title": "When a call changes",
+      "description": "Fires on the Events of a called mount and of who called it (Target is the other one): when it starts coming, arrives, gives up (something is in the way, or it took too long) or the call is cancelled. Args: state.",
+      "icon": "megaphone",
+      "summary": "When a call[ {state}]",
+      "params": [
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "coming",
+            "arrived",
+            "gave-up",
+            "cancelled"
+          ],
+          "description": "Which moment.",
+          "optionLabels": {
+            "any": "Any of them",
+            "coming": "The mount is coming",
+            "arrived": "It arrived",
+            "gave-up": "It gave up",
+            "cancelled": "Cancelled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mounts.event.on-gait@1",
+      "kind": "trigger",
+      "title": "When its gait changes",
+      "description": "Fires on a mount's own Events when it changes gait. Target is its rider, if any. Args: gait, from.",
+      "icon": "footprints",
+      "summary": "When its gait changes[ to {gait}]",
+      "params": [
+        {
+          "name": "gait",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "idle",
+            "walk",
+            "trot",
+            "canter",
+            "gallop"
+          ],
+          "description": "Only when it changes to this gait.",
+          "optionLabels": {
+            "any": "Any gait",
+            "idle": "Stands",
+            "walk": "Walk",
+            "trot": "Trot",
+            "canter": "Canter",
+            "gallop": "Gallop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mounts.event.on-jump@1",
+      "kind": "trigger",
+      "title": "When the mount jumps",
+      "description": "Fires on a mount's own Events when it leaves the ground in a jump. Target is its rider, if any.",
+      "icon": "arrow-up",
+      "summary": "When the mount jumps",
+      "params": []
+    },
+    {
+      "id": "mounts.event.on-land@1",
+      "kind": "trigger",
+      "title": "When the mount lands",
+      "description": "Fires on a mount's own Events when it lands from a jump or a fall. Target is its rider, if any. Args: impact (how fast it came down, m/s).",
+      "icon": "arrow-down",
+      "summary": "When the mount lands",
+      "params": []
+    },
+    {
+      "id": "mounts.event.on-breath@1",
+      "kind": "trigger",
+      "title": "When its breath runs out",
+      "description": "Fires on a mount's own Events when galloping leaves it out of breath, or when it has got enough back to gallop again. Target is its rider, if any. Args: event (exhausted, recovered).",
+      "icon": "wind",
+      "summary": "When its breath[ {event}]",
+      "params": [
+        {
+          "name": "event",
+          "type": "enum",
+          "required": false,
+          "default": "exhausted",
+          "values": [
+            "exhausted",
+            "recovered",
+            "any"
+          ],
+          "description": "Which moment.",
+          "optionLabels": {
+            "exhausted": "It runs out",
+            "recovered": "It can gallop again",
+            "any": "Either"
+          }
+        }
+      ]
+    }
+  ]
+}

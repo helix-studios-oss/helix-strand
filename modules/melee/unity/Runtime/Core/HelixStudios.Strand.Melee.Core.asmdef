@@ -3,7 +3,8 @@
     "rootNamespace": "Strand.Modules.Melee",
     "references": [
         "HelixStudios.Strand.Core",
-        "HelixStudios.Strand.Stats.Core"
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Character.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

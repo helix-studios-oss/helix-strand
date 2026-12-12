@@ -1,7 +1,7 @@
 {
   "format": "strand.catalog/0",
   "package": "com.helixstudios.strand.character",
-  "version": "0.2.0-preview.1",
+  "version": "0.3.0-preview.1",
   "nodes": [
     {
       "id": "character.control.set-player@1",
@@ -574,6 +574,387 @@
       "icon": "footprints",
       "summary": "When it takes a step",
       "params": []
+    },
+    {
+      "id": "character.action.do@1",
+      "kind": "instruction",
+      "title": "Do action",
+      "description": "Makes a character do one of the actions of its Action Sets: dodge, roll, slide, a gesture, crouch, go prone, stroll. Finishes with ok = false when it has no such action or cannot do it now (in the air, on cooldown, busy).",
+      "icon": "zap",
+      "summary": "{character} does {action}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The action's name in the character's Action Sets (dodge, roll, wave…).",
+          "hint": "character-action"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: goes on when a timed action (dodge, roll, slide, gesture) ends. Off: goes on at once.",
+          "label": "Wait until it ends"
+        }
+      ]
+    },
+    {
+      "id": "character.action.stop@1",
+      "kind": "instruction",
+      "title": "Stop action",
+      "description": "Cuts short the timed action a character is doing (a gesture, a slide). Finishes with ok = false when it was doing none.",
+      "icon": "octagon-x",
+      "summary": "{character} stops[ {action}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this action. Empty: whatever it is doing.",
+          "hint": "character-action"
+        }
+      ]
+    },
+    {
+      "id": "character.action.play@1",
+      "kind": "instruction",
+      "title": "Play animation",
+      "description": "Plays a one-off animation on a character as an action named after it: When an action starts and ends fire for it.",
+      "icon": "clapperboard",
+      "summary": "{character} plays {animation}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "animation",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The Animator state (or trigger) to play."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "How long it lasts; the Instruction waits that long."
+        },
+        {
+          "name": "still",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: the character cannot move while it plays. Off: it can walk (an upper-body animation).",
+          "label": "Stand still"
+        },
+        {
+          "name": "face",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Turns to this object first, if set (open the chest it stands at).",
+          "label": "Face"
+        }
+      ]
+    },
+    {
+      "id": "character.action.stance@1",
+      "kind": "instruction",
+      "title": "Set stance",
+      "description": "Makes a character stand, crouch or lie prone, and stay so without holding any input. Standing up needs room above the head.",
+      "icon": "person-standing",
+      "summary": "{character} goes {stance}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "stance",
+          "type": "enum",
+          "required": false,
+          "default": "standing",
+          "values": [
+            "standing",
+            "crouched",
+            "prone"
+          ],
+          "optionLabels": {
+            "standing": "Standing",
+            "crouched": "Crouched",
+            "prone": "Prone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "character.action.face@1",
+      "kind": "instruction",
+      "title": "Face",
+      "description": "Turns a character in place toward an object, at its turn speed, and keeps facing it while it stands. Moving lets it turn freely again. Use it after Walk to, to take a position.",
+      "icon": "compass",
+      "summary": "{character} turns to {to}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What to turn to."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "label": "Wait until it faces it"
+        }
+      ]
+    },
+    {
+      "id": "character.action.look-at@1",
+      "kind": "instruction",
+      "title": "Look at",
+      "description": "Turns a character's head and chest toward an object (engines need the IK Look At section on).",
+      "icon": "scan-eye",
+      "summary": "{character} looks at {target}: {look}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What to look at (its head, if it is a character)."
+        },
+        {
+          "name": "look",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Off: stops looking and goes back to its Look At setting.",
+          "label": "Look"
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-doing@1",
+      "kind": "condition",
+      "title": "Is doing action",
+      "description": "True while the character does the action: a timed one running, or a stance or stroll it is in.",
+      "icon": "zap",
+      "summary": "{character} is doing[ {action}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Empty: any timed action.",
+          "hint": "character-action"
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-prone@1",
+      "kind": "condition",
+      "title": "Is prone",
+      "description": "True while the character lies prone.",
+      "icon": "arrow-down-to-line",
+      "summary": "{character} is prone",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-invulnerable@1",
+      "kind": "condition",
+      "title": "Is invulnerable",
+      "description": "True inside the invulnerable window of the action it does (the middle of a dodge): hits should miss.",
+      "icon": "shield",
+      "summary": "{character} is invulnerable",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.is-idle@1",
+      "kind": "condition",
+      "title": "Is idle",
+      "description": "True while the character stands still on the ground doing nothing.",
+      "icon": "hourglass",
+      "summary": "{character} is idle[ for {seconds} s]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "For at least this long."
+        }
+      ]
+    },
+    {
+      "id": "character.state.action@1",
+      "kind": "signal",
+      "title": "Current action",
+      "description": "The id of the timed action the character does, or empty.",
+      "icon": "zap",
+      "summary": "action of {character}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.state.stance@1",
+      "kind": "signal",
+      "title": "Stance",
+      "description": "standing, crouched or prone.",
+      "icon": "person-standing",
+      "summary": "stance of {character}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-action-start@1",
+      "kind": "trigger",
+      "title": "When an action starts",
+      "description": "Fires on a character's own Events when it starts an action. Args: action.",
+      "icon": "zap",
+      "summary": "When it starts[ {action}]",
+      "params": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this action. Empty: any.",
+          "hint": "character-action"
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-action-end@1",
+      "kind": "trigger",
+      "title": "When an action ends",
+      "description": "Fires on a character's own Events when an action ends. Args: action, completed (false when it was stopped or interrupted).",
+      "icon": "circle-check",
+      "summary": "When it ends[ {action}]",
+      "params": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this action. Empty: any.",
+          "hint": "character-action"
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-action-moment@1",
+      "kind": "trigger",
+      "title": "When an action reaches a moment",
+      "description": "Fires on a character's own Events at a named moment of a timed action (the hand reaches the lid). Args: action, moment.",
+      "icon": "timer",
+      "summary": "When {action} reaches[ {moment}]",
+      "params": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this action. Empty: any.",
+          "hint": "character-action"
+        },
+        {
+          "name": "moment",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this moment. Empty: any."
+        }
+      ]
     }
   ]
 }

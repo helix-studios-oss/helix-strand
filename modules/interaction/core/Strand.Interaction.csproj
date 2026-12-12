@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Interaction module: buttons, switches, wheels, things to pick up and carry, pushables, seats and cover for Strand characters. Engines describe the interactives and pose the hands. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Interaction</RootNamespace>
+    <AssemblyName>Strand.Interaction</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../character/core/Strand.Character.csproj" />
+  </ItemGroup>
+</Project>

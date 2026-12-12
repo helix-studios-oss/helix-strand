@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Ragdoll module: when a Strand character's body swings a limb, falls limp and gets up. Engines run the bones. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Ragdoll</RootNamespace>
+    <AssemblyName>Strand.Ragdoll</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../character/core/Strand.Character.csproj" />
+  </ItemGroup>
+</Project>

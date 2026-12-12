@@ -1,0 +1,32 @@
+{
+    "name": "HelixStudios.Strand.Freeflow.Camera",
+    "rootNamespace": "Strand.Modules.Freeflow",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Input",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Freeflow.Core",
+        "HelixStudios.Strand.Freeflow",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Camera"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_CAMERA_MODULE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.camera",
+            "expression": "0.2.0-preview.1",
+            "define": "STRAND_CAMERA_MODULE"
+        }
+    ],
+    "noEngineReferences": false
+}

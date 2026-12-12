@@ -1,0 +1,368 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.locomotion",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "locomotion.action.set-gait@1",
+      "kind": "instruction",
+      "title": "Set gait",
+      "description": "Sets the gait a character keeps when the sprint input is not held: walk or run. Sprint makes it sprint whenever it moves. Its overlay can still hold it to a walk.",
+      "icon": "footprints",
+      "summary": "{character} keeps to {gait}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "gait",
+          "type": "enum",
+          "required": false,
+          "default": "run",
+          "values": [
+            "walk",
+            "run",
+            "sprint"
+          ],
+          "optionLabels": {
+            "walk": "Walk",
+            "run": "Run",
+            "sprint": "Sprint"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.action.set-rotation@1",
+      "kind": "instruction",
+      "title": "Set rotation mode",
+      "description": "Where the character faces: where it goes, or where the camera looks (it then walks sideways and backwards without turning, and still turns to where it goes when it sprints). Aiming faces the view whatever this says.",
+      "icon": "compass",
+      "summary": "{character} faces {mode}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "velocity",
+          "values": [
+            "velocity",
+            "view"
+          ],
+          "optionLabels": {
+            "velocity": "Where it goes",
+            "view": "Where the camera looks"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.action.aim@1",
+      "kind": "instruction",
+      "title": "Aim",
+      "description": "Makes a character aim: it faces where the camera looks, turning fast, never further than its Aiming Yaw Limit behind it, and its overlay takes its aimed pose. It cannot sprint while aiming unless its rules say so.",
+      "icon": "crosshair",
+      "summary": "{character} aims: {aim}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "aim",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Off: stops aiming (the aim input still aims while held).",
+          "label": "Aim"
+        }
+      ]
+    },
+    {
+      "id": "locomotion.action.set-overlay@1",
+      "kind": "instruction",
+      "title": "Set overlay",
+      "description": "Lays one of the character's overlays over its locomotion (a rifle held, a box carried, an injured arm): the one on goes out, then the new one comes in. Finishes with ok = false when it has no overlay with that name.",
+      "icon": "layers",
+      "summary": "{character} holds {overlay}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "overlay",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The overlay's name in the character's Overlays list. Empty: none.",
+          "hint": "locomotion-overlay"
+        }
+      ]
+    },
+    {
+      "id": "locomotion.action.next-overlay@1",
+      "kind": "instruction",
+      "title": "Next overlay",
+      "description": "Goes to the next overlay of the character's list (or the one before), going round through none.",
+      "icon": "layers",
+      "summary": "{character}: {direction} overlay",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "direction",
+          "type": "enum",
+          "required": false,
+          "default": "next",
+          "values": [
+            "next",
+            "previous"
+          ],
+          "optionLabels": {
+            "next": "Next",
+            "previous": "Previous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.gait-is@1",
+      "kind": "condition",
+      "title": "Gait is",
+      "description": "True while the character really moves at that gait: by its speed, never above what the rules allow (a sprint asked for while crouched is a run).",
+      "icon": "footprints",
+      "summary": "{character} is at {gait}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "gait",
+          "type": "enum",
+          "required": false,
+          "default": "run",
+          "values": [
+            "walk",
+            "run",
+            "sprint"
+          ],
+          "optionLabels": {
+            "walk": "Walk",
+            "run": "Run",
+            "sprint": "Sprint"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.rotation-is@1",
+      "kind": "condition",
+      "title": "Rotation mode is",
+      "description": "True while the character faces that way.",
+      "icon": "compass",
+      "summary": "{character} faces {mode}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "velocity",
+          "values": [
+            "velocity",
+            "view",
+            "aiming"
+          ],
+          "optionLabels": {
+            "velocity": "Where it goes",
+            "view": "Where the camera looks",
+            "aiming": "Aiming"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.is-aiming@1",
+      "kind": "condition",
+      "title": "Is aiming",
+      "description": "True while the character aims (the input or Aim), and the rules let it: not during an action, not in the air unless allowed.",
+      "icon": "crosshair",
+      "summary": "{character} is aiming",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.overlay-is@1",
+      "kind": "condition",
+      "title": "Overlay is",
+      "description": "True while the character has this overlay asked for (it may still be coming in).",
+      "icon": "layers",
+      "summary": "{character} holds {overlay}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "overlay",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Empty: true when it has none.",
+          "hint": "locomotion-overlay"
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.gait@1",
+      "kind": "signal",
+      "title": "Gait",
+      "description": "walk, run or sprint: the gait the character really moves at.",
+      "icon": "footprints",
+      "summary": "gait of {character}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "locomotion.state.overlay@1",
+      "kind": "signal",
+      "title": "Overlay",
+      "description": "The name of the overlay asked for, or empty.",
+      "icon": "layers",
+      "summary": "overlay of {character}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "locomotion.event.on-gait-change@1",
+      "kind": "trigger",
+      "title": "When the gait changes",
+      "description": "Fires on a character's own Events when the gait it really moves at changes. Args: gait, from (walk, run or sprint).",
+      "icon": "footprints",
+      "summary": "When it starts to {gait}",
+      "params": [
+        {
+          "name": "gait",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "walk",
+            "run",
+            "sprint"
+          ],
+          "optionLabels": {
+            "any": "Any",
+            "walk": "Walk",
+            "run": "Run",
+            "sprint": "Sprint"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.event.on-aim@1",
+      "kind": "trigger",
+      "title": "When it aims",
+      "description": "Fires on a character's own Events when it starts or stops aiming. Args: aiming.",
+      "icon": "crosshair",
+      "summary": "When it {when} aiming",
+      "params": [
+        {
+          "name": "when",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "start",
+            "stop"
+          ],
+          "optionLabels": {
+            "any": "Starts or stops",
+            "start": "Starts aiming",
+            "stop": "Stops aiming"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locomotion.event.on-overlay-change@1",
+      "kind": "trigger",
+      "title": "When the overlay changes",
+      "description": "Fires on a character's own Events when another overlay is asked for. Args: overlay (empty for none), from.",
+      "icon": "layers",
+      "summary": "When it takes[ {overlay}]",
+      "params": [
+        {
+          "name": "overlay",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only to this overlay. Empty: any.",
+          "hint": "locomotion-overlay"
+        }
+      ]
+    }
+  ]
+}

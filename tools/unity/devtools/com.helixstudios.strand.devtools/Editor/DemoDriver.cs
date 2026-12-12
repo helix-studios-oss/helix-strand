@@ -55,6 +55,7 @@ namespace HelixStudios.Strand.DevTools
 
         // ---------------------------------------------------------------- selection
 
+        [MenuItem(Menu + "Select/Player", priority = 29)] static void SelectPlayer() => Select("Player");
         [MenuItem(Menu + "Select/Door", priority = 30)] static void SelectDoor() => Select("Door");
         [MenuItem(Menu + "Select/Key", priority = 31)] static void SelectKey() => Select("Key");
         [MenuItem(Menu + "Select/Lamp", priority = 32)] static void SelectLamp() => Select("Lamp");
@@ -401,6 +402,7 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Press/R", priority = 80)] static void PressR() => Press("<Keyboard>/r");
         [MenuItem(Menu + "Press/V", priority = 81)] static void PressV() => Press("<Keyboard>/v");
         [MenuItem(Menu + "Press/X", priority = 82)] static void PressX() => Press("<Keyboard>/x");
+        [MenuItem(Menu + "Press/Left Alt", priority = 83)] static void PressAlt() => Press("<Keyboard>/leftAlt");
         [MenuItem(Menu + "Teleport/Start", priority = 1)] static void TpStart() => Teleport(new Vector3(0, 0, -9), 0);
         [MenuItem(Menu + "Teleport/Boom Pad", priority = 2)] static void TpPad() => Teleport(new Vector3(5, 0, -4), 0);
         [MenuItem(Menu + "Teleport/Tower Zone", priority = 3)] static void TpTower() => Teleport(new Vector3(-12, 0, 4), -90);
@@ -468,6 +470,7 @@ namespace HelixStudios.Strand.DevTools
         }
         [MenuItem(Menu + "Press/Left Mouse", priority = 90)] static void PressLmb() => Press("<Mouse>/leftButton");
         [MenuItem(Menu + "Press/Right Mouse", priority = 91)] static void PressRmb() => Press("<Mouse>/rightButton");
+        [MenuItem(Menu + "Press/Middle Mouse", priority = 92)] static void PressMmb() => Press("<Mouse>/middleButton");
         [MenuItem(Menu + "Hold/W 1 s", priority = 84)] static void HoldW() => Hold("<Keyboard>/w", 1);
         [MenuItem(Menu + "Hold/A 1 s", priority = 85)] static void HoldA() => Hold("<Keyboard>/a", 1);
         [MenuItem(Menu + "Hold/S 1 s", priority = 86)] static void HoldS() => Hold("<Keyboard>/s", 1);
@@ -593,6 +596,76 @@ namespace HelixStudios.Strand.DevTools
                 return text;
             }
             catch (Exception ex) { return "melee error=" + (ex.InnerException?.Message ?? ex.Message); }
+        }
+
+        // ---------------------------------------------------------------- freeflow
+
+        static float watchEnd, nextWatch;
+
+        [MenuItem(Menu + "Log Freeflow State", priority = 128)]
+        static void LogFreeflow() => Debug.Log("[Strand Dev] Freeflow: " + FreeflowLine());
+
+        /// <summary>Logs the fighters, enemies and fights every 0.25 s for 10 s (a timeline of a fight).</summary>
+        [MenuItem(Menu + "Watch Freeflow 10 s", priority = 129)]
+        static void WatchFreeflow()
+        {
+            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
+            watchEnd = Time.realtimeSinceStartup + 10f;
+            nextWatch = 0f;
+            EditorApplication.update -= Watch;
+            EditorApplication.update += Watch;
+        }
+
+        static void Watch()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (!EditorApplication.isPlaying || now > watchEnd) { EditorApplication.update -= Watch; return; }
+            if (now < nextWatch) return;
+            nextWatch = now + 0.25f;
+            Debug.Log(FormattableString.Invariant($"[Strand Dev] FF t={Time.time:0.00} ") + FreeflowLine());
+        }
+
+        static object? Prop(object? o, string name) => o?.GetType().GetProperty(name, Any)?.GetValue(o);
+
+        static string NameOf(object? o) => o is GameObject g ? g.name : Prop(o, "Object") is GameObject h ? h.name : "-";
+
+        static IEnumerable<Component> ActiveOf(string typeName)
+        {
+            var type = WindowCapture.FindType(typeName);
+            if (type?.GetProperty("Active", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is IEnumerable list)
+                foreach (var c in list)
+                    if (c is Component comp && comp != null) yield return comp;
+        }
+
+        static string FreeflowLine()
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder();
+                foreach (var f in ActiveOf("Strand.Modules.Freeflow.StrandFreeflowFighter"))
+                {
+                    var st = Prop(f, "State");
+                    var p = f.transform.position;
+                    sb.Append(FormattableString.Invariant($"{f.name} ({p.x:0.0},{p.z:0.0}) hp={Health(f.gameObject):0}"));
+                    if (st != null)
+                        sb.Append($" {Prop(st, "Phase")} combo={Prop(st, "Combo")} target={NameOf(Prop(st, "Target"))} takedown={Prop(st, "TakedownReady")} fight={Prop(Prop(st, "Fight"), "Phase") ?? "-"}");
+                    var fight = Prop(st, "Fight");
+                    if (fight != null) sb.Append(FormattableString.Invariant($" enemyScale={Convert.ToDouble(Prop(fight, "EnemyScale")):0.00}"));
+                }
+                foreach (var e in ActiveOf("Strand.Modules.Freeflow.StrandFreeflowEnemy"))
+                {
+                    var st = Prop(e, "State");
+                    var p = e.transform.position;
+                    sb.Append(FormattableString.Invariant($" | {e.name} ({p.x:0.0},{p.z:0.0}) hp={Health(e.gameObject):0}"));
+                    if (st == null) { sb.Append(" (not in a fight)"); continue; }
+                    sb.Append($" {Prop(st, "Phase")}");
+                    if (Prop(st, "Attack") is object attack) sb.Append(" attack=" + Prop(attack, "State"));
+                    if (Prop(st, "IsTelegraphing") is bool warn && warn) sb.Append(" WARNING");
+                    if (Prop(st, "IsDazed") is bool dazed && dazed) sb.Append(" dazed");
+                }
+                return sb.Length > 0 ? sb.ToString() : "no fighters or enemies";
+            }
+            catch (Exception ex) { return "freeflow error=" + (ex.InnerException?.Message ?? ex.Message); }
         }
 
         [MenuItem(Menu + "Log Melee State", priority = 127)]

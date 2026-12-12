@@ -14,6 +14,11 @@ namespace Strand.Modules.Traversal
         public const string Current = "traversal.state.current@1";
         public const string OnStart = "traversal.event.on-start@1";
         public const string OnEnd = "traversal.event.on-end@1";
+
+        public const string Parkour = "traversal.action.parkour@1";
+        public const string ParkourIs = "traversal.state.parkour-is@1";
+        public const string ParkourMove = "traversal.state.parkour@1";
+        public const string OnParkour = "traversal.event.on-parkour@1";
     }
 
     /// <summary>Adds the traversal module's nodes to a catalog. It needs the character module's nodes too.</summary>
@@ -49,8 +54,39 @@ namespace Strand.Modules.Traversal
             catalog.Add(NodeDescriptor.Trigger(TraversalIds.OnEnd, "When it lets go", Kind())
                 .WithDescription("Fires on a character's own Events when it stops climbing, hanging or riding. Target is what it let go of. Args: kind, how (top, bottom, jump, drop, end, let-go or gone).")
                 .WithIcon("hand").WithSummary("When it lets go[ ({kind})]"));
+
+            catalog.Add(NodeDescriptor.Instruction(TraversalIds.Parkour, "Do parkour", () => new ParkourStep(), Character(),
+                    Enum("button", "jump", "jump", "crouch").WithLabel("As if pressing").WithOptionLabel("jump", "Jump").WithOptionLabel("crouch", "Crouch")
+                        .WithDescription("Jump: vault, climb onto or jump to a ledge. Crouch: slide under, drop to hang from the edge, or jump down."),
+                    Bool("wait", true).WithLabel("Wait until it ends"))
+                .WithDescription("Makes a character do the parkour move its jump or crouch button would do toward where it faces: vault, climb onto, slide under, jump up to a ledge, lower itself to hang from the edge under its feet, or jump down. The character needs parkour (Unity: Strand Parkour). Finishes with ok = false when there is nothing to do there or it is not on the ground.")
+                .WithIcon("person-standing").WithSummary("{character} does parkour ({button})"));
+            catalog.Add(NodeDescriptor.ForCondition(TraversalIds.ParkourIs, "Is doing parkour", c =>
+                    {
+                        var run = TraversalService.Of(c.Host).ParkourOf(c.RequireObject("character"));
+                        string move = c.Text("move");
+                        return run != null && (move == "any" || move == run.Name);
+                    }, Character(), Move())
+                .WithDescription("True while a character vaults, slides, climbs onto something or jumps to or drops to a ledge.")
+                .WithIcon("person-standing").WithSummary("{character} is doing parkour[ ({move})]"));
+            catalog.Add(NodeDescriptor.ForSignal(TraversalIds.ParkourMove, "Parkour move", ParamType.String, c =>
+                    {
+                        var run = TraversalService.Of(c.Host).ParkourOf(c.RequireObject("character"));
+                        return run != null ? Value.FromText(run.Name) : Value.EmptyText;
+                    }, Character())
+                .WithDescription("vault, vault-over, slide, step-up, climb-up, ledge-grab, drop-to-ledge or jump-down while the character does it; empty otherwise.")
+                .WithIcon("person-standing").WithSummary("{character}'s parkour move"));
+            catalog.Add(NodeDescriptor.Trigger(TraversalIds.OnParkour, "When it does parkour", Move(),
+                    Enum("when", "start", "any", "start", "end").WithOptionLabel("any", "Starts or ends").WithOptionLabel("start", "Starts").WithOptionLabel("end", "Ends"))
+                .WithDescription("Fires on a character's own Events when a parkour move starts or ends (landed, standing on top, or hanging). Args: move, when.")
+                .WithIcon("person-standing").WithSummary("When it does parkour[ ({move})]"));
             return catalog;
         }
+
+        static ParamDescriptor Move() => Enum("move", "any", "any", "vault", "vault-over", "slide", "step-up", "climb-up", "ledge-grab", "drop-to-ledge", "jump-down")
+            .WithOptionLabel("any", "Any move").WithOptionLabel("vault", "Vault").WithOptionLabel("vault-over", "Long vault").WithOptionLabel("slide", "Slide")
+            .WithOptionLabel("step-up", "Step up").WithOptionLabel("climb-up", "Climb up").WithOptionLabel("ledge-grab", "Jump to a ledge")
+            .WithOptionLabel("drop-to-ledge", "Drop to hang").WithOptionLabel("jump-down", "Jump down");
 
         static ParamDescriptor Character() => Object("character").WithDescription("The character. Self by default.");
 
@@ -69,6 +105,21 @@ namespace Strand.Modules.Traversal
             if (on == null) return Step.Fail;
             return service.Grab(ctx.RequireObject("character"), on) ? Step.Next : Step.Fail;
         }
+    }
+
+    sealed class ParkourStep : Instruction
+    {
+        ParkourRun? run;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var button = ctx.Text("button") == "crouch" ? ParkourButton.Crouch : ParkourButton.Jump;
+            run = TraversalService.Of(ctx.Host).DoParkour(ctx.RequireObject("character"), button);
+            if (run == null) return Step.Fail;
+            return ctx.Bool("wait") && !run.Ended ? Step.Running : Step.Next;
+        }
+
+        protected override Step Tick(InstructionContext ctx) => run == null || run.Ended ? Step.Next : Step.Running;
     }
 
     sealed class LetGoStep : Instruction

@@ -206,13 +206,135 @@
         "melee.event.on-attack@1"
       ]
     },
+    "melee.fighter.parry@1": {
+      "summary": "Levanta la guardia de un luchador solo durante su ventana de parry.",
+      "use": [
+        "Un botón de parry: en el momento justo, o quedás expuesto un instante.",
+        "Enemigos que repelen los combos predecibles del jugador."
+      ],
+      "tips": [
+        "> Un golpe dentro de *Parry Window* se repele: no hace daño, el atacante queda aturdido y el próximo ataque es un contraataque. Si no llega nada, la guardia baja y el luchador no puede atacar ni cubrirse por *Parry Recovery* segundos.",
+        "> El jugador lo tiene con la acción **Parry** de un Action Set (Defensa)."
+      ],
+      "related": [
+        "melee.event.on-parry@1",
+        "melee.fighter.can-counter@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.fighter.draw@1": {
+      "summary": "Saca el arma de un luchador.",
+      "use": [
+        "Guardias que desenvainan cuando ven al jugador.",
+        "Sacar un arma en particular para una escena."
+      ],
+      "tips": [
+        "> Con un nombre cambia a esa arma (la que tiene en la mano se guarda primero). Atacar o cubrirse con el arma guardada la saca sola (*Auto Draw*)."
+      ],
+      "related": [
+        "melee.fighter.sheathe@1",
+        "melee.fighter.switch-weapon@1",
+        "melee.event.on-draw@1",
+        "topic:melee-weapons"
+      ],
+      "examples": [
+        {
+          "title": "Desenvainar al ver al jugador",
+          "context": "En un guardia con un Strand Melee con un arma, y el módulo Behavior.",
+          "event": {
+            "name": "Alerta",
+            "triggers": [
+              {
+                "type": "behavior.sense.on-see@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "melee.fighter.draw@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.fighter.sheathe@1": {
+      "summary": "Guarda el arma de un luchador en su funda.",
+      "use": [
+        "Guardar las espadas en el pueblo.",
+        "Las dos manos libres para trepar."
+      ],
+      "tips": [
+        "> Las armas también se guardan solas después de *Sheathe After* segundos sin pelear (*In Combat* si hay un enemigo cerca)."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.event.on-sheathe@1",
+        "topic:melee-weapons"
+      ]
+    },
+    "melee.fighter.switch-weapon@1": {
+      "summary": "Cambia el arma de un luchador y su combo.",
+      "use": [
+        "Una rueda de armas; agarrar un arma nueva.",
+        "Un jefe que cambia al hacha con la mitad de la vida."
+      ],
+      "tips": [
+        "> Con *weapon* vacío pasa a la siguiente. La que tiene en la mano se guarda y después sale la nueva."
+      ],
+      "related": [
+        "melee.fighter.weapon@1",
+        "melee.event.on-switch-weapon@1",
+        "topic:melee-weapons"
+      ]
+    },
+    "melee.fighter.slow@1": {
+      "summary": "Hace más lento el tiempo de un luchador.",
+      "use": [
+        "Cámara lenta sobre un enemigo; un hechizo que congela."
+      ],
+      "tips": [
+        "> Sus ataques, y el movimiento y la animación de su Strand Character, van a *scale*. Las esquivas perfectas se lo hacen solas al atacante."
+      ],
+      "related": [
+        "melee.event.on-perfect-dodge@1"
+      ]
+    },
+    "melee.fighter.is-drawn@1": {
+      "summary": "Verdadera mientras el luchador tiene el arma afuera.",
+      "use": [
+        "Vendedores que solo hablan con jugadores desarmados."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.fighter.sheathe@1"
+      ]
+    },
+    "melee.fighter.can-counter@1": {
+      "summary": "Verdadera mientras el próximo ataque del luchador sería un contraataque.",
+      "use": [
+        "Un aviso en pantalla: ¡contraatacá ahora!"
+      ],
+      "related": [
+        "melee.event.on-counter@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.fighter.weapon@1": {
+      "summary": "El nombre del arma que usa un luchador.",
+      "use": [
+        "Mostrar el arma en el HUD."
+      ],
+      "related": [
+        "melee.fighter.switch-weapon@1"
+      ]
+    },
     "melee.event.on-attack@1": {
       "summary": "Se dispara en los Events del propio luchador cuando empieza un ataque.",
       "use": [
         "Reproducir la animación del golpe; un quejido."
       ],
       "tips": [
-        "> Args: `attack` (su nombre), `combo` (su lugar, desde 1). Poné *attack* para escuchar un solo ataque."
+        "> Args: `attack` (su nombre), `combo` (su lugar, desde 1), `counter`. Poné *attack* para escuchar un solo ataque."
       ],
       "related": [
         "melee.event.on-strike@1"
@@ -252,7 +374,7 @@
         "Chispas de impacto, una pausa corta, puntos."
       ],
       "tips": [
-        "> Target es lo que golpeó. Args: `damage`, `attack`, `blocked`, `parried`. Lo golpeado también recibe When it is damaged (kind melee)."
+        "> Target es lo que golpeó. Args: `damage`, `attack`, `blocked`, `parried`, `counter`. Lo golpeado también recibe When it is damaged (kind melee)."
       ],
       "related": [
         "stats.damage.on-damage@1"
@@ -318,6 +440,100 @@
       "related": [
         "melee.fighter.is-staggered@1"
       ]
+    },
+    "melee.event.on-draw@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza a sacar un arma.",
+      "use": [
+        "El sonido de la hoja saliendo de la funda."
+      ],
+      "tips": [
+        "> Args: `weapon`. Poné *weapon* para escuchar una sola arma."
+      ],
+      "related": [
+        "melee.fighter.draw@1"
+      ]
+    },
+    "melee.event.on-sheathe@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza a guardar un arma.",
+      "use": [
+        "El sonido de la hoja volviendo a la funda."
+      ],
+      "related": [
+        "melee.fighter.sheathe@1"
+      ]
+    },
+    "melee.event.on-switch-weapon@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando cambia el arma que usa.",
+      "use": [
+        "Actualizar el ícono del arma en el HUD."
+      ],
+      "tips": [
+        "> Args: `weapon` (la nueva), `previous` (la anterior)."
+      ],
+      "related": [
+        "melee.fighter.switch-weapon@1",
+        "melee.fighter.weapon@1"
+      ]
+    },
+    "melee.event.on-evade@1": {
+      "summary": "Se dispara en un personaje cuando un ataque cuerpo a cuerpo no le pega porque estaba esquivando.",
+      "use": [
+        "Un zumbido y un desenfoque cuando la hoja pasa de largo."
+      ],
+      "tips": [
+        "> Target es el atacante. Args: `attack`, `perfect`. Los golpes fallan dentro de la ventana *Invulnerable* de una acción Dodge o Roll (Action Sets de Character)."
+      ],
+      "related": [
+        "melee.event.on-perfect-dodge@1",
+        "character.state.is-invulnerable@1",
+        "topic:melee-defense"
+      ]
+    },
+    "melee.event.on-perfect-dodge@1": {
+      "summary": "Se dispara en un personaje cuando su esquiva empezó justo antes de que le pegara un ataque.",
+      "use": [
+        "Un destello, un sonido de cámara lenta, un aviso de contraataque."
+      ],
+      "tips": [
+        "> Target es el atacante, ahora en cámara lenta (*Slow Scale* durante *Slow Seconds*). El ataque falla y el próximo ataque del luchador es un contraataque."
+      ],
+      "related": [
+        "melee.event.on-counter@1",
+        "melee.fighter.slow@1",
+        "topic:melee-defense"
+      ],
+      "examples": [
+        {
+          "title": "Destello en una esquiva perfecta",
+          "context": "En el jugador, con un Strand Character con una acción Dodge y un Strand Melee.",
+          "event": {
+            "name": "Perfecta",
+            "triggers": [
+              {
+                "type": "melee.event.on-perfect-dodge@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.effect.shake@1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "melee.event.on-counter@1": {
+      "summary": "Se dispara en los Events del propio luchador cuando empieza un contraataque.",
+      "use": [
+        "Una animación o un sonido especial para los contraataques."
+      ],
+      "tips": [
+        "> Target es a quien repelió o esquivó. Un contraataque pega *Counter Multiplier* veces más fuerte, no se puede bloquear y aturde al menos *Counter Stagger* segundos."
+      ],
+      "related": [
+        "melee.fighter.can-counter@1",
+        "topic:melee-defense"
+      ]
     }
   },
   "topics": [
@@ -343,8 +559,57 @@
         "melee.fighter.attack@1",
         "melee.fighter.block@1",
         "melee.event.on-hit@1",
+        "topic:melee-defense",
+        "topic:melee-weapons",
         "topic:health-and-damage",
         "demo:arena-trial"
+      ]
+    },
+    {
+      "id": "melee-defense",
+      "title": "Parry, esquiva perfecta y contraataque",
+      "icon": "shield-check",
+      "group": "concepts",
+      "order": 52,
+      "summary": "Defenderse a tiempo y devolver el golpe más fuerte.",
+      "body": [
+        "## El set Defensa",
+        "Agregá un **Character Action Set** al Strand Character del jugador con las acciones de Melee **Block** (mantener), **Parry** y **Counter**, más un **Dodge** o **Roll** de Character. Cada una tiene su botón.",
+        "## Parry",
+        "Un parry levanta la guardia solo *Parry Window* segundos. Un golpe adentro no hace nada y aturde al atacante; apretado muy temprano, el luchador queda expuesto *Parry Recovery* segundos.",
+        "## Esquiva perfecta",
+        "Una esquiva que empieza hasta *Perfect Dodge Before* segundos antes del golpe de un enemigo es perfecta: el golpe falla y el atacante va en cámara lenta (*Slow Scale*) durante *Slow Seconds*.",
+        "## Contraataque",
+        "Después de un parry o una esquiva perfecta, el próximo ataque dentro de *Counter Window* segundos es un contraataque: no se puede bloquear, hace *Counter Multiplier* veces el daño y aturde más. Los ataques marcados *Unblockable* solo se pueden esquivar."
+      ],
+      "related": [
+        "melee.fighter.parry@1",
+        "melee.event.on-perfect-dodge@1",
+        "melee.event.on-counter@1",
+        "melee.fighter.can-counter@1",
+        "topic:melee-combat"
+      ]
+    },
+    {
+      "id": "melee-weapons",
+      "title": "Armas: sacar, guardar, cambiar",
+      "icon": "sword",
+      "group": "concepts",
+      "order": 53,
+      "summary": "Armas que salen cuando hacen falta y se guardan solas.",
+      "body": [
+        "## Armas",
+        "En la sección **Weapons** de Strand Melee agregá una entrada por arma: su nombre, su combo (vacío: los ataques del luchador), cuánto tarda en sacarse y guardarse, su modelo, el hueso de la mano y la funda de donde cuelga.",
+        "## Sacar el arma",
+        "Atacar o cubrirse con el arma guardada la saca primero (*Auto Draw*). El set **Arma** tiene las acciones **Draw** (otra vez: guardar), **Put Away** y **Switch Weapon**; desde Instructions están [[melee.fighter.draw@1|Draw weapon]] y [[melee.fighter.switch-weapon@1|Switch weapon]].",
+        "> Después de *Sheathe After* segundos sin pelear el arma se guarda sola; con un enemigo dentro de *Threat Radius* espera *In Combat* segundos."
+      ],
+      "related": [
+        "melee.fighter.draw@1",
+        "melee.fighter.sheathe@1",
+        "melee.fighter.switch-weapon@1",
+        "melee.event.on-draw@1",
+        "topic:melee-combat"
       ]
     }
   ]

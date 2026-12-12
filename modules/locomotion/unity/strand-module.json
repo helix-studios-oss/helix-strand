@@ -1,0 +1,34 @@
+{
+  "format": "strand.module/0",
+  "id": "locomotion",
+  "name": "Locomotion",
+  "version": "0.1.0-preview.1",
+  "summary": "Gaits, strafing, aiming and overlays (rifle, box, injured) for Strand Characters.",
+  "description": "Add a Strand Locomotion next to a Strand Character. Walk, run and sprint get their own top speeds forwards, sideways and backwards, standing, crouched and prone. The character faces where it goes or where the camera looks (strafing), and aims with a button: it then faces the view and cannot sprint. Overlays lay a pose over the legs, region by region (head, arms, hands, spine), from a clip or from hand targets solved with IK, with an object in the hand; an action or a climb lets them go and they come back afterwards. Instructions set the gait, the rotation mode, aiming and the overlay; Triggers hear the gait change, aiming and the overlay change.",
+  "icon": "footprints",
+  "color": "#2DD4BF",
+  "category": "Gameplay",
+  "nodes": "locomotion.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/helix-studios-oss/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "locomotion",
+    "third person",
+    "strafe",
+    "aiming",
+    "overlay"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Locomotion",
+      "editorAssembly": "HelixStudios.Strand.Locomotion.Editor"
+    }
+  },
+  "dependencies": {
+    "character": "0.3.0-preview.1"
+  }
+}
