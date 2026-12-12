@@ -1,0 +1,97 @@
+name: editor-release
+
+# Publishes a Strand Editor release: builds the Windows portable zip and installer (the same way as the
+# "editor (windows)" job in conformance.yml), checks the installer, then creates the tag
+# editor-v<version> (version from tools/editor/Cargo.toml) and a GitHub release with both files.
+# Release notes come from tools/editor/release-notes/<version>.md; SHA-256 sums are appended.
+# Only the editor, its players and the Basics demo go in: never the Unity devtools package.
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark the release as a pre-release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: editor-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Version, notes and tag checks
+        id: v
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-String -Path tools/editor/Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $notes = "tools/editor/release-notes/$version.md"
+          if (-not (Test-Path $notes)) { throw "missing release notes: $notes" }
+          gh release view "editor-v$version" --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "release editor-v$version already exists" }
+          $global:LASTEXITCODE = 0
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Tests
+        working-directory: tools/editor
+        run: cargo test
+      - name: Release build and players (strand-play self-contained, LÖVE 11.5)
+        run: |
+          cargo build --release --manifest-path tools/editor/Cargo.toml
+          python tools/editor/scripts/players.py --rid win-x64
+      - name: Portable zip and installer
+        shell: pwsh
+        run: |
+          $version = "${{ steps.v.outputs.version }}"
+          $dir = Join-Path $env:RUNNER_TEMP "strand-editor"
+          $out = Join-Path $env:RUNNER_TEMP "out"
+          New-Item -ItemType Directory -Force $dir, $out | Out-Null
+          Copy-Item tools/editor/target/release/strand-editor.exe $dir
+          Copy-Item LICENSE-MIT, LICENSE-APACHE $dir
+          Copy-Item -Recurse tools/editor/players (Join-Path $dir "players")
+          Copy-Item -Recurse engines/stage/demo (Join-Path $dir "demo")
+          if (Get-ChildItem -Recurse $dir | Where-Object { $_.FullName -match 'devtools' }) { throw "devtools must never ship" }
+          Compress-Archive -Path (Join-Path $dir "*") -DestinationPath (Join-Path $out "strand-editor-$version-win-x64.zip")
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null }
+          $setup = Join-Path $out "strand-editor-$version-win-x64-setup.exe"
+          & $nsis -V2 "-DVERSION=$version" "-DSRC=$dir" "-DOUT=$setup" tools/editor/installer/strand-editor.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Install and uninstall silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem (Join-Path $env:RUNNER_TEMP "out/strand-editor-*-setup.exe") | Select-Object -First 1
+          $to = Join-Path $env:RUNNER_TEMP "installed"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S", "/D=$to"
+          foreach ($f in "strand-editor.exe", "uninstall.exe", "demo\basics.scene.json", "players\monogame") {
+            if (-not (Test-Path (Join-Path $to $f))) { throw "missing after install: $f" }
+          }
+          Start-Process -Wait -FilePath (Join-Path $to "uninstall.exe") -ArgumentList "/S", "_?=$to"
+          if (Test-Path (Join-Path $to "strand-editor.exe")) { throw "still installed after uninstall" }
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ steps.v.outputs.version }}"
+          $out = Join-Path $env:RUNNER_TEMP "out"
+          $files = Get-ChildItem $out | Sort-Object Name
+          $sums = $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
+          $notes = Join-Path $env:RUNNER_TEMP "notes.md"
+          (Get-Content -Raw "tools/editor/release-notes/$version.md") + "`n## SHA-256`n`n``````n" + ($sums -join "`n") + "`n``````n" | Set-Content -Encoding utf8 $notes
+          $flags = @()
+          if ("${{ inputs.prerelease }}" -eq "true") { $flags += "--prerelease" }
+          gh release create "editor-v$version" --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
+            --title "Strand Editor $version" --notes-file $notes @flags $files.FullName
+          if ($LASTEXITCODE -ne 0) { exit 1 }
