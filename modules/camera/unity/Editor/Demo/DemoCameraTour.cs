@@ -181,7 +181,8 @@ namespace Strand.Modules.Camera.Demo
             // ---- station 4: an anchor peek shot on a lookout deck
             b.Primitive(PrimitiveType.Cube, "Lookout Deck", new Vector3(-18, 0.1f, -8), new Vector3(4, 0.2f, 4), wood, park);
             b.Primitive(PrimitiveType.Cube, "Lookout Rail", new Vector3(-18, 1f, -6.1f), new Vector3(4, 0.12f, 0.12f), wood, park, keepCollider: false);
-            var lookout = Shot<ShotTypeAnchor>("Lookout Shot", shots, new Vector3(-18, 2.1f, -8.6f));
+            // past the rail, so the player standing on the deck is always behind the camera
+            var lookout = Shot<ShotTypeAnchor>("Lookout Shot", shots, new Vector3(-18, 2.6f, -5f));
             lookout.Shot.transform.rotation = Quaternion.Euler(-4, -12, 0);
             lookout.Type.noise.enabled = true;
             lookout.Shot.SetBlend(StrandShotCamera.Curve.EaseInOut, 0.8f);
