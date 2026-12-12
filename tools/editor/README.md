@@ -92,6 +92,10 @@ per-user, no admin rights, Start menu entries for the editor and the Basics demo
 uninstaller in Apps), with the players and the Basics demo, and installs and uninstalls it silently as a
 test. The builds are not signed yet, so SmartScreen may warn.
 
+**Releases**: write `release-notes/<version>.md` for the version in `Cargo.toml`, then run the
+**editor-release** workflow (Actions, *Run workflow*). It builds the same zip and installer on Windows, tests
+the installer, and publishes them as the GitHub release `editor-v<version>` with SHA-256 sums.
+
 ## How it is built
 
 | Path | |
