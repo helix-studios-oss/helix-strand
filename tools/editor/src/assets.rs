@@ -2,5 +2,5 @@
 
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 
-/// The Strand mark, for the toolbar.
+/// The Strand mark, for the top bar.
 pub const MARK: &[u8] = include_bytes!("../assets/app/strand-mark.svg");

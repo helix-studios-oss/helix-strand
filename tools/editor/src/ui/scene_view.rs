@@ -1,7 +1,8 @@
-//! The scene canvas: draws objects in the runtime's order (layers, children, rotation, scale, fading),
-//! selects them and drags them; drag the background to pan, wheel to zoom.
+//! The world: it fills the window behind the floating panels and takes the scene's own color, dimmed.
+//! The stage sits in the part no panel covers. Objects are drawn in the runtime's order (layers, children,
+//! rotation, scale, fading), selected and dragged; drag the world to pan, wheel to zoom.
 
-use super::widgets::tool;
+use super::widgets::{self, toggle, tool_small};
 use crate::editor::Editor;
 use crate::theme;
 use egui::{Color32, Painter, Pos2, Rect, Sense, Shape, Stroke, Ui, Vec2};
@@ -10,7 +11,8 @@ use strand_model::scene::{
 };
 use strand_model::JsonObject;
 
-const MARGIN: f32 = 60.0;
+/// Room kept around the stage when it is fitted: its caption above, some air on the sides.
+const MARGIN: f32 = 36.0;
 
 struct Drag {
     pan: bool,
@@ -30,11 +32,26 @@ pub struct SceneViewState {
     pub show_hidden: bool,
     drag: Option<Drag>,
     cursor: Option<V2>,
+    /// Screen points per scene pixel, as last drawn.
+    scale: f32,
 }
 
 impl Default for SceneViewState {
     fn default() -> Self {
-        SceneViewState { zoom: 1.0, pan: [0.0, 0.0], grid: true, show_hidden: true, drag: None, cursor: None }
+        SceneViewState { zoom: 1.0, pan: [0.0, 0.0], grid: true, show_hidden: true, drag: None, cursor: None, scale: 1.0 }
+    }
+}
+
+impl SceneViewState {
+    pub fn zoom_in(&mut self) {
+        self.zoom = (self.zoom * 1.25).min(12.0);
+    }
+    pub fn zoom_out(&mut self) {
+        self.zoom = (self.zoom / 1.25).max(0.2);
+    }
+    pub fn fit(&mut self) {
+        self.zoom = 1.0;
+        self.pan = [0.0, 0.0];
     }
 }
 
@@ -91,65 +108,88 @@ fn shown(f: &Flat) -> bool {
     f.active_in_hierarchy && f.visible_in_hierarchy
 }
 
-pub fn show(ui: &mut Ui, ed: &mut Editor, state: &mut SceneViewState) {
+/// The scene's tools, in their pill: grid, hidden objects, zoom and where the pointer is.
+pub fn tools(ui: &mut Ui, state: &mut SceneViewState) {
+    let p = theme::p();
+    ui.spacing_mut().item_spacing.x = 1.0;
+    if toggle(ui, "grid-3x3", "Grid (40 px)", state.grid).clicked() {
+        state.grid = !state.grid;
+    }
+    if toggle(ui, if state.show_hidden { "eye" } else { "eye-off" }, "Show inactive and hidden objects (faded)", state.show_hidden).clicked() {
+        state.show_hidden = !state.show_hidden;
+    }
+    widgets::vsep(ui, 14.0);
+    if tool_small(ui, "zoom-out", "Zoom out", true).clicked() {
+        state.zoom_out();
+    }
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(40.0, 26.0), Sense::hover());
+    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, format!("{:.0}%", state.scale * 100.0), theme::mono(11.5), p.text);
+    if tool_small(ui, "zoom-in", "Zoom in", true).clicked() {
+        state.zoom_in();
+    }
+    if tool_small(ui, "maximize", "Fit the scene", true).clicked() {
+        state.fit();
+    }
+    if let Some(c) = state.cursor {
+        widgets::vsep(ui, 14.0);
+        for (letter, color, value) in [("X", p.axis_x, c[0]), ("Y", p.axis_y, c[1])] {
+            let (rect, _) = ui.allocate_exact_size(Vec2::new(46.0, 26.0), Sense::hover());
+            ui.painter().text(rect.left_center() + Vec2::new(5.0, 0.0), egui::Align2::LEFT_CENTER, letter, theme::semibold(11.0), color);
+            ui.painter().text(rect.left_center() + Vec2::new(17.0, 0.0), egui::Align2::LEFT_CENTER, format!("{value:.0}"), theme::mono(11.5), p.text2);
+        }
+    }
+}
+
+/// Dots every 40 scene pixels over `area`, lined up with the stage.
+fn dots(painter: &Painter, view: &View, area: Rect, color: Color32) {
+    let mut step = 40.0 * view.scale;
+    while step < 14.0 {
+        step *= 2.0;
+    }
+    let origin = view.to_screen([0.0, 0.0]);
+    let first = |from: f32, o: f32| o + ((from - o) / step).ceil() * step;
+    let mut y = first(area.top(), origin.y);
+    while y <= area.bottom() {
+        let mut x = first(area.left(), origin.x);
+        while x <= area.right() {
+            painter.circle_filled(Pos2::new(x, y), 1.1, color);
+            x += step;
+        }
+        y += step;
+    }
+}
+
+/// Draws the world over all of `ui`; the stage is fitted in `free`, the part no panel covers.
+pub fn show(ui: &mut Ui, ed: &mut Editor, state: &mut SceneViewState, free: Rect) {
     let Some(scene) = ed.scene().cloned() else { return };
+    let p = theme::p();
     let [w, h] = scene_size(&scene);
 
-    ui.horizontal(|ui| {
-        if tool(ui, "zoom-in", "Zoom in", true).clicked() {
-            state.zoom = (state.zoom * 1.25).min(12.0);
-        }
-        if tool(ui, "zoom-out", "Zoom out", true).clicked() {
-            state.zoom = (state.zoom / 1.25).max(0.2);
-        }
-        if tool(ui, "maximize", "Fit the scene", true).clicked() {
-            state.zoom = 1.0;
-            state.pan = [0.0, 0.0];
-        }
-        ui.add_space(4.0);
-        let grid = tool(ui, "scan", "Grid (40 px)", true);
-        if state.grid {
-            ui.painter().rect_stroke(grid.rect, 4.0, Stroke::new(1.0, theme::BRAND_2), egui::StrokeKind::Inside);
-        }
-        if grid.clicked() {
-            state.grid = !state.grid;
-        }
-        let hidden = tool(ui, if state.show_hidden { "eye" } else { "eye-off" }, "Show inactive and hidden objects (faded)", true);
-        if hidden.clicked() {
-            state.show_hidden = !state.show_hidden;
-        }
-        let mut info = format!("{:.0}%", state.zoom * 100.0);
-        if let Some(c) = state.cursor {
-            info += &format!(" · {:.0}, {:.0}", c[0], c[1]);
-        }
-        ui.label(egui::RichText::new(info).small().color(theme::MUTED));
-    });
-
     let (rect, resp) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
-    let fit = (rect.width() / (w as f32 + MARGIN * 2.0)).min(rect.height() / (h as f32 + MARGIN * 2.0)).max(0.01);
-    let view = View { center: rect.center(), focus: [w / 2.0 + state.pan[0], h / 2.0 + state.pan[1]], scale: fit * state.zoom };
+    let free = if free.width() > 80.0 && free.height() > 80.0 { free } else { rect };
+    let fit = ((free.width() - MARGIN * 2.0) / w as f32).min((free.height() - MARGIN * 2.0) / h as f32).max(0.01);
+    let view = View { center: free.center() + Vec2::new(0.0, 8.0), focus: [w / 2.0 + state.pan[0], h / 2.0 + state.pan[1]], scale: fit * state.zoom };
+    state.scale = view.scale;
     let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 0.0, theme::BG);
+    let background = theme::opaque(theme::color(&scene_background(&scene)));
+    let world = theme::world(background);
+    painter.rect_filled(rect, 0.0, world);
 
     let flat = flatten(&scene);
     let order = draw_order(&flat);
     let selected = ed.selection();
 
-    // Background, grid, objects, frame, selection.
+    // The world's dots, the stage with its shadow, objects, the frame, the caption and the selection.
     let scene_rect = Rect::from_two_pos(view.to_screen([0.0, 0.0]), view.to_screen([w, h]));
-    painter.rect_filled(scene_rect, 0.0, theme::opaque(theme::color(&scene_background(&scene))));
     if state.grid {
-        let stroke = Stroke::new(1.0, Color32::from_black_alpha(30));
-        let mut x = 40.0;
-        while x < w {
-            painter.line_segment([view.to_screen([x, 0.0]), view.to_screen([x, h])], stroke);
-            x += 40.0;
-        }
-        let mut y = 40.0;
-        while y < h {
-            painter.line_segment([view.to_screen([0.0, y]), view.to_screen([w, y])], stroke);
-            y += 40.0;
-        }
+        dots(&painter, &view, rect, theme::world_dots(background));
+    }
+    painter.add(egui::Shadow { offset: [0, 20], blur: 60, spread: 0, color: Color32::from_black_alpha(90) }.as_shape(scene_rect, 0.0));
+    painter.rect_filled(scene_rect, 0.0, background);
+    if state.grid {
+        let dark = theme::on_world(background, true).r() < 128;
+        let tint = theme::mix(background, if dark { Color32::BLACK } else { Color32::WHITE }, 0.16);
+        dots(&painter.with_clip_rect(scene_rect.intersect(rect)), &view, scene_rect.shrink(1.0), tint);
     }
     for f in &order {
         let is_shown = shown(f);
@@ -158,11 +198,26 @@ pub fn show(ui: &mut Ui, ed: &mut Editor, state: &mut SceneViewState) {
         }
         draw_object(ui, &painter, &view, f, !is_shown);
     }
-    painter.rect_stroke(scene_rect, 0.0, Stroke::new(1.0, theme::LINE), egui::StrokeKind::Outside);
+    painter.rect_stroke(scene_rect, 0.0, Stroke::new(1.0, p.frame), egui::StrokeKind::Outside);
+    let name = scene.get("name").and_then(|n| n.as_str()).unwrap_or("Scene");
+    let caption = painter.layout_job(widgets::micro_job(name, theme::on_world(world, true)));
+    let at = Pos2::new(scene_rect.left(), scene_rect.top() - 12.0 - caption.size().y);
+    let next = at.x + caption.size().x + 9.0;
+    painter.galley(at, caption, Color32::PLACEHOLDER);
+    let size = painter.layout_job(widgets::micro_job(&format!("{w:.0} × {h:.0}"), theme::on_world(world, false)));
+    painter.galley(Pos2::new(next, at.y), size, Color32::PLACEHOLDER);
     if let Some(f) = selected.as_ref().and_then(|s| flat.iter().find(|f| f.at == *s)) {
-        let pts: Vec<Pos2> = corners(f).iter().map(|p| view.to_screen(*p)).collect();
-        painter.add(Shape::closed_line(pts, Stroke::new(1.5, theme::BRAND_2)));
-        painter.circle_filled(view.to_screen(apply(f.matrix, 0.0, 0.0)), 3.0, theme::BRAND_2);
+        let pts: Vec<Pos2> = corners(f).iter().map(|c| view.to_screen(*c)).collect();
+        // White with dark rings: it reads on any scene color.
+        painter.add(Shape::closed_line(pts.clone(), Stroke::new(4.0, Color32::from_black_alpha(150))));
+        painter.add(Shape::closed_line(pts.clone(), Stroke::new(2.0, Color32::WHITE)));
+        let bounds = Rect::from_points(&pts);
+        let label = if f.view.name.is_empty() { "(no name)".to_string() } else { f.view.name.clone() };
+        let text = painter.layout_no_wrap(label, theme::semibold(11.0), p.on_tag);
+        let tag = Rect::from_min_size(Pos2::new(bounds.left() - 2.0, bounds.top() - 27.0), Vec2::new(text.size().x + 12.0, 19.0));
+        painter.rect_filled(tag.expand(1.0), 6.0, Color32::from_black_alpha(90));
+        painter.rect_filled(tag, 5.0, p.tag);
+        painter.galley(tag.center() - text.size() / 2.0, text, p.on_tag);
     }
 
     // Pointer.
@@ -188,7 +243,9 @@ pub fn show(ui: &mut Ui, ed: &mut Editor, state: &mut SceneViewState) {
     }
 
     if resp.drag_started() {
-        if let Some(p) = resp.interact_pointer_pos() {
+        // Where the button went down, not where the pointer is once the drag is noticed: small objects
+        // would be missed.
+        if let Some(p) = ui.input(|i| i.pointer.press_origin()).or(resp.interact_pointer_pos()) {
             let sp = view.to_scene(p);
             let primary = ui.input(|i| i.pointer.primary_down());
             let hit = if primary { hit_at(sp) } else { None };
@@ -290,7 +347,7 @@ fn draw_object(ui: &Ui, painter: &Painter, view: &View, f: &Flat, ghost: bool) {
                 egui::Align2::CENTER_CENTER,
                 label,
                 egui::FontId::proportional(size),
-                theme::TEXT.gamma_multiply(alpha),
+                Color32::WHITE.gamma_multiply(alpha),
             );
         }
         _ => {}

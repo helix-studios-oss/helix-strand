@@ -2,7 +2,7 @@
 
 Every milestone is published when done. All milestones of the first plan are done (December 2026),
 and the M6 editor is now [Strand Editor](../tools/editor/), a native app in Rust (egui) with native files,
-Game Creator style Event cards and Play in MonoGame or LÖVE. It replaced the first web and Tauri editors.
+Events read as When and Do steps and Play in MonoGame or LÖVE. It replaced the first web and Tauri editors.
 Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
