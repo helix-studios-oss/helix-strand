@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Linq;
 using Strand.Unity;
 using Strand.Unity.Editing;
 using UnityEditor;
@@ -13,6 +14,9 @@ namespace Strand.Modules.Character.Demo
     /// crawls prone under a lower one and tries every action of an Action Set (dodge, roll, slide, wave, prone,
     /// walk toggle, an idle gesture), and a guide character that Instructions walk between two posts.
     /// Events: Editor/Demo/Data/character.json.
+    /// The characters are capsules, unless the project has a model prefab with the asset label
+    /// <c>StrandCharacterModel</c> (a humanoid with an Animator whose controller has the default Animator Parameters
+    /// and the states Dodge, Roll, Slide, Wave and Stretch): then both wear it. No model ships with the package.
     /// </summary>
     [InitializeOnLoad]
     static class DemoCharacter
@@ -22,6 +26,7 @@ namespace Strand.Modules.Character.Demo
         const string Scene = DemoLayout.Root + "/Modules/Character.unity";
         const string Data = "Packages/com.helixstudios.strand.character/Editor/Demo/Data/character.json";
         const int Rate = 44100;
+        const string ModelLabel = "StrandCharacterModel";
 
         static DemoCharacter() => StrandDemos.Register(Info());
 
@@ -97,17 +102,20 @@ namespace Strand.Modules.Character.Demo
             // Prone: 0.7 m (prone is 0.5).
             Tunnel(b, "Prone Roof", new Vector3(12, 0, 8), 0.7f, low, wood, yard);
 
+            var model = AssetDatabase.FindAssets("l:" + ModelLabel + " t:GameObject").Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<GameObject>).FirstOrDefault(g => g != null);
+
             // ---- the player
             var spawn = new GameObject("Spawn");
             spawn.transform.position = new Vector3(0, 0, -4);
-            var player = Character(b, "Player", spawn.transform.position, new Color(0.655f, 0.545f, 0.98f));
+            var player = Character(b, "Player", spawn.transform.position, new Color(0.655f, 0.545f, 0.98f), model);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
             var set = ActionSet();
             character.Actions.sets.Add(set);
 
             // ---- a guide the Instructions move: Walk to, then Do action
-            var guide = Character(b, "Guide", new Vector3(-3, 0, 16), new Color(0.98f, 0.75f, 0.3f));
+            var guide = Character(b, "Guide", new Vector3(-3, 0, 16), new Color(0.98f, 0.75f, 0.3f), model);
             var guideCharacter = guide.GetComponent<StrandCharacter>();
             guideCharacter.PlayerControlled = false;
             guideCharacter.Actions.sets.Add(set);
@@ -130,7 +138,8 @@ namespace Strand.Modules.Character.Demo
             var game = new GameObject("Game");
             game.transform.SetAsFirstSibling();
 
-            DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
+            // A model crouches with its own animations: the capsule squash is only for capsules.
+            DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder, name => model == null || name != "Player Body");
 
             b.SaveScene(scene, Scene);
             Selection.activeGameObject = player;
@@ -145,15 +154,21 @@ namespace Strand.Modules.Character.Demo
             AssetDatabase.DeleteAsset(path);
             var set = ScriptableObject.CreateInstance<StrandActionSet>();
             set.description = "Dodge, roll, slide, wave, prone, walk toggle and an idle stretch.";
-            set.actions.Add(new ActionDodge());
-            set.actions.Add(new ActionRoll { input = "<Keyboard>/v|<Gamepad>/buttonNorth" });
-            set.actions.Add(new ActionSlide());
-            var wave = new ActionGesture { input = "<Keyboard>/g", duration = 1.2f };
+            // The states a model's controller plays; a capsule has no Animator and skips them.
+            T Add<T>(T action, string state) where T : CharacterActionType
+            {
+                action.animation.state = state;
+                set.actions.Add(action);
+                return action;
+            }
+            Add(new ActionDodge(), "Dodge");
+            Add(new ActionRoll { input = "<Keyboard>/v|<Gamepad>/buttonNorth" }, "Roll");
+            Add(new ActionSlide(), "Slide");
+            var wave = Add(new ActionGesture { input = "<Keyboard>/g", duration = 2.5f }, "Wave");
             wave.moments.Add(new ActionMoment(0.5, "hello"));
-            set.actions.Add(wave);
             set.actions.Add(new ActionStance());
             set.actions.Add(new ActionWalkToggle());
-            set.actions.Add(new ActionGesture { id = "stretch", duration = 1.5f, interruptible = true });
+            Add(new ActionGesture { id = "stretch", duration = 3f, interruptible = true }, "Stretch");
             set.idle.enabled = true;
             set.idle.after = 6;
             set.idle.gestures.Add("stretch");
@@ -161,8 +176,11 @@ namespace Strand.Modules.Character.Demo
             return set;
         }
 
-        /// <summary>A capsule character. Its Body pivots at the feet, so Events can squash it when it crouches or lies prone.</summary>
-        static GameObject Character(DemoBuilder b, string name, Vector3 at, Color color)
+        /// <summary>
+        /// A character wearing the project's model, or a capsule whose Body pivots at the feet, so Events can squash it
+        /// when it crouches or lies prone.
+        /// </summary>
+        static GameObject Character(DemoBuilder b, string name, Vector3 at, Color color, GameObject? model)
         {
             var go = new GameObject(name);
             go.transform.position = at;
@@ -172,6 +190,15 @@ namespace Strand.Modules.Character.Demo
             controller.center = new Vector3(0, 0.9f, 0);
             controller.stepOffset = 0.3f;
             var character = go.AddComponent<StrandCharacter>();
+            if (model != null)
+            {
+                var worn = (GameObject)PrefabUtility.InstantiatePrefab(model, go.scene);
+                worn.name = name + " Model";
+                worn.transform.SetParent(go.transform, false);
+                if (worn.TryGetComponent<Animator>(out var animator)) animator.applyRootMotion = false;
+                character.Use<AnimationAnimator>();
+                return go;
+            }
             character.Use<AnimationNone>();
             var body = new GameObject(name + " Body").transform;
             body.SetParent(go.transform, false);
