@@ -2,22 +2,22 @@
   "format": "strand.guide/0",
   "language": "en",
   "nodes": {
-    "camera.shot.activate@1": {
-      "summary": "Makes a shot live: the camera blends to it, unless a live shot has a higher priority.",
+    "camera.shot.change@1": {
+      "summary": "Shows a shot: the camera blends to it and remembers the shot it leaves.",
       "use": [
-        "Cutscenes: show a wide shot of the door that just opened, then release it.",
-        "Aiming: show an over-the-shoulder shot while the right mouse button is held.",
+        "Cutscenes: change to a wide shot of the door that just opened, then revert.",
+        "Aiming: change to an over-the-shoulder shot while the right mouse button is held.",
         "Lock-on, dialogue close-ups, a security camera the player switches to."
       ],
       "avoid": [
-        "Switching shots just because the player walks into a room: a **Strand Camera Zone** does it with no Events."
+        "Changing shots just because the player walks into a room: a **Strand Camera Zone** does it with no Events."
       ],
       "tips": [
-        "> *Blend*: Usual takes the shot's own blend in, a blend override of the brain, or the brain's default. Cut changes at once.",
-        "> Among shots of the same priority, the one shown last wins. Use [[camera.shot.set-priority@1|Set shot priority]] to put one above the rest for good."
+        "> *Blend*: Usual takes the shot's own blend in, a blend override of the Main Camera, or its default. Cut changes at once.",
+        "> The camera remembers up to 32 shots, so [[camera.shot.revert@1|Revert to previous shot]] can go back one by one."
       ],
       "related": [
-        "camera.shot.release@1",
+        "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-shots",
         "demo:camera-tour"
@@ -25,7 +25,7 @@
       "examples": [
         {
           "title": "Show the gate when it opens",
-          "context": "On the lever. Gate Shot is a Fixed Strand Shot that looks at the gate.",
+          "context": "On the lever. Gate Shot is a Fixed Position Shot Camera that looks at the gate.",
           "event": {
             "name": "Gate cutscene",
             "triggers": [
@@ -38,7 +38,7 @@
             ],
             "instructions": [
               {
-                "type": "camera.shot.activate@1",
+                "type": "camera.shot.change@1",
                 "params": {
                   "shot": {
                     "object": "Gate Shot"
@@ -54,34 +54,29 @@
                 }
               },
               {
-                "type": "camera.shot.release@1",
-                "params": {
-                  "shot": {
-                    "object": "Gate Shot"
-                  }
-                }
+                "type": "camera.shot.revert@1"
               }
             ]
           }
         }
       ]
     },
-    "camera.shot.release@1": {
-      "summary": "Makes a shot no longer live: the camera blends back to the live shot with the highest priority.",
+    "camera.shot.revert@1": {
+      "summary": "Goes back to the shot shown before the current one.",
       "use": [
-        "Ending a cutscene, letting go of the aim button, leaving a lock-on."
+        "Ending a cutscene, letting go of the aim button, leaving a lock-on: the camera goes back to whatever it showed before."
       ],
       "tips": [
-        "> *Blend* sets how the camera leaves this shot. Finishes as not done when the shot was not live."
+        "> *Blend* sets how the camera goes back. Finishes as not done when there is no shot to go back to."
       ],
       "related": [
-        "camera.shot.activate@1",
+        "camera.shot.change@1",
         "topic:camera-shots"
       ],
       "examples": [
         {
           "title": "Aim while the right button is held",
-          "context": "On the player. Aim Shot is an Orbit shot with Side 0.7, Distance 2 and priority 20.",
+          "context": "On the player. Aim Shot is a Third Person Shot Camera with Side 0.7 and Distance 2.",
           "event": {
             "name": "Aim",
             "triggers": [
@@ -94,7 +89,7 @@
             ],
             "instructions": [
               {
-                "type": "camera.shot.activate@1",
+                "type": "camera.shot.change@1",
                 "params": {
                   "shot": {
                     "object": "Aim Shot"
@@ -125,11 +120,8 @@
                 }
               },
               {
-                "type": "camera.shot.release@1",
+                "type": "camera.shot.revert@1",
                 "params": {
-                  "shot": {
-                    "object": "Aim Shot"
-                  },
                   "blend": "ease-in-out",
                   "duration": 0.3
                 }
@@ -139,22 +131,13 @@
         }
       ]
     },
-    "camera.shot.set-priority@1": {
-      "summary": "Changes a shot's priority. The camera changes shot when this makes another live shot the highest.",
-      "use": [
-        "A boss fight camera that must win over every zone while the fight lasts."
-      ],
-      "related": [
-        "camera.shot.activate@1"
-      ]
-    },
     "camera.shot.set-follow@1": {
       "summary": "Changes what a shot follows.",
       "use": [
         "Following the car the player gets into, a thrown grenade for a moment, a new player after a respawn."
       ],
       "tips": [
-        "> Shots with an empty Follow follow the GameObject tagged Player."
+        "> In the Inspector, a target set to *Player* finds the character the player controls (or the GameObject tagged Player)."
       ],
       "related": [
         "camera.shot.set-look-at@1"
@@ -164,7 +147,7 @@
       "summary": "Changes what a shot aims at, or keeps in view. Group shots add it to what they frame.",
       "use": [
         "Lock-on: put the nearest enemy in a Lock-on shot and show it.",
-        "A Fixed or Track shot that looks at whoever is talking."
+        "A Fixed Position or Follow Track shot that looks at whoever is talking."
       ],
       "related": [
         "camera.shot.clear-look-at@1",
@@ -173,7 +156,7 @@
       "examples": [
         {
           "title": "Lock on to an enemy",
-          "context": "On the player. Lock Shot is a Lock-on shot with priority 30; the enemy runs Lock on with itself as Target.",
+          "context": "On the player. Lock Shot is a Lock On Shot Camera; the enemy runs Lock on with itself as Target.",
           "event": {
             "name": "Lock on",
             "triggers": [
@@ -197,7 +180,7 @@
                 }
               },
               {
-                "type": "camera.shot.activate@1",
+                "type": "camera.shot.change@1",
                 "params": {
                   "shot": {
                     "object": "Lock Shot"
@@ -219,12 +202,12 @@
       ]
     },
     "camera.shot.orbit@1": {
-      "summary": "Turns an Orbit or First person shot to an angle, or by an angle.",
+      "summary": "Turns a Third Person, First Person or Anchor Peek shot to an angle, or by an angle.",
       "use": [
         "Recentering behind the player on a button; looking at something when a cutscene ends."
       ],
       "tips": [
-        "> Yaw 0 looks along world +Z (blue axis); 90 along +X. Pitch is degrees below the horizon."
+        "> Yaw 0 looks along world +Z (blue axis); 90 along +X. Pitch is degrees below the horizon. On an Anchor Peek shot both are the peek away from its facing."
       ],
       "related": [
         "camera.shot.switch-shoulder@1"
@@ -252,11 +235,25 @@
         "A quick punch on a hit: [[camera.effect.kick@1|Kick camera]] with a field of view goes back by itself."
       ],
       "tips": [
-        "> Smaller numbers zoom in. The new value stays until another Zoom."
+        "> Smaller numbers zoom in. The new value stays until another Change field of view."
       ],
       "related": [
         "camera.shot.fov@1",
+        "camera.shot.set-zoom-level@1",
         "camera.effect.kick@1"
+      ]
+    },
+    "camera.shot.set-zoom-level@1": {
+      "summary": "Moves a Third Person or Lock On camera in or out, between its closest distance (0) and its distance (1).",
+      "use": [
+        "A button that pulls the camera in for a tight corridor; resetting the zoom after a cutscene."
+      ],
+      "tips": [
+        "> The player's scroll wheel moves the same level, when the shot's Zoom section allows it. The camera eases there over the shot's zoom smooth time."
+      ],
+      "related": [
+        "camera.shot.zoom@1",
+        "topic:camera-shots"
       ]
     },
     "camera.effect.shake@1": {
@@ -266,7 +263,7 @@
       ],
       "tips": [
         "> Presets: Light, Hit, Explosion, Rumble (long and slow). Custom uses Trauma (0 to 1), Amplitude (meters), Angle (degrees), Frequency and Decay (trauma lost per second).",
-        "> The shake moves the real camera only; shots, blends and what the player aims at stay steady. The brain's *Seed* makes the same shake every time."
+        "> The shake moves the real camera only; shots, blends and what the player aims at stay steady. The Main Camera's *Seed* makes the same shake every time."
       ],
       "related": [
         "camera.effect.stop-shake@1",
@@ -346,30 +343,22 @@
       ]
     },
     "camera.brain.set-default-blend@1": {
-      "summary": "Changes how the camera changes shot when nothing else says.",
+      "summary": "Changes how the camera blends to another shot when nothing else says.",
       "use": [
         "Slower blends in a calm area, cuts during a fast fight."
       ],
       "related": [
-        "camera.shot.activate@1"
-      ]
-    },
-    "camera.shot.is-live@1": {
-      "summary": "True while a shot is live (shown, or waiting under a higher priority shot).",
-      "use": [
-        "A button that toggles a shot: release it when it is live, show it when it is not."
-      ],
-      "related": [
-        "camera.shot.is-current@1"
+        "camera.shot.change@1"
       ]
     },
     "camera.shot.is-current@1": {
       "summary": "True while the camera shows a shot, or blends to it.",
       "use": [
-        "Hiding the HUD while the cutscene shot is on screen."
+        "Hiding the HUD while the cutscene shot is on screen.",
+        "A button that toggles a shot: revert when it is shown, change to it when it is not."
       ],
       "related": [
-        "camera.shot.is-live@1",
+        "camera.shot.change@1",
         "camera.brain.current@1"
       ]
     },
@@ -383,7 +372,7 @@
       ]
     },
     "camera.brain.current@1": {
-      "summary": "The name of the shot the camera shows; empty when no shot is live.",
+      "summary": "The name of the shot the camera shows; empty when there is none.",
       "use": [
         "Showing the camera's name on a debug label; saving which camera was active."
       ],
@@ -406,11 +395,11 @@
         "Letterbox bars for cutscene shots, a sound on each cut, telling the player which room camera is on."
       ],
       "tips": [
-        "> Put the Event on the object with the Strand Camera Brain. Args: `from` and `to`, the shots' names."
+        "> Put the Event on the object with the Strand Main Camera. Args: `from` and `to`, the shots' names."
       ],
       "related": [
         "camera.event.on-blend-end@1",
-        "camera.shot.activate@1"
+        "camera.shot.change@1"
       ]
     },
     "camera.event.on-blend-end@1": {
@@ -423,43 +412,80 @@
         "camera.brain.is-blending@1"
       ]
     },
-    "camera.event.on-live@1": {
-      "summary": "Fires on a shot's own Events when it becomes live.",
+    "camera.event.on-activate@1": {
+      "summary": "Fires on a shot's own Events when the camera changes to it (the main shot too, when the scene starts).",
       "use": [
-        "Turning on a light or a sound that belongs to that camera."
+        "Turning on a light, a sound or letterbox bars that belong to that camera."
       ],
       "related": [
-        "camera.event.on-not-live@1"
+        "camera.event.on-deactivate@1",
+        "camera.shot.change@1"
       ]
     },
-    "camera.event.on-not-live@1": {
-      "summary": "Fires on a shot's own Events when it stops being live.",
+    "camera.event.on-deactivate@1": {
+      "summary": "Fires on a shot's own Events when the camera changes to another shot.",
       "use": [
-        "Undoing what On live started."
+        "Undoing what When this shot is shown started."
       ],
       "related": [
-        "camera.event.on-live@1"
+        "camera.event.on-activate@1"
+      ]
+    },
+    "camera.event.on-animation-end@1": {
+      "summary": "Fires on an Animation shot's own Events when it reaches the end of its path (never when it loops).",
+      "use": [
+        "Ending a cutscene: go back to the player's camera when the dolly arrives."
+      ],
+      "related": [
+        "camera.shot.revert@1",
+        "topic:camera-shots",
+        "demo:camera-tour"
+      ],
+      "examples": [
+        {
+          "title": "Give the camera back after a fly-over",
+          "context": "On Gate Dolly, an Animation Shot Camera whose children are the points of its path.",
+          "event": {
+            "name": "Give the camera back",
+            "triggers": [
+              {
+                "type": "camera.event.on-animation-end@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "camera.shot.revert@1",
+                "params": {
+                  "blend": "ease-in-out",
+                  "duration": 1
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   },
   "topics": [
     {
       "id": "camera-shots",
-      "title": "Camera shots and the brain",
+      "title": "Main Camera and Shot Cameras",
       "icon": "video",
       "group": "concepts",
       "order": 49,
-      "summary": "Put a Strand Camera Brain on the camera and Strand Shots in the scene; the brain shows the live shot with the highest priority.",
+      "summary": "Put a Strand Main Camera on the camera and Strand Shot Cameras in the scene, all set up in the Inspector; Events change shots and go back.",
       "body": [
-        "## The brain",
-        "Add **Strand Camera Brain** to the Camera. Every frame it picks the *live* shot with the highest priority (equal priorities: the one made live last), blends to it when it changes, then adds shake and kick. Its Inspector has the default blend, blend overrides from one shot to another, the look input for orbit cameras, the layers shots avoid, *Hide Obstacles* and the shake seed.",
-        "## Shots",
-        "Add **Strand Shot** to an empty GameObject and choose its kind:\n- **Follow**: behind and above the player, turning with them.\n- **Orbit**: around the player; the mouse or the right stick turns it. Give it a *Side* of 0.5 to 1 for an over-the-shoulder camera.\n- **First person**: at the player's eyes.\n- **Lock-on**: behind the player, keeping *Look At* (an enemy) in view.\n- **Fixed**: stays where the object is, looking along it or at *Look At*.\n- **Track**: stays put and turns to follow the player.\n- **Rail**: slides along its child objects to stay close to the player.\n- **Group**: frames several targets, backing off to fit them all.",
-        "Turn on *Start Live* for the camera the game starts with (priority 0 is a good base). Show and release the others with [[camera.shot.activate@1|Show shot]] and [[camera.shot.release@1|Release shot]], or with a **Strand Camera Zone**: a trigger volume that shows its shot while the player is inside.",
-        "> Follow, Orbit and Lock-on shots move in front of walls between the player and the camera, then ease back out. A Strand Follow Camera from the Character module counts as an Orbit shot with priority 0, so older scenes keep working."
+        "## The Main Camera",
+        "Add **Strand Main Camera** to the Camera (or use *GameObject > Strand > Camera > Main Camera*). It shows the main shot when the scene starts, blends to the shots Events change to, and adds shake and kick. Its Inspector has three sections: *Transition* (the default blend and blend overrides from one shot to another), *Clipping* (the layers shots avoid and *Hide Obstacles*) and *Shake* (the seed).",
+        "## Shot Cameras",
+        "Use *GameObject > Strand > Camera* to create a ready-made shot, or add **Strand Shot Camera** to an empty GameObject and pick its **Shot Type** from the searchable list:\n- **Third Person**: orbits around the player; the mouse or a stick turns it and the scroll wheel zooms. A *Side* of 0.5 to 1 makes it over-the-shoulder.\n- **First Person**: at the player's eyes, with head bobbing, leaning and a handheld drift.\n- **Follow Target**: behind and above a target, turning with it.\n- **Fixed Position**: stays where the object is, looking along it or turning to a target.\n- **Lock On**: behind the player, keeping an enemy in view.\n- **Follow Track**: slides along its child objects to stay close to the player.\n- **Group**: frames several targets, backing off to fit them all.\n- **Anchor Peek**: stays at a point and lets the player peek around, springing back.\n- **Animation**: moves along its child objects over a duration, like a dolly in a cutscene.",
+        "Each type is made of sections (Third Person, Look, Zoom, Align, Head Bobbing...). Numbers with a small button can be a constant or read a global or local variable every frame: bind *Sensitivity* to an options menu, or *Distance* to a variable your Events change. Targets are *Player*, *Self* or an object.",
+        "Mark one shot as *Main Shot*: the camera starts there (without one, the first shot is the main one). Change to others with [[camera.shot.change@1|Change shot]] and go back with [[camera.shot.revert@1|Revert to previous shot]], or with a **Strand Camera Zone**: a trigger volume that changes to its shot while the player is inside and goes back when they leave.",
+        "> Third Person, Follow Target and Lock On shots move in front of walls between the player and the camera, then ease back out (the *Clipping* section). A Strand Follow Camera from the Character module counts as a Third Person main shot, so older scenes keep working."
       ],
       "related": [
-        "camera.shot.activate@1",
+        "camera.shot.change@1",
+        "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-effects",
         "demo:camera-tour"
@@ -473,7 +499,7 @@
       "order": 50,
       "summary": "Make hits and explosions felt: shake the camera, kick it back, change its field of view.",
       "body": [
-        "[[camera.effect.shake@1|Shake camera]] adds *trauma*, which fades by itself; the camera moves by trauma squared, so small shakes stay subtle and big ones feel big. [[camera.effect.kick@1|Kick camera]] turns the camera up and widens it for an instant, like recoil. [[camera.shot.zoom@1|Zoom]] changes a shot's field of view and keeps it.",
+        "[[camera.effect.shake@1|Shake camera]] adds *trauma*, which fades by itself; the camera moves by trauma squared, so small shakes stay subtle and big ones feel big. [[camera.effect.kick@1|Kick camera]] turns the camera up and widens it for an instant, like recoil. [[camera.shot.zoom@1|Change field of view]] changes a shot's field of view and keeps it; [[camera.shot.set-zoom-level@1|Set zoom]] moves a third person camera in or out.",
         "> Shake and kick only move the real camera, never the shots: blends and aiming stay steady."
       ],
       "related": [

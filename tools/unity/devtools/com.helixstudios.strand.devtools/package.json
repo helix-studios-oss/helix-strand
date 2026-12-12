@@ -1,7 +1,7 @@
 {
   "name": "com.helixstudios.strand.devtools",
   "displayName": "Strand Dev Tools",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "unity": "2022.3",
   "description": "Maintainer helper for Strand docs and testing: saves PNG captures of Editor windows to <project>/StrandCaptures. Not part of the Strand package."
 }

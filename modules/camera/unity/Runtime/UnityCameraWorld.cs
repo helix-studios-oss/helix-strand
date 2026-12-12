@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// The Camera module's world in Unity: shots are GameObjects with a Strand Shot (or from a registered
-    /// <see cref="IStrandShotSource"/>), walls are colliders, and the pose goes to the Strand Camera Brain.
+    /// The Camera module's world in Unity: shots are GameObjects with a Strand Shot Camera (or from a registered
+    /// <see cref="IStrandShotSource"/>), walls are colliders, and the pose goes to the Strand Main Camera.
     /// </summary>
     public sealed class UnityCameraWorld : ICameraWorld
     {
@@ -27,7 +27,7 @@ namespace Strand.Modules.Camera
         readonly List<object> shots = new List<object>();
         readonly List<GameObject> extra = new List<GameObject>();
         readonly RaycastHit[] hits = new RaycastHit[16];
-        StrandCameraBrain? configured;
+        StrandMainCamera? configured;
 
         public UnityCameraWorld(CameraService service) => this.service = service;
 
@@ -46,14 +46,14 @@ namespace Strand.Modules.Camera
         {
             get
             {
-                var brain = StrandCameraBrain.Current;
+                var brain = StrandMainCamera.Current;
                 if (brain != null && brain != configured)
                 {
                     configured = brain;
                     brain.Configure(service);
                 }
                 shots.Clear();
-                foreach (var s in StrandShot.Active)
+                foreach (var s in StrandShotCamera.Active)
                     if (s != null && s.isActiveAndEnabled) shots.Add(s.gameObject);
                 foreach (var source in sources)
                 {
@@ -74,7 +74,7 @@ namespace Strand.Modules.Camera
         {
             var go = GameObjectOf(obj);
             if (go == null) return null;
-            if (go.TryGetComponent<StrandShot>(out var shot)) return shot.Describe();
+            if (go.TryGetComponent<StrandShotCamera>(out var shot)) return shot.Describe();
             foreach (var source in sources)
                 if (source.Describe(go) is ShotSettings s) return s;
             return null;
@@ -109,7 +109,7 @@ namespace Strand.Modules.Camera
             float length = d.magnitude;
             if (length < 1e-4f) return null;
             var skip = GameObjectOf(ignore);
-            int mask = StrandCameraBrain.Current != null ? StrandCameraBrain.Current.WallLayers.value : ~0;
+            int mask = StrandMainCamera.Current != null ? StrandMainCamera.Current.WallLayers.value : ~0;
             int n = Physics.SphereCastNonAlloc(start, (float)radius, d / length, hits, length, mask, QueryTriggerInteraction.Ignore);
             double? best = null;
             for (int i = 0; i < n; i++)
@@ -122,20 +122,23 @@ namespace Strand.Modules.Camera
             return best;
         }
 
-        public LookInput Look
+        public LookInput ReadLook(object shot)
         {
-            get
-            {
-                var brain = StrandCameraBrain.Current;
-                return brain != null ? brain.ReadLook() : LookInput.None;
-            }
+            var go = GameObjectOf(shot);
+            return go != null && go.TryGetComponent<StrandShotCamera>(out var s) ? s.ReadLook() : LookInput.None;
+        }
+
+        public void Sync(object shot, ShotSettings settings)
+        {
+            var go = GameObjectOf(shot);
+            if (go != null && go.TryGetComponent<StrandShotCamera>(out var s)) s.Sync(settings);
         }
 
         public double Aspect
         {
             get
             {
-                var brain = StrandCameraBrain.Current;
+                var brain = StrandMainCamera.Current;
                 return brain != null ? brain.Aspect : 16.0 / 9.0;
             }
         }
@@ -144,14 +147,14 @@ namespace Strand.Modules.Camera
         {
             get
             {
-                var brain = StrandCameraBrain.Current;
+                var brain = StrandMainCamera.Current;
                 return brain != null ? brain.gameObject : null;
             }
         }
 
         public void Apply(CameraPose pose, Vec3 focus)
         {
-            var brain = StrandCameraBrain.Current;
+            var brain = StrandMainCamera.Current;
             if (brain != null) brain.SetPose(V(pose.Position), Q(pose.Rotation), (float)pose.Fov, V(focus));
         }
     }

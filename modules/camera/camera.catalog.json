@@ -1,22 +1,22 @@
 {
   "format": "strand.catalog/0",
   "package": "com.helixstudios.strand.camera",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "nodes": [
     {
-      "id": "camera.shot.activate@1",
+      "id": "camera.shot.change@1",
       "kind": "instruction",
-      "title": "Show shot",
-      "description": "Makes a shot live and puts it first among the shots of its priority, so the camera blends to it (unless a live shot has a higher priority). Blend: how to change to it; Usual takes the shot's Blend in or the brain's default.",
+      "title": "Change shot",
+      "description": "Shows a shot: the camera blends to it and remembers the shot it leaves, so Revert to previous shot can go back. Blend: how to change to it; Usual takes the shot's Blend in, else the main camera's default. Nothing happens when the shot is already shown.",
       "icon": "video",
-      "summary": "Show {shot}[ ({blend}, {duration} s)]",
+      "summary": "Change to {shot}[ ({blend}, {duration} s)]",
       "params": [
         {
           "name": "shot",
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         },
         {
           "name": "blend",
@@ -50,20 +50,13 @@
       ]
     },
     {
-      "id": "camera.shot.release@1",
+      "id": "camera.shot.revert@1",
       "kind": "instruction",
-      "title": "Release shot",
-      "description": "Makes a shot no longer live: the camera blends to the live shot with the highest priority. Blend: how to change to it. Finishes with ok = false when the shot was not live.",
-      "icon": "video-off",
-      "summary": "Release {shot}[ ({blend}, {duration} s)]",
+      "title": "Revert to previous shot",
+      "description": "Goes back to the shot shown before the current one (it remembers up to 32). Finishes with ok = false when there is none.",
+      "icon": "undo-2",
+      "summary": "Revert to the previous shot[ ({blend}, {duration} s)]",
       "params": [
-        {
-          "name": "shot",
-          "type": "object",
-          "required": false,
-          "default": null,
-          "description": "The object with the Strand Shot. Self by default."
-        },
         {
           "name": "blend",
           "type": "enum",
@@ -92,30 +85,6 @@
           "required": false,
           "default": 0.6,
           "description": "Seconds the blend lasts."
-        }
-      ]
-    },
-    {
-      "id": "camera.shot.set-priority@1",
-      "kind": "instruction",
-      "title": "Set shot priority",
-      "description": "Changes a shot's priority. The camera changes shot when this makes another live shot the highest.",
-      "icon": "list-ordered",
-      "summary": "Set priority of {shot} to {priority}",
-      "params": [
-        {
-          "name": "shot",
-          "type": "object",
-          "required": false,
-          "default": null,
-          "description": "The object with the Strand Shot. Self by default."
-        },
-        {
-          "name": "priority",
-          "type": "integer",
-          "required": false,
-          "default": 10,
-          "description": "Among live shots the highest priority is shown."
         }
       ]
     },
@@ -132,7 +101,7 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         },
         {
           "name": "target",
@@ -147,7 +116,7 @@
       "id": "camera.shot.set-look-at@1",
       "kind": "instruction",
       "title": "Set what the shot looks at",
-      "description": "Changes what a shot aims at (Fixed, Track, Rail) or keeps in view (Lock-on: the enemy). Group shots add it to the objects they frame.",
+      "description": "Changes what a shot aims at (Fixed, Track, Anchor, Animation) or keeps in view (Lock-on: the enemy). Group shots add it to the objects they frame.",
       "icon": "crosshair",
       "summary": "{shot} looks at {target}",
       "params": [
@@ -156,7 +125,7 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         },
         {
           "name": "target",
@@ -180,15 +149,15 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         }
       ]
     },
     {
       "id": "camera.shot.orbit@1",
       "kind": "instruction",
-      "title": "Turn orbit",
-      "description": "Turns an Orbit or First person shot to an angle, or by an angle. Use it to look behind the player or to recenter.",
+      "title": "Turn shot",
+      "description": "Turns a Third person, First person or Anchor shot to an angle, or by an angle. Use it to look behind the player or to recenter.",
       "icon": "rotate-3d",
       "summary": "Turn {shot} {mode} yaw {yaw}, pitch {pitch}",
       "params": [
@@ -197,14 +166,14 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         },
         {
           "name": "yaw",
           "type": "number",
           "required": false,
           "default": 0,
-          "description": "Degrees around the target; 0 looks along world +Z."
+          "description": "Degrees around the target; 0 looks along world +Z. Anchor: degrees from its facing."
         },
         {
           "name": "pitch",
@@ -243,24 +212,24 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         }
       ]
     },
     {
       "id": "camera.shot.zoom@1",
       "kind": "instruction",
-      "title": "Zoom",
+      "title": "Change field of view",
       "description": "Changes a shot's field of view, at once or over time: aim zoom, a dramatic push-in.",
-      "icon": "zoom-in",
-      "summary": "Zoom {shot} to {fov}°[ in {duration} s][ {curve}][ {mode}]",
+      "icon": "scan",
+      "summary": "Field of view of {shot} to {fov}°[ in {duration} s][ {curve}][ {mode}]",
       "params": [
         {
           "name": "shot",
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         },
         {
           "name": "fov",
@@ -309,6 +278,45 @@
           "optionLabels": {
             "wait": "and wait",
             "continue": "and continue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "camera.shot.set-zoom-level@1",
+      "kind": "instruction",
+      "title": "Set zoom",
+      "description": "Moves a Third person or Lock-on camera in or out between its closest distance and its distance. It eases there (the shot's zoom smooth time). The player's scroll wheel changes the same level.",
+      "icon": "zoom-in",
+      "summary": "Zoom {shot} {mode} {level}",
+      "params": [
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with the Strand Shot Camera. Self by default."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "0 is the closest distance, 1 the farthest."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "to",
+          "values": [
+            "to",
+            "by"
+          ],
+          "description": "To: set the level. By: add to it.",
+          "optionLabels": {
+            "to": "to",
+            "by": "by"
           }
         }
       ]
@@ -430,7 +438,7 @@
       "id": "camera.brain.set-default-blend@1",
       "kind": "instruction",
       "title": "Set default blend",
-      "description": "Changes how the camera changes shot when neither the Instruction nor the shot says.",
+      "description": "Changes how the camera blends to another shot when neither the Instruction nor the shot says.",
       "icon": "blend",
       "summary": "Blend shots {curve} in {duration} s",
       "params": [
@@ -464,23 +472,6 @@
       ]
     },
     {
-      "id": "camera.shot.is-live@1",
-      "kind": "condition",
-      "title": "Shot is live",
-      "description": "True while a shot is live (shown, or waiting for higher-priority shots to be released).",
-      "icon": "video",
-      "summary": "{shot} is live",
-      "params": [
-        {
-          "name": "shot",
-          "type": "object",
-          "required": false,
-          "default": null,
-          "description": "The object with the Strand Shot. Self by default."
-        }
-      ]
-    },
-    {
       "id": "camera.shot.is-current@1",
       "kind": "condition",
       "title": "Shot is shown",
@@ -493,7 +484,7 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         }
       ]
     },
@@ -510,7 +501,7 @@
       "id": "camera.brain.current@1",
       "kind": "signal",
       "title": "Shown shot",
-      "description": "The name of the shot the camera shows; empty when none is live.",
+      "description": "The name of the shot the camera shows; empty when there is none.",
       "icon": "monitor-play",
       "summary": "the shown shot",
       "returns": "string",
@@ -530,7 +521,7 @@
           "type": "object",
           "required": false,
           "default": null,
-          "description": "The object with the Strand Shot. Self by default."
+          "description": "The object with the Strand Shot Camera. Self by default."
         }
       ]
     },
@@ -538,7 +529,7 @@
       "id": "camera.event.on-shot-change@1",
       "kind": "trigger",
       "title": "When the shot changes",
-      "description": "Fires on the camera's Events (the object with the Strand Camera Brain) when it changes to another shot. Target is the new shot. Args: from, to (shot names).",
+      "description": "Fires on the camera's Events (the object with the Strand Main Camera) when it changes to another shot. Target is the new shot. Args: from, to (shot names).",
       "icon": "clapperboard",
       "summary": "When the camera changes shot",
       "params": []
@@ -553,21 +544,30 @@
       "params": []
     },
     {
-      "id": "camera.event.on-live@1",
+      "id": "camera.event.on-activate@1",
       "kind": "trigger",
-      "title": "When this shot goes live",
-      "description": "Fires on a shot's own Events when it becomes live.",
+      "title": "When this shot is shown",
+      "description": "Fires on a shot's own Events when the camera changes to it (the main shot too, when the scene starts).",
       "icon": "video",
-      "summary": "When this shot goes live",
+      "summary": "When this shot is shown",
       "params": []
     },
     {
-      "id": "camera.event.on-not-live@1",
+      "id": "camera.event.on-deactivate@1",
       "kind": "trigger",
-      "title": "When this shot is released",
-      "description": "Fires on a shot's own Events when it stops being live.",
+      "title": "When this shot stops being shown",
+      "description": "Fires on a shot's own Events when the camera changes to another shot.",
       "icon": "video-off",
-      "summary": "When this shot is released",
+      "summary": "When this shot stops being shown",
+      "params": []
+    },
+    {
+      "id": "camera.event.on-animation-end@1",
+      "kind": "trigger",
+      "title": "When this animation ends",
+      "description": "Fires on an Animation shot's own Events when it reaches the end of its path (never when it loops). Add Revert to previous shot to end a cutscene.",
+      "icon": "flag",
+      "summary": "When this camera animation ends",
       "params": []
     }
   ]

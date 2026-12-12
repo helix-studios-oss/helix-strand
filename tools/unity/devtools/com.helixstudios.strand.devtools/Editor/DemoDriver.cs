@@ -409,6 +409,7 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Teleport/Lever", priority = 6)] static void TpLever() => Teleport(new Vector3(0, 0, 29), 0);
         [MenuItem(Menu + "Teleport/Beacon", priority = 7)] static void TpBeacon() => Teleport(new Vector3(0, 0, 49), 0);
         [MenuItem(Menu + "Teleport/Main Path", priority = 8)] static void TpPath() => Teleport(new Vector3(0, 0, 12), 0);
+        [MenuItem(Menu + "Teleport/Lookout", priority = 9)] static void TpLookout() => Teleport(new Vector3(-18, 0.2f, -8), 0);
 
         /// <summary>Camera Tour helper: moves the Player (CharacterController off while moving) and faces it by yaw.</summary>
         static void Teleport(Vector3 at, float yaw)
@@ -449,19 +450,15 @@ namespace HelixStudios.Strand.DevTools
                     sb.Append(" current=").Append(obj is UnityEngine.Object o ? o.name : obj?.ToString() ?? "none");
                     sb.Append(" blending=").Append(serviceType.GetProperty("IsBlending", Any)?.GetValue(service));
                     sb.Append(" trauma=").Append(serviceType.GetProperty("Trauma", Any)?.GetValue(service));
-                    if (serviceType.GetProperty("Shots", Any)?.GetValue(service) is IEnumerable shots)
+                    if (serviceType.GetProperty("History", Any)?.GetValue(service) is IEnumerable history)
                     {
-                        var live = new List<string>();
-                        foreach (var s in shots)
+                        var back = new List<string>();
+                        foreach (var s in history)
                         {
-                            var t = s.GetType();
-                            if (!(bool)t.GetProperty("Live", Any)!.GetValue(s)!) continue;
-                            var so = t.GetProperty("Object", Any)!.GetValue(s);
-                            var settings = t.GetProperty("Settings", Any)!.GetValue(s);
-                            var prio = settings?.GetType().GetField("Priority", Any)?.GetValue(settings) ?? settings?.GetType().GetProperty("Priority", Any)?.GetValue(settings);
-                            live.Add((so is UnityEngine.Object u ? u.name : so?.ToString()) + ":" + prio);
+                            var so = s.GetType().GetProperty("Object", Any)!.GetValue(s);
+                            back.Add(so is UnityEngine.Object u ? u.name : so?.ToString() ?? "?");
                         }
-                        sb.Append(" live=[").Append(string.Join(", ", live)).Append(']');
+                        sb.Append(" history=[").Append(string.Join(", ", back)).Append(']');
                     }
                 }
                 else sb.Append(" (no Strand host or Camera module)");

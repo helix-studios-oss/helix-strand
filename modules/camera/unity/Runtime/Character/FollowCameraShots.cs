@@ -6,15 +6,26 @@ using UnityEngine;
 namespace Strand.Modules.Camera
 {
     /// <summary>
-    /// With the Character module installed, every Strand Follow Camera is also an Orbit shot of priority 0
-    /// that is live from the start: scenes made before the Camera module keep working with a Strand Camera
-    /// Brain, and any shot with a higher priority takes over. The Follow Camera keeps reading its own orbit
-    /// input; the brain copies its angles every frame.
+    /// With the Character module installed: every Strand Follow Camera is also a Third Person shot, the main
+    /// one unless a Strand Shot Camera is marked main, so scenes made before the Camera module keep working
+    /// with a Strand Main Camera. The Follow Camera keeps reading its own orbit input; the camera copies its
+    /// angles every frame. Shot targets set to Player find the character the player controls.
     /// </summary>
     sealed class FollowCameraShots : IStrandShotSource
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Register() => UnityCameraWorld.AddSource(new FollowCameraShots());
+        static void Register()
+        {
+            UnityCameraWorld.AddSource(new FollowCameraShots());
+            ShotTarget.PlayerResolver = Player;
+        }
+
+        static GameObject? Player()
+        {
+            foreach (var c in StrandCharacter.Active)
+                if (c != null && c.PlayerControlled) return c.gameObject;
+            return null;
+        }
 
         StrandFollowCamera[] found = new StrandFollowCamera[0];
         float nextSearch;
@@ -39,9 +50,8 @@ namespace Strand.Modules.Camera
             if (!obj.TryGetComponent<StrandFollowCamera>(out var f)) return null;
             return new ShotSettings
             {
-                Kind = ShotKind.Orbit,
-                Priority = 0,
-                StartLive = true,
+                Kind = ShotKind.ThirdPerson,
+                IsMain = true,
                 Follow = Target(f),
                 Distance = f.Distance,
                 Yaw = f.Yaw,
@@ -49,6 +59,8 @@ namespace Strand.Modules.Camera
                 MinPitch = -10,
                 MaxPitch = 85,
                 UseInput = false,
+                UseZoomInput = false,
+                MatchView = false,
                 Damping = 0.08,
             };
         }
@@ -61,12 +73,6 @@ namespace Strand.Modules.Camera
             service.Orbit(obj, f.Yaw, f.Pitch, false);
         }
 
-        static object? Target(StrandFollowCamera f)
-        {
-            if (f.Target != null) return f.Target.gameObject;
-            foreach (var c in StrandCharacter.Active)
-                if (c != null && c.PlayerControlled) return c.gameObject;
-            return null;
-        }
+        static object? Target(StrandFollowCamera f) => f.Target != null ? f.Target.gameObject : Player();
     }
 }

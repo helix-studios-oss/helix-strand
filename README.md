@@ -217,7 +217,7 @@ step), or from a git URL such as
 | [Stats](modules/stats/unity/) | Health, stamina, stats with modifiers, damage and timed effects | Arena Trial |
 | [Shooter](modules/shooter/unity/) | Guns with ammo, reloading, spread, projectiles and blasts (needs Stats) | Arena Trial |
 | [Melee](modules/melee/unity/) | Combos, blocks, parries and staggers (needs Stats) | Arena Trial |
-| [Camera](modules/camera/unity/) | Camera shots with priorities and blends: follow, orbit, over the shoulder, first person, lock-on, rails, groups, shake, kick and zoom | Camera Tour |
+| [Camera](modules/camera/unity/) | Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, follow track, group, anchor peek, animation); Change and Revert with blends, shake, kick and zoom | Camera Tour |
 
 Modules have a manifest and are listed in a [registry](docs/registry.md). Start your own from
 [writing a module](docs/module-authoring.md) and the [example module](modules/example-lights/unity/).
