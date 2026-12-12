@@ -50,6 +50,7 @@ MODULE_BADGES = {
     "character": {"strand-action-set": "zap"},
     "locomotion": {"strand-overlay": "layers"},
     "interaction": {"strand-interactive": "mouse-pointer-click"},
+    "traversal": {"strand-parkour": "person-standing"},
 }
 
 # Component icons: file name → (glyph, badge color).

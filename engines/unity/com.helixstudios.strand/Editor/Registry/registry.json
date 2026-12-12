@@ -80,13 +80,13 @@
       "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
-      "id": "traversal", "name": "Traversal", "version": "0.1.0-preview.1", "status": "available", "verified": true,
-      "summary": "Climbing, ledges and zip lines for Strand Characters.",
+      "id": "traversal", "name": "Traversal", "version": "0.2.0-preview.1", "status": "available", "verified": true,
+      "summary": "Climbing, ledges, zip lines and parkour (vault, climb onto, slide, jump to ledges) for Strand Characters.",
       "icon": "mountain", "color": "#FB923C", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
-      "tags": ["climbing", "ledge", "zip line", "platformer"],
-      "dependencies": { "character": "0.1.0-preview.1" },
+      "tags": ["climbing", "ledge", "zip line", "platformer", "parkour"],
+      "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/traversal",
-      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.7.0-preview.1" } }
     },
     {
       "id": "shooter", "name": "Shooter", "version": "0.1.0-preview.1", "status": "available", "verified": true,

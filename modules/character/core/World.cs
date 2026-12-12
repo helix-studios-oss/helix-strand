@@ -110,7 +110,6 @@ namespace Strand.Modules.Character
         }
     }
 
-    /// <summary>What the player asks a character to do this tick.</summary>
     /// <summary>What a <see cref="ICharacterLocomotion"/> may change in one tick of movement.</summary>
     public struct MotionShape
     {
@@ -134,6 +133,21 @@ namespace Strand.Modules.Character
         void Shape(CharacterState character, ICharacterWorld world, CharacterInput input, double dt, ref MotionShape shape);
     }
 
+    /// <summary>
+    /// Takes a character over before it moves (the Traversal module's parkour: a vault on the jump press, a
+    /// slide on the crouch press). Add it to <see cref="CharacterState.Reflexes"/>.
+    /// </summary>
+    public interface ICharacterReflex
+    {
+        /// <summary>
+        /// Called once per tick of movement while no module controls the character and it does no action, with
+        /// the input it would move by and whether jump was pressed this tick. Return true after taking control
+        /// (<see cref="CharacterService.TakeControl"/>): the character does not move this tick and the press is spent.
+        /// </summary>
+        bool React(CharacterState character, ICharacterWorld world, CharacterInput input, bool jumpPressed, double dt);
+    }
+
+    /// <summary>What the player asks a character to do this tick.</summary>
     public readonly struct CharacterInput
     {
         public CharacterInput(Vec3 move, bool jump, bool sprint, bool crouch)

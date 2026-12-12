@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0-preview.1] - Unreleased
+
+Parkour. Needs Strand 0.7 and Strand Character 0.3.
+
+- **Strand Parkour**, next to a Strand Character, set up in the Inspector in sections: **Moves** (which
+  of them it does, and sprint vaults and slides by itself), **Sizes**, **Timing**, **Animation** (an
+  Animator state per move) and **Probes** (layers; the Scene view draws what they see). The jump button
+  **vaults** low thin obstacles, **long-vaults** deeper ones, **steps up** and **climbs up** onto blocks,
+  and **jumps up to a Strand Ledge** and hangs from it; crouch **slides** under bars while running,
+  **lowers itself to hang** from the Strand Ledge under its feet, or **jumps down** from an edge.
+- **Strand Parkour Surface**: a hint on an obstacle (vault it, long-vault it, slide under it, only
+  climb it, no parkour).
+- Nodes: Do parkour; Is doing parkour; Parkour move; When it does parkour.
+- Hanging and zip lines let go on a crouch press, not while crouch is held from before.
+
 ## [0.1.0-preview.1] - 2026-12-11
 
 First preview. Climbables, ledges and zip lines for Strand Characters, Grab and Let go, Triggers when

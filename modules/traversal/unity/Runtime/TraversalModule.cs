@@ -13,6 +13,12 @@ namespace Strand.Modules.Traversal
     {
         public void AddNodes(NodeCatalog catalog) => TraversalNodes.AddTo(catalog);
 
-        public void SetUp(Host host) => TraversalService.Of(host).World = new UnityTraversalWorld();
+        public void SetUp(Host host)
+        {
+            var world = new UnityTraversalWorld();
+            var service = TraversalService.Of(host);
+            service.World = world;
+            service.Parkour = world;
+        }
     }
 }

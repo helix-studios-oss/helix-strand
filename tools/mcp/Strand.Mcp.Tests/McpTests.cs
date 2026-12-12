@@ -687,6 +687,26 @@ public class McpTests
     }
 
     [Fact]
+    public void ParkourVaultsALowWallOnTheJumpButton()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "pk", "name": "Parkour",
+               "triggers": [{"type": "traversal.event.on-parkour@1", "params": {"when": "any"}}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.text.concat@1", "params": {"parts": [{"signal": "core.args.param@1", "params": {"name": "move"}}, " ", {"signal": "core.args.param@1", "params": {"name": "when"}}]}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 1], "forward": [0, 0, 1], "parkour": true}}, "boxes": [[-3, 0, 2, 3, 1, 2.3]]}
+            """;
+        const string Steps = """[{"wait": 0.1}, {"hold": "<Keyboard>/w"}, {"wait": 0.1}, {"press": "<Keyboard>/space"}, {"wait": 0.1}, {"release": "<Keyboard>/space"}, {"wait": 1}]""";
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json(Steps), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "vault start", "vault end" }, log);
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.True(hero["position"]![2]!.GetValue<double>() > 2.6, hero.ToJsonString());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """

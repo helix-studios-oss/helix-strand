@@ -96,6 +96,75 @@
       "related": [
         "traversal.event.on-start@1"
       ]
+    },
+    "traversal.action.parkour@1": {
+      "summary": "Hace que un personaje haga el movimiento de parkour que haría su botón de saltar o agacharse hacia donde mira.",
+      "use": [
+        "Un guardia que salta la valla cuando persigue al jugador.",
+        "Un compañero que salta desde un muro detrás del jugador."
+      ],
+      "tips": [
+        "> Saltar: saltar por encima, trepar arriba o saltar a un borde. Agacharse: deslizarse por debajo, bajar a colgarse del borde o saltar abajo. El personaje necesita un Strand Parkour. Termina como no cumplido si no hay nada que hacer ahí o no está en el suelo."
+      ],
+      "related": [
+        "traversal.state.parkour-is@1",
+        "traversal.event.on-parkour@1",
+        "topic:parkour"
+      ]
+    },
+    "traversal.state.parkour-is@1": {
+      "summary": "Verdadera mientras un personaje hace un movimiento de parkour (ese, si se indica).",
+      "use": [
+        "No disparar mientras salta por encima."
+      ],
+      "related": [
+        "traversal.state.parkour@1"
+      ]
+    },
+    "traversal.state.parkour@1": {
+      "summary": "El movimiento de parkour que hace el personaje: vault, vault-over, slide, step-up, climb-up, ledge-grab, drop-to-ledge o jump-down. Vacío si ninguno.",
+      "use": [
+        "Mostrar el movimiento en un texto de prueba."
+      ],
+      "related": [
+        "traversal.state.parkour-is@1"
+      ]
+    },
+    "traversal.event.on-parkour@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando empieza o termina un movimiento de parkour.",
+      "use": [
+        "Un quejido al saltar; polvo al terminar un deslizamiento; un puntaje de estilo."
+      ],
+      "tips": [
+        "> *move* y *when* filtran. Args: `move`, `when` (start o end)."
+      ],
+      "related": [
+        "traversal.action.parkour@1",
+        "topic:parkour"
+      ],
+      "examples": [
+        {
+          "title": "Sonido de salto",
+          "context": "En el jugador, con un Audio Source.",
+          "event": {
+            "name": "Salto",
+            "triggers": [
+              {
+                "type": "traversal.event.on-parkour@1",
+                "params": {
+                  "move": "vault",
+                  "when": "start"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "audio.sound.play@1"
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "topics": [
@@ -118,6 +187,26 @@
       "related": [
         "traversal.action.grab@1",
         "traversal.event.on-start@1",
+        "topic:character-movement"
+      ]
+    },
+    {
+      "id": "parkour",
+      "title": "Parkour",
+      "icon": "person-standing",
+      "group": "concepts",
+      "order": 48,
+      "summary": "Strand Parkour deja que un Strand Character salte obstáculos, trepe bloques, se deslice por debajo y salte a bordes.",
+      "body": [
+        "## Los botones",
+        "Agregá **Strand Parkour** junto a un Strand Character. Saltar frente a un obstáculo bajo lo salta (un salto largo si es profundo), frente a un bloque sube o trepa, y debajo de un **Strand Ledge** salta y se cuelga. Agacharse corriendo hacia una barra se desliza por debajo; en un borde baja a colgarse del Strand Ledge que haya, o salta abajo. Corriendo a fondo contra un obstáculo bajo o una barra lo hace solo.",
+        "## Medidas y pistas",
+        "Unas sondas frente al personaje miden el obstáculo: qué alto, qué profundo, qué hay detrás. *Sizes* fija los límites de cada movimiento. Poné **Strand Parkour Surface** en un obstáculo para decidir por él: saltarlo, deslizarse por debajo, solo treparlo, o nada de parkour.",
+        "> *Animation* nombra el estado del Animator que reproduce cada movimiento. [[traversal.event.on-parkour@1|When it does parkour]] se dispara cuando un movimiento empieza y termina."
+      ],
+      "related": [
+        "traversal.action.parkour@1",
+        "topic:climbing-and-ledges",
         "topic:character-movement"
       ]
     }

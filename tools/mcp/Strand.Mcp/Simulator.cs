@@ -83,6 +83,7 @@ public sealed class Simulator
     SimpleWorld? world;
     SimpleCharacterWorld? characterWorld;
     SimpleTraversalWorld? traversalWorld;
+    SimpleParkourWorld? parkourWorld;
     Loco.SimpleLocomotionWorld? locomotionWorld;
     Inter.SimpleInteractionWorld? interactionWorld;
     SimpleStatsWorld? statsWorld;
@@ -269,6 +270,11 @@ public sealed class Simulator
         {
             traversalWorld = new SimpleTraversalWorld();
             TraversalService.Of(host).World = traversalWorld;
+            if (characterWorld != null)
+            {
+                parkourWorld = new SimpleParkourWorld(characterWorld);
+                TraversalService.Of(host).Parkour = parkourWorld;
+            }
         }
         if (modules.Contains("stats"))
         {
@@ -455,6 +461,13 @@ public sealed class Simulator
                 if (lo["overlay"]?.GetValue<string>() is string start) ls.StartOverlay = start;
                 locomotionWorld.Settings[Object(name)] = ls;
                 if (lo["view"] is JsonNode view) locomotionWorld.Views[Object(name)] = Vec(view, $"setup.characters.{name}.locomotion.view");
+            }
+            if (o["parkour"] is JsonNode pk && (pk is JsonObject || pk.GetValue<bool>()))
+            {
+                if (parkourWorld == null) throw new ToolError("setup.characters.*.parkour needs the traversal module's nodes in the catalog.");
+                var ps = new ParkourSettings();
+                if (pk is JsonObject po && po["auto"] is JsonNode auto) ps.AutoWhenSprinting = auto.GetValue<bool>();
+                parkourWorld.Settings[Object(name)] = ps;
             }
             if (o["interactor"]?.GetValue<bool>() == true)
             {
@@ -863,6 +876,7 @@ public sealed class Simulator
                     if (who.Carrying != null) o["carrying"] = host.NameOf(who.Carrying.Object);
                     if (who.Hidden) o["hidden"] = true;
                 }
+                if (traversalWorld != null && TraversalService.Of(host).ParkourOf(c.Object) is ParkourRun pr) o["parkour"] = pr.Name;
                 if (traversalWorld != null && TraversalService.Of(host).HoldOf(c.Object) is Hold hold) o["holding"] = Traversable.Name(hold.On.Kind) + " " + host.NameOf(hold.On.Object);
                 list[host.NameOf(c.Object)] = o;
             }

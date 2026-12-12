@@ -2,9 +2,9 @@
   "format": "strand.module/0",
   "id": "traversal",
   "name": "Traversal",
-  "version": "0.1.0-preview.1",
-  "summary": "Climbing, ledges and zip lines for Strand Characters.",
-  "description": "Mark ladders and climbing walls with Strand Climbable, edges with Strand Ledge and cables with Strand Zip Line. Characters walk into ladders and climb out on top, catch ledges as they fall past them, shimmy, climb up or drop, and ride zip lines to the end; jump lets go. The Grab and Let go Instructions do it on a button instead, and When it grabs and When it lets go fire on the character's own Events for sounds and effects.",
+  "version": "0.2.0-preview.1",
+  "summary": "Climbing, ledges, zip lines and parkour (vault, climb onto, slide, jump to ledges) for Strand Characters.",
+  "description": "Mark ladders and climbing walls with Strand Climbable, edges with Strand Ledge and cables with Strand Zip Line. Characters walk into ladders and climb out on top, catch ledges as they fall past them, shimmy, climb up or drop, and ride zip lines to the end; jump lets go. Add Strand Parkour next to a Strand Character and the jump button vaults low obstacles, steps and climbs onto blocks and jumps up to ledges; crouch slides under bars, lowers it to hang from the ledge under its feet or jumps down; sprinting vaults and slides by itself. The Grab and Let go Instructions do it on a button instead, and When it grabs and When it lets go fire on the character's own Events for sounds and effects.",
   "icon": "mountain",
   "color": "#FB923C",
   "category": "Gameplay",
@@ -19,14 +19,16 @@
     "climbing",
     "ledge",
     "zip line",
-    "platformer"
+    "platformer",
+    "parkour"
   ],
   "engines": {
     "unity": {
-      "assembly": "HelixStudios.Strand.Traversal"
+      "assembly": "HelixStudios.Strand.Traversal",
+      "editorAssembly": "HelixStudios.Strand.Traversal.Editor"
     }
   },
   "dependencies": {
-    "character": "0.1.0-preview.1"
+    "character": "0.3.0-preview.1"
   }
 }

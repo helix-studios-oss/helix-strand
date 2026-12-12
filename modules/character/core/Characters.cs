@@ -100,6 +100,9 @@ namespace Strand.Modules.Character
         /// </summary>
         public ICharacterLocomotion? Locomotion { get; set; }
 
+        /// <summary>Modules that may take the character over before it moves (parkour), asked in order.</summary>
+        public List<ICharacterReflex> Reflexes { get; } = new List<ICharacterReflex>();
+
         internal CharacterState(object obj, CharacterSettings settings, bool player)
         {
             Object = obj;
@@ -296,6 +299,16 @@ namespace Strand.Modules.Character
             var input = Walk != null ? WalkInput(world, position) : Player ? playerInput : CharacterInput.None;
             LastInput = input;
             var actionMove = input.Move;
+            if (Action == null && Reflexes.Count > 0)
+            {
+                bool jumpPressed = input.Jump && !jumpHeld;
+                foreach (var reflex in Reflexes)
+                {
+                    if (!reflex.React(this, world, input, jumpPressed, dt)) continue;
+                    jumpHeld = input.Jump; // the press is spent
+                    return;
+                }
+            }
             input = FilterInput(input, events);
             TickActions(world, Action == null ? input : new CharacterInput(actionMove, false, false, false), dt, events);
             input = FilterInput(input, events);

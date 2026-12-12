@@ -1,7 +1,7 @@
 {
   "format": "strand.catalog/0",
   "package": "com.helixstudios.strand.traversal",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "nodes": [
     {
       "id": "traversal.action.grab@1",
@@ -149,6 +149,163 @@
             "climb": "Climbing",
             "hang": "Hanging from a ledge",
             "zipline": "Riding a zip line"
+          }
+        }
+      ]
+    },
+    {
+      "id": "traversal.action.parkour@1",
+      "kind": "instruction",
+      "title": "Do parkour",
+      "description": "Makes a character do the parkour move its jump or crouch button would do toward where it faces: vault, climb onto, slide under, jump up to a ledge, lower itself to hang from the edge under its feet, or jump down. The character needs parkour (Unity: Strand Parkour). Finishes with ok = false when there is nothing to do there or it is not on the ground.",
+      "icon": "person-standing",
+      "summary": "{character} does parkour ({button})",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "button",
+          "type": "enum",
+          "required": false,
+          "default": "jump",
+          "values": [
+            "jump",
+            "crouch"
+          ],
+          "description": "Jump: vault, climb onto or jump to a ledge. Crouch: slide under, drop to hang from the edge, or jump down.",
+          "label": "As if pressing",
+          "optionLabels": {
+            "jump": "Jump",
+            "crouch": "Crouch"
+          }
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "label": "Wait until it ends"
+        }
+      ]
+    },
+    {
+      "id": "traversal.state.parkour-is@1",
+      "kind": "condition",
+      "title": "Is doing parkour",
+      "description": "True while a character vaults, slides, climbs onto something or jumps to or drops to a ledge.",
+      "icon": "person-standing",
+      "summary": "{character} is doing parkour[ ({move})]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "move",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "vault",
+            "vault-over",
+            "slide",
+            "step-up",
+            "climb-up",
+            "ledge-grab",
+            "drop-to-ledge",
+            "jump-down"
+          ],
+          "optionLabels": {
+            "any": "Any move",
+            "vault": "Vault",
+            "vault-over": "Long vault",
+            "slide": "Slide",
+            "step-up": "Step up",
+            "climb-up": "Climb up",
+            "ledge-grab": "Jump to a ledge",
+            "drop-to-ledge": "Drop to hang",
+            "jump-down": "Jump down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "traversal.state.parkour@1",
+      "kind": "signal",
+      "title": "Parkour move",
+      "description": "vault, vault-over, slide, step-up, climb-up, ledge-grab, drop-to-ledge or jump-down while the character does it; empty otherwise.",
+      "icon": "person-standing",
+      "summary": "{character}'s parkour move",
+      "returns": "string",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "traversal.event.on-parkour@1",
+      "kind": "trigger",
+      "title": "When it does parkour",
+      "description": "Fires on a character's own Events when a parkour move starts or ends (landed, standing on top, or hanging). Args: move, when.",
+      "icon": "person-standing",
+      "summary": "When it does parkour[ ({move})]",
+      "params": [
+        {
+          "name": "move",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "vault",
+            "vault-over",
+            "slide",
+            "step-up",
+            "climb-up",
+            "ledge-grab",
+            "drop-to-ledge",
+            "jump-down"
+          ],
+          "optionLabels": {
+            "any": "Any move",
+            "vault": "Vault",
+            "vault-over": "Long vault",
+            "slide": "Slide",
+            "step-up": "Step up",
+            "climb-up": "Climb up",
+            "ledge-grab": "Jump to a ledge",
+            "drop-to-ledge": "Drop to hang",
+            "jump-down": "Jump down"
+          }
+        },
+        {
+          "name": "when",
+          "type": "enum",
+          "required": false,
+          "default": "start",
+          "values": [
+            "any",
+            "start",
+            "end"
+          ],
+          "optionLabels": {
+            "any": "Starts or ends",
+            "start": "Starts",
+            "end": "Ends"
           }
         }
       ]

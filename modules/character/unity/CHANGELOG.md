@@ -19,6 +19,8 @@ Actions, set up in the Inspector and shared in Action Sets.
   Parameters naming an action offer a menu of the character's actions.
 - A locomotion hook: the Locomotion module (Strand Locomotion) shapes top speeds, sprinting and
   facing. Without it nothing changes.
+- Reflexes: another module (Traversal's parkour) may take the character over before it moves, on a
+  jump or crouch press.
 - Set stance crouches and stands up at once, also while another module controls the character (cover).
 
 ## [0.2.0-preview.1] - 2026-12-12

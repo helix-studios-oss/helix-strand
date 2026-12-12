@@ -79,6 +79,10 @@ movement model is the same in every engine; engines provide collisions, input an
    may shape the movement: once per tick, after the stance and before the speed, it gets the input and
    sets the top speed, whether the character sprints, a facing direction and a turn rate. A facing it
    sets wins over the world's rotation while no action runs; a turn rate of 0 keeps the character's own.
+12. **Reflexes.** Other modules (the [Traversal module](../../traversal/spec/traversal-v0.md)'s parkour)
+   may take a character over before it moves: once per tick, while no module controls it and it does no
+   action, each reflex in turn gets the input and whether jump was pressed this tick. One that takes
+   control ends the tick's movement, and the jump press is spent.
 
 ## Nodes
 
