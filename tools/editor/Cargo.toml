@@ -1,0 +1,38 @@
+[package]
+name = "strand-editor"
+version = "0.2.0-preview.1"
+description = "Strand Editor: edit Strand scene files and Event documents, and play scenes. Native, written in Rust with egui."
+authors = ["Helix Studios"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/helix-studios-oss/helix-strand"
+edition = "2021"
+rust-version = "1.94"
+publish = false
+
+[[bin]]
+name = "strand-editor"
+path = "src/main.rs"
+
+[dependencies]
+strand-model = { path = "../../core/rust" }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "persistence", "accesskit"] }
+egui = "0.38"
+egui_extras = { version = "0.38", features = ["svg"] }
+egui_dock = "0.23"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+egui_kittest = { version = "0.38", features = ["eframe"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

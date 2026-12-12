@@ -3,7 +3,7 @@
 The engine-free runtime of Strand **scene files** ([`strand.scene/0`](../../spec/scene-v0.md)): flat
 scenes of objects with shapes, colliders, variables and Event documents. It is how Strand runs where
 there is no Unity or Godot editor: the [MonoGame player](../monogame/), the
-[web editor](../../tools/editor-web/), tests and servers. It draws nothing itself; a host program
+[Strand Editor](../../tools/editor/), tests and servers. It draws nothing itself; a host program
 draws its objects and gives it input and sound.
 
 - `Strand.Stage/` (netstandard2.1): `StageWorld` (the running scene and its Host), `StageObject`,
