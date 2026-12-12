@@ -11,6 +11,11 @@ Characters are now set up in the Inspector, in slots, like Game Creator. Needs S
   **Animation** (Animator parameters). Below them: **IK** (look at, feet on the ground),
   **Footsteps** (sounds by surface tag) and **Ragdoll** (with a Build button for humanoids).
 - Strand Character has its own icon.
+- A scene with characters and no Strand Event works: Strand Character starts Strand by itself.
+- **Animator Parameters** writes each parameter in the type the controller gives it (on the ground and
+  crouching as 1 or 0 for float parameters), has a **Stand** parameter (the opposite of Crouching) and
+  can count Vertical Speed like Move X and Move Z (Vertical Relative), so controllers built around
+  -1 to 1 floats work without changes.
 - New nodes: Start ragdoll, Recover from ragdoll, Is ragdoll. Walk to follows the NavMesh with the
   NavMesh Agent driver.
 - **GameObject > Strand > Character** makes a Player, a Point & Click player or a non-player

@@ -76,7 +76,12 @@ namespace Strand.Modules.Camera
 
         public bool HideObstacles { get => hideObstacles; set => hideObstacles = value; }
 
-        void OnEnable() => current = this;
+        void OnEnable()
+        {
+            current = this;
+            // The Camera module runs on Strand's Host: start it even in a scene without any Strand Event.
+            if (Application.isPlaying) Strand.Unity.StrandRunner.EnsureHost();
+        }
 
         void OnDisable()
         {

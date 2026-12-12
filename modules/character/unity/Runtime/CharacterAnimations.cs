@@ -16,7 +16,7 @@ namespace Strand.Modules.Character
 
     [Serializable]
     [StrandType("Animator Parameters", Icon = "clapperboard", Order = 1,
-        Description = "Feeds the movement to an Animator Controller: speeds for blend trees, bools for ground and crouch, triggers for jumps and landings. Parameters the controller does not have are skipped.")]
+        Description = "Feeds the movement to an Animator Controller: speeds for blend trees, ground and crouch states, triggers for jumps and landings. Each parameter is written in the type the controller gives it (on the ground as 1 or 0 for a float), and the ones it does not have are skipped.")]
     public sealed class AnimationAnimator : CharacterAnimation
     {
         public enum SpeedUnit { MetersPerSecond, WalkIsOneRunIsTwo, ZeroToOne }
@@ -30,11 +30,14 @@ namespace Strand.Modules.Character
         [Tooltip("Seconds the float parameters take to follow (smoother blends).")]
         [Min(0f)] public float damping = 0.1f;
 
+        [Tooltip("Vertical Speed counts like Move X and Move Z (divided by the run speed) instead of meters per second.")]
+        public bool verticalRelative = false;
+
         public AnimatorParameterNames parameters = new AnimatorParameterNames();
 
         Animator? found;
-        HashSet<int>? has;
-        int hashSpeed, hashMoveX, hashMoveZ, hashVertical, hashGrounded, hashCrouching, hashJump, hashLand, hashRagdoll;
+        Dictionary<int, AnimatorControllerParameterType>? has;
+        int hashSpeed, hashMoveX, hashMoveZ, hashVertical, hashGrounded, hashCrouching, hashStand, hashJump, hashLand, hashRagdoll;
 
         public override Animator? FindAnimator(StrandCharacter character)
         {
@@ -49,14 +52,15 @@ namespace Strand.Modules.Character
             if (a == null || !a.isActiveAndEnabled || a.runtimeAnimatorController == null) return false;
             if (has == null)
             {
-                has = new HashSet<int>();
-                foreach (var p in a.parameters) has.Add(p.nameHash);
+                has = new Dictionary<int, AnimatorControllerParameterType>();
+                foreach (var p in a.parameters) has[p.nameHash] = p.type;
                 hashSpeed = Animator.StringToHash(parameters.speed);
                 hashMoveX = Animator.StringToHash(parameters.moveX);
                 hashMoveZ = Animator.StringToHash(parameters.moveZ);
                 hashVertical = Animator.StringToHash(parameters.verticalSpeed);
                 hashGrounded = Animator.StringToHash(parameters.grounded);
                 hashCrouching = Animator.StringToHash(parameters.crouching);
+                hashStand = Animator.StringToHash(parameters.stand);
                 hashJump = Animator.StringToHash(parameters.jump);
                 hashLand = Animator.StringToHash(parameters.land);
                 hashRagdoll = Animator.StringToHash(parameters.ragdoll);
@@ -64,16 +68,32 @@ namespace Strand.Modules.Character
             return true;
         }
 
-        void Float(Animator a, int hash, float value, float dt)
+        /// <summary>Writes a number in the parameter's own type: a float follows with damping, an int rounds, a bool is on above 0.5.</summary>
+        void Float(Animator a, int hash, float value, float dt, bool damp = true)
         {
-            if (!has!.Contains(hash)) return;
-            if (damping > 0) a.SetFloat(hash, value, damping, Mathf.Max(dt, 1e-4f));
-            else a.SetFloat(hash, value);
+            if (!has!.TryGetValue(hash, out var type)) return;
+            switch (type)
+            {
+                case AnimatorControllerParameterType.Float:
+                    if (damp && damping > 0) a.SetFloat(hash, value, damping, Mathf.Max(dt, 1e-4f));
+                    else a.SetFloat(hash, value);
+                    break;
+                case AnimatorControllerParameterType.Int: a.SetInteger(hash, Mathf.RoundToInt(value)); break;
+                case AnimatorControllerParameterType.Bool: a.SetBool(hash, value > 0.5f); break;
+            }
         }
 
-        void Bool(Animator a, int hash, bool value)
+        /// <summary>Writes a yes/no in the parameter's own type: a float or int gets 1 or 0 (a float follows with damping).</summary>
+        void Bool(Animator a, int hash, bool value, float dt)
         {
-            if (has!.Contains(hash)) a.SetBool(hash, value);
+            if (!has!.TryGetValue(hash, out var type)) return;
+            if (type == AnimatorControllerParameterType.Bool) a.SetBool(hash, value);
+            else Float(a, hash, value ? 1f : 0f, dt);
+        }
+
+        void Trigger(Animator a, int hash)
+        {
+            if (has!.TryGetValue(hash, out var type) && type == AnimatorControllerParameterType.Trigger) a.SetTrigger(hash);
         }
 
         public override void Animate(StrandCharacter character, CharacterState state, float dt)
@@ -95,17 +115,18 @@ namespace Strand.Modules.Character
             Float(a, hashSpeed, shown, dt);
             Float(a, hashMoveX, local.x, dt);
             Float(a, hashMoveZ, local.z, dt);
-            if (has!.Contains(hashVertical)) a.SetFloat(hashVertical, v.y);
-            Bool(a, hashGrounded, state.Grounded || state.Controller != null);
-            Bool(a, hashCrouching, state.Crouching);
-            Bool(a, hashRagdoll, state.Ragdoll);
+            Float(a, hashVertical, verticalRelative ? v.y / run : v.y, dt, damp: verticalRelative);
+            Bool(a, hashGrounded, state.Grounded || state.Controller != null, dt);
+            Bool(a, hashCrouching, state.Crouching, dt);
+            Bool(a, hashStand, !state.Crouching, dt);
+            Bool(a, hashRagdoll, state.Ragdoll, dt);
         }
 
         public override void OnEvent(StrandCharacter character, CharacterState state, CharacterEvent e)
         {
             if (!Ready(character, out var a)) return;
-            if (e.Kind == CharacterEventKind.Jumped && has!.Contains(hashJump)) a.SetTrigger(hashJump);
-            else if (e.Kind == CharacterEventKind.Landed && has!.Contains(hashLand)) a.SetTrigger(hashLand);
+            if (e.Kind == CharacterEventKind.Jumped) Trigger(a, hashJump);
+            else if (e.Kind == CharacterEventKind.Landed) Trigger(a, hashLand);
         }
     }
 
@@ -123,14 +144,17 @@ namespace Strand.Modules.Character
         [Tooltip("Float: forward speed relative to where it faces, -1 to 1 at run speed.")]
         public string moveZ = "MoveZ";
 
-        [Tooltip("Float: up/down speed in meters per second (jump and fall poses).")]
+        [Tooltip("Float: up/down speed in meters per second, or like Move Z with Vertical Relative (jump and fall poses).")]
         public string verticalSpeed = "VerticalSpeed";
 
-        [Tooltip("Bool: on the ground.")]
+        [Tooltip("Bool (or a float that gets 1 or 0): on the ground.")]
         public string grounded = "Grounded";
 
-        [Tooltip("Bool: crouching.")]
+        [Tooltip("Bool (or a float that gets 1 or 0): crouching.")]
         public string crouching = "Crouching";
+
+        [Tooltip("Bool (or a float that gets 1 or 0): standing up, the opposite of Crouching. Empty: not written.")]
+        public string stand = "";
 
         [Tooltip("Trigger: it jumped.")]
         public string jump = "Jump";

@@ -123,6 +123,8 @@ namespace Strand.Modules.Character
         void OnEnable()
         {
             if (!active.Contains(this)) active.Add(this);
+            // The Character module runs on Strand's Host: start it even in a scene without any Strand Event.
+            if (Application.isPlaying) StrandRunner.EnsureHost();
         }
 
         void OnDisable()
