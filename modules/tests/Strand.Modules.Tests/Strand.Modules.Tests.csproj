@@ -22,5 +22,6 @@
     <ProjectReference Include="../../melee/core/Strand.Melee.csproj" />
     <ProjectReference Include="../../camera/core/Strand.Camera.csproj" />
     <ProjectReference Include="../../locomotion/core/Strand.Locomotion.csproj" />
+    <ProjectReference Include="../../interaction/core/Strand.Interaction.csproj" />
   </ItemGroup>
 </Project>

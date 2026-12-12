@@ -355,12 +355,14 @@ namespace Strand.Modules.Character
                     if (Prone && !world.HasRoom(Object, Settings.CrouchHeight)) return;
                     Prone = false;
                     CrouchToggled = true;
+                    if (Grounded) Crouching = true; // at once, also while another module controls it
                     break;
                 default:
                     if (Prone && !world.HasRoom(Object, Settings.CrouchHeight)) return;
                     Prone = false;
                     CrouchToggled = false;
                     ForceCrouch = false;
+                    if (Crouching && world.HasRoom(Object, Settings.Height)) Crouching = false;
                     break;
             }
         }

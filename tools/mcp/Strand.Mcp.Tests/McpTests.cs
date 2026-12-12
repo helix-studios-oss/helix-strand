@@ -661,6 +661,32 @@ public class McpTests
     }
 
     [Fact]
+    public void InteractorWalksToALeverPullsItAndPicksUpAKey()
+    {
+        const string Events = """
+            [{"object": "Hero", "document": {"format": "strand.event/0", "id": "go", "name": "Go",
+               "triggers": [{"type": "core.lifecycle.on-start@1"}],
+               "instructions": [{"type": "interaction.action.interact@1", "params": {"with": {"object": "Lever"}}},
+                                {"type": "interaction.action.interact@1", "params": {"with": {"object": "Key"}}},
+                                {"type": "core.debug.log@1", "params": {"text": "done"}}]}},
+             {"object": "Lever", "document": {"format": "strand.event/0", "id": "use", "name": "Use",
+               "triggers": [{"type": "interaction.event.on-use@1"}],
+               "instructions": [{"type": "core.debug.log@1", "params": {"text": {"signal": "core.args.param@1", "params": {"name": "kind"}}}}]}}]
+            """;
+        const string Setup = """
+            {"characters": {"Hero": {"position": [0, 0, 0], "forward": [0, 0, 1], "interactor": true}},
+             "interactives": {"Lever": {"kind": "switch", "position": [0, 1, 2], "facing": [0, 0, 1]},
+                              "Key": {"kind": "pick", "position": [1.5, 0, 2]}}}
+            """;
+        var r = Result(Tools.EventSimulate(events: Json(Events), steps: Json("""[{"wait": 8}]"""), setup: Json(Setup), dt: 1.0 / 60));
+        Assert.True(r["runs"]!["errors"]!.GetValue<int>() == 0, r.ToJsonString());
+        var log = r["log"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()).ToList();
+        Assert.Equal(new[] { "switch", "done" }, log);
+        var hero = r["modules"]!["characters"]!["Hero"]!;
+        Assert.True(hero["carrying"]?.GetValue<string>() == "Key", hero.ToJsonString());
+    }
+
+    [Fact]
     public void CharactersWalkJumpAndLandWithTheHeldKeys()
     {
         const string Events = """

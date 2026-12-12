@@ -1,0 +1,250 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "interaction.action.interact@1": {
+      "summary": "Hace que un personaje use un interactivo como lo hace el jugador con el botón de interactuar: camina hasta ahí, gira, estira la mano y lo usa.",
+      "use": [
+        "Un guardia que tira de la palanca de alarma cuando ve al jugador.",
+        "Un compañero que se sienta en el banco al final de una escena."
+      ],
+      "tips": [
+        "> *With* vacío usa lo que tiene enfocado; si carga algo, lo suelta. Termina como no cumplido si no hay nada para usar, está deshabilitado, el personaje está ocupado o tiene las manos llenas.",
+        "> Con *Wait* encendido sigue cuando vuelve la mano, o, en asientos, coberturas y empujes, cuando suelta."
+      ],
+      "related": [
+        "interaction.action.release@1",
+        "interaction.event.on-use@1",
+        "topic:interaction"
+      ],
+      "examples": [
+        {
+          "title": "Tirar de la alarma",
+          "context": "En un guardia, con la palanca como referencia de escena.",
+          "event": {
+            "name": "Alarma",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "interaction.action.interact@1",
+                "params": {
+                  "with": {
+                    "object": "#0"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interaction.action.release@1": {
+      "summary": "Hace que un personaje suelte: se levanta, sale de la cobertura, deja de empujar o apoya lo que carga.",
+      "use": [
+        "Levantar a todos cuando suena una alarma."
+      ],
+      "tips": [
+        "> Termina como no cumplido si no sostiene nada."
+      ],
+      "related": [
+        "interaction.action.interact@1",
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.action.set-switch@1": {
+      "summary": "Prende o apaga una palanca desde un script, sin que nadie la tire.",
+      "use": [
+        "Reiniciar las palancas de un puzzle."
+      ],
+      "tips": [
+        "> When used no se dispara: nadie la usó. Su manija igual se mueve."
+      ],
+      "related": [
+        "interaction.state.is-on@1"
+      ]
+    },
+    "interaction.action.set-enabled@1": {
+      "summary": "Deja que los personajes usen un interactivo, o no.",
+      "use": [
+        "Una puerta que se abre recién cuando aparece la llave; una palanca que funciona una vez."
+      ],
+      "related": [
+        "interaction.state.has-focus@1"
+      ]
+    },
+    "interaction.state.is-interacting@1": {
+      "summary": "Verdadera mientras un personaje camina hacia un interactivo, lo usa o lo sostiene.",
+      "use": [
+        "No dejar abrir el menú mientras está sentado."
+      ],
+      "tips": [
+        "> *Kind* lo restringe: solo asientos, solo coberturas…"
+      ],
+      "related": [
+        "interaction.event.on-start@1",
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.state.is-carrying@1": {
+      "summary": "Verdadera mientras un personaje carga algo que levantó (ese objeto, si se indica).",
+      "use": [
+        "Una puerta que se abre solo cuando el jugador trae la caja."
+      ],
+      "related": [
+        "interaction.action.release@1"
+      ]
+    },
+    "interaction.state.is-hidden@1": {
+      "summary": "Verdadera mientras un personaje está en una cobertura.",
+      "use": [
+        "Guardias que solo ven al jugador cuando no está escondido."
+      ],
+      "related": [
+        "topic:interaction"
+      ]
+    },
+    "interaction.state.is-on@1": {
+      "summary": "Verdadera mientras una palanca está prendida.",
+      "use": [
+        "Un portón que se abre cuando las tres palancas están prendidas."
+      ],
+      "related": [
+        "interaction.action.set-switch@1",
+        "interaction.event.on-use@1"
+      ]
+    },
+    "interaction.state.has-focus@1": {
+      "summary": "Verdadera mientras hay algo que el botón de interactuar usaría.",
+      "use": [
+        "Mostrar una mano en el HUD."
+      ],
+      "related": [
+        "interaction.state.focus-verb@1",
+        "interaction.event.on-focus@1"
+      ]
+    },
+    "interaction.state.focus-verb@1": {
+      "summary": "Qué haría ahora el botón de interactuar: Press, Pull, Pick up, Sit… Vacío si no hay nada enfocado.",
+      "use": [
+        "El texto del aviso: [E] Pick up."
+      ],
+      "tips": [
+        "> Cada interactivo puede tener su propio verbo en la sección Use."
+      ],
+      "related": [
+        "interaction.event.on-focus@1"
+      ]
+    },
+    "interaction.event.on-use@1": {
+      "summary": "Se dispara en los Events del propio interactivo cuando un personaje lo usa. Target es el personaje.",
+      "use": [
+        "Un botón que abre una puerta; una palanca que prende las luces."
+      ],
+      "tips": [
+        "> Se dispara cuando la mano llega, no cuando se aprieta el botón. Args: `kind`, `on` (el nuevo estado de una palanca)."
+      ],
+      "related": [
+        "interaction.state.is-on@1",
+        "topic:interaction"
+      ],
+      "examples": [
+        {
+          "title": "Luces",
+          "context": "En un Strand Interactive de tipo Switch, con una luz como referencia de escena.",
+          "event": {
+            "name": "Luces",
+            "triggers": [
+              {
+                "type": "interaction.event.on-use@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  },
+                  "active": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interaction.event.on-start@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando empieza una interacción, antes de caminar. Target es el interactivo.",
+      "use": [
+        "Esconder el aviso; bajar el arma."
+      ],
+      "tips": [
+        "> *Kind* filtra. Args: `kind`."
+      ],
+      "related": [
+        "interaction.event.on-end@1"
+      ]
+    },
+    "interaction.event.on-end@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando termina una interacción o apoya lo que cargaba. Target es el interactivo.",
+      "use": [
+        "Volver a levantar el arma; un sonido al apoyar una caja."
+      ],
+      "tips": [
+        "> *Kind* filtra. Args: `kind`, `how` (done, released, dropped, interrupted o gone)."
+      ],
+      "related": [
+        "interaction.event.on-start@1"
+      ]
+    },
+    "interaction.event.on-focus@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando un interactivo queda enfocado. Target es el interactivo.",
+      "use": [
+        "Mostrar un aviso con el verbo; resaltar el objeto."
+      ],
+      "tips": [
+        "> Args: `verb`. La sección Focus del Strand Interactor tiene un aviso rápido para prototipos."
+      ],
+      "related": [
+        "interaction.event.on-unfocus@1",
+        "interaction.state.focus-verb@1"
+      ]
+    },
+    "interaction.event.on-unfocus@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando el interactivo enfocado deja de estarlo. Target es ese interactivo.",
+      "use": [
+        "Esconder el aviso."
+      ],
+      "related": [
+        "interaction.event.on-focus@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "interaction",
+      "title": "Botones, objetos, asientos y coberturas",
+      "icon": "hand",
+      "group": "concepts",
+      "order": 48,
+      "summary": "Strand Interaction deja que un Strand Character use cosas con las manos y el cuerpo.",
+      "body": [
+        "## Interactivos",
+        "Agregá **Strand Interactive** a un objeto, o usá **GameObject > Strand > Interaction**, y elegí su tipo: Use, Button, Switch, Wheel, Pick Up, Carry, Push, Seat o Cover. Su eje azul apunta hacia quien lo usa (en un asiento, hacia donde mira quien se sienta). *Hand Targets* le dicen a cada mano adónde ir.",
+        "## El personaje",
+        "Agregá **Strand Interactor** junto al Strand Character. Enfoca el interactivo más cercano que tenga adelante; el botón de interactuar (E) camina hasta ahí, gira, estira la mano con IK y lo usa. Asientos, coberturas y cajas para empujar lo retienen hasta el botón, un salto o [[interaction.action.release@1|Let go]]. En una cobertura está escondido.",
+        "## Reaccionar",
+        "Poné [[interaction.event.on-use@1|When used]] en los Strand Events del propio interactivo: un botón abre una puerta, una palanca prende las luces."
+      ],
+      "related": [
+        "interaction.action.interact@1",
+        "interaction.event.on-use@1",
+        "topic:character-movement"
+      ]
+    }
+  ]
+}
