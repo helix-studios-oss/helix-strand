@@ -187,6 +187,24 @@ jobs:
           name: strand-editor
           path: tools/editor-web/dist/strand-editor.html
 
+  rust:
+    name: rust model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core/rust
+      - name: Format, lint and tests (conformance validation cases, every catalog node, the demos)
+        working-directory: core/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
   desktop:
     strategy:
       fail-fast: false
