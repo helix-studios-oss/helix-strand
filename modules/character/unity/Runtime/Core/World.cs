@@ -30,6 +30,14 @@ namespace Strand.Modules.Character
         /// <summary>How much it can steer in the air: 0 none, 1 as on the ground.</summary>
         public double AirControl = 0.4;
 
+        /// <summary>
+        /// Off: speeds change at a steady rate (Acceleration and Deceleration in meters per second per second).
+        /// On: like a spring, fast at first and gentle near the target speed, and a new direction eases round
+        /// too; Acceleration (getting faster) and Deceleration (slowing down) are then how quickly, per second
+        /// (about 10 and 4).
+        /// </summary>
+        public bool SmoothSpeed = false;
+
         /// <summary>Meters per second per second, down.</summary>
         public double Gravity = 25;
 
@@ -42,6 +50,12 @@ namespace Strand.Modules.Character
         /// <summary>How high a jump goes, in meters (holding the jump input; a tap goes about half).</summary>
         public double JumpHeight = 1.5;
 
+        /// <summary>Letting go of the jump input early cuts the jump short. Off: every jump goes the full height.</summary>
+        public bool VariableJumpHeight = true;
+
+        /// <summary>Seconds after a jump before it can jump again (an air jump too).</summary>
+        public double JumpCooldown = 0;
+
         /// <summary>Jumps it can do in the air: 1 is a double jump.</summary>
         public int AirJumps = 0;
 
@@ -53,6 +67,18 @@ namespace Strand.Modules.Character
 
         /// <summary>Degrees per second it turns toward where it moves. 0 never turns.</summary>
         public double TurnSpeed = 720;
+
+        /// <summary>
+        /// Seconds it takes to ease into and out of a turn (about how long a turn takes). 0 turns at a steady
+        /// Turn Speed, which is then also the most it turns per second.
+        /// </summary>
+        public double TurnSmoothing = 0;
+
+        /// <summary>
+        /// Turns toward where it actually goes (its speed, which eases into a new direction) instead of
+        /// where the input points.
+        /// </summary>
+        public bool FaceVelocity = false;
 
         /// <summary>Its height standing, in meters.</summary>
         public double Height = 1.8;

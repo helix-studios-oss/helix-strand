@@ -16,6 +16,15 @@ Characters are now set up in the Inspector, in slots, like Game Creator. Needs S
   crouching as 1 or 0 for float parameters), has a **Stand** parameter (the opposite of Crouching) and
   can count Vertical Speed like Move X and Move Z (Vertical Relative), so controllers built around
   -1 to 1 floats work without changes.
+- **Motion Controller** can ease its moves like Game Creator's player: **Smooth** speeds (fast at
+  first, gentle near the target, round turns), **Turn Smoothing** (seconds to ease in and out of a
+  turn), **Face Velocity** (turn toward where it actually goes), and for jumps **Variable Height**
+  (off: every jump goes the full height) and a **Cooldown** between jumps. The defaults keep 0.1's feel.
+- **IK: Lean** bends a humanoid's back with its momentum: forward when it speeds up, back when it
+  slows down and into the side of a turn, bone by bone.
+- Animator Parameters follow exponentially over **Damping** seconds (the same at any frame rate), with
+  their own **State Damping** for on-the-ground, crouching and standing floats, and an **Air Jump**
+  trigger for double jumps.
 - New nodes: Start ragdoll, Recover from ragdoll, Is ragdoll. Walk to follows the NavMesh with the
   NavMesh Agent driver.
 - **GameObject > Strand > Character** makes a Player, a Point & Click player or a non-player

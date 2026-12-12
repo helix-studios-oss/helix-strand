@@ -138,6 +138,10 @@ namespace Strand.Modules.Character
         double walkAnchorTime;
         double time;
         bool settled;
+        double jumpWait;
+        double? turnTarget;
+        double turnVelocity;
+        double turnYaw;
 
         // ---- actions
 
@@ -147,7 +151,7 @@ namespace Strand.Modules.Character
         /// </summary>
         public bool Jump(double height, List<CharacterEvent> events)
         {
-            if (Controller != null) return false;
+            if (Controller != null || jumpWait > 0) return false;
             bool fromGround = Grounded || (!jumpedThisAir && AirTime <= Settings.CoyoteTime);
             bool air = false;
             if (!fromGround)
@@ -159,7 +163,8 @@ namespace Strand.Modules.Character
             if (height <= 0) height = Settings.JumpHeight;
             Velocity = Velocity.WithY(Math.Sqrt(2 * Math.Max(0.01, Settings.Gravity) * height));
             jumpedThisAir = true;
-            cutJump = false;
+            cutJump = !Settings.VariableJumpHeight;
+            jumpWait = Math.Max(0, Settings.JumpCooldown);
             dashLeft = 0;
             if (Grounded)
             {
@@ -243,6 +248,8 @@ namespace Strand.Modules.Character
             dashLeft = 0;
             pushLeft = 0;
             jumpBuffer = 0;
+            turnTarget = null;
+            turnVelocity = 0;
         }
 
         // ---- the movement model
@@ -251,6 +258,7 @@ namespace Strand.Modules.Character
         public void Step(ICharacterWorld world, CharacterInput playerInput, double dt, List<CharacterEvent> events)
         {
             time += dt;
+            if (jumpWait > 0) jumpWait = Math.Max(0, jumpWait - dt);
             if (Controller != null || dt <= 0) return;
             var s = Settings;
             world.TryGetPosition(Object, out var position);
@@ -281,9 +289,16 @@ namespace Strand.Modules.Character
             {
                 double speed = Crouching ? s.CrouchSpeed : Sprinting ? s.RunSpeed : s.WalkSpeed;
                 var desired = input.Move * speed;
-                double rate = input.Move.Length > 0.01 ? s.Acceleration : s.Deceleration;
-                if (!Grounded) rate *= Math.Max(0, s.AirControl);
-                horizontal = Vec3.MoveTowards(horizontal, desired, rate * dt);
+                if (s.SmoothSpeed)
+                {
+                    horizontal = SmoothTowards(horizontal, desired, s, dt);
+                }
+                else
+                {
+                    double rate = input.Move.Length > 0.01 ? s.Acceleration : s.Deceleration;
+                    if (!Grounded) rate *= Math.Max(0, s.AirControl);
+                    horizontal = Vec3.MoveTowards(horizontal, desired, rate * dt);
+                }
             }
 
             // Jumps: buffered presses, coyote time, a short hop when the input is let go early.
@@ -357,9 +372,10 @@ namespace Strand.Modules.Character
 
             // Turn: where it goes, unless the world says otherwise (its rotation setting).
             var flat = Velocity.Flat;
-            var moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
-            if (s.TurnSpeed > 0 && world.FacingDirection(Object, this, moving) is Vec3 facing && facing.Flat.Length > 1e-6)
-                world.Face(Object, Vec3.RotateTowards(world.Forward(Object), facing.Flat, s.TurnSpeed * dt));
+            Vec3 moving;
+            if (s.FaceVelocity) moving = horizontal.Length > 0.1 && pushLeft <= 0 ? horizontal : Vec3.Zero;
+            else moving = flat.Length > 0.1 && (input.Move.Length > 0.01 || dashLeft > 0) ? (dashLeft > 0 ? flat : input.Move) : Vec3.Zero;
+            Turn(world, moving, dt);
 
             // Footsteps.
             if (Grounded && flat.Length > 0.5 && s.StepLength > 0)
@@ -375,6 +391,96 @@ namespace Strand.Modules.Character
             else if (!Grounded) stride = s.StepLength * 0.5;
 
             CheckWalk(after);
+        }
+
+        /// <summary>
+        /// Smooth speed changes: the velocity closes a share of the gap every second (Acceleration while it
+        /// gets faster, Deceleration otherwise), without overshooting, and stops dead below 0.1 m/s.
+        /// </summary>
+        static Vec3 SmoothTowards(Vec3 current, Vec3 desired, CharacterSettings s, double dt)
+        {
+            if (desired.Length < 0.1) desired = Vec3.Zero;
+            bool faster = current.Length < desired.Length;
+            double rate = Math.Max(0, faster ? s.Acceleration : s.Deceleration);
+            var next = current + (desired - current) * (1 - Math.Exp(-rate * dt));
+            if (faster)
+            {
+                if (Vec3.Dot(next, desired.Normalized) >= desired.Length) next = desired;
+            }
+            else if (next.Length < 0.1 && desired.Length < 0.1)
+            {
+                next = Vec3.Zero;
+            }
+            return next;
+        }
+
+        void Turn(ICharacterWorld world, Vec3 moving, double dt)
+        {
+            var s = Settings;
+            if (s.TurnSpeed <= 0) return;
+            var wanted = world.FacingDirection(Object, this, moving);
+            bool has = wanted is Vec3 w && w.Flat.Length > 1e-6;
+            if (s.TurnSmoothing <= 0)
+            {
+                turnTarget = null;
+                if (has) world.Face(Object, Vec3.RotateTowards(world.Forward(Object), wanted!.Value.Flat, s.TurnSpeed * dt));
+                return;
+            }
+            var forward = world.Forward(Object).Flat;
+            if (forward.Length < 1e-9) return;
+            double yaw = Yaw(forward);
+            // Something else turned it (a Face instruction, a teleport): start over from there.
+            if (turnTarget != null && Math.Abs(DeltaAngle(yaw, turnYaw)) > 0.5)
+            {
+                turnTarget = null;
+                turnVelocity = 0;
+            }
+            // Without a new direction it finishes the turn it was making.
+            if (has) turnTarget = Yaw(wanted!.Value.Flat);
+            if (turnTarget is not double target) return;
+            double next = SmoothDampAngle(yaw, target, ref turnVelocity, s.TurnSmoothing, s.TurnSpeed, dt);
+            if (Math.Abs(DeltaAngle(next, target)) < 0.01 && Math.Abs(turnVelocity) < 0.5)
+            {
+                next = target;
+                turnVelocity = 0;
+            }
+            double r = next * Math.PI / 180;
+            world.Face(Object, new Vec3(Math.Sin(r), 0, Math.Cos(r)));
+            turnYaw = next;
+        }
+
+        static double Yaw(Vec3 flat) => Math.Atan2(flat.X, flat.Z) * 180 / Math.PI;
+
+        static double DeltaAngle(double from, double to)
+        {
+            double d = (to - from) % 360;
+            if (d > 180) d -= 360;
+            else if (d < -180) d += 360;
+            return d;
+        }
+
+        /// <summary>A critically damped spring on an angle in degrees, at most <paramref name="maxSpeed"/> degrees per second.</summary>
+        static double SmoothDampAngle(double current, double target, ref double velocity, double smoothTime, double maxSpeed, double dt)
+        {
+            target = current + DeltaAngle(current, target);
+            smoothTime = Math.Max(1e-4, smoothTime);
+            double omega = 2 / smoothTime;
+            double x = omega * dt;
+            double decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+            double change = current - target;
+            double maxChange = maxSpeed * smoothTime;
+            change = Math.Max(-maxChange, Math.Min(maxChange, change));
+            double goal = current - change;
+            double temp = (velocity + omega * change) * dt;
+            velocity = (velocity - omega * temp) * decay;
+            double result = goal + (change + temp) * decay;
+            // Do not overshoot.
+            if ((target - current > 0) == (result > target))
+            {
+                result = target;
+                velocity = 0;
+            }
+            return result;
         }
 
         CharacterInput WalkInput(ICharacterWorld world, Vec3 position)

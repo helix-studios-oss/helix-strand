@@ -7,7 +7,7 @@ namespace Strand.Modules.Character
 {
     [Serializable]
     [StrandType("Motion Controller", Icon = "footprints", Order = 0,
-        Description = "Walks, runs and crouches with acceleration, and jumps with gravity, coyote time and a jump buffer. Any number can read a variable.")]
+        Description = "Walks, runs and crouches with acceleration (steady or smooth), turns (steady or eased) and jumps with gravity, coyote time and a jump buffer. Any number can read a variable.")]
     public sealed class MotionController : CharacterMotion
     {
         public MotionSpeeds speeds = new MotionSpeeds();
@@ -33,12 +33,20 @@ namespace Strand.Modules.Character
             Number(speeds.deceleration, ref s.Deceleration, self, full, 0);
             Number(speeds.airControl, ref s.AirControl, self, full, 0);
             Number(speeds.turnSpeed, ref s.TurnSpeed, self, full, 0);
+            Number(speeds.turnSmoothing, ref s.TurnSmoothing, self, full, 0);
+            if (full)
+            {
+                s.SmoothSpeed = speeds.smooth;
+                s.FaceVelocity = speeds.faceVelocity;
+                s.VariableJumpHeight = jump.variableHeight;
+            }
             Number(jump.height, ref s.JumpHeight, self, full, 0);
             double air = s.AirJumps;
             Number(jump.airJumps, ref air, self, full, 0);
             s.AirJumps = (int)Math.Round(Math.Min(100, air));
             Number(jump.coyoteTime, ref s.CoyoteTime, self, full, 0);
             Number(jump.jumpBuffer, ref s.JumpBuffer, self, full, 0);
+            Number(jump.cooldown, ref s.JumpCooldown, self, full, 0);
             Number(gravity.gravity, ref s.Gravity, self, full, 0);
             Number(gravity.fallMultiplier, ref s.FallMultiplier, self, full, 1);
             Number(gravity.maxFallSpeed, ref s.MaxFallSpeed, self, full, 0.1);
@@ -68,10 +76,13 @@ namespace Strand.Modules.Character
         [Tooltip("Meters per second while crouching.")]
         public StrandNumber crouch = new StrandNumber(2f);
 
-        [Tooltip("How fast it speeds up, in meters per second per second.")]
+        [Tooltip("Off: speeds change at a steady rate. On: like a spring, fast at first and gentle near the target speed, and a new direction eases round too; Acceleration and Deceleration are then how quickly, per second (about 10 and 4).")]
+        public bool smooth = false;
+
+        [Tooltip("How fast it speeds up: meters per second per second, or per second with Smooth.")]
         public StrandNumber acceleration = new StrandNumber(50f);
 
-        [Tooltip("How fast it stops without input.")]
+        [Tooltip("How fast it slows down without input: meters per second per second, or per second with Smooth.")]
         public StrandNumber deceleration = new StrandNumber(60f);
 
         [Tooltip("Steering in the air: 0 none, 1 as on the ground.")]
@@ -79,14 +90,23 @@ namespace Strand.Modules.Character
 
         [Tooltip("Degrees per second it turns. 0 never turns.")]
         public StrandNumber turnSpeed = new StrandNumber(720f);
+
+        [Tooltip("Seconds to ease into and out of a turn (about how long a turn takes). 0 turns at a steady Turn Speed.")]
+        public StrandNumber turnSmoothing = new StrandNumber(0f);
+
+        [Tooltip("Turn toward where it actually goes (its speed, which eases into a new direction) instead of where the input points.")]
+        public bool faceVelocity = false;
     }
 
     [Serializable]
     [StrandSection(Icon = "arrow-big-up", Title = "Jump")]
     public sealed class MotionJump
     {
-        [Tooltip("Meters, holding the jump input (a tap goes about half).")]
+        [Tooltip("Meters, holding the jump input (a tap goes about half with Variable Height).")]
         public StrandNumber height = new StrandNumber(1.5f);
+
+        [Tooltip("Letting go of the jump input early cuts the jump short. Off: every jump goes the full height.")]
+        public bool variableHeight = true;
 
         [Tooltip("Jumps in the air before landing: 1 is a double jump.")]
         public StrandNumber airJumps = new StrandNumber(0f);
@@ -96,6 +116,9 @@ namespace Strand.Modules.Character
 
         [Tooltip("Seconds a jump press is remembered before landing.")]
         public StrandNumber jumpBuffer = new StrandNumber(0.12f);
+
+        [Tooltip("Seconds after a jump before it can jump again (an air jump too).")]
+        public StrandNumber cooldown = new StrandNumber(0f);
     }
 
     [Serializable]

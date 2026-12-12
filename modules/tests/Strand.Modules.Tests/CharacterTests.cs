@@ -97,6 +97,113 @@ public class CharacterTests
     }
 
     [Fact]
+    public void SmoothSpeedEasesInAndOutAndRoundTurns()
+    {
+        var hero = World.Add("Hero", Vec3.Zero, new CharacterSettings
+        {
+            WalkSpeed = 4, RunSpeed = 4, SmoothSpeed = true, Acceleration = 10, Deceleration = 4,
+        }, true);
+        var state = Service.Character("Hero");
+        Run(0.1);
+        hero.Input = Input(z: 1);
+        Run(Dt);
+        double first = state.HorizontalSpeed;
+        Assert.InRange(first, 0.5, 0.7); // 4 * (1 - e^(-10/60)), fast at first
+        Run(0.1);
+        Assert.InRange(state.HorizontalSpeed, 2.3, 2.8);
+        Run(1);
+        Assert.InRange(state.HorizontalSpeed, 3.99, 4.0); // and gently at the end
+
+        // A right angle at full speed eases round: after 0.1 s it still drifts forward.
+        hero.Input = Input(x: 1);
+        Run(0.1);
+        Assert.True(state.Velocity.Z > 1, $"still drifting forward: {state.Velocity}");
+        Assert.True(state.Velocity.X > 1, $"already turning: {state.Velocity}");
+
+        // Letting go eases out, then stops dead below 0.1 m/s.
+        hero.Input = CharacterInput.None;
+        Run(0.5);
+        Assert.InRange(state.HorizontalSpeed, 0.2, 1.0);
+        Run(2);
+        Assert.Equal(0, state.HorizontalSpeed, 9);
+    }
+
+    [Fact]
+    public void TurnSmoothingEasesTheTurnAndFaceVelocityFollowsTheMotion()
+    {
+        var hero = World.Add("Hero", Vec3.Zero, new CharacterSettings { TurnSpeed = 1800, TurnSmoothing = 0.2 }, true);
+        Run(0.1);
+        hero.Input = Input(x: 1);
+        Run(Dt);
+        double first = Math.Atan2(hero.Forward.X, hero.Forward.Z) * 180 / Math.PI;
+        Assert.InRange(first, 0.5, 15); // eases in: no snap
+        Run(0.1);
+        double later = Math.Atan2(hero.Forward.X, hero.Forward.Z) * 180 / Math.PI;
+        Assert.InRange(later, 20, 60);
+        // Let go mid-turn: it still finishes the turn.
+        hero.Input = CharacterInput.None;
+        Run(1);
+        Assert.InRange(hero.Forward.X, 0.999, 1.0);
+
+        // A Face from outside is kept: no pulling back to the old target.
+        Service.Teleport("Hero", Vec3.Zero, new Vec3(0, 0, -1));
+        Run(0.5);
+        Assert.InRange(hero.Forward.Z, -1.0, -0.999);
+
+        // With Face Velocity it turns toward where it goes, which lags behind the input.
+        var other = World.Add("Other", new Vec3(10, 0, 0), new CharacterSettings
+        {
+            WalkSpeed = 4, RunSpeed = 4, SmoothSpeed = true, Acceleration = 10, Deceleration = 4,
+            TurnSpeed = 1800, FaceVelocity = true,
+        }, true);
+        var state = Service.Character("Other");
+        Run(0.1);
+        other.Input = Input(z: 1);
+        Run(1);
+        other.Input = Input(x: 1);
+        Run(0.1);
+        var v = state.Velocity.Flat.Normalized;
+        Assert.InRange(Vec3.Dot(other.Forward, v), 0.99, 1.000001);
+        Assert.True(other.Forward.Z > 0.5, $"still mostly forward, as its speed: {other.Forward}");
+    }
+
+    [Fact]
+    public void FullHeightJumpsAndTheJumpCooldown()
+    {
+        var hero = World.Add("Hero", Vec3.Zero, new CharacterSettings
+        {
+            Gravity = 9.81, FallMultiplier = 1, JumpHeight = 1.27, VariableJumpHeight = false,
+            JumpCooldown = 0.1, AirJumps = 1, CoyoteTime = 0, JumpBuffer = 0,
+        }, true);
+        var state = Service.Character("Hero");
+        Run(0.1);
+        // A tap still goes the full height.
+        hero.Input = Input(jump: true);
+        Run(Dt);
+        Assert.InRange(state.Velocity.Y, 4.8, 5.0); // 5 m/s (a jump force of 5), less a tick of gravity
+        hero.Input = CharacterInput.None;
+        double peak = 0;
+        for (int i = 0; i < 30; i++) { Run(Dt); peak = Math.Max(peak, hero.Position.Y); }
+        Assert.InRange(peak, 1.1, 1.27);
+
+        // An air jump right after the first waits for the cooldown.
+        Run(2);
+        Assert.True(state.Grounded);
+        hero.Input = Input(jump: true);
+        Run(Dt);
+        hero.Input = CharacterInput.None;
+        Run(Dt);
+        hero.Input = Input(jump: true); // 2 frames later: too soon, and no buffer remembers it
+        Run(Dt);
+        Assert.Equal(0, state.AirJumpsUsed);
+        hero.Input = CharacterInput.None;
+        Run(0.1);
+        hero.Input = Input(jump: true);
+        Run(Dt);
+        Assert.Equal(1, state.AirJumpsUsed);
+    }
+
+    [Fact]
     public void CoyoteTimeAndTheJumpBufferForgiveLateAndEarlyPresses()
     {
         var hero = Hero(0, 4, 0);

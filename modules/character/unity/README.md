@@ -26,7 +26,7 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   - **Driver**: Character Controller, or NavMesh Agent (characters walk around walls).
   - **Rotation**: where it moves, where the camera looks, toward a target, toward the pointer, or tank.
   - **Animation**: the Animator parameters it writes (speed, direction, grounded, jump, land...).
-  - Sections for **IK** (look at, feet on the ground), **Footsteps** (sounds by surface) and
+  - Sections for **IK** (look at, feet on the ground, lean with momentum), **Footsteps** (sounds by surface) and
     **Ragdoll** (built from a humanoid with one button).
 - **Strand Follow Camera**: a third-person camera that follows, orbits with the right mouse button
   or the right stick, and moves in when a wall is in the way.

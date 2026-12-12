@@ -124,6 +124,90 @@ namespace Strand.Modules.Character
         }
     }
 
+    /// <summary>
+    /// Leans a humanoid's back with its momentum: forward while it speeds up, back while it slows down, and
+    /// toward the side it is drifting in a turn. Bends bones after the Animator, so it needs no IK Pass.
+    /// </summary>
+    [Serializable]
+    [StrandSection(Icon = "wind", Title = "IK: Lean")]
+    public sealed class CharacterLean
+    {
+        [Serializable]
+        public sealed class Bend
+        {
+            [Tooltip("The bone to bend.")]
+            public HumanBodyBones bone = HumanBodyBones.Spine;
+
+            [Tooltip("Degrees forward at full speeding up.")]
+            public float speedingUp = 5f;
+
+            [Tooltip("Degrees forward at full slowing down (negative leans back).")]
+            public float slowingDown = -10f;
+
+            [Tooltip("Degrees toward the side it drifts, at full sideways speed.")]
+            public float sideways = 5f;
+
+            public Bend() { }
+
+            public Bend(HumanBodyBones bone, float speedingUp, float slowingDown, float sideways)
+            {
+                this.bone = bone;
+                this.speedingUp = speedingUp;
+                this.slowingDown = slowingDown;
+                this.sideways = sideways;
+            }
+        }
+
+        public bool enabled = false;
+
+        [Tooltip("The bones that bend, from the hips up. Each adds to the ones below it.")]
+        public List<Bend> bones = new List<Bend>
+        {
+            new Bend(HumanBodyBones.Spine, 5f, -10f, 5f),
+            new Bend(HumanBodyBones.Chest, 5f, 5f, 10f),
+            new Bend(HumanBodyBones.UpperChest, 10f, -5f, 5f),
+        };
+
+        [Tooltip("Seconds the lean takes to settle (leaning into a start takes half).")]
+        [Min(0.01f)] public float smoothing = 0.25f;
+
+        float forward, forwardSpeed, side, sideSpeed, lastLocalZ;
+        bool started;
+
+        internal void Apply(StrandCharacter character, float dt)
+        {
+            var state = character.State;
+            var animator = character.Animation.FindAnimator(character);
+            if (!enabled || state == null || animator == null || !animator.isHuman || dt <= 0f) return;
+
+            // How hard it speeds up or slows down, and how fast it drifts sideways, against its top speed.
+            float top = Mathf.Max(0.01f, (float)Math.Max(state.Settings.WalkSpeed, state.Settings.RunSpeed));
+            var v = StrandCharacter.V(state.Velocity);
+            var local = character.transform.InverseTransformDirection(new Vector3(v.x, 0f, v.z));
+            float accel = started ? (local.z - lastLocalZ) / dt : 0f;
+            lastLocalZ = local.z;
+            started = true;
+            bool on = !state.Ragdoll && state.Controller == null;
+            float wantForward = on ? Mathf.Clamp(accel / top, -1f, 1f) : 0f;
+            float wantSide = on ? Mathf.Clamp(local.x / top, -1f, 1f) : 0f;
+            float time = smoothing * (wantForward >= forward ? 0.5f : 1f);
+            forward = Mathf.SmoothDamp(forward, wantForward, ref forwardSpeed, time, Mathf.Infinity, dt);
+            side = Mathf.SmoothDamp(side, wantSide, ref sideSpeed, smoothing, Mathf.Infinity, dt);
+            if (Mathf.Abs(forward) < 1e-4f && Mathf.Abs(side) < 1e-4f) return;
+
+            var right = character.transform.right;
+            var ahead = character.transform.forward;
+            foreach (var b in bones)
+            {
+                var t = animator.GetBoneTransform(b.bone);
+                if (t == null) continue;
+                float pitch = forward >= 0f ? b.speedingUp * forward : b.slowingDown * -forward;
+                float roll = b.sideways * side;
+                t.rotation = Quaternion.AngleAxis(pitch, right) * Quaternion.AngleAxis(-roll, ahead) * t.rotation;
+            }
+        }
+    }
+
     /// <summary>Sounds at every footstep, picked by what it stands on.</summary>
     [Serializable]
     [StrandSection(Icon = "audio-lines", Title = "Footsteps")]

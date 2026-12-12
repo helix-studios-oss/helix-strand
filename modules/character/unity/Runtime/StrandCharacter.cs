@@ -9,7 +9,7 @@ namespace Strand.Modules.Character
     /// <summary>
     /// Makes a GameObject a Strand character, set up in the Inspector from slots: Player (how the player's
     /// input moves it), Motion (speeds, jumps, gravity), Driver (what moves and collides), Rotation (where
-    /// it faces) and Animation (how it drives its model), plus IK, Footsteps and Ragdoll. The Character
+    /// it faces) and Animation (how it drives its model), plus IK (Look At, Feet, Lean), Footsteps and Ragdoll. The Character
     /// module moves it every frame and fires its jump, landing and footstep Triggers on its own Events.
     /// </summary>
     [AddComponentMenu("Strand/Character")]
@@ -37,6 +37,7 @@ namespace Strand.Modules.Character
 
         [SerializeField] CharacterLookAt lookAt = new CharacterLookAt();
         [SerializeField] CharacterFeetIK feetIK = new CharacterFeetIK();
+        [SerializeField] CharacterLean lean = new CharacterLean();
         [SerializeField] CharacterFootsteps footsteps = new CharacterFootsteps();
         [SerializeField] CharacterRagdoll ragdoll = new CharacterRagdoll();
 
@@ -65,6 +66,7 @@ namespace Strand.Modules.Character
 
         public CharacterLookAt LookAt => lookAt;
         public CharacterFeetIK FeetIK => feetIK;
+        public CharacterLean Lean => lean;
         public CharacterFootsteps Footsteps => footsteps;
         public CharacterRagdoll Ragdoll => ragdoll;
 
@@ -150,6 +152,7 @@ namespace Strand.Modules.Character
             var state = State;
             if (state == null) return;
             Animation.Animate(this, state, Time.deltaTime);
+            lean.Apply(this, Time.deltaTime);
             if (lookAt.enabled || feetIK.enabled)
             {
                 var animator = Animation.FindAnimator(this);

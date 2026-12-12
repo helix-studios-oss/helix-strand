@@ -48,6 +48,7 @@ namespace Strand.Modules.Character.Editing
             EditorGUILayout.Space(4);
             StrandInspector.Section(serializedObject.FindProperty("lookAt"));
             StrandInspector.Section(serializedObject.FindProperty("feetIK"));
+            StrandInspector.Section(serializedObject.FindProperty("lean"));
             StrandInspector.Section(serializedObject.FindProperty("footsteps"));
             Ragdoll();
             serializedObject.ApplyModifiedProperties();
