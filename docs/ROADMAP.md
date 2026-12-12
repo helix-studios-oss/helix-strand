@@ -1,8 +1,8 @@
 # Roadmap
 
 Every milestone is published when done. All milestones of the first plan are done (December 2026),
-and the M6 editor has a desktop version: [Strand Editor for the desktop](../tools/editor-desktop/)
-(Tauri, Rust) with native files and Play in MonoGame or LÖVE.
+and the M6 editor is now [Strand Editor](../tools/editor/), a native app in Rust (egui) with native files,
+Game Creator style Event cards and Play in MonoGame or LÖVE. It replaced the first web and Tauri editors.
 Unity comes first; the other engines follow once the modules are in place.
 
 | Milestone | Scope | Done when |
@@ -13,7 +13,7 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M3** ✅ | [MCP server](../tools/mcp/) v1: catalog, guide, create/edit, validate, simulate, scaffold | An agent builds a working Event |
 | **M4** ✅ | Signals, Variables (global, local, on change), Save, [debugger](../engines/unity/com.helixstudios.strand/CHANGELOG.md) with traces, breakpoints and stepping | Basic samples |
 | **M5** ✅ | [Godot adapter](../engines/godot/): runtime, Godot nodes, Tween/Audio/Input/Save, Inspector editor, MCP engine `godot` | Same documents run in Godot: the suite passes inside Godot and the Basics demo plays |
-| **M6** ✅ | [Web editor](../tools/editor-web/) and [desktop editor](../tools/editor-desktop/) + [Strand Stage](../engines/stage/) (scene files) + [MonoGame](../engines/monogame/) | Edit and run without Unity or Godot: the Basics scene is edited in the browser or the desktop app and plays in MonoGame (F5 in the desktop app) |
+| **M6** ✅ | [Strand Editor](../tools/editor/) (first web, now native Rust) + [Strand Stage](../engines/stage/) (scene files) + [MonoGame](../engines/monogame/) | Edit and run without Unity or Godot: the Basics scene is edited in the editor and plays in MonoGame with F5 |
 | **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
 | **M8** ✅ | [LÖVE port](../engines/love/): [Lua core](../core/lua/) (LuaJIT, Lua 5.1 to 5.4), Strand Stage in Lua, LÖVE player | Passes the suite: 79/79 on every Lua, inside LÖVE too, and the Basics demo plays |
 | **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |

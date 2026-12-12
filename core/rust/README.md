@@ -22,4 +22,4 @@ Strand's document model in Rust, with no UI: what the [Strand Editor](../../tool
 cargo test     # conformance validation cases, every node of every catalog, the Unity demos, the Basics scene
 ```
 
-It mirrors the web editor's model (`tools/editor-web/src/model`), which it replaces.
+It started as a port of the first web editor's TypeScript model, which it replaced; [Strand Editor](../../tools/editor/) uses it.

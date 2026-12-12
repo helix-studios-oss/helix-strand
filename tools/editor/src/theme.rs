@@ -1,5 +1,5 @@
 //! Strand's look: the dark theme, and the colors of node kinds and modules (the same as the Unity and
-//! Godot editors and the web editor).
+//! Godot editors).
 
 use egui::{Color32, CornerRadius, FontFamily, FontId, Stroke, TextStyle, Visuals};
 use serde::Deserialize;

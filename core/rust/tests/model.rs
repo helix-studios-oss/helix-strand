@@ -1,4 +1,4 @@
-// The model tests of the web editor (tools/editor-web/tests/model.test.ts), in Rust: summary templates,
+// The model tests (first written for the web editor, which this crate replaced): summary templates,
 // sentences, validation against the conformance suite and the demos, scene edits, history and files.
 
 use serde_json::json;

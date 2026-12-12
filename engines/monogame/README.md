@@ -12,7 +12,7 @@ sounds. No content pipeline: sprites are PNG files and sounds WAV files next to 
   built-in font.
 - `Strand.MonoGame.Player/`: `strand-play`, the player.
 
-Make scenes with the [web editor](../../tools/editor-web/), by hand, or with an agent through the
+Make scenes with the [Strand Editor](../../tools/editor/), by hand, or with an agent through the
 [MCP server](../../tools/mcp/) (`scene_validate`, engine `stage`).
 
 ## Play a scene

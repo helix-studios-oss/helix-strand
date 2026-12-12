@@ -37,7 +37,7 @@ public sealed class StrandTools
            which steps finished, which Conditions were false, logs and errors with where they happened.
         The default engine is unity; engine "godot" is the Godot addon (godot.* nodes instead of unity.*; core, tween,
         audio, input and save nodes are the same), engine "stage" is Strand Stage, which plays scene files
-        (strand.scene/0, read spec_read scene) in MonoGame, LÖVE and the web editor (stage.* nodes, pixels with y down),
+        (strand.scene/0, read spec_read scene) in MonoGame, LÖVE and Strand Editor (stage.* nodes, pixels with y down),
         engine "unreal" is the Unreal Engine plugin (unreal.* nodes, centimeters with Z up; a preview), and
         engine "core" means nodes every engine has. event_port moves a Unity Event to Godot or Stage. In Godot an Event
         is a Strand Event node whose Document property holds the JSON; in a scene file it is an entry of an object's

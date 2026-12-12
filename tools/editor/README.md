@@ -19,9 +19,22 @@ Rust with [egui](https://github.com/emilk/egui). No web view, no Node: one progr
 - Undo and redo, unsaved changes marked in the title and asked about on close, files dropped on the
   window open, `strand-editor path/to/scene.json` opens a file. Panels can be moved and docked.
 
-Editing Event cards (Triggers, Instructions, Conditions with type pickers, constant-or-variable values)
-is the next milestone; until then the cards show as sentences, and the [web editor](../editor-web/) edits
-them.
+## Events, like Game Creator's Inspector
+
+![A Key's Events: When On start, Do While always, Rotate Self open with its fields](docs/editor-events.jpg)
+
+- An Event is **When** (Triggers) and **Do** (Instructions), plus Settings (id, reentry, note) and its
+  object References. Each node is a card with its icon, its color and its sentence; click it to open its
+  fields. Loops and branches hold their own lists of Conditions and Instructions inside the card.
+- **Add Trigger / Instruction / Condition** opens the type picker: every node of the catalog, grouped by
+  module and category, with icons and a description pane. Type to search (each word matches the start of a
+  word in the name, id, module, category or description), Up and Down move, Enter adds, Esc closes.
+- Every field has a source button: **Constant** (a field that fits the type: numbers, vectors, colors,
+  lists, input bindings, objects from the scene's paths), **Variable** (the scene's global and the object's
+  local variables, read with `core.variables.get@1`) or **Signal…** (the picker, showing only the Signals
+  whose value fits). A Signal shows as a card of its own, with its fields.
+- Cards turn off with the power button; the More menu (also on right-click) moves, copies, duplicates and
+  deletes; Paste puts a copied node in any list of the same kind. Each Event also has a JSON tab.
 
 ## Keys
 
@@ -43,6 +56,8 @@ cargo run --release                 # or: cargo run -- ../../engines/stage/demo/
 cargo test                          # the editor's state, files, Play, and the UI driven headless (egui_kittest)
 ```
 
+`STRAND_DEBUG_LAYOUT=1` marks in red the widgets that grew past their room.
+
 On Linux the program needs the usual desktop libraries at run time (X11 or Wayland, `libxkbcommon`, an
 OpenGL driver).
 
@@ -57,7 +72,7 @@ the repository's own builds, then `PATH`. `python3 scripts/players.py --rid win-
 |---|---|
 | `src/editor.rs` | The state without a window: document, undo history, file, selection, problems, Play |
 | `src/app.rs` | The window: toolbar, dockable panels ([egui_dock](https://github.com/Adanos020/egui_dock)), keys, dialogs ([rfd](https://github.com/PolyMeilex/rfd)), status bar |
-| `src/ui/` | Scene canvas, Hierarchy, Inspector (sections and fields in `widgets.rs`), Event cards, Problems and Output |
+| `src/ui/` | Scene canvas, Hierarchy, Inspector (sections and fields in `widgets.rs`), Event cards (`events.rs`), the type picker (`picker.rs`), Problems and Output |
 | `src/files.rs`, `src/player.rs` | Atomic saves; finding and running players |
 | `assets/icons/` | [Lucide](https://lucide.dev) icons (ISC license), copied by `scripts/icons.py`: the ones the catalogs and the module registry name, and the editor's own |
 
