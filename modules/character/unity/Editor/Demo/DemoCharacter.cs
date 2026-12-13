@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Strand.Unity;
 using Strand.Unity.Editing;
@@ -9,13 +10,12 @@ using UnityEngine.Rendering;
 namespace Strand.Modules.Character.Demo
 {
     /// <summary>
-    /// The Character module on its own: a yard where the player walks, runs, jumps, crouches under a low roof,
-    /// crawls prone under a lower one and tries every action of an Action Set (dodge, roll, slide, wave, prone,
-    /// walk toggle, an idle gesture), and a guide character that Instructions walk between two posts.
-    /// Events: Editor/Demo/Data/character.json.
-    /// The characters are capsules, unless the project has a character prefab with the asset label
+    /// The Character module on its own: a character on a round studio platform (a plinth on a plain background, lit by a
+    /// key, a fill and a rim light) who walks, jumps, crouches and tries every action of an Action Set (dodge, roll,
+    /// slide, wave, prone, walk toggle, an idle gesture). Events: Editor/Demo/Data/character.json.
+    /// The character is a capsule, unless the project has a character prefab with the asset label
     /// <c>StrandDemoCharacter</c>: a Strand Character with its own model, settings and Animator (with the states
-    /// Dodge, Roll, Slide, Wave and Stretch). Then both are that prefab. No model ships with the package. The demo is silent.
+    /// Dodge, Roll, Slide, Wave and Stretch). Then it is that prefab. No model ships with the package. The demo is silent.
     /// </summary>
     [InitializeOnLoad]
     static class DemoCharacter
@@ -25,6 +25,8 @@ namespace Strand.Modules.Character.Demo
         const string Scene = DemoLayout.Root + "/Modules/Character.unity";
         const string Data = "Packages/com.helixstudios.strand.character/Editor/Demo/Data/character.json";
         const string PrefabLabel = "StrandDemoCharacter";
+        const float Radius = 4f;
+        static readonly Color Background = new Color(0.2f, 0.22f, 0.25f);
 
         static DemoCharacter() => StrandDemos.Register(Info());
 
@@ -40,8 +42,8 @@ namespace Strand.Modules.Character.Demo
                 Icon = "person-standing",
                 TitleEn = "Module: Character",
                 TitleEs = "Módulo: Character",
-                SummaryEn = "The Character module alone: walk, run, jump, crouch and every action of an Action Set (dodge, roll, slide, wave, prone, walk toggle, an idle gesture), and a guide that Instructions walk between two posts.",
-                SummaryEs = "El módulo Character solo: caminar, correr, saltar, agacharse y cada acción de un Action Set (esquivar, rodar, deslizarse, saludar, cuerpo a tierra, caminar lento, un gesto en reposo), y un guía que las Instructions llevan entre dos postes.",
+                SummaryEn = "The Character module alone, on a round platform: walk, run, jump, crouch and every action of an Action Set (dodge, roll, slide, wave, prone, walk toggle, an idle gesture).",
+                SummaryEs = "El módulo Character solo, sobre una plataforma redonda: caminar, correr, saltar, agacharse y cada acción de un Action Set (esquivar, rodar, deslizarse, saludar, cuerpo a tierra, caminar lento, un gesto en reposo).",
                 ControlsEn = "**WASD** moves · **Shift** runs · **Space** jumps · **C** crouches (while running: slide) · **Alt** dodges · **V** rolls · **Z** prone · **G** waves · **Caps Lock** strolls · **right mouse** turns the camera · **R** restarts",
                 ControlsEs = "**WASD** mueve · **Shift** corre · **Espacio** salta · **C** agacha (corriendo: se desliza) · **Alt** esquiva · **V** rueda · **Z** cuerpo a tierra · **G** saluda · **Bloq Mayús** camina lento · **botón derecho** gira la cámara · **R** reinicia",
                 ScenePath = Scene,
@@ -50,9 +52,8 @@ namespace Strand.Modules.Character.Demo
             };
             info.Highlights.AddRange(new[]
             {
-                "character.event.on-action-start@1", "character.event.on-action-moment@1", "character.action.do@1",
-                "character.action.walk-to@1",
-                "character.state.is-prone@1", "character.state.is-crouching@1",
+                "character.event.on-action-start@1", "character.event.on-action-moment@1",
+                "character.state.action@1", "character.state.is-prone@1", "character.state.is-crouching@1",
             });
             foreach (var e in DemoData.LoadAt(Data)) info.Events.Add((e.Object, e.Document));
             return info;
@@ -63,70 +64,73 @@ namespace Strand.Modules.Character.Demo
             var b = new DemoBuilder(Folder);
             var scene = DemoBuilder.NewScene();
 
-            var sun = GameObject.Find("Directional Light");
-            if (sun != null)
+            // ---- a studio: a key, a fill and a rim light, trilight ambient, a plain background
+            var key = GameObject.Find("Directional Light");
+            if (key != null) Object.DestroyImmediate(key);
+            var stage = new GameObject("Stage").transform;
+            Light(stage, "Key", new Vector3(45f, 150f, 0f), 1.6f, new Color(1f, 0.96f, 0.9f), true);
+            Light(stage, "Fill", new Vector3(20f, 235f, 0f), 0.45f, new Color(0.8f, 0.87f, 1f), false);
+            Light(stage, "Rim", new Vector3(30f, 0f, 0f), 0.9f, Color.white, false);
+            RenderSettings.skybox = null;
+            RenderSettings.fog = false;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.5f, 0.55f, 0.62f);
+            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.37f, 0.4f);
+            RenderSettings.ambientGroundColor = new Color(0.2f, 0.19f, 0.18f);
+
+            // ---- the round stepped platform, with an invisible wall around its top
+            var platform = new GameObject("Platform");
+            platform.transform.SetParent(stage, false);
+            var mesh = PlatformMesh();
+            platform.AddComponent<MeshFilter>().sharedMesh = mesh;
+            platform.AddComponent<MeshRenderer>().sharedMaterials = new[]
             {
-                sun.name = "Sun";
-                sun.transform.rotation = Quaternion.Euler(50, -30, 0);
+                b.Material("Platform Top", new Color(0.56f, 0.58f, 0.62f)),
+                b.Material("Platform Stone", new Color(0.5f, 0.52f, 0.56f)),
+                b.Material("Platform Base", new Color(0.16f, 0.18f, 0.22f)),
+            };
+            platform.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var edge = new GameObject("Edge").transform;
+            edge.SetParent(platform.transform, false);
+            const int Walls = 32;
+            for (int i = 0; i < Walls; i++)
+            {
+                float a = i * 360f / Walls;
+                var wall = new GameObject("Wall " + (i + 1));
+                wall.transform.SetParent(edge, false);
+                wall.transform.localRotation = Quaternion.Euler(0, a, 0);
+                wall.transform.localPosition = wall.transform.localRotation * new Vector3(0, 1.5f, Radius + 0.1f);
+                wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * (Radius + 0.1f) / Walls + 0.1f, 3f, 0.2f);
             }
-            var sky = new Color(0.62f, 0.74f, 0.88f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.6f, 0.62f, 0.7f);
 
-            var floor = b.Material("Floor", new Color(0.55f, 0.6f, 0.55f));
-            var stone = b.Material("Stone", new Color(0.66f, 0.66f, 0.7f));
-            var wood = b.Material("Wood", new Color(0.55f, 0.38f, 0.22f));
-            var roof = b.Material("Roof", new Color(0.94f, 0.55f, 0.25f));
-            var low = b.Material("Low Roof", new Color(0.93f, 0.36f, 0.42f));
-
-            // ---- the yard: a floor, blocks to jump on, a ramp, a low roof to crouch under, a lower one to crawl under
-            var yard = new GameObject("Yard").transform;
-            b.Primitive(PrimitiveType.Cube, "Floor", new Vector3(0, -0.25f, 0), new Vector3(40, 0.5f, 40), floor, yard);
-            b.Primitive(PrimitiveType.Cube, "Block Low", new Vector3(-6, 0.25f, 6), new Vector3(2, 0.5f, 2), stone, yard);
-            b.Primitive(PrimitiveType.Cube, "Block Mid", new Vector3(-6, 0.5f, 9), new Vector3(2, 1f, 2), stone, yard);
-            b.Primitive(PrimitiveType.Cube, "Block High", new Vector3(-6, 0.75f, 12), new Vector3(2, 1.5f, 2), stone, yard);
-            var ramp = b.Primitive(PrimitiveType.Cube, "Ramp", new Vector3(-12, 0.9f, 8), new Vector3(3, 0.3f, 8), stone, yard);
-            ramp.transform.rotation = Quaternion.Euler(-14, 0, 0);
-
-            // Crouch: 1.3 m under the roof (standing is 1.8, crouching 1.1).
-            Tunnel(b, "Crouch Roof", new Vector3(6, 0, 8), 1.3f, roof, wood, yard);
-            // Prone: 0.7 m (prone is 0.5).
-            Tunnel(b, "Prone Roof", new Vector3(12, 0, 8), 0.7f, low, wood, yard);
-
+            // ---- the character
             var prefab = AssetDatabase.FindAssets("l:" + PrefabLabel + " t:GameObject").Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<GameObject>).FirstOrDefault(g => g != null && g.TryGetComponent<StrandCharacter>(out _));
-
-            // ---- the player
-            var spawn = new GameObject("Spawn");
-            spawn.transform.position = new Vector3(0, 0, -4);
-            var player = Character(b, "Player", spawn.transform.position, new Color(0.655f, 0.545f, 0.98f), prefab);
+            var player = Character(b, "Player", Vector3.zero, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
-            var set = ActionSet();
-            character.Actions.sets.Add(set);
+            character.Actions.sets.Add(ActionSet());
             Keep(character);
-
-            // ---- a guide the Instructions move: Walk to, then Do action
-            var guide = Character(b, "Guide", new Vector3(-3, 0, 16), new Color(0.98f, 0.75f, 0.3f), prefab);
-            var guideCharacter = guide.GetComponent<StrandCharacter>();
-            guideCharacter.PlayerControlled = false;
-            guide.tag = "Untagged";
-            guideCharacter.Actions.sets.Add(set);
-            Keep(guideCharacter);
-            Post(b, "Post A", new Vector3(-3, 0, 16), wood, yard);
-            Post(b, "Post B", new Vector3(5, 0, 16), wood, yard);
 
             var mainCamera = Camera.main;
             if (mainCamera != null)
             {
                 mainCamera.clearFlags = CameraClearFlags.SolidColor;
-                mainCamera.backgroundColor = sky;
-                mainCamera.fieldOfView = 55;
+                mainCamera.backgroundColor = Background;
+                mainCamera.fieldOfView = 35;
+                mainCamera.nearClipPlane = 0.05f;
                 var follow = mainCamera.gameObject.AddComponent<StrandFollowCamera>();
                 follow.Target = player.transform;
-                follow.Distance = 7;
-                follow.Pitch = 20;
-                mainCamera.transform.SetPositionAndRotation(new Vector3(0, 3.4f, -10.6f), Quaternion.Euler(20, 0, 0));
+                // In front of the character, a little to its side, like a studio shot.
+                follow.Distance = 9;
+                follow.Pitch = 16;
+                follow.Yaw = 200;
+                // The edge's invisible wall must not pull the camera in.
+                var settings = new SerializedObject(follow);
+                settings.FindProperty("avoidWalls").boolValue = false;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                var rotation = Quaternion.Euler(16, 200, 0);
+                mainCamera.transform.SetPositionAndRotation(Vector3.up * 1.4f + rotation * Vector3.back * 9, rotation);
             }
 
             var game = new GameObject("Game");
@@ -141,7 +145,112 @@ namespace Strand.Modules.Character.Demo
             Debug.Log("[Strand] The Character demo created at " + Scene + ". Press Play and try every action.");
         }
 
-        /// <summary>The Action Set both characters share, saved as an asset to open in the Inspector.</summary>
+        static void Light(Transform parent, string name, Vector3 euler, float intensity, Color colour, bool shadows)
+        {
+            var go = new GameObject(name + " Light");
+            go.transform.SetParent(parent, false);
+            go.transform.rotation = Quaternion.Euler(euler);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = intensity;
+            light.color = colour;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+        }
+
+        /// <summary>
+        /// A round stepped platform like a studio plinth: its top flush with the ground (y 0), two steps down. Three
+        /// submeshes: the top, the stone steps, the dark base. Saved next to the scene.
+        /// </summary>
+        static Mesh PlatformMesh()
+        {
+            string path = Folder + "/Platform.asset";
+            AssetDatabase.DeleteAsset(path);
+            const int N = 96;
+            const float R0 = Radius, R1 = R0 + 0.035f, R2 = R0 + 0.09f;
+            const float Y1 = -0.07f, Y2 = Y1 - 0.045f, Y3 = Y2 - 0.2f;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var top = new List<int>();
+            var stone = new List<int>();
+            var dark = new List<int>();
+
+            vertices.Add(Vector3.zero);
+            normals.Add(Vector3.up);
+            uvs.Add(new Vector2(0.5f, 0.5f));
+            for (int i = 0; i <= N; i++)
+            {
+                float a = i * Mathf.PI * 2f / N;
+                var p = new Vector3(Mathf.Cos(a) * R0, 0f, Mathf.Sin(a) * R0);
+                vertices.Add(p);
+                normals.Add(Vector3.up);
+                uvs.Add(new Vector2(p.x / (2f * R0) + 0.5f, p.z / (2f * R0) + 0.5f));
+            }
+            for (int i = 0; i < N; i++) top.AddRange(new[] { 0, 2 + i, 1 + i });
+
+            void Side(float radius, float high, float low, List<int> into)
+            {
+                int start = vertices.Count;
+                for (int i = 0; i <= N; i++)
+                {
+                    float a = i * Mathf.PI * 2f / N;
+                    var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    vertices.Add(outward * radius + Vector3.up * high);
+                    vertices.Add(outward * radius + Vector3.up * low);
+                    normals.Add(outward);
+                    normals.Add(outward);
+                    uvs.Add(new Vector2(i / (float)N * 8f, high));
+                    uvs.Add(new Vector2(i / (float)N * 8f, low));
+                }
+                for (int i = 0; i < N; i++)
+                {
+                    int t0 = start + i * 2, b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3;
+                    into.AddRange(new[] { t0, t1, b0, t1, b1, b0 });
+                }
+            }
+
+            void Ring(float inner, float outer, float height, List<int> into)
+            {
+                int start = vertices.Count;
+                for (int i = 0; i <= N; i++)
+                {
+                    float a = i * Mathf.PI * 2f / N;
+                    var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    vertices.Add(d * inner + Vector3.up * height);
+                    vertices.Add(d * outer + Vector3.up * height);
+                    normals.Add(Vector3.up);
+                    normals.Add(Vector3.up);
+                    uvs.Add(new Vector2(i / (float)N * 8f, 0f));
+                    uvs.Add(new Vector2(i / (float)N * 8f, 1f));
+                }
+                for (int i = 0; i < N; i++)
+                {
+                    int i0 = start + i * 2, o0 = i0 + 1, i1 = i0 + 2, o1 = i0 + 3;
+                    into.AddRange(new[] { i0, i1, o0, i1, o1, o0 });
+                }
+            }
+
+            Side(R0, 0f, Y1, stone);
+            Ring(R0, R1, Y1, stone);
+            Side(R1, Y1, Y2, stone);
+            Ring(R1, R2, Y2, dark);
+            Side(R2, Y2, Y3, dark);
+
+            var mesh = new Mesh { name = "Platform" };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = 3;
+            mesh.SetTriangles(top, 0);
+            mesh.SetTriangles(stone, 1);
+            mesh.SetTriangles(dark, 2);
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        /// <summary>The character's Action Set, saved as an asset to open in the Inspector.</summary>
         static StrandActionSet ActionSet()
         {
             string path = Folder + "/Character Actions.asset";
@@ -203,24 +312,6 @@ namespace Strand.Modules.Character.Demo
         static void Keep(StrandCharacter character)
         {
             if (PrefabUtility.IsPartOfPrefabInstance(character)) PrefabUtility.RecordPrefabInstancePropertyModifications(character);
-        }
-
-        static void Tunnel(DemoBuilder b, string name, Vector3 at, float clearance, Material top, Material legs, Transform parent)
-        {
-            var go = new GameObject(name).transform;
-            go.SetParent(parent, false);
-            go.position = at;
-            b.Primitive(PrimitiveType.Cube, name + " Top", new Vector3(0, clearance + 0.1f, 0), new Vector3(3, 0.2f, 6), top, go);
-            b.Primitive(PrimitiveType.Cube, name + " Left", new Vector3(-1.6f, (clearance + 0.2f) / 2f, 0), new Vector3(0.2f, clearance + 0.2f, 6), legs, go);
-            b.Primitive(PrimitiveType.Cube, name + " Right", new Vector3(1.6f, (clearance + 0.2f) / 2f, 0), new Vector3(0.2f, clearance + 0.2f, 6), legs, go);
-        }
-
-        static void Post(DemoBuilder b, string name, Vector3 at, Material wood, Transform parent)
-        {
-            var go = new GameObject(name).transform;
-            go.SetParent(parent, false);
-            go.position = at;
-            b.Primitive(PrimitiveType.Cylinder, name + " Pole", new Vector3(0.8f, 0.6f, 0), new Vector3(0.12f, 0.6f, 0.12f), wood, go, keepCollider: false);
         }
     }
 }
