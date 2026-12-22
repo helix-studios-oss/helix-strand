@@ -458,7 +458,11 @@ public class McpTests
                 var target = K.Engine(to).ById.GetValueOrDefault(rule!["id"]!.GetValue<string>());
                 if (target == null) { problems.Add($"{from} -> {rule["id"]}: missing in {to}"); continue; }
                 var renames = rule["params"] as JsonObject;
-                var expected = (source["params"] as JsonArray ?? new JsonArray()).Select(p => (renames?[p!["name"]!.GetValue<string>()]?.GetValue<string>() ?? p!["name"]!.GetValue<string>())).OrderBy(x => x);
+                var unsupported = (rule["unsupported"] as JsonArray ?? new JsonArray()).Select(p => p!.GetValue<string>()).ToHashSet();
+                var parameters = source["params"] as JsonArray ?? new JsonArray();
+                foreach (string key in unsupported)
+                    Assert.Contains(parameters, p => p!["name"]!.GetValue<string>() == key && p["required"]?.GetValue<bool>() != true);
+                var expected = parameters.Where(p => !unsupported.Contains(p!["name"]!.GetValue<string>())).Select(p => (renames?[p!["name"]!.GetValue<string>()]?.GetValue<string>() ?? p!["name"]!.GetValue<string>())).OrderBy(x => x);
                 var actual = (target["params"] as JsonArray ?? new JsonArray()).Select(p => p!["name"]!.GetValue<string>()).OrderBy(x => x);
                 if (!expected.SequenceEqual(actual)) problems.Add($"{from} -> {rule["id"]}: ({string.Join(", ", expected)}) vs ({string.Join(", ", actual)})");
             }

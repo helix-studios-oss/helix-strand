@@ -60,26 +60,29 @@ for f in files.values():
         if not entry.get("examples") and node_id in EXAMPLES:
             entry["examples"] = [EXAMPLES[node_id]]
 
-# ---- validation
-ids = set()
-for path in ["Runtime/Unity/UnityNodes.cs", "Modules/Tween/Runtime/TweenNodes.cs", "Modules/Audio/Runtime/AudioNodes.cs",
-             "Modules/Input/Runtime/InputNodes.cs", "Modules/Save/Runtime/SaveNodes.cs", "Runtime/Core/Nodes/CoreNodes.cs", "Runtime/Core/Nodes/CoreIds.cs"]:
-    p = os.path.join(PKG, path)
-    if os.path.exists(p):
-        ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', open(p).read()))
-# core ids built with AddJump and CoreIds constants
-core = subprocess.run(["grep", "-rhoE", r'"[a-z]+(\.[a-z0-9-]+)+@[0-9]+"|AddJump\(catalog, "[a-z-]+"', os.path.join(PKG, "Runtime/Core")], capture_output=True, text=True).stdout
-for m in re.findall(r'AddJump\(catalog, "([a-z-]+)"', core): ids.add(f"core.control.{m}@1")
-ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', core))
-for module in MODULE_FILES:
-    for p in glob.glob(os.path.join(ROOT, "modules", module, "core", "*.cs")):
-        ids |= set(re.findall(r'"([a-z]+(?:\.[a-z0-9-]+)+@[0-9]+)"', open(p).read()))
-ids = {i for i in ids if not i.startswith(("strand.",))}
+# Unity-specific nodes augment the portable module catalogs.
+from pathlib import Path
+import copy
+original = copy.deepcopy(files)
+catalogs = [Path(ROOT) / "engines/unity/catalog/unity.catalog.json", *Path(ROOT).glob("modules/*/*.catalog.json")]
+ids = {node["id"] for path in catalogs for node in json.loads(path.read_text(encoding="utf-8"))["nodes"]}
+updates = json.loads(Path(__file__).with_name("updates.json").read_text(encoding="utf-8"))
+for module in ("perception", "destruction", "vfx"):
+    MODULE_FILES[module] = json.loads((Path(ROOT) / "modules" / module / "unity/strand-guide.json").read_text(encoding="utf-8"))
+for name, languages in updates.items():
+    for key, value in languages["en"].items():
+        if key == "nodes":
+            files[name][key].update(value)
+        else:
+            files[name][key] = value
 nodes_all = {}
-for f in files.values(): nodes_all.update(f.get("nodes", {}))
+for f in [*files.values(), *MODULE_FILES.values()]: nodes_all.update(f.get("nodes", {}))
 missing = sorted(ids - set(nodes_all)); extra = sorted(set(nodes_all) - ids)
 topics = {t["id"] for t in TOPICS + RECIPES} | {t["id"] for f in MODULE_FILES.values() for t in f["topics"]}; terms = {g["id"] for g in GLOSSARY}; lessons = {l["id"] for l in LESSONS}
 modules = {"core", "unity", "tween", "audio", "input", "save"} | set(MODULE_FILES); demos = {"basics", "quiz", "shooter", "mushroom-gate", "night-watch", "cloud-climb", "arena-trial", "camera-tour"}
+topics.update(t["id"] for f in files.values() for t in f.get("topics", []))
+demos.update({"core", "behavior", "perception", "camera", "range", "character", "dialogue", "plaza",
+              "inventory", "melee", "quests", "shooter-module", "stats", "destruction", "vfx"})
 problems = []
 def check_page(p, where):
     if ":" not in p:
@@ -107,8 +110,16 @@ print("node ids:", len(ids), "guide entries:", len(nodes_all))
 print("missing:", missing); print("extra:", extra)
 print("\n".join(problems) or "links ok")
 if missing or extra or problems: sys.exit(1)
-for name, f in files.items():
-    data = {k: v for k, v in f.items() if v}
-    if name.startswith("module:"): write(os.path.join(ROOT, "modules", name[7:], "unity"), data)
-    else: write(os.path.join(PKG, "Modules", name), data)
+for name, f in original.items():
+    folder = os.path.join(ROOT, "modules", name[7:], "unity") if name.startswith("module:") else os.path.join(PKG, "Modules", name)
+    for lang in ("en", "es"):
+        data = {"format": "strand.guide/0", "language": lang}
+        data.update(resolve({k: v for k, v in f.items() if v}, lang))
+        for key, value in updates.get(name, {}).get(lang, {}).items():
+            if key == "nodes":
+                data[key].update(value)
+            else:
+                data[key] = value
+        filename = "strand-guide.json" if lang == "en" else "strand-guide.es.json"
+        Path(folder, filename).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("written")

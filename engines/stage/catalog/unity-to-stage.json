@@ -14,7 +14,7 @@
     "unity.ui.set-text@1": { "id": "stage.ui.set-text@1" },
     "unity.event.send-command@1": { "id": "stage.event.send-command@1" },
     "unity.gameobject.destroy@1": { "id": "stage.object.destroy@1" },
-    "unity.gameobject.spawn@1": { "id": "stage.object.spawn@1", "params": { "prefab": "template" }, "check": "template: Stage copies an object of the scene; point it at an inactive template object" },
+    "unity.gameobject.spawn@1": { "unsupported": ["reuse", "scope", "save-as"], "id": "stage.object.spawn@1", "params": { "prefab": "template" }, "check": "template: Stage copies an object of the scene; point it at an inactive template object" },
     "unity.scene.load@1": { "id": "stage.scene.load@1", "check": "scene: Unity takes a scene name, Stage a scene file such as level-2.scene.json" },
     "unity.scene.reload@1": { "id": "stage.scene.reload@1" },
     "unity.transform.keep-moving@1": { "id": "stage.object.keep-moving@1", "check": "velocity: Stage moves in pixels per second with y down" },
