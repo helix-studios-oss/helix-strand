@@ -35,6 +35,8 @@ Build gameplay in the Inspector with Events, Triggers, Instructions and Conditio
 
 ### Gameplay that reads like a sentence
 
+[Play the eight Unity demos](samples/StrandUnity/README.md)
+
 A door that opens only if you have the key, built in the Inspector:
 
 - **When** Space is pressed

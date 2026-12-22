@@ -209,6 +209,7 @@ namespace Strand.Unity.Editing
                     case "nodes": KindPage(book, id); break;
                     case "module": ModulePage(book, id); break;
                     case "demos": DemosPage(); break;
+                    case "demo": DemoPage(book, id); break;
                     default: NotFound(page); break;
                 }
             foreach (var problem in book.Problems)
@@ -253,10 +254,12 @@ namespace Strand.Unity.Editing
 
             var lessons = new List<GuideLesson>(book.Lessons.Values);
             lessons.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : string.CompareOrdinal(a.Title, b.Title));
-            if (lessons.Count > 0)
+            foreach (bool tours in new[] { false, true })
             {
-                NavGroup(T("Lessons", "Lecciones"));
-                foreach (var lesson in lessons) NavItem("lesson:" + lesson.Id, lesson.Icon, S.Running, lesson.Title);
+                var group = lessons.FindAll(l => GuideLessons.IsTour(l) == tours);
+                if (group.Count == 0) continue;
+                NavGroup(tours ? T("Demo tours", "Recorridos por las demos") : T("Lessons", "Lecciones"));
+                foreach (var lesson in group) NavItem("lesson:" + lesson.Id, lesson.Icon, S.Running, lesson.Title);
             }
 
             foreach (var (group, title) in new[] { ("concepts", T("Concepts", "Conceptos")), ("recipes", T("Recipes", "Recetas")) })
@@ -323,6 +326,7 @@ namespace Strand.Unity.Editing
             string key = kind switch
             {
                 "term" => "glossary",
+                "demo" => "demos",
                 "node" => StrandCatalog.Current.TryGet(id, out var d) ? "nodes:" + KindKey(d.Kind) : "",
                 _ => page,
             };
@@ -367,6 +371,7 @@ namespace Strand.Unity.Editing
                 "Hacé click en el **?** al lado de cualquier sección o tarjeta de un Strand Event, o en el buscador de nodos, para abrir su página acá."), Open));
 
             var lessons = new List<GuideLesson>(book.Lessons.Values);
+            int tours = lessons.RemoveAll(GuideLessons.IsTour);
             lessons.Sort((a, b) => a.Order.CompareTo(b.Order));
             if (lessons.Count > 0)
             {
@@ -388,8 +393,11 @@ namespace Strand.Unity.Editing
             grid.style.flexWrap = Wrap.Wrap;
             grid.Add(Tile("book-marked", S.BrandLight, T("Glossary", "Glosario"),
                 T($"{book.Terms.Count} terms explained, from Args to While.", $"{book.Terms.Count} términos explicados, de Args a While."), "glossary"));
+            int demos = StrandDemos.All.Count;
             grid.Add(Tile("gamepad-2", S.Accent(NodeKind.Trigger), "Demos",
-                T("Basics, a quiz game and a space shooter, made only with Strand.", "Basics, un juego de preguntas y un shooter de naves, hechos solo con Strand."), "demos"));
+                tours > 0
+                    ? T($"{demos} scenes made only with Strand, {tours} with a guided tour.", $"{demos} escenas hechas solo con Strand, {tours} con recorrido guiado.")
+                    : T($"{demos} scenes made only with Strand.", $"{demos} escenas hechas solo con Strand."), "demos"));
             var recipes = Topics(book, "recipes");
             if (recipes.Count > 0)
                 grid.Add(Tile("lightbulb", S.Accent(NodeKind.Condition), T("Recipes", "Recetas"),
@@ -650,7 +658,7 @@ namespace Strand.Unity.Editing
                 NotFound("lesson:" + id);
                 return;
             }
-            view!.Add(Header(lesson.Icon, S.Running, lesson.Title, lesson.Summary, new List<VisualElement> { S.Chip(T("Lesson", "Lección"), S.Running) }));
+            view!.Add(Header(lesson.Icon, S.Running, lesson.Title, lesson.Summary, new List<VisualElement> { S.Chip(GuideLessons.IsTour(lesson) ? T("Demo tour", "Recorrido por una demo") : T("Lesson", "Lección"), S.Running) }));
 
             int done = GuideLessons.Progress(lesson);
             var progressRow = S.Row();
@@ -782,6 +790,18 @@ namespace Strand.Unity.Editing
                 view.Add(SectionTitle(T("Read", "Para leer"), "book-open", S.BrandLight));
                 view.Add(GuideText.Chips(topics, Open));
             }
+
+            // Demos that show this module's nodes, and their tours.
+            var shows = new List<string>();
+            foreach (var demo in StrandDemos.All)
+                foreach (var h in demo.Highlights)
+                    if (StrandCatalog.Current.TryGet(h, out var node) && node.Module == module.Id) { shows.Add("demo:" + demo.Id); break; }
+            foreach (var lesson in book.Lessons.Values) if (lesson.Module == module.Id) shows.Add("lesson:" + lesson.Id);
+            if (shows.Count > 0)
+            {
+                view.Add(SectionTitle(T("See it working", "Verlo funcionando"), "gamepad-2", S.BrandLight));
+                view.Add(GuideText.Chips(shows, Open));
+            }
             foreach (NodeKind kind in new[] { NodeKind.Trigger, NodeKind.Instruction, NodeKind.Condition, NodeKind.Signal })
             {
                 var nodes = new List<NodeDescriptor>();
@@ -800,42 +820,101 @@ namespace Strand.Unity.Editing
         void DemosPage()
         {
             view!.Add(Header("gamepad-2", S.BrandLight, "Demos",
-                T("Scenes made only with Strand Events. Open one, press Play, then select objects to read their Events. Installed modules add their own demos here.",
-                  "Escenas hechas solo con Strand Events. Abrí una, dale Play y seleccioná objetos para leer sus Events. Los módulos instalados suman sus propias demos acá."), null));
-            foreach (var demo in StrandDemos.All)
+                T("Scenes made only with Strand Events. Open one, press Play, then select objects to read their Events. Installed modules add their own demos here. A demo with a guided tour walks you through it step by step.",
+                  "Escenas hechas solo con Strand Events. Abrí una, dale Play y seleccioná objetos para leer sus Events. Los módulos instalados suman sus propias demos acá. Una demo con recorrido guiado te lleva paso a paso."), null));
+            var book = GuideLibrary.Current;
+            // First the three games that teach Strand, then games that mix modules, then one scene per module.
+            int Section(StrandDemoInfo d) => d.Level != "modules" ? 0 : d.ScenePath.StartsWith(DemoLayout.Root + "/Modules/", StringComparison.Ordinal) ? 2 : 1;
+            int LevelRank(string level) => level == "basics" ? 0 : level == "intermediate" ? 1 : 2;
+            var demos = new List<StrandDemoInfo>(StrandDemos.All);
+            demos.Sort((a, b) => Section(a) != Section(b) ? Section(a).CompareTo(Section(b))
+                : LevelRank(a.Level) != LevelRank(b.Level) ? LevelRank(a.Level).CompareTo(LevelRank(b.Level))
+                : string.CompareOrdinal(a.Title, b.Title));
+            int section = -1;
+            foreach (var demo in demos)
             {
                 var d = demo;
-                var card = Card();
-                var top = S.Row();
-                top.Add(StrandIcons.Badge(d.Icon, LevelColor(d.Level), 34));
-                var titles = new VisualElement();
-                titles.style.marginLeft = 10;
-                titles.style.flexShrink = 1;
-                var titleRow = S.Row();
-                titleRow.Add(Title(d.Title, 15));
-                titleRow.Add(S.Chip(LevelName(d.Level), LevelColor(d.Level)));
-                titles.Add(titleRow);
-                titles.Add(Muted(d.Summary, 12));
-                top.Add(titles);
-                card.Add(top);
-                if (d.Controls.Length > 0)
+                if (Section(d) != section)
                 {
-                    var controls = GuideText.Bullet("keyboard", S.Muted, d.Controls, Open, 13);
-                    controls.style.marginTop = 8;
-                    card.Add(controls);
+                    section = Section(d);
+                    view.Add(section == 0 ? SectionTitle(T("Learn Strand", "Aprender Strand"), "graduation-cap", S.Running)
+                        : section == 1 ? SectionTitle(T("Games with modules", "Juegos con módulos"), "gamepad-2", S.BrandLight)
+                        : SectionTitle(T("One scene per module", "Una escena por módulo"), "package", S.ForTheme(S.Hex("#A78BFA"))));
                 }
-                if (d.Highlights.Count > 0)
+                view.Add(DemoCard(book, d, true));
+            }
+        }
+
+        VisualElement DemoCard(GuideBook book, StrandDemoInfo d, bool linkTitle)
+        {
+            var card = Card();
+            var top = S.Row();
+            top.Add(StrandIcons.Badge(d.Icon, LevelColor(d.Level), 34));
+            var titles = new VisualElement();
+            titles.style.marginLeft = 10;
+            titles.style.flexShrink = 1;
+            var titleRow = S.Row();
+            titleRow.Add(Title(d.Title, 15));
+            titleRow.Add(S.Chip(LevelName(d.Level), LevelColor(d.Level)));
+            titles.Add(titleRow);
+            titles.Add(Muted(d.Summary, 12));
+            top.Add(titles);
+            card.Add(top);
+            if (d.Controls.Length > 0)
+            {
+                var controls = GuideText.Bullet("keyboard", S.Muted, d.Controls, Open, 13);
+                controls.style.marginTop = 8;
+                card.Add(controls);
+            }
+            if (d.Highlights.Count > 0)
+            {
+                card.Add(Caption(T("What it shows", "Qué muestra")));
+                card.Add(GuideText.Chips(d.Highlights, Open));
+            }
+            var buttons = S.Row();
+            buttons.style.marginTop = 6;
+            bool exists = AssetDatabase.LoadAssetAtPath<SceneAsset>(d.ScenePath) != null;
+            buttons.Add(ActionButton("play", exists ? T("Open the demo", "Abrir la demo") : T("Create and open", "Crear y abrir"), () => StrandDemos.Open(d), true));
+            var tour = GuideLessons.TourOf(book, d.Id);
+            if (tour != null) buttons.Add(ActionButton("graduation-cap", T("Guided tour", "Recorrido guiado"), () => Open("lesson:" + tour.Id), false));
+            if (linkTitle) buttons.Add(ActionButton("zap", T("Its Events", "Sus Events"), () => Open("demo:" + d.Id), false));
+            if (exists) buttons.Add(ActionButton("refresh-cw", T("Create again", "Crear de nuevo"), () => StrandDemos.Create(d), false));
+            card.Add(buttons);
+            return card;
+        }
+
+        void DemoPage(GuideBook book, string id)
+        {
+            var d = StrandDemos.Find(id);
+            if (d == null)
+            {
+                NotFound("demo:" + id);
+                return;
+            }
+            view!.Add(DemoCard(book, d, false));
+
+            // Every object with Events, in the order the demo adds them: a click opens the demo and selects it.
+            var objects = new List<(string Object, List<string> Events)>();
+            foreach (var (obj, json) in d.Events)
+            {
+                int at = objects.FindIndex(o => o.Object == obj);
+                if (at < 0) { objects.Add((obj, new List<string>())); at = objects.Count - 1; }
+                string name = "";
+                try { name = Strand.Documents.EventDocument.Parse(json).Name ?? ""; } catch (Exception) { }
+                if (name.Length > 0) objects[at].Events.Add(name);
+            }
+            if (objects.Count > 0)
+            {
+                view.Add(SectionTitle(T("Its Events", "Sus Events"), "zap", S.Accent(NodeKind.Trigger)));
+                view.Add(Muted(T("Click an object to open the demo with it selected, then read its Events in the Inspector.",
+                    "Hacé click en un objeto para abrir la demo con él seleccionado, y leé sus Events en el Inspector."), 12));
+                foreach (var (obj, events) in objects)
                 {
-                    card.Add(Caption(T("What it shows", "Qué muestra")));
-                    card.Add(GuideText.Chips(d.Highlights, Open));
+                    string o = obj;
+                    var row = ListRow("box", S.BrandLight, o, string.Join(" | ", events), "");
+                    row.RegisterCallback<MouseDownEvent>(e => { if (e.button == 0) StrandDemos.Open(d, o); });
+                    view.Add(row);
                 }
-                var buttons = S.Row();
-                buttons.style.marginTop = 6;
-                bool exists = AssetDatabase.LoadAssetAtPath<SceneAsset>(d.ScenePath) != null;
-                buttons.Add(ActionButton("play", exists ? T("Open the demo", "Abrir la demo") : T("Create and open", "Crear y abrir"), () => StrandDemos.Open(d), true));
-                if (exists) buttons.Add(ActionButton("refresh-cw", T("Create again", "Crear de nuevo"), () => StrandDemos.Create(d), false));
-                card.Add(buttons);
-                view.Add(card);
             }
         }
 

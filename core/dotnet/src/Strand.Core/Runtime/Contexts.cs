@@ -205,6 +205,20 @@ namespace Strand.Runtime
         /// </summary>
         public bool ChildOk { get; internal set; } = true;
 
+        /// <summary>
+        /// Runs a nested Instructions list, or only its node <paramref name="index"/>, as a branch: on its own,
+        /// beside this run, so several can go on at once (Parallel, time limits). It starts at once and goes
+        /// on in later ticks by itself; read <see cref="Run.IsActive"/> and <see cref="Run.Ok"/> to know when
+        /// and how it ended, and <see cref="Run.Cancel"/> it to stop it. Branches end with this run.
+        /// </summary>
+        public Run Branch(string listParam, int index = -1)
+        {
+            var nodes = NodeList(listParam, ParamType.Instructions);
+            if (index >= nodes.Length) throw new ArgumentOutOfRangeException(nameof(index));
+            string path = (Event.Compiled.PathOf(node) ?? "instructions") + "/" + listParam;
+            return index < 0 ? Event.StartBranch(run, nodes, 0, nodes.Length, path) : Event.StartBranch(run, nodes, index, index + 1, path);
+        }
+
         /// <summary>Sends a message to the Host's log handler and emits a <c>log</c> trace event.</summary>
         public void Log(string text, string level = "info")
         {

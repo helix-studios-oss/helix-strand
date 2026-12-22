@@ -64,6 +64,29 @@ namespace Strand.Modules.Behavior
         internal int Epoch;
         internal long ChangeSeq;
         internal MoveOrder? Move;
+
+        /// <summary>
+        /// How often its "While in state" Triggers may fire: 0 on every tick, more than 0 at most once every
+        /// that many seconds, less than 0 only when told to (Think now).
+        /// </summary>
+        public double ThinkEvery { get; set; }
+
+        internal double NextThink;
+        internal bool ThinkRequested;
+        internal bool Thinks;
+
+        /// <summary>The goal its last "Plan and act" chose, or empty.</summary>
+        public string Goal { get; internal set; } = "";
+
+        /// <summary>The names of the actions of its current plan, in order.</summary>
+        public IReadOnlyList<string> Plan => plan;
+        internal readonly List<string> plan = new List<string>();
+
+        /// <summary>The plan action running now (an index into <see cref="Plan"/>), or -1.</summary>
+        public int PlanStep { get; internal set; } = -1;
+
+        /// <summary>When each Cooldown last finished for this agent.</summary>
+        internal readonly Dictionary<CompiledNode, double> cooldowns = new Dictionary<CompiledNode, double>();
     }
 
     /// <summary>The movement an Instruction gives an agent. Only the newest one moves it.</summary>
@@ -72,16 +95,21 @@ namespace Strand.Modules.Behavior
         public bool Ended;
     }
 
-    /// <summary>Run parameters of runs started by a state's Triggers: leaving the state stops them.</summary>
+    /// <summary>
+    /// Run parameters of runs started by a state's Triggers: leaving the state stops them. Runs started
+    /// by "Run behavior" carry the caller's agent and epoch, and the step waiting for them.
+    /// </summary>
     internal sealed class StateRunParams : Dictionary<string, Value>
     {
-        public StateRunParams(AgentState agent, int epoch)
+        public StateRunParams(AgentState? agent, int epoch, object? waiter = null)
         {
             Agent = agent;
             Epoch = epoch;
+            Waiter = waiter;
         }
 
-        public AgentState Agent { get; }
+        public AgentState? Agent { get; }
         public int Epoch { get; }
+        public object? Waiter { get; }
     }
 }

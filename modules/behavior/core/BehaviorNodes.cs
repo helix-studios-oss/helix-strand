@@ -8,7 +8,7 @@ using static Strand.Catalog.ParamDescriptor;
 namespace Strand.Modules.Behavior
 {
     /// <summary>Node ids of the behavior module (spec: modules/behavior/spec/behavior-v0.md).</summary>
-    public static class BehaviorIds
+    public static partial class BehaviorIds
     {
         public const string SetState = "behavior.state.set@1";
         public const string Back = "behavior.state.back@1";
@@ -35,6 +35,7 @@ namespace Strand.Modules.Behavior
         public const string Patrol = "behavior.move.patrol@1";
         public const string Wander = "behavior.move.wander@1";
         public const string Face = "behavior.move.face@1";
+        public const string FacePosition = "behavior.move.face-position@1";
         public const string Stop = "behavior.move.stop@1";
         public const string IsMoving = "behavior.move.is-moving@1";
 
@@ -51,7 +52,7 @@ namespace Strand.Modules.Behavior
     }
 
     /// <summary>Adds the behavior nodes to a catalog. Engines call it from their node provider.</summary>
-    public static class BehaviorNodes
+    public static partial class BehaviorNodes
     {
         public static NodeCatalog AddTo(NodeCatalog catalog)
         {
@@ -64,16 +65,16 @@ namespace Strand.Modules.Behavior
             catalog.Add(NodeDescriptor.Instruction(BehaviorIds.Back, "Go back to previous state", () => new SetStateStep(back: true), Agent())
                 .WithDescription("Changes an agent back to the state it was in before the current one. Finishes with ok = false when there is none.")
                 .WithIcon("undo-2").WithSummary("Change state of {agent} back to the previous one"));
-            catalog.Add(NodeDescriptor.ForCondition(BehaviorIds.StateIs, "State is", c => Service(c).Agent(c.RequireObject("agent")).State == c.Text("state"),
+            catalog.Add(NodeDescriptor.ForCondition(BehaviorIds.StateIs, "State is", c => Service(c).Agent(AgentArg(c)).State == c.Text("state"),
                     Agent(), String("state", null).WithHint(BehaviorIds.StateHint))
                 .WithDescription("True when an agent is in a state.")
                 .WithIcon("workflow").WithSummary("{agent} is in state {state}"));
             catalog.Add(NodeDescriptor.ForSignal(BehaviorIds.Current, "Current state", ParamType.String,
-                    c => Value.FromText(Service(c).Agent(c.RequireObject("agent")).State), Agent())
+                    c => Value.FromText(Service(c).Agent(AgentArg(c)).State), Agent())
                 .WithDescription("The state an agent is in (empty before its first state).")
                 .WithIcon("tag").WithSummary("state of {agent}"));
             catalog.Add(NodeDescriptor.ForSignal(BehaviorIds.Seconds, "Time in state", ParamType.Number,
-                    c => Value.FromNumber(Service(c).SecondsInState(c.RequireObject("agent"))), Agent())
+                    c => Value.FromNumber(Service(c).SecondsInState(AgentArg(c))), Agent())
                 .WithDescription("Seconds of game time since an agent's current state started.")
                 .WithIcon("timer").WithSummary("seconds {agent} has been in its state"));
             catalog.Add(NodeDescriptor.Trigger(BehaviorIds.OnEnter, "When a state starts", TriggerState())
@@ -89,7 +90,7 @@ namespace Strand.Modules.Behavior
 
             // ---- senses
             catalog.Add(NodeDescriptor.ForCondition(BehaviorIds.CanSee, "Can see",
-                    c => Service(c).CanSee(c.RequireObject("agent"), c.RequireObject("target"), c.Number("range"), c.Number("angle")),
+                    c => Service(c).CanSee(AgentArg(c), c.RequireObject("target"), c.Number("range"), c.Number("angle")),
                     Agent(), Object("target").WithDescription("What it looks for."), Range(), Angle())
                 .WithDescription("True when the agent sees the target: close enough, inside its field of view and with nothing in between. The agent remembers where it saw it (Last seen position).")
                 .WithIcon("eye").WithSummary("{agent} can see {target}[ within {range} m][ in {angle}°]"));
@@ -104,7 +105,7 @@ namespace Strand.Modules.Behavior
             catalog.Add(NodeDescriptor.ForSignal(BehaviorIds.LastSeen, "Last seen position", ParamType.Vector3, c =>
                     {
                         var service = Service(c);
-                        var agent = c.RequireObject("agent");
+                        var agent = AgentArg(c);
                         return (service.LastSeen(agent, c.RequireObject("target")) ?? PositionOf(service, agent)).ToValue();
                     },
                     Agent(), Object("target"))
@@ -113,7 +114,7 @@ namespace Strand.Modules.Behavior
             catalog.Add(NodeDescriptor.ForSignal(BehaviorIds.LastHeard, "Last heard position", ParamType.Vector3, c =>
                     {
                         var service = Service(c);
-                        var agent = c.RequireObject("agent");
+                        var agent = AgentArg(c);
                         return (service.Agent(agent).LastHeard ?? PositionOf(service, agent)).ToValue();
                     },
                     Agent())
@@ -165,15 +166,20 @@ namespace Strand.Modules.Behavior
                     Number("seconds", 0).WithLabel("For (seconds)").WithDescription("0 wanders until the run stops."))
                 .WithDescription("Walks an agent to random points around where it started, resting between walks. Finishes after the seconds given, or never with 0.")
                 .WithIcon("shuffle").WithSummary("{agent} wanders within {radius} m[ for {seconds} s]"));
-            catalog.Add(NodeDescriptor.Instruction(BehaviorIds.Face, "Turn to face", () => new FaceStep(), Agent(),
+            catalog.Add(NodeDescriptor.Instruction(BehaviorIds.Face, "Turn to face", () => new FaceStep(toObject: true), Agent(),
                     Object("target"),
                     Number("speed", 360).WithLabel("Degrees per second").WithDescription("0 turns at once."))
                 .WithDescription("Stops an agent and turns it to face an object, then goes on. Finishes with ok = false when the target disappears.")
                 .WithIcon("scan-eye").WithSummary("{agent} turns to face {target}"));
+            catalog.Add(NodeDescriptor.Instruction(BehaviorIds.FacePosition, "Turn to face position", () => new FaceStep(toObject: false), Agent(),
+                    Vector3("position").WithDescription("A point in the world, often a Signal such as Last heard position."),
+                    Number("speed", 360).WithLabel("Degrees per second").WithDescription("0 turns at once."))
+                .WithDescription("Stops an agent and turns it to face a point (where a noise came from), then goes on.")
+                .WithIcon("scan-eye").WithSummary("{agent} turns to face {position}"));
             catalog.Add(NodeDescriptor.Instruction(BehaviorIds.Stop, "Stop moving", () => StopStep.Shared, Agent())
                 .WithDescription("Stops an agent where it is. The movement Instruction it was following finishes with ok = false.")
                 .WithIcon("circle-stop").WithSummary("{agent} stops moving"));
-            catalog.Add(NodeDescriptor.ForCondition(BehaviorIds.IsMoving, "Is moving", c => Service(c).IsMoving(c.RequireObject("agent")), Agent())
+            catalog.Add(NodeDescriptor.ForCondition(BehaviorIds.IsMoving, "Is moving", c => Service(c).IsMoving(AgentArg(c)), Agent())
                 .WithDescription("True while an agent follows a movement Instruction (Move to, Patrol, Wander…), waits included.")
                 .WithIcon("footprints").WithSummary("{agent} is moving"));
 
@@ -194,10 +200,20 @@ namespace Strand.Modules.Behavior
                 .WithDescription("Runs the Instructions inside it one at a time and stops at the first one that finishes with ok = true (\"chase; if that fails, search; if that fails, patrol\"). Finishes with ok = false when none works.")
                 .WithIcon("list-ordered").WithSummary("Try in order until one works"));
             catalog.Add(NodeDescriptor.ForSignal(BehaviorIds.LastDecision, "Last decision", ParamType.String,
-                    c => Value.FromText(Service(c).Agent(c.RequireObject("agent")).LastDecision), Agent())
+                    c => Value.FromText(Service(c).Agent(AgentArg(c)).LastDecision), Agent())
                 .WithDescription("The name of the option \"Do the best option\" last picked in the agent's Events.")
                 .WithIcon("brain").WithSummary("last decision of {agent}"));
+            AddTree(catalog);
+            AddPlanner(catalog);
+            AddAgents(catalog);
             return catalog;
+        }
+
+        /// <summary>The agent a node works on: its "agent" parameter (Self by default), or the agent that object acts for.</summary>
+        internal static object AgentArg(NodeContext c)
+        {
+            var obj = c.RequireObject("agent");
+            return Service(c).World.AgentFor(obj);
         }
 
         static ParamDescriptor Agent() => Object("agent").WithDescription("The agent. Self by default.");
@@ -231,7 +247,7 @@ namespace Strand.Modules.Behavior
         protected override Step Enter(InstructionContext ctx)
         {
             var service = BehaviorNodes.Service(ctx);
-            var agent = ctx.RequireObject("agent");
+            var agent = BehaviorNodes.AgentArg(ctx);
             bool changed = back ? service.GoBack(agent) : service.SetState(agent, ctx.Text("state"), ctx.Bool("again"));
             return changed ? Step.Next : Step.Fail;
         }
@@ -256,7 +272,7 @@ namespace Strand.Modules.Behavior
 
         protected override Step Enter(InstructionContext ctx)
         {
-            BehaviorNodes.Service(ctx).StopMoving(ctx.RequireObject("agent"));
+            BehaviorNodes.Service(ctx).StopMoving(BehaviorNodes.AgentArg(ctx));
             return Step.Next;
         }
     }
@@ -280,7 +296,7 @@ namespace Strand.Modules.Behavior
         {
             Service = BehaviorNodes.Service(ctx);
             World = Service.World;
-            AgentObject = ctx.RequireObject("agent");
+            AgentObject = BehaviorNodes.AgentArg(ctx);
             order = Service.BeginMove(AgentObject);
             Now = lastTime = ctx.Now("game");
             ResetStuck();
@@ -493,19 +509,24 @@ namespace Strand.Modules.Behavior
 
     sealed class FaceStep : MoveStep
     {
-        object target = null!;
+        readonly bool toObject;
+        object? target;
+        Point3 point;
+
+        public FaceStep(bool toObject) { this.toObject = toObject; }
 
         protected override Step Start(InstructionContext ctx)
         {
-            target = ctx.RequireObject("target");
+            target = toObject ? ctx.RequireObject("target") : null;
+            if (!toObject) point = Point3.FromVector(ctx.Vector("position"));
             World.Halt(AgentObject);
             return Update(ctx, 0);
         }
 
         protected override Step Update(InstructionContext ctx, double dt)
         {
-            if (!World.IsPresent(target) || !World.TryGetPosition(target, out var at)) return Step.Fail;
-            return World.Turn(AgentObject, at, ctx.Number("speed"), dt) ? Step.Next : Step.Running;
+            if (target != null && (!World.IsPresent(target) || !World.TryGetPosition(target, out point))) return Step.Fail;
+            return World.Turn(AgentObject, point, ctx.Number("speed"), dt) ? Step.Next : Step.Running;
         }
     }
 

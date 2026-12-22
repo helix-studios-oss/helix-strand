@@ -98,6 +98,7 @@ namespace Strand.Nodes
             catalog.Add(NodeDescriptor.ForSignal("core.time.now@1", "Time", ParamType.Number, c => Value.FromNumber(c.Now(c.Enum("clock"))), Enum("clock", "game", Clocks)));
             catalog.Add(NodeDescriptor.ForSignal("core.time.frame@1", "Frame", ParamType.Number, c => Value.FromNumber(c.Host.Frame)));
             Present(catalog);
+            DataNodes.AddTo(catalog);
             return catalog;
         }
 
@@ -328,7 +329,9 @@ namespace Strand.Nodes
         {
             protected override Step Enter(InstructionContext ctx)
             {
-                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), ctx.Any("value"), ctx.Event.LocalScope);
+                // Object references are pinned, so the variable keeps naming the object it named now.
+                var value = ctx.Host.Pin(ctx.Event, ctx.Args, ctx.Any("value"));
+                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), value, ctx.Event.LocalScope);
                 return Step.Next;
             }
         }

@@ -5,6 +5,10 @@ using UnityEngine;
 #if STRAND_AI
 using UnityEngine.AI;
 #endif
+#if STRAND_CHARACTER
+using Strand.Modules.Character;
+using Strand.Unity;
+#endif
 
 namespace Strand.Modules.Behavior
 {
@@ -12,7 +16,8 @@ namespace Strand.Modules.Behavior
     /// The Behavior module's world in Unity. Positions are transforms; sight lines are physics rays
     /// (trigger colliders and the Ignore Raycast layer do not block them); agents walk with their NavMesh
     /// Agent when they have one on a NavMesh, else with their Character Controller (sliding along walls),
-    /// their Rigidbody or their transform.
+    /// their Rigidbody or their transform. A Strand Character walks (or runs, from its walk speed up) with its own
+    /// animated movement instead.
     /// </summary>
     public sealed class UnityBehaviorWorld : IBehaviorWorld
     {
@@ -24,6 +29,10 @@ namespace Strand.Modules.Behavior
         readonly List<Point3> stops = new List<Point3>();
 #if STRAND_AI
         readonly Dictionary<GameObject, Vector3> requested = new Dictionary<GameObject, Vector3>();
+#endif
+#if STRAND_CHARACTER
+        readonly Dictionary<GameObject, WalkOrder> walks = new Dictionary<GameObject, WalkOrder>();
+        readonly Dictionary<GameObject, Vector3> walkTo = new Dictionary<GameObject, Vector3>();
 #endif
 
         /// <summary>The GameObject of an engine object (a GameObject or a component), or null when destroyed.</summary>
@@ -38,6 +47,15 @@ namespace Strand.Modules.Behavior
         public static Vector3 V(Point3 p) => new Vector3((float)p.X, (float)p.Y, (float)p.Z);
 
         public bool Exists(object obj) => GameObjectOf(obj) != null;
+
+        /// <summary>A child object with Events and no agent of its own acts for the nearest Strand Agent above it.</summary>
+        public object AgentFor(object obj)
+        {
+            var go = GameObjectOf(obj);
+            if (go == null || go.GetComponent<StrandAgent>() != null || go.transform.parent == null) return obj;
+            var above = go.transform.parent.GetComponentInParent<StrandAgent>(true);
+            return above != null ? above.gameObject : obj;
+        }
 
         public bool IsPresent(object obj)
         {
@@ -124,6 +142,21 @@ namespace Strand.Modules.Behavior
             var t = go.transform;
             var target = V(destination);
             float stop = (float)stopDistance;
+#if STRAND_CHARACTER
+            if (Walker(go) is CharacterService characters)
+            {
+                walkTo[go] = target;
+                if (Flat(t.position - target) <= stop + 0.05f) return MoveStatus.Arrived;
+                var state = characters.Character(go);
+                bool run = speed >= state.Settings.WalkSpeed;
+                if (!walks.TryGetValue(go, out var order) || order.Ended || order.Run != run || System.Math.Abs(order.Stop - System.Math.Max(0.05, stopDistance)) > 1e-6)
+                {
+                    var key = go;
+                    walks[go] = characters.BeginWalk(go, () => key != null && walkTo.TryGetValue(key, out var p) ? new Vec3(p.x, p.y, p.z) : (Vec3?)null, stopDistance, run);
+                }
+                return MoveStatus.Moving;
+            }
+#endif
 #if STRAND_AI
             if (go.TryGetComponent<NavMeshAgent>(out var nav) && nav.enabled && nav.isOnNavMesh)
             {
@@ -167,6 +200,15 @@ namespace Strand.Modules.Behavior
 
         public void Halt(object agent)
         {
+#if STRAND_CHARACTER
+            var walker = GameObjectOf(agent);
+            if (walker != null && walks.TryGetValue(walker, out var walk))
+            {
+                walks.Remove(walker);
+                walkTo.Remove(walker);
+                if (Walker(walker) is CharacterService characters) characters.EndWalk(walker, walk);
+            }
+#endif
 #if STRAND_AI
             var go = GameObjectOf(agent);
             if (go == null) return;
@@ -183,6 +225,15 @@ namespace Strand.Modules.Behavior
             var to = V(point) - t.position;
             to.y = 0;
             if (to.sqrMagnitude < 0.0001f) return true;
+#if STRAND_CHARACTER
+            // A Strand Character turns itself, at its own turn speed.
+            if (Walker(go) is CharacterService characters)
+            {
+                var dir = to.normalized;
+                characters.Character(go).FaceGoal = new Vec3(dir.x, 0, dir.z);
+                return Vector3.Angle(Flat3(t.forward), dir) < 3f;
+            }
+#endif
             var goal = Quaternion.LookRotation(to.normalized);
             t.rotation = degreesPerSecond <= 0 ? goal : Quaternion.RotateTowards(t.rotation, goal, (float)(degreesPerSecond * dt));
             return Quaternion.Angle(t.rotation, goal) < 1f;
@@ -200,6 +251,22 @@ namespace Strand.Modules.Behavior
                 return P(hit.position);
 #endif
             return point;
+        }
+
+#if STRAND_CHARACTER
+        /// <summary>The Character module when the object is a Strand Character it can move, else null.</summary>
+        static CharacterService? Walker(GameObject go)
+        {
+            if (!go.TryGetComponent<StrandCharacter>(out var c) || !c.isActiveAndEnabled || StrandRunner.Host == null) return null;
+            var characters = CharacterService.Of(StrandRunner.Host);
+            return characters.TryGetCharacter(go, out var state) && state.Controller == null && !state.Ragdoll ? characters : null;
+        }
+#endif
+
+        static Vector3 Flat3(Vector3 v)
+        {
+            v.y = 0;
+            return v;
         }
 
         static float Flat(Vector3 v)

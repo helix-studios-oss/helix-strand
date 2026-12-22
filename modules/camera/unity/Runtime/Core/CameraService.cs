@@ -34,6 +34,9 @@ namespace Strand.Modules.Camera
         /// <summary>Third person and Lock-on: the zoom level now, 0 (closest) to 1 (farthest); it eases to <see cref="ShotSettings.ZoomLevel"/>.</summary>
         public double ZoomNow { get; internal set; }
 
+        /// <summary>How far into aiming it is: 0 not aiming, 1 aiming (it eases in between).</summary>
+        public double AimNow { get; internal set; }
+
         /// <summary>Where this shot puts the camera, from the last tick it was current.</summary>
         public CameraPose Pose { get; internal set; }
 
@@ -243,6 +246,8 @@ namespace Strand.Modules.Camera
 
         double amplitude = 0.3, angle = 3, frequency = 15, decay = 1, noiseTime;
         double kickPitch, kickYaw, kickFov, kickRecover = 0.25;
+        (double Side, double Roll) leanNow, leanFrom, leanGoal;
+        double leanTime, leanLength;
 
         /// <summary>Adds trauma (0..1; summed, at most 1). The other values replace the current shake's.</summary>
         public void Shake(double trauma, double amplitude, double angle, double frequency, double decay)
@@ -255,6 +260,28 @@ namespace Strand.Modules.Camera
         }
 
         public void StopShake() => Trauma = 0;
+
+        /// <summary>
+        /// A lean of the view on top of the shot: meters to its right (negative: left) and degrees it rolls (a character
+        /// leaning out round cover). It stays until set back to zero; a module sets it as its lean eases.
+        /// </summary>
+        public (double Side, double Roll) Lean { get; set; }
+
+        /// <summary>
+        /// Leans the view (the Lean camera node): eases to <paramref name="side"/> meters right and <paramref name="roll"/>
+        /// degrees in <paramref name="seconds"/>, on top of <see cref="Lean"/>, which modules drive every frame.
+        /// </summary>
+        public void LeanTo(double side, double roll, double seconds)
+        {
+            leanFrom = leanNow;
+            leanGoal = (side, roll);
+            leanTime = 0;
+            leanLength = Math.Max(0, seconds);
+            if (leanLength == 0) leanNow = leanGoal;
+        }
+
+        /// <summary>Where the Lean camera node has the view now.</summary>
+        public (double Side, double Roll) NodeLean => leanNow;
 
         /// <summary>A recoil: turns the camera up (and sideways) and widens it, then eases back in <paramref name="recover"/> seconds.</summary>
         public void Kick(double pitch, double yaw, double fov, double recover)
@@ -413,6 +440,19 @@ namespace Strand.Modules.Camera
                 rotation *= Quat.Euler(Noise(noiseTime, 2) * angle * k, Noise(noiseTime, 3) * angle * k, Noise(noiseTime, 4) * angle * k);
                 Trauma = Math.Max(0, Trauma - decay * dt);
             }
+            if (leanTime < leanLength)
+            {
+                leanTime += dt;
+                double t = Math.Min(1, leanTime / leanLength);
+                t = t * t * (3 - 2 * t);
+                leanNow = (leanFrom.Side + (leanGoal.Side - leanFrom.Side) * t, leanFrom.Roll + (leanGoal.Roll - leanFrom.Roll) * t);
+            }
+            double leanSide = Lean.Side + leanNow.Side, leanRoll = Lean.Roll + leanNow.Roll;
+            if (leanSide != 0 || leanRoll != 0)
+            {
+                position += rotation.Right * leanSide;
+                rotation *= Quat.Euler(0, 0, leanRoll);
+            }
             if (kickPitch != 0 || kickYaw != 0 || kickFov != 0)
             {
                 rotation *= Quat.Euler(-kickPitch, kickYaw, 0);
@@ -469,17 +509,22 @@ namespace Strand.Modules.Camera
             s.LastFollow = followPos;
 
             bool turns = set.Kind == ShotKind.ThirdPerson || set.Kind == ShotKind.FirstPerson || set.Kind == ShotKind.Anchor;
+            bool aims = (set.Kind == ShotKind.ThirdPerson || set.Kind == ShotKind.FirstPerson) && look.Aim;
+            s.AimNow = first ? (aims ? 1 : 0) : s.AimNow + ((aims ? 1 : 0) - s.AimNow) * Smooth(set.AimSmooth, dt);
+            if (s.AimNow < 1e-3) s.AimNow = 0;
             bool turned = false;
             if (turns && set.UseInput && (look.X != 0 || look.Y != 0))
             {
-                s.Yaw = ClampYaw(set, s.Yaw + look.X * set.SensitivityX);
-                s.Pitch = Clamp(s.Pitch - look.Y * set.SensitivityY, set.MinPitch, set.MaxPitch);
+                double slow = 1 + (set.AimSensitivity - 1) * s.AimNow;
+                s.Yaw = ClampYaw(set, s.Yaw + look.X * set.SensitivityX * slow);
+                s.Pitch = Clamp(s.Pitch - look.Y * set.SensitivityY * slow, set.MinPitch, set.MaxPitch);
                 turned = true;
             }
             if (set.UseZoomInput && look.Zoom != 0 && (set.Kind == ShotKind.ThirdPerson || set.Kind == ShotKind.LockOn))
                 set.ZoomLevel = Clamp(set.ZoomLevel - look.Zoom * set.ZoomSensitivity, 0, 1);
             s.ZoomNow = first ? set.ZoomLevel : s.ZoomNow + (set.ZoomLevel - s.ZoomNow) * Smooth(set.ZoomSmooth, dt);
             double distance = set.MinDistance + (Math.Max(set.MinDistance, set.Distance) - set.MinDistance) * s.ZoomNow;
+            if (set.AimDistance is double aimDistance) distance += (aimDistance - distance) * s.AimNow;
 
             s.Idle = turned ? 0 : s.Idle + dt;
             if (turns && set.AutoAlign && s.Idle >= set.AlignDelay && !first)
@@ -528,9 +573,21 @@ namespace Strand.Modules.Camera
                 {
                     s.SmoothFocus = first ? focusGoal : Vec3.Lerp(s.SmoothFocus, focusGoal, k);
                     rotation = Quat.Euler(s.Pitch, s.Yaw, 0);
-                    var pivot = s.SmoothFocus + rotation.Right * set.Side;
+                    double side = set.Side;
+                    // Aiming stays on the shoulder the shot is on (Switch shoulder flips Side).
+                    if (set.AimSide is double aimSide) side += (Math.Abs(aimSide) * (set.Side < 0 ? -1 : 1) - side) * s.AimNow;
+                    var pivot = s.SmoothFocus + rotation.Right * side;
                     focus = pivot;
-                    position = AvoidWalls(s, pivot, pivot - rotation.Forward * distance, followObj, dt, first);
+                    var goal = pivot - rotation.Forward * distance;
+                    if (set.Rings is OrbitRings rings)
+                    {
+                        var ring = rings.At(OrbitRings.T(s.Pitch, set.MinPitch, set.MaxPitch));
+                        var flat = Quat.Euler(0, s.Yaw, 0);
+                        var onRing = pivot + Vec3.Up * (ring.Height - set.LookHeight) - flat.Forward * ring.Radius;
+                        goal = pivot + (onRing - pivot) * (distance / Math.Max(1e-6, Math.Max(set.MinDistance, set.Distance)));
+                        if ((pivot - goal).Length > 1e-6) rotation = Quat.LookRotation(pivot - goal);
+                    }
+                    position = AvoidWalls(s, pivot, goal, followObj, dt, first);
                     break;
                 }
                 case ShotKind.FirstPerson:
@@ -683,7 +740,9 @@ namespace Strand.Modules.Camera
                 rotation *= Quat.Euler(Noise(s.NoiseTime, 10) * set.NoiseAngle, Noise(s.NoiseTime, 11) * set.NoiseAngle, 0);
             }
             if (set.Dutch != 0) rotation *= Quat.Euler(0, 0, set.Dutch);
-            s.Pose = new CameraPose(position, rotation, s.Fov);
+            double fov = s.Fov;
+            if (set.AimFov is double aimFov) fov += (aimFov - fov) * s.AimNow;
+            s.Pose = new CameraPose(position, rotation, fov);
             s.Focus = focus;
             s.Placed = true;
         }

@@ -1,0 +1,1340 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-patrol",
+        "name": "Patrol",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.patrol@1",
+            "params": {
+              "route": {
+                "object": "#1"
+              },
+              "speed": 1.6,
+              "wait": 1.5,
+              "mode": "loop"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-spot",
+        "name": "Spot the player: chase",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-see@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "patrol"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "chase"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "search"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "chase"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-chase",
+        "name": "Chase",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "chase"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "speed": 4.2,
+              "stop": 1.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-catch",
+        "name": "Close enough: caught",
+        "triggers": [
+          {
+            "type": "behavior.state.while-in@1",
+            "params": {
+              "state": "chase"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 1.5
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "caught"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-lose",
+        "name": "Lost sight: search",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-lose-sight@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "chase"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "search"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-search",
+        "name": "Search where it was",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "search"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.to-position@1",
+            "params": {
+              "position": {
+                "signal": "behavior.sense.last-seen@1",
+                "params": {
+                  "target": {
+                    "object": "#0"
+                  }
+                }
+              },
+              "speed": 3,
+              "stop": 0.5
+            }
+          },
+          {
+            "type": "behavior.agent.run@1",
+            "params": {
+              "behavior": "look around"
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Guard",
+      "references": [
+        "Player",
+        "Guard Route",
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-caught",
+        "name": "Caught",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "caught"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.stop@1"
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The Guard caught you!",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              },
+              "to": {
+                "object": "#2"
+              }
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Look Around",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-guard-look",
+        "name": "Look around",
+        "triggers": [
+          {
+            "type": "behavior.agent.on-run@1",
+            "params": {
+              "behavior": "look around"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "behavior.move.wander@1",
+            "params": {
+              "radius": 1.6,
+              "seconds": 1.2,
+              "wait": 0,
+              "speed": 1.4
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          },
+          {
+            "type": "behavior.move.wander@1",
+            "params": {
+              "radius": 1.6,
+              "seconds": 1.2,
+              "wait": 0,
+              "speed": 1.4
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Courier",
+      "references": [
+        "Player",
+        "Crate",
+        "Shelf",
+        "Parcel",
+        "Parcel Lamp"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-courier-tree",
+        "name": "Work: a behavior tree",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#3"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "behavior.decide.first@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "behavior.tree.only-while@1",
+                        "params": {
+                          "while": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 3.5
+                              }
+                            }
+                          ],
+                          "steps": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "greet"
+                              }
+                            },
+                            {
+                              "type": "behavior.tree.repeat-until@1",
+                              "params": {
+                                "until": "failure",
+                                "max": 0,
+                                "steps": [
+                                  {
+                                    "type": "behavior.move.face@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#0"
+                                      },
+                                      "speed": 300
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.tree.cooldown@1",
+                        "params": {
+                          "seconds": 9,
+                          "steps": [
+                            {
+                              "type": "behavior.tree.time-limit@1",
+                              "params": {
+                                "seconds": 20,
+                                "steps": [
+                                  {
+                                    "type": "behavior.state.set@1",
+                                    "params": {
+                                      "state": "fetch"
+                                    }
+                                  },
+                                  {
+                                    "type": "behavior.move.to@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#1"
+                                      },
+                                      "speed": 2.6,
+                                      "stop": 1.1
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.wait-seconds@1",
+                                    "params": {
+                                      "seconds": 0.6
+                                    }
+                                  },
+                                  {
+                                    "type": "unity.gameobject.set-active@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#3"
+                                      },
+                                      "active": true
+                                    }
+                                  },
+                                  {
+                                    "type": "behavior.state.set@1",
+                                    "params": {
+                                      "state": "deliver"
+                                    }
+                                  },
+                                  {
+                                    "type": "behavior.tree.parallel@1",
+                                    "params": {
+                                      "until": "first",
+                                      "branches": [
+                                        {
+                                          "type": "behavior.move.to@1",
+                                          "params": {
+                                            "target": {
+                                              "object": "#2"
+                                            },
+                                            "speed": 2.0,
+                                            "stop": 0.9
+                                          }
+                                        },
+                                        {
+                                          "type": "behavior.tree.repeat-until@1",
+                                          "params": {
+                                            "until": "failure",
+                                            "max": 0,
+                                            "steps": [
+                                              {
+                                                "type": "unity.gameobject.set-active@1",
+                                                "params": {
+                                                  "target": {
+                                                    "object": "#4"
+                                                  },
+                                                  "active": false
+                                                }
+                                              },
+                                              {
+                                                "type": "core.control.wait-seconds@1",
+                                                "params": {
+                                                  "seconds": 0.25
+                                                }
+                                              },
+                                              {
+                                                "type": "unity.gameobject.set-active@1",
+                                                "params": {
+                                                  "target": {
+                                                    "object": "#4"
+                                                  },
+                                                  "active": true
+                                                }
+                                              },
+                                              {
+                                                "type": "core.control.wait-seconds@1",
+                                                "params": {
+                                                  "seconds": 0.25
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "unity.gameobject.set-active@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#4"
+                                      },
+                                      "active": true
+                                    }
+                                  },
+                                  {
+                                    "type": "unity.gameobject.set-active@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#3"
+                                      },
+                                      "active": false
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.wait-seconds@1",
+                                    "params": {
+                                      "seconds": 0.4
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.tree.random@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "behavior.tree.sequence@1",
+                              "params": {
+                                "steps": [
+                                  {
+                                    "type": "behavior.state.set@1",
+                                    "params": {
+                                      "state": "wander"
+                                    }
+                                  },
+                                  {
+                                    "type": "behavior.move.wander@1",
+                                    "params": {
+                                      "radius": 2.5,
+                                      "seconds": 3,
+                                      "wait": 0,
+                                      "speed": 1.5
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "behavior.tree.sequence@1",
+                              "params": {
+                                "steps": [
+                                  {
+                                    "type": "behavior.state.set@1",
+                                    "params": {
+                                      "state": "rest"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.wait-seconds@1",
+                                    "params": {
+                                      "seconds": 2
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Villager",
+      "references": [
+        "Player",
+        "Stew Pot",
+        "Bed"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-villager-decide",
+        "name": "Live: the best option",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "behavior.decide.best@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "flee",
+                          "score": 100,
+                          "when": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 3.2
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "flee"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.flee@1",
+                              "params": {
+                                "threat": {
+                                  "object": "#0"
+                                },
+                                "distance": 6,
+                                "speed": 4.5
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "eat",
+                          "score": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "hunger"
+                            }
+                          },
+                          "when": [
+                            {
+                              "type": "core.compare.number@1",
+                              "params": {
+                                "a": {
+                                  "signal": "core.variables.get@1",
+                                  "params": {
+                                    "scope": "local",
+                                    "name": "hunger"
+                                  }
+                                },
+                                "op": "ge",
+                                "b": 50
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "eat"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.to@1",
+                              "params": {
+                                "target": {
+                                  "object": "#1"
+                                },
+                                "speed": 2.5,
+                                "stop": 1.0
+                              }
+                            },
+                            {
+                              "type": "core.control.wait-seconds@1",
+                              "params": {
+                                "seconds": 2
+                              }
+                            },
+                            {
+                              "type": "core.variables.set@1",
+                              "params": {
+                                "scope": "local",
+                                "name": "hunger",
+                                "value": 0
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "sleep",
+                          "score": {
+                            "signal": "core.math.subtract@1",
+                            "params": {
+                              "a": 100,
+                              "b": {
+                                "signal": "core.variables.get@1",
+                                "params": {
+                                  "scope": "local",
+                                  "name": "energy"
+                                }
+                              }
+                            }
+                          },
+                          "when": [
+                            {
+                              "type": "core.compare.number@1",
+                              "params": {
+                                "a": {
+                                  "signal": "core.variables.get@1",
+                                  "params": {
+                                    "scope": "local",
+                                    "name": "energy"
+                                  }
+                                },
+                                "op": "le",
+                                "b": 30
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "sleep"
+                              }
+                            },
+                            {
+                              "type": "behavior.move.to@1",
+                              "params": {
+                                "target": {
+                                  "object": "#2"
+                                },
+                                "speed": 2.0,
+                                "stop": 0.4
+                              }
+                            },
+                            {
+                              "type": "core.control.wait-seconds@1",
+                              "params": {
+                                "seconds": 4
+                              }
+                            },
+                            {
+                              "type": "core.variables.set@1",
+                              "params": {
+                                "scope": "local",
+                                "name": "energy",
+                                "value": 100
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.decide.option@1",
+                        "params": {
+                          "name": "wander",
+                          "score": 20,
+                          "then": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "wander"
+                              }
+                            },
+                            {
+                              "type": "behavior.tree.only-while@1",
+                              "params": {
+                                "while": [
+                                  {
+                                    "type": "behavior.sense.is-near@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#0"
+                                      },
+                                      "distance": 3.2
+                                    },
+                                    "negate": true
+                                  }
+                                ],
+                                "steps": [
+                                  {
+                                    "type": "behavior.move.wander@1",
+                                    "params": {
+                                      "radius": 2.5,
+                                      "seconds": 2.5,
+                                      "wait": 0,
+                                      "speed": 1.4
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Villager",
+      "references": [
+        "Player",
+        "Stew Pot",
+        "Bed"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-villager-needs",
+        "name": "Get hungry and tired",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hunger",
+                    "value": {
+                      "signal": "core.math.add@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "hunger"
+                          }
+                        },
+                        "b": 3
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "energy",
+                    "value": {
+                      "signal": "core.math.subtract@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "energy"
+                          }
+                        },
+                        "b": 2
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Builder",
+      "references": [
+        "Player",
+        "Axe Rack",
+        "Tree",
+        "Bush",
+        "Fire",
+        "Held Axe",
+        "Log",
+        "Rack Axe",
+        "Campfire"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-builder-plan",
+        "name": "Keep warm: plan and act",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#5"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#6"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#4"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "planning"
+                  }
+                },
+                {
+                  "type": "behavior.plan.make@1",
+                  "params": {
+                    "goals": [
+                      {
+                        "type": "behavior.plan.goal@1",
+                        "params": {
+                          "name": "keep warm",
+                          "weight": 1,
+                          "wants": "fire-lit"
+                        }
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "type": "behavior.plan.action@1",
+                        "params": {
+                          "name": "get axe",
+                          "cost": 1,
+                          "needs": "",
+                          "gives": "has-axe",
+                          "then": [
+                            {
+                              "type": "behavior.move.to@1",
+                              "params": {
+                                "target": {
+                                  "object": "#1"
+                                },
+                                "speed": 2.6,
+                                "stop": 0.8
+                              }
+                            },
+                            {
+                              "type": "core.control.wait-seconds@1",
+                              "params": {
+                                "seconds": 0.6
+                              }
+                            },
+                            {
+                              "type": "unity.gameobject.set-active@1",
+                              "params": {
+                                "target": {
+                                  "object": "#7"
+                                },
+                                "active": false
+                              }
+                            },
+                            {
+                              "type": "unity.gameobject.set-active@1",
+                              "params": {
+                                "target": {
+                                  "object": "#5"
+                                },
+                                "active": true
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.plan.action@1",
+                        "params": {
+                          "name": "chop wood",
+                          "cost": 2,
+                          "needs": "has-axe",
+                          "gives": "has-wood",
+                          "then": [
+                            {
+                              "type": "behavior.tree.only-while@1",
+                              "params": {
+                                "while": [
+                                  {
+                                    "type": "behavior.sense.is-near@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#0"
+                                      },
+                                      "distance": 2.8,
+                                      "agent": {
+                                        "object": "#2"
+                                      }
+                                    },
+                                    "negate": true
+                                  }
+                                ],
+                                "steps": [
+                                  {
+                                    "type": "behavior.move.to@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#2"
+                                      },
+                                      "speed": 2.6,
+                                      "stop": 1.1
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.wait-seconds@1",
+                                    "params": {
+                                      "seconds": 2.2
+                                    }
+                                  },
+                                  {
+                                    "type": "unity.gameobject.set-active@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#6"
+                                      },
+                                      "active": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 2.8,
+                                "agent": {
+                                  "object": "#2"
+                                }
+                              },
+                              "negate": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.plan.action@1",
+                        "params": {
+                          "name": "pick sticks",
+                          "cost": 5,
+                          "needs": "",
+                          "gives": "has-wood",
+                          "then": [
+                            {
+                              "type": "behavior.move.to@1",
+                              "params": {
+                                "target": {
+                                  "object": "#3"
+                                },
+                                "speed": 2.6,
+                                "stop": 0.9
+                              }
+                            },
+                            {
+                              "type": "core.control.wait-seconds@1",
+                              "params": {
+                                "seconds": 2.5
+                              }
+                            },
+                            {
+                              "type": "unity.gameobject.set-active@1",
+                              "params": {
+                                "target": {
+                                  "object": "#6"
+                                },
+                                "active": true
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "behavior.plan.action@1",
+                        "params": {
+                          "name": "light fire",
+                          "cost": 1,
+                          "needs": "has-wood",
+                          "gives": "fire-lit, !has-wood",
+                          "then": [
+                            {
+                              "type": "behavior.move.to@1",
+                              "params": {
+                                "target": {
+                                  "object": "#8"
+                                },
+                                "speed": 2.6,
+                                "stop": 1.0
+                              }
+                            },
+                            {
+                              "type": "core.control.wait-seconds@1",
+                              "params": {
+                                "seconds": 1
+                              }
+                            },
+                            {
+                              "type": "unity.gameobject.set-active@1",
+                              "params": {
+                                "target": {
+                                  "object": "#6"
+                                },
+                                "active": false
+                              }
+                            },
+                            {
+                              "type": "unity.gameobject.set-active@1",
+                              "params": {
+                                "target": {
+                                  "object": "#4"
+                                },
+                                "active": true
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "behavior.state.set@1",
+                        "params": {
+                          "state": "warm"
+                        }
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Builder",
+      "references": [
+        "Player",
+        "Axe Rack",
+        "Tree",
+        "Bush",
+        "Fire",
+        "Held Axe",
+        "Log",
+        "Rack Axe",
+        "Campfire"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "behavior-builder-burn",
+        "name": "The fire burns out",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.control.wait-until@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "behavior.belief.is@1",
+                        "params": {
+                          "belief": "fire-lit"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 14
+                  }
+                },
+                {
+                  "type": "behavior.belief.set@1",
+                  "params": {
+                    "belief": "fire-lit",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#4"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

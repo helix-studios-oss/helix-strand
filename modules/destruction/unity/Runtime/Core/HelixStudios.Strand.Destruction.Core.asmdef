@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Destruction.Core",
+    "rootNamespace": "Strand.Modules.Destruction",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Stats.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

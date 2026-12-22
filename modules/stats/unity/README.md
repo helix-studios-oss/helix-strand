@@ -8,7 +8,7 @@ Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Pac
 package from git URL**:
 
 ```
-https://github.com/helix-studios-oss/helix-strand.git?path=/modules/stats/unity
+https://github.com/maxshdev/helix-strand.git?path=/modules/stats/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.
@@ -22,10 +22,22 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   Remove effect. Conditions and Signals: Is dead, Is attribute empty, Has effect, Stat, Attribute,
   Attribute maximum, Attribute percent.
 - Triggers on the object's own Events: When it is damaged, When an attribute changes, When an
-  attribute runs out (death), When an effect starts and ends.
+  attribute runs out (death), When an effect starts, ticks and ends, When it levels up.
+- **Formulas**: a stat can be worked out from others (`base + strength * 5 + level * 10`), and the
+  Formula and Formula check nodes work one out anywhere: numbers, `+ - * / % ^`, comparisons, dice
+  (`2d6`), `self.` and `target.` names, and min, max, round, floor, ceil, abs, sqrt, clamp, random,
+  roll and chance.
+- **Progression Table** and **Class** assets: levels from experience (constant, linear, geometric or a
+  list), and stats, attributes and a table shared by many characters; each can replace an entry (a trait).
+- Effects with a kind (positive, negative, neutral), stacks, hidden ones, a tick every second, and
+  Remove effects to clear a kind at once. Attributes can have a minimum. UI look per stat: name,
+  short name, description, color and icon.
+- Screen UI (uGUI): **Stat Text**, **Attribute Bar** (or experience), **Attribute Units** (hearts),
+  **Effect List** and **Damage Numbers**.
+- A demo scene: **Tools > Strand > Demos > Modules > Stats**.
 
-Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topic
-*Health, damage and stats*.
+Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topics
+*Health, damage and stats* and *Formulas, levels and classes*.
 
 ## Spec
 

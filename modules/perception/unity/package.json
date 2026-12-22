@@ -1,0 +1,25 @@
+{
+  "name": "com.helixstudios.strand.perception",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Perception",
+  "description": "Stealth senses from Events: awareness that grows from sight (with light and cover), noise, scent and touch, evidence guards notice, and guards that alert each other. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "ai",
+    "stealth",
+    "perception",
+    "senses"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.6.0-preview.1",
+    "com.helixstudios.strand.behavior": "0.1.0-preview.1",
+    "com.helixstudios.strand.character": "0.1.0-preview.1"
+  }
+}

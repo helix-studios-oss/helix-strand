@@ -955,6 +955,191 @@
           "description": "Only this moment. Empty: any."
         }
       ]
+    },
+    {
+      "id": "character.state.make-invulnerable@1",
+      "kind": "instruction",
+      "title": "Make invulnerable",
+      "description": "Hits miss the character for some seconds: after being hurt, while respawning, a power-up. Is invulnerable is true meanwhile.",
+      "icon": "shield",
+      "summary": "{character} is invulnerable for {seconds} s",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "0 ends it now."
+        }
+      ]
+    },
+    {
+      "id": "character.busy.set@1",
+      "kind": "instruction",
+      "title": "Set busy",
+      "description": "Marks body parts of a character busy (or free again): its hands carry a box, its legs are in a trap. Check it with Is busy before using an item or climbing.",
+      "icon": "hand",
+      "summary": "{part} of {character} busy: {busy}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "required": false,
+          "default": "arms",
+          "values": [
+            "arms",
+            "left-arm",
+            "right-arm",
+            "legs",
+            "all"
+          ],
+          "optionLabels": {
+            "left-arm": "left arm",
+            "right-arm": "right arm",
+            "all": "whole body"
+          }
+        },
+        {
+          "name": "busy",
+          "type": "bool",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "character.busy.is@1",
+      "kind": "condition",
+      "title": "Is busy",
+      "description": "True while a body part of the character is marked busy with Set busy.",
+      "icon": "hand",
+      "summary": "{part} of {character} is busy",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "required": false,
+          "default": "arms",
+          "values": [
+            "any",
+            "arms",
+            "left-arm",
+            "right-arm",
+            "legs"
+          ],
+          "optionLabels": {
+            "any": "any part",
+            "arms": "an arm",
+            "left-arm": "left arm",
+            "right-arm": "right arm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "character.target.set@1",
+      "kind": "instruction",
+      "title": "Set target",
+      "description": "Gives the character a target: the enemy it locks on, the one it talks to. Other Events read it with Target of.",
+      "icon": "crosshair",
+      "summary": "{character} targets {target}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "character.target.clear@1",
+      "kind": "instruction",
+      "title": "Clear target",
+      "description": "The character targets nothing.",
+      "icon": "x",
+      "summary": "{character} targets nothing",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.target.current@1",
+      "kind": "signal",
+      "title": "Target of",
+      "description": "What the character targets, or nothing.",
+      "icon": "crosshair",
+      "summary": "target of {character}",
+      "returns": "object",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.target.has@1",
+      "kind": "condition",
+      "title": "Has target",
+      "description": "True while the character has a target that still exists.",
+      "icon": "crosshair",
+      "summary": "{character} has a target",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "character.event.on-target-change@1",
+      "kind": "trigger",
+      "title": "When the target changes",
+      "description": "Fires on a character's own Events when Set target or Clear target changes its target. Args: target (empty when cleared), previous.",
+      "icon": "crosshair",
+      "summary": "When its target changes",
+      "params": []
     }
   ]
 }

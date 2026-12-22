@@ -1,0 +1,29 @@
+{
+    "name": "HelixStudios.Strand.Destruction.Shooter",
+    "rootNamespace": "Strand.Modules.Destruction",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Destruction.Core",
+        "HelixStudios.Strand.Destruction",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_SHOOTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.shooter",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_SHOOTER"
+        }
+    ],
+    "noEngineReferences": false
+}

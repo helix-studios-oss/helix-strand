@@ -243,7 +243,48 @@
       "related": [
         "interaction.action.interact@1",
         "interaction.event.on-use@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:plaza"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-plaza",
+      "title": "La plaza",
+      "icon": "users",
+      "order": 30,
+      "summary": "Cuatro vecinos que hablan, piden cosas, caminan y reaccionan: cinco módulos juntos.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:plaza",
+          "action": "open-demo:plaza"
+        },
+        {
+          "text": "Dale Play y probala: acercate a Rosa y apretá **E**. Ayudala a ella y a Tom; **I** abre la mochila y **J** el diario. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Rosa**. **E** corre *Talk* con [[node:interaction.event.on-use@1]]; mira en tu mochila con [[node:inventory.item.has@1]] y avanza la misión con [[node:quest.task.add-progress@1]].",
+          "check": "selection:node:interaction.event.on-use@1",
+          "action": "select:Rosa"
+        },
+        {
+          "text": "Seleccioná **Tom**. Cada uno de sus estados es un Event con [[node:behavior.state.on-enter@1]]: se sienta, pasea con [[node:character.action.walk-to@1]], y se frena a mirarte cuando te acercás.",
+          "check": "selection:node:behavior.state.on-enter@1",
+          "action": "select:Tom"
+        },
+        {
+          "text": "Seleccioná **Player**. [[node:interaction.event.on-focus@1]] muestra qué haría **E** con lo que tenés adelante.",
+          "check": "selection:node:interaction.event.on-focus@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:interaction]], y después [[topic:conversations]], [[topic:quests-and-tasks]] y [[topic:items-and-bags]].",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -80,7 +80,8 @@ namespace Strand.Modules.Character
             float d = distance;
             if (avoidWalls)
             {
-                int n = Physics.SphereCastNonAlloc(focus, 0.25f, back, hits, distance, ~0, QueryTriggerInteraction.Ignore);
+                // Objects on the Ignore Raycast layer (a prop you drag, a pickup) don't push the camera in.
+                int n = Physics.SphereCastNonAlloc(focus, 0.25f, back, hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
                 {
                     var hit = hits[i];

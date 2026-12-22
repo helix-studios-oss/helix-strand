@@ -226,13 +226,14 @@
         "Un aura curativa: +3 de vida por segundo mientras está adentro."
       ],
       "tips": [
-        "> Agregarlo de nuevo lo renueva con los nuevos valores y tiempo; no se acumula.",
+        "> Agregarlo de nuevo mientras está renueva su tiempo y, hasta Max stacks, suma una acumulación. Dale un tipo (positivo, negativo) para que Quitar efectos lo limpie.",
         "> El cambio por segundo no es daño: la defensa no lo reduce."
       ],
       "related": [
         "stats.effect.remove@1",
         "stats.effect.has@1",
-        "stats.effect.on-start@1"
+        "stats.effect.on-start@1",
+        "stats.effect.clear@1"
       ]
     },
     "stats.effect.remove@1": {
@@ -335,6 +336,145 @@
       "related": [
         "stats.effect.on-start@1"
       ]
+    },
+    "stats.formula.value@1": {
+      "summary": "Calcula una fórmula a partir de stats.",
+      "use": [
+        "Daño: (self.attack + roll(1, 6)) * 2 - target.defense.",
+        "Un precio: 100 - charisma * 3.",
+        "Una recompensa: level * 25 + roll(2, 10)."
+      ],
+      "tips": [
+        "> Los nombres leen el objeto de self; target.nombre lee el de target. Escribí max_health para el stat max-health.",
+        "> Dados: 2d6 o roll(2, 6). También min, max, round, floor, ceil, abs, sqrt, clamp, random y chance(porcentaje)."
+      ],
+      "related": [
+        "stats.formula.check@1",
+        "stats.damage.deal@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.formula.check@1": {
+      "summary": "Verdadero cuando se cumple una fórmula con comparación.",
+      "use": [
+        "Una prueba de habilidad: roll(1, 20) + strength / 2 >= 15.",
+        "Esquivar: chance(agility * 2).",
+        "Solo si es más fuerte: self.level > target.level."
+      ],
+      "tips": [
+        "> Sin comparación es verdadero cuando el resultado no es 0."
+      ],
+      "related": [
+        "stats.formula.value@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.level.add-xp@1": {
+      "summary": "Da experiencia a un objeto con tabla de progresión.",
+      "use": [
+        "+40 de experiencia por romper un muñeco.",
+        "Una recompensa de misión de 150."
+      ],
+      "tips": [
+        "> Dale a su Strand Stats (o a su clase) una Progression Table: el stat de nivel sube solo y se dispara Al subir de nivel.",
+        "> Termina con ok = false si no ganó ningún nivel."
+      ],
+      "related": [
+        "stats.level.on-level-up@1",
+        "stats.level.progress@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.level.xp-to-next@1": {
+      "summary": "La experiencia que falta para el próximo nivel.",
+      "use": [
+        "Mostrar \"faltan 60 XP\" en el HUD."
+      ],
+      "tips": [
+        "> 0 en el nivel máximo."
+      ],
+      "related": [
+        "stats.level.progress@1",
+        "stats.level.add-xp@1"
+      ]
+    },
+    "stats.level.progress@1": {
+      "summary": "Cuánto avanzó en su nivel actual, de 0 a 100.",
+      "use": [
+        "Llenar una barra de experiencia."
+      ],
+      "tips": [
+        "> Una Strand Attribute Bar sin atributo la muestra sola."
+      ],
+      "related": [
+        "stats.level.xp-to-next@1"
+      ]
+    },
+    "stats.level.on-level-up@1": {
+      "summary": "Se dispara cuando la experiencia sube de nivel a un objeto.",
+      "use": [
+        "Decir \"¡Subiste de nivel!\" y curar.",
+        "Desbloquear una habilidad en el nivel 5."
+      ],
+      "tips": [
+        "> Args: level (el nuevo) y previous. Los stats con fórmulas que leen level cambian solos."
+      ],
+      "related": [
+        "stats.level.add-xp@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.effect.clear@1": {
+      "summary": "Termina de una vez todos los efectos de un tipo.",
+      "use": [
+        "Una fuente que limpia veneno y maldiciones (negativos).",
+        "Un disipar que quita mejoras (positivos)."
+      ],
+      "tips": [
+        "> Dale un tipo a cada efecto en Agregar efecto. Termina con ok = false si no había ninguno."
+      ],
+      "related": [
+        "stats.effect.add@1",
+        "stats.effect.remove@1"
+      ]
+    },
+    "stats.effect.stacks@1": {
+      "summary": "Cuántas acumulaciones de un efecto tiene un objeto.",
+      "use": [
+        "Decir \"Envenenado x3\"."
+      ],
+      "tips": [
+        "> 0 sin el efecto."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.remaining@1": {
+      "summary": "Segundos hasta que termine un efecto.",
+      "use": [
+        "Avisar cuando una mejora está por terminar."
+      ],
+      "tips": [
+        "> -1 para un efecto que dura hasta que lo quiten."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.on-tick@1": {
+      "summary": "Se dispara cada segundo mientras dura un efecto.",
+      "use": [
+        "Veneno que además gasta estamina.",
+        "Fuego que se contagia a quien esté cerca."
+      ],
+      "tips": [
+        "> Args: effect y stacks."
+      ],
+      "related": [
+        "stats.effect.add@1",
+        "stats.effect.on-start@1"
+      ]
     }
   },
   "topics": [
@@ -357,7 +497,74 @@
       "related": [
         "stats.damage.deal@1",
         "stats.attribute.on-empty@1",
-        "stats.stat.add-modifier@1"
+        "stats.stat.add-modifier@1",
+        "demo:stats",
+        "demo:arena-trial"
+      ]
+    },
+    {
+      "id": "formulas-and-levels",
+      "title": "Fórmulas, niveles y clases",
+      "icon": "square-function",
+      "group": "concepts",
+      "order": 50,
+      "summary": "Calculá stats a partir de otros, subí de nivel con experiencia, compartí una clase y mostralo todo en pantalla.",
+      "related": [
+        "stats.formula.value@1",
+        "stats.level.add-xp@1",
+        "stats.effect.add@1",
+        "demo:stats"
+      ],
+      "body": [
+        "## Fórmulas",
+        "Un stat puede tener una **fórmula** en vez de un valor fijo: max-health como base + strength * 5 + level * 10 sigue a la fuerza y al nivel solo. [[stats.formula.value@1|Fórmula]] y [[stats.formula.check@1|Prueba de fórmula]] calculan una en cualquier lugar: daño, precios, chances, tiradas (roll(1, 20) + strength / 2 >= 15).",
+        "## Niveles",
+        "Dale a Strand Stats una **Progression Table** (Assets > Create > Strand > Stats): constante, lineal, geométrica o una lista de pasos, hasta un nivel máximo. [[stats.level.add-xp@1|Dar experiencia]] sube el stat de nivel y dispara [[stats.level.on-level-up@1|Al subir de nivel]].",
+        "## Clases y rasgos",
+        "Un asset **Class** guarda los stats, atributos y tabla que comparten muchos personajes (guerrero, goblin). Cada Strand Stats puede reemplazar una entrada dando una con el mismo nombre: un rasgo, como Fuerte con strength 12.",
+        "## Efectos",
+        "Los efectos son positivos, negativos o neutros, pueden acumularse (cada acumulación suma su cambio otra vez), pueden ocultarse y disparan [[stats.effect.on-tick@1|cada segundo]] mientras duran. [[stats.effect.clear@1|Quitar efectos]] limpia un tipo de una vez.",
+        "> En pantalla: Strand Stat Text, Attribute Bar, Attribute Units (corazones), Effect List y Damage Numbers, en Add Component > Strand > Stats UI."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-stats",
+      "title": "Estadísticas de RPG",
+      "icon": "bar-chart-3",
+      "order": 20,
+      "summary": "Daño que sale de una fórmula, experiencia y niveles, y efectos que se acumulan y se pasan.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:stats",
+          "action": "open-demo:stats"
+        },
+        {
+          "text": "Dale Play y probala: pegale a los muñecos con **F**, entrá a las zonas y empujá la roca con **E**. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Straw Dummy**. *Hit* calcula el daño con [[node:stats.formula.value@1]] (ataque más un dado) y lo aplica con [[node:stats.damage.deal@1]]; *Broken* da experiencia con [[node:stats.level.add-xp@1]].",
+          "check": "selection:node:stats.formula.value@1",
+          "action": "select:Straw Dummy"
+        },
+        {
+          "text": "Seleccioná **Poison Pool**. [[node:stats.effect.add@1]] suma un veneno que se acumula hasta tres veces; cuánto dura y cada cuánto pega se arma en el asset del efecto.",
+          "check": "selection:node:stats.effect.add@1",
+          "action": "select:Poison Pool"
+        },
+        {
+          "text": "Seleccioná **Player**. [[node:stats.level.on-level-up@1]] te cura al subir de nivel, y [[node:stats.effect.on-tick@1]] hace que el veneno también gaste estamina.",
+          "check": "selection:node:stats.level.on-level-up@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:health-and-damage]] y [[topic:formulas-and-levels]].",
+          "check": "manual"
+        }
       ]
     }
   ]

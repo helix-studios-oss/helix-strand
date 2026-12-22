@@ -3,8 +3,8 @@
   "id": "behavior",
   "name": "Behavior",
   "version": "0.1.0-preview.1",
-  "summary": "AI from Events: states, sight and hearing, patrols, chases, fleeing and decisions with scores.",
-  "description": "An agent's states are names that its Events react to: When a state starts, While in state and When a state ends. Changing state stops the old state's runs, so each state is just a few Events with the usual Instructions. Agents see (range, field of view, walls) and hear noises, walk with Move to, Patrol, Wander and Flee (with the NavMesh when there is one), and choose with Do the best option (scores) or Try in order. No graph to learn.",
+  "summary": "AI from Events: states, senses, movement, scores, behavior trees and goal planning.",
+  "description": "An agent's states are names that its Events react to: When a state starts, While in state and When a state ends. Changing state stops the old state's runs, so each state is just a few Events with the usual Instructions. Agents see (range, field of view, walls) and hear noises, walk with Move to, Patrol, Wander and Flee (with the NavMesh when there is one), and choose with Do the best option (scores), Try in order, behavior tree nodes (Do in order, Do at the same time, Cooldown, Only while...) or Plan and act, which finds the cheapest chain of actions to a goal from the agent's beliefs. No graph to learn.",
   "icon": "bot",
   "color": "#2DD4BF",
   "category": "AI",
@@ -13,14 +13,16 @@
   "authors": [
     "Helix Studios"
   ],
-  "repository": "https://github.com/helix-studios-oss/helix-strand",
+  "repository": "https://github.com/maxshdev/helix-strand",
   "docs": "README.md",
   "tags": [
     "ai",
     "npc",
     "state machine",
     "senses",
-    "patrol"
+    "patrol",
+    "behavior tree",
+    "goap"
   ],
   "engines": {
     "unity": {

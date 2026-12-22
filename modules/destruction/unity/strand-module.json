@@ -1,0 +1,34 @@
+{
+  "format": "strand.module/0",
+  "id": "destruction",
+  "name": "Destruction",
+  "version": "0.1.0-preview.1",
+  "summary": "Dismemberment and destructible objects: limbs cut off by hits, objects that shatter, explosive barrels.",
+  "description": "Add a Strand Dismember to a character: hits from guns, blasts and melee weapons cut off the limb they land on (head, arms, forearms, legs, shins) once it has taken enough damage, or only with the killing blow. The skinned mesh is split by its bone weights, the limb flies off as a piece with physics, and both cuts get a cap and blood. Losing the head or a leg can be lethal. Add a Strand Destructible to an object: it has health, breaks into pieces cut from its own mesh (or a broken prefab) when it runs out, from a hard impact or from the Break Instruction, can explode and hurt everything nearby, and can come back after a while. Strand Shooter and Strand Melee hits reach both by themselves. When a limb is severed and When it breaks fire on the object's own Events for sounds and effects.",
+  "icon": "bone",
+  "color": "#E11D48",
+  "category": "Combat",
+  "nodes": "destruction.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "dismemberment",
+    "destruction",
+    "gore",
+    "physics",
+    "combat"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Destruction",
+      "editorAssembly": "HelixStudios.Strand.Destruction.Editor"
+    }
+  },
+  "dependencies": {
+    "stats": "0.1.0-preview.1"
+  }
+}

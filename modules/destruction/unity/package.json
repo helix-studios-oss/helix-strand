@@ -1,0 +1,25 @@
+{
+  "name": "com.helixstudios.strand.destruction",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand Destruction",
+  "description": "Dismemberment and destructible objects from Events: limbs cut off by guns, blasts and swords with caps and blood, objects that shatter into pieces, explosive barrels and respawns, and Triggers for severed limbs and broken objects. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "dismemberment",
+    "destruction",
+    "destructible",
+    "gore",
+    "combat"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.stats": "0.1.0-preview.1"
+  }
+}

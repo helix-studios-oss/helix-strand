@@ -1,0 +1,23 @@
+{
+    "name": "HelixStudios.Strand.Vfx.Editor",
+    "rootNamespace": "Strand.Modules.Vfx",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Vfx"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

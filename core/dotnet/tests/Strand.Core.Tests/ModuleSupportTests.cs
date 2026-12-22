@@ -213,7 +213,7 @@ namespace Strand.Tests
             var host = new Host();
             var order = new List<string>();
             host.LogHandler = (run, text, level) => order.Add(text);
-            host.Ticked += dt => order.Add("ticked " + dt);
+            host.Ticked += dt => order.Add("ticked " + dt.ToString(System.Globalization.CultureInfo.InvariantCulture));
             host.Load("""
                 {"format":"strand.event/0","id":"t","name":"T",
                  "triggers":[{"type":"core.lifecycle.on-tick@1"}],

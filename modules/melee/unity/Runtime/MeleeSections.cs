@@ -44,6 +44,21 @@ namespace Strand.Modules.Melee
         public Vector3 gripPosition = Vector3.zero;
         public Vector3 gripRotation = Vector3.zero;
 
+        [Tooltip("Skill assets (Create > Strand > Melee > Skill) added to its combo after the attacks above.")]
+        public List<StrandMeleeSkill> skills = new List<StrandMeleeSkill>();
+
+        [Tooltip("The blade, in the model's space, from its base to its tip, for attacks that hit with the blade (Sweep). Both zero: the model's longest side.")]
+        public Vector3 bladeBase = Vector3.zero;
+        public Vector3 bladeTip = Vector3.zero;
+
+        [Tooltip("How thick the blade is for Sweep attacks, in meters (a radius around its line).")]
+        [Min(0.01f)] public float bladeRadius = 0.08f;
+
+        [Tooltip("A trail behind the blade's tip while it strikes.")]
+        public bool trail = false;
+        public Color trailColor = new Color(1f, 1f, 1f, 0.55f);
+        [Min(0.01f)] public float trailSeconds = 0.12f;
+
         /// <summary>Its numbers, for the Melee module.</summary>
         public MeleeWeapon Build()
         {
@@ -56,6 +71,7 @@ namespace Strand.Modules.Melee
                 ReleaseAt = releaseAt,
             };
             foreach (var a in attacks) if (a != null) w.Attacks.Add(a.Clone());
+            foreach (var s in skills) if (s != null) w.Attacks.Add(s.Build());
             return w;
         }
     }
@@ -89,6 +105,38 @@ namespace Strand.Modules.Melee
         [Range(0f, 1f)] public float ikWeight = 1f;
     }
 
+    /// <summary>Sounds and effects of a fighter's attacks: swing, hit, blocked and parried.</summary>
+    [Serializable]
+    [StrandSection(Icon = "volume-2", Title = "Feedback")]
+    public sealed class MeleeFeedback
+    {
+        [Tooltip("Played when a strike begins (hit or miss).")]
+        public AudioClip? swing;
+
+        [Tooltip("Played where its attack hits for damage.")]
+        public AudioClip? hit;
+
+        [Tooltip("Played when its guard stops an attack.")]
+        public AudioClip? blocked;
+
+        [Tooltip("Played where it parries an attack.")]
+        public AudioClip? parried;
+
+        [Range(0f, 1f)] public float volume = 0.8f;
+
+        [Tooltip("Spawned where its attack hits for damage, turned along the blow.")]
+        public GameObject? hitEffect;
+
+        [Tooltip("Spawned where its guard stops an attack.")]
+        public GameObject? blockedEffect;
+
+        [Tooltip("Spawned where it parries an attack.")]
+        public GameObject? parriedEffect;
+
+        [Tooltip("Seconds the effects live.")]
+        [Min(0.1f)] public float effectSeconds = 2f;
+    }
+
     /// <summary>The Animator states and parameters a fighter plays; missing ones are skipped.</summary>
     [Serializable]
     [StrandSection(Icon = "clapperboard", Title = "Animation")]
@@ -108,8 +156,25 @@ namespace Strand.Modules.Melee
         [Tooltip("A Bool parameter set while the guard is up.")]
         public string blockingBool = "Blocking";
 
-        [Tooltip("State played when the fighter is staggered (hit, parried).")]
+        [Tooltip("State played when the fighter is staggered (hit, parried) and none of the ones below fits.")]
         public string hitState = "Hit React";
+
+        [Tooltip("States played when a hit staggers it, by the side it came from; a heavy hit (Heavy Force) plays Hit Heavy. Missing ones: Hit State.")]
+        public string hitFront = "Hit Front";
+        public string hitBack = "Hit Back";
+        public string hitLeft = "Hit Left";
+        public string hitRight = "Hit Right";
+        public string hitHeavy = "Hit Heavy";
+
+        [Tooltip("State played when its guard breaks.")]
+        public string guardBreakState = "Guard Break";
+
+        [Tooltip("State played while it charges an attack: the attack's own state + \" Charge\" when the Animator has it, else this one.")]
+        public string chargeState = "Charge";
+
+        [Tooltip("States played by an execution or a grab: Execute by the one doing it, Executed by its target (when the target has an Animator).")]
+        public string executeState = "Execute";
+        public string executedState = "Executed";
 
         [Tooltip("State played when the fighter parries a hit (the guard catches it in its window).")]
         public string parryState = "Parry";

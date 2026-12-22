@@ -1,0 +1,22 @@
+{
+    "name": "HelixStudios.Strand.Destruction.Editor",
+    "rootNamespace": "Strand.Modules.Destruction",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Destruction.Core",
+        "HelixStudios.Strand.Destruction"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

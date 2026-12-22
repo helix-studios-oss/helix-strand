@@ -222,6 +222,67 @@
           }
         }
       ]
+    },
+    "audio.ambient.play@1": {
+      "summary": "Plays a looping ambient sound that fades in.",
+      "use": [
+        "Wind on a hill, rain, a river you hear only nearby."
+      ],
+      "tips": [
+        "> Several ambient sounds can play at once; playing one that is already on does nothing. *around an object* fades to silence at *range* meters."
+      ],
+      "related": [
+        "audio.ambient.stop@1",
+        "audio.channel.fade@1"
+      ]
+    },
+    "audio.ambient.stop@1": {
+      "summary": "Fades out an ambient sound, or every ambient sound.",
+      "use": [
+        "Leave the forest: stop the birds; enter a building: stop the rain."
+      ],
+      "tips": [],
+      "related": [
+        "audio.ambient.play@1",
+        "audio.channel.stop@1"
+      ]
+    },
+    "audio.voice.play@1": {
+      "summary": "Plays a voice line on the Voice channel; a speaker says one line at a time.",
+      "use": [
+        "Barks of enemies, lines of dialogue, a narrator."
+      ],
+      "tips": [
+        "> A new line of the same speaker stops the one it was saying. *and wait* lets the next Instruction start when the line ends."
+      ],
+      "related": [
+        "audio.sound.play@1",
+        "audio.channel.fade@1"
+      ]
+    },
+    "audio.channel.fade@1": {
+      "summary": "Changes a channel's volume smoothly over some seconds.",
+      "use": [
+        "Lower the music while someone talks, then bring it back.",
+        "Fade everything out before loading a scene (master)."
+      ],
+      "tips": [],
+      "related": [
+        "audio.channel.set-volume@1",
+        "audio.mixer.snapshot@1"
+      ]
+    },
+    "audio.mixer.snapshot@1": {
+      "summary": "Blends an Audio Mixer to one of its snapshots.",
+      "use": [
+        "Muffled sound underwater, an echo in a cave, the world quieter in a menu."
+      ],
+      "tips": [
+        "> Add an **Audio Mixer Routing** component to send each Strand channel to a group of your mixer."
+      ],
+      "related": [
+        "audio.channel.fade@1"
+      ]
     }
   }
 }

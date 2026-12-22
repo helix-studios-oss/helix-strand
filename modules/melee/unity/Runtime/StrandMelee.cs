@@ -38,6 +38,18 @@ namespace Strand.Modules.Melee
         [StrandInput] [SerializeField] string attackInput = "<Mouse>/leftButton|<Gamepad>/buttonWest";
         [StrandInput] [SerializeField] string blockInput = "<Mouse>/rightButton|<Gamepad>/leftShoulder";
 
+        [Tooltip("The second attack button: attacks whose Input is \"heavy\". Empty: none.")]
+        [StrandInput] [SerializeField] string heavyInput = "";
+
+        [Tooltip("Locks on the nearest foe, or lets go. Empty: none (or the Select target Instruction).")]
+        [StrandInput] [SerializeField] string targetInput = "";
+
+        [Tooltip("Goes on to the next foe while locked on. Empty: none.")]
+        [StrandInput] [SerializeField] string nextTargetInput = "";
+
+        [Tooltip("Skill assets (Create > Strand > Melee > Skill) added after the Attacks.")]
+        [SerializeField] List<StrandMeleeSkill> skills = new List<StrandMeleeSkill>();
+
         [Tooltip("Takes the weapon out or puts it away. Empty: none (or use the Draw Weapon action of an Action Set).")]
         [StrandInput] [SerializeField] string drawInput = "";
 
@@ -46,6 +58,11 @@ namespace Strand.Modules.Melee
 
         [Tooltip("What attacks can hit. Only objects with a Strand Stats or a Rigidbody are hit.")]
         [SerializeField] LayerMask hitLayers = Physics.DefaultRaycastLayers;
+
+        [Tooltip("Only objects with this tag are hit (and picked as targets). Empty: any.")]
+        [SerializeField] string hitTag = "";
+
+        [SerializeField] MeleeFeedback feedback = new MeleeFeedback();
 
         [SerializeField] MeleeAnimation animations = new MeleeAnimation();
 
@@ -61,6 +78,9 @@ namespace Strand.Modules.Melee
         [Tooltip("How far the shield moves (in its parent's space) when raised.")]
         [SerializeField] Vector3 shieldRaise = new Vector3(0f, 0.25f, 0.25f);
 
+        [Tooltip("A marker shown over the foe it is locked on (Select target, the target button); hidden without one.")]
+        [SerializeField] Transform? targetMarker = null;
+
         /// <summary>The Attacks and Defense numbers (Instructions and demo builders may change them before play).</summary>
         public MeleeSettings Settings => settings;
         public MeleeWeapons Weapons => weapons;
@@ -71,8 +91,15 @@ namespace Strand.Modules.Melee
         public string DrawInput { get => drawInput; set => drawInput = value; }
         public string SwitchInput { get => switchInput; set => switchInput = value; }
         public LayerMask HitLayers { get => hitLayers; set => hitLayers = value; }
+        public string HitTag { get => hitTag; set => hitTag = value ?? ""; }
+        public string HeavyInput { get => heavyInput; set => heavyInput = value; }
+        public string TargetInput { get => targetInput; set => targetInput = value; }
+        public string NextTargetInput { get => nextTargetInput; set => nextTargetInput = value; }
+        public List<StrandMeleeSkill> Skills => skills;
+        public MeleeFeedback Feedback => feedback;
         public Transform? Weapon { get => weapon; set { weapon = value; CaptureRest(); } }
         public Transform? Shield { get => shield; set { shield = value; CaptureRest(); } }
+        public Transform? TargetMarker { get => targetMarker; set => targetMarker = value; }
 
         // What the module last showed: phase, attack, how long, blocking.
         MeleePhase phase;
@@ -91,6 +118,10 @@ namespace Strand.Modules.Melee
         Vector3[] weaponScales = new Vector3[0];
         float animatorSpeed = 1f;
         bool slowed;
+        string hurtState = "";
+        int hurtFrame = -1;
+        TrailRenderer?[] trails = new TrailRenderer?[0];
+        AudioSource? voice;
 
         public MeleePhase Phase => phase;
         public bool Blocking => blocking;
@@ -106,12 +137,15 @@ namespace Strand.Modules.Melee
             for (int i = 0; i < weapons.weapons.Count; i++)
                 weaponScales[i] = weapons.weapons[i]?.model != null ? weapons.weapons[i].model!.lossyScale : Vector3.one;
             for (int i = 0; i < weapons.weapons.Count; i++) Attach(i, weapons.startDrawn && i == 0);
+            trails = new TrailRenderer?[weapons.weapons.Count];
+            for (int i = 0; i < weapons.weapons.Count; i++) trails[i] = MakeTrail(weapons.weapons[i]);
         }
 
         /// <summary>The settings the Melee module runs: Attacks and Defense, plus the Weapons section.</summary>
         public MeleeSettings BuildSettings()
         {
             var s = settings.Clone();
+            foreach (var skill in skills) if (skill != null) s.Attacks.Add(skill.Build());
             s.Weapons = new List<MeleeWeapon>();
             foreach (var w in weapons.weapons) if (w != null) s.Weapons.Add(w.Build());
             s.StartDrawn = weapons.startDrawn;
@@ -153,6 +187,10 @@ namespace Strand.Modules.Melee
             blocking = isBlocking;
             if (animations.enabled) Animate(before);
             EnsureIK();
+            bool swinging = newPhase == MeleePhase.Windup || newPhase == MeleePhase.Active || newPhase == MeleePhase.Recovery;
+            SetRootMotion(swinging && animations.enabled && State?.Current?.RootMotion == true);
+            ShowTrail(newPhase == MeleePhase.Active);
+            if (newPhase == MeleePhase.Active && before != MeleePhase.Active) Sound(feedback.swing, transform.position + Vector3.up);
         }
 
         // ---- animation
@@ -168,13 +206,22 @@ namespace Strand.Modules.Melee
                 case MeleePhase.Windup:
                 {
                     var f = State;
-                    string name = f?.Current?.Name ?? "";
                     if (f != null && f.Counter && Play(a, animations.counterState)) break;
-                    Play(a, animations.attackPrefix + name);
+                    Play(a, AttackState(f?.Current));
                     break;
                 }
+                case MeleePhase.Charge:
+                {
+                    var f = State;
+                    if (!Play(a, AttackState(f?.ChargingAttack) + " Charge")) Play(a, animations.chargeState);
+                    break;
+                }
+                case MeleePhase.Execute:
+                    Play(a, animations.executeState);
+                    break;
                 case MeleePhase.Stagger:
-                    Play(a, animations.hitState);
+                    // The reaction the hit that staggered it chose (by side, or heavy), else the plain one.
+                    if (hurtFrame != Time.frameCount || !Play(a, hurtState)) Play(a, animations.hitState);
                     break;
                 case MeleePhase.Draw:
                     drawAnimated = Play(a, animations.drawState);
@@ -200,6 +247,191 @@ namespace Strand.Modules.Melee
             if (a == null || a.runtimeAnimatorController == null) return;
             if (what == MeleeEventKind.Parried) Play(a, animations.parryState);
             else if (what == MeleeEventKind.Blocked) Play(a, animations.blockHitState);
+            else if (what == MeleeEventKind.GuardBroken) Play(a, animations.guardBreakState);
+        }
+
+        /// <summary>The Animator state an attack plays: its own State, else the prefix and its name.</summary>
+        string AttackState(MeleeAttack? attack) =>
+            attack == null ? animations.attackPrefix : !string.IsNullOrEmpty(attack.State) ? attack.State : animations.attackPrefix + attack.Name;
+
+        /// <summary>Called by the module when a hit lands on this fighter: the reaction its stagger (if any) plays.</summary>
+        public void ShowHurt(string side, bool heavy)
+        {
+            hurtFrame = Time.frameCount;
+            hurtState = heavy && !string.IsNullOrEmpty(animations.hitHeavy) && HasState(animations.hitHeavy) ? animations.hitHeavy : side switch
+            {
+                "back" => animations.hitBack,
+                "left" => animations.hitLeft,
+                "right" => animations.hitRight,
+                _ => animations.hitFront,
+            };
+        }
+
+        bool HasState(string state)
+        {
+            var a = FindAnimator();
+            if (a == null || a.runtimeAnimatorController == null || string.IsNullOrEmpty(state)) return false;
+            int hash = Animator.StringToHash(state);
+            for (int layer = 0; layer < a.layerCount; layer++) if (a.HasState(layer, hash)) return true;
+            return false;
+        }
+
+        /// <summary>An Animator of something being executed or grabbed plays the Executed state.</summary>
+        internal static void ShowExecuted(GameObject target)
+        {
+            var melee = target.GetComponent<StrandMelee>();
+            if (melee != null)
+            {
+                if (!melee.animations.enabled) return;
+                var own = melee.FindAnimator();
+                if (own != null && own.runtimeAnimatorController != null) melee.Play(own, melee.animations.executedState);
+                return;
+            }
+            var a = target.GetComponentInChildren<Animator>();
+            if (a == null || a.runtimeAnimatorController == null) return;
+            int hash = Animator.StringToHash("Executed");
+            for (int layer = 0; layer < a.layerCount; layer++)
+                if (a.HasState(layer, hash)) { a.CrossFadeInFixedTime(hash, 0.1f, layer, 0f); return; }
+        }
+
+        // ---- feedback
+
+        /// <summary>Called by the module where this fighter's attack hit for damage.</summary>
+        public void ShowStrike(Vector3 point, Vector3 direction)
+        {
+            Sound(feedback.hit, point);
+            Effect(feedback.hitEffect, point, direction);
+        }
+
+        /// <summary>Called by the module where this fighter's guard stopped (or parried) an attack.</summary>
+        public void ShowGuard(MeleeEventKind what, Vector3 point, Vector3 direction)
+        {
+            if (what == MeleeEventKind.Parried)
+            {
+                Sound(feedback.parried != null ? feedback.parried : feedback.blocked, point);
+                Effect(feedback.parriedEffect != null ? feedback.parriedEffect : feedback.blockedEffect, point, direction);
+            }
+            else if (what == MeleeEventKind.Blocked || what == MeleeEventKind.GuardBroken)
+            {
+                Sound(feedback.blocked, point);
+                Effect(feedback.blockedEffect, point, direction);
+            }
+        }
+
+        void Sound(AudioClip? clip, Vector3 at)
+        {
+            if (clip == null || feedback.volume <= 0f) return;
+            if (voice == null)
+            {
+                voice = gameObject.AddComponent<AudioSource>();
+                voice.playOnAwake = false;
+                voice.spatialBlend = 1f;
+                voice.hideFlags = HideFlags.HideInInspector | HideFlags.DontSave;
+            }
+            voice.pitch = Random.Range(0.94f, 1.06f);
+            voice.PlayOneShot(clip, feedback.volume);
+        }
+
+        void Effect(GameObject? prefab, Vector3 at, Vector3 direction)
+        {
+            if (prefab == null) return;
+            var rotation = direction.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(direction) : Quaternion.identity;
+            Destroy(Instantiate(prefab, at, rotation), feedback.effectSeconds);
+        }
+
+        // ---- the blade: sweeps and trails
+
+        /// <summary>The weapon in use's blade, in world space, and its radius. False without a weapon model.</summary>
+        internal bool TryGetBlade(out Vector3 from, out Vector3 to, out float radius)
+        {
+            from = to = Vector3.zero;
+            radius = 0f;
+            int index = State?.Weapon ?? -1;
+            if (index < 0 || index >= weapons.weapons.Count) return false;
+            var w = weapons.weapons[index];
+            if (w?.model == null || !w.model.gameObject.activeInHierarchy) return false;
+            var (a, b) = BladeOf(w);
+            from = w.model.TransformPoint(a);
+            to = w.model.TransformPoint(b);
+            radius = w.bladeRadius;
+            return true;
+        }
+
+        readonly Dictionary<Transform, (Vector3, Vector3)> blades = new Dictionary<Transform, (Vector3, Vector3)>();
+
+        /// <summary>A weapon's blade in its model's space: the one set, else the model's longest side, end to end.</summary>
+        (Vector3 Base, Vector3 Tip) BladeOf(StrandMeleeWeapon w)
+        {
+            if (w.bladeBase != w.bladeTip) return (w.bladeBase, w.bladeTip);
+            var model = w.model!;
+            if (blades.TryGetValue(model, out var known)) return known;
+            var bounds = new Bounds();
+            bool any = false;
+            foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (f.sharedMesh == null) continue;
+                var mb = f.sharedMesh.bounds;
+                for (int c = 0; c < 8; c++)
+                {
+                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+                    var p = model.InverseTransformPoint(f.transform.TransformPoint(corner));
+                    if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; }
+                    else bounds.Encapsulate(p);
+                }
+            }
+            var size = bounds.size;
+            var axis = size.x >= size.y && size.x >= size.z ? new Vector3(size.x / 2f, 0, 0) : size.y >= size.z ? new Vector3(0, size.y / 2f, 0) : new Vector3(0, 0, size.z / 2f);
+            // The tip is the end farther from the grip (the model's pivot).
+            var a = bounds.center - axis;
+            var b = bounds.center + axis;
+            var blade = a.sqrMagnitude > b.sqrMagnitude ? (b, a) : (a, b);
+            blades[model] = blade;
+            return blade;
+        }
+
+        TrailRenderer? MakeTrail(StrandMeleeWeapon? w)
+        {
+            if (w?.model == null || !w.trail) return null;
+            var (_, tip) = BladeOf(w);
+            var holder = new GameObject("Blade Trail");
+            holder.transform.SetParent(w.model, false);
+            holder.transform.localPosition = tip;
+            var t = holder.AddComponent<TrailRenderer>();
+            t.time = w.trailSeconds;
+            t.minVertexDistance = 0.02f;
+            t.widthMultiplier = 1f;
+            var (bladeBase, _) = BladeOf(w);
+            float length = Vector3.Distance(w.model.TransformPoint(bladeBase), w.model.TransformPoint(tip));
+            t.widthCurve = new AnimationCurve(new Keyframe(0f, Mathf.Max(0.05f, length * 0.6f)), new Keyframe(1f, 0f));
+            t.colorGradient = new Gradient
+            {
+                colorKeys = new[] { new GradientColorKey(w.trailColor, 0f), new GradientColorKey(w.trailColor, 1f) },
+                alphaKeys = new[] { new GradientAlphaKey(w.trailColor.a, 0f), new GradientAlphaKey(0f, 1f) },
+            };
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            if (shader != null)
+            {
+                var m = new Material(shader) { color = Color.white };
+                if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+                if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = 3000;
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                t.sharedMaterial = m;
+            }
+            t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            t.emitting = false;
+            return t;
+        }
+
+        void ShowTrail(bool on)
+        {
+            int index = State?.Weapon ?? -1;
+            for (int i = 0; i < trails.Length; i++)
+                if (trails[i] != null) trails[i]!.emitting = on && i == index;
         }
 
         /// <summary>Cross-fades to a state on the first layer that has it. False when no layer has it.</summary>
@@ -286,6 +518,44 @@ namespace Strand.Modules.Melee
             a.SetIKPosition(goal, w.holster.position);
         }
 
+        // ---- root motion
+
+        StrandMeleeRootMotion? rootRelay;
+        bool rootWas;
+
+        /// <summary>While an attack with Root Motion plays, the Animator's motion moves the fighter.</summary>
+        void SetRootMotion(bool on)
+        {
+            var a = FindAnimator();
+            if (a == null || on == (rootRelay != null)) return;
+            if (on)
+            {
+                rootWas = a.applyRootMotion;
+                a.applyRootMotion = true;
+                rootRelay = a.gameObject.AddComponent<StrandMeleeRootMotion>();
+                rootRelay.hideFlags = HideFlags.HideInInspector | HideFlags.DontSave;
+                rootRelay.Owner = this;
+            }
+            else
+            {
+                Destroy(rootRelay);
+                rootRelay = null;
+                a.applyRootMotion = rootWas;
+            }
+        }
+
+        internal void ApplyRootMotion(Animator a)
+        {
+            var d = a.deltaPosition;
+            d.y = 0f; // gravity and the ground stay the character's
+            if (Time.deltaTime <= 0f || d.sqrMagnitude < 1e-8f) return;
+            // A Strand Character moves (and collides) as in a dash, frame by frame; anything else moves its transform.
+            if (StrandRunner.Host is Strand.Runtime.Host host && CharacterService.Of(host).TryGetCharacter(gameObject, out var c))
+                c.Dash(new Strand.Modules.Character.Vec3(d.x, 0, d.z), d.magnitude, Time.deltaTime);
+            else
+                transform.position += d;
+        }
+
         // ---- slow motion
 
         /// <summary>Called by the module when the fighter's time slows (a perfect dodge against it) or goes back to 1.</summary>
@@ -305,6 +575,7 @@ namespace Strand.Modules.Melee
 
         void LateUpdate()
         {
+            if (targetMarker != null) ShowMarker(targetMarker);
             if (weapon == null && shield == null) return;
             float t = phaseSeconds > 0 ? Mathf.Clamp01((Time.time - phaseStart) / phaseSeconds) : 1f;
             if (weapon != null)
@@ -328,6 +599,19 @@ namespace Strand.Modules.Melee
                 var goal = blocking ? shieldRest + shieldRaise : shieldRest;
                 shield.localPosition = Vector3.Lerp(shield.localPosition, goal, 1f - Mathf.Exp(-20f * Time.deltaTime));
             }
+        }
+
+        /// <summary>Over the top of the target, or hidden.</summary>
+        void ShowMarker(Transform marker)
+        {
+            var target = State?.Target as GameObject;
+            bool show = target != null && target.activeInHierarchy;
+            if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
+            if (!show) return;
+            float top = target!.transform.position.y + 2f;
+            if (target.TryGetComponent<CharacterController>(out var cc)) top = target.transform.TransformPoint(cc.center).y + cc.height * 0.5f * target.transform.lossyScale.y;
+            else if (target.GetComponentInChildren<Collider>() is Collider c) top = c.bounds.max.y;
+            marker.position = new Vector3(target.transform.position.x, top + 0.45f, target.transform.position.z);
         }
 
         // Attacks swing right to left, then left to right; the third and later ones come down from above.

@@ -1,0 +1,625 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [
+        "Look Target"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-look",
+        "name": "Look at the ball",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "looking",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Look Target"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-look-toggle",
+        "name": "L looks at the ball, or stops and hides it",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/l"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "looking"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.look-at@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "look": false
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "looking",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "character.action.look-at@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "look": true
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "name": "looking",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Look Target"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-look-lock-on",
+        "name": "6 looks at the ball again, for the lock-on",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/6|<Keyboard>/numpad6"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "looking",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Third Person Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-1",
+        "name": "1 third person",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/1|<Keyboard>/numpad1"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "First Person Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-2",
+        "name": "2 first person",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/2|<Keyboard>/numpad2"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Top Down Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-3",
+        "name": "3 top down",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/3|<Keyboard>/numpad3"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Side Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-4",
+        "name": "4 fixed side",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/4|<Keyboard>/numpad4"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Orbit Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-5",
+        "name": "5 orbit",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/5|<Keyboard>/numpad5"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Lock On Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shot-6",
+        "name": "6 lock-on to the ball",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/6|<Keyboard>/numpad6"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Third Person Shot",
+        "Lock On Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shoulder",
+        "name": "X switches shoulder",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/x"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.switch-shoulder@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "camera.shot.switch-shoulder@1",
+            "params": {
+              "shot": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-shake",
+        "name": "Q shakes",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/q"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.effect.shake@1",
+            "params": {
+              "preset": "explosion"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-kick",
+        "name": "E kicks",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.effect.kick@1",
+            "params": {
+              "pitch": 3,
+              "yaw": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": -1,
+                  "max": 1
+                }
+              },
+              "fov": 4,
+              "recover": 0.25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Ragdoll Shot",
+        "Center"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-super-hit",
+        "name": "H super hit, the camera follows the flight",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/h"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-out",
+              "duration": 0.3
+            }
+          },
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "force": 0,
+              "up": 5.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.3
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "flying",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3.7
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "flying",
+              "value": false
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "camera.shot.is-current@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.revert@1",
+                  "params": {
+                    "blend": "ease-in-out",
+                    "duration": 0.8
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Platform",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "camera-impact",
+        "name": "The body lands: shake",
+        "triggers": [
+          {
+            "type": "unity.physics.on-collision-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "negate": true,
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "flying"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "name": "flying",
+              "value": false
+            }
+          },
+          {
+            "type": "camera.effect.shake@1",
+            "params": {
+              "preset": "hit"
+            }
+          },
+          {
+            "type": "camera.effect.kick@1",
+            "params": {
+              "pitch": -2,
+              "fov": 3,
+              "recover": 0.3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

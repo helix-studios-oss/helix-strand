@@ -4,7 +4,8 @@
     "references": [
         "HelixStudios.Strand.Core",
         "HelixStudios.Strand.Unity",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -23,6 +24,11 @@
             "name": "com.unity.inputsystem",
             "expression": "1.8.0",
             "define": "STRAND_INPUT_ACTIONS"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
         }
     ],
     "noEngineReferences": false

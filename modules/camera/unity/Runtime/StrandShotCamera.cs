@@ -94,7 +94,41 @@ namespace Strand.Modules.Camera
             if (!active.Contains(this)) active.Add(this);
         }
 
-        void OnDisable() => active.Remove(this);
+        void OnDisable()
+        {
+            active.Remove(this);
+            ShowHead();
+        }
+
+        Transform? hiddenHead;
+        Vector3 headScale;
+
+        /// <summary>First person with Hide Head: the target's head shrinks away while this shot is shown (not while blending to it).</summary>
+        void LateUpdate()
+        {
+            if (!(type is ShotTypeFirstPerson fp) || !fp.firstPerson.hideHead)
+            {
+                ShowHead();
+                return;
+            }
+            var host = StrandRunner.Host;
+            var service = host != null ? CameraService.Of(host) : null;
+            bool shown = service != null && service.Current?.Object is GameObject go && go == gameObject && !service.IsBlending;
+            var target = shown ? fp.firstPerson.target.Resolve(gameObject) : null;
+            var animator = target != null ? target.GetComponentInParent<Animator>() ?? target.GetComponentInChildren<Animator>() : null;
+            var head = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (head != hiddenHead) ShowHead();
+            if (head == null || head == hiddenHead) return;
+            hiddenHead = head;
+            headScale = head.localScale;
+            head.localScale = headScale * 0.001f;
+        }
+
+        void ShowHead()
+        {
+            if (hiddenHead != null) hiddenHead.localScale = headScale;
+            hiddenHead = null;
+        }
 
         static Vec3 P(Vector3 v) => new Vec3(v.x, v.y, v.z);
 

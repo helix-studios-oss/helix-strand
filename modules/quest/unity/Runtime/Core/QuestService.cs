@@ -26,7 +26,11 @@ namespace Strand.Modules.Quests
         readonly Dictionary<string, QuestProgress> progress = new Dictionary<string, QuestProgress>(StringComparer.Ordinal);
         readonly List<QuestProgress> order = new List<QuestProgress>();
 
-        QuestService(Host host) { this.host = host; }
+        QuestService(Host host)
+        {
+            this.host = host;
+            host.Variables.Changed += OnVariable;
+        }
 
         public static QuestService Of(Host host) => host.Service(h => new QuestService(h));
 
@@ -102,10 +106,10 @@ namespace Strand.Modules.Quests
             if (p.State == QuestState.Active || p.State == QuestState.Completed || p.State == QuestState.Failed) return false;
             foreach (var t in p.Tasks) { t.State = TaskState.Inactive; t.Count = 0; }
             if (!order.Contains(p)) order.Add(p);
-            p.Tracked = true;
+            p.Tracked = !quest.Hidden;
             SetState(p, QuestState.Active);
-            ActivateTasks(p);
-            Settle(p);
+            ActivateChildren(p, "");
+            Settle(p, "");
             return true;
         }
 
@@ -141,81 +145,209 @@ namespace Strand.Modules.Quests
             if (p.Tracked == tracked) return;
             p.Tracked = tracked;
             Touch(p);
+            FireTrack(p);
+        }
+
+        /// <summary>Tracks one quest and stops tracking every other.</summary>
+        public void TrackOnly(QuestDefinition quest)
+        {
+            foreach (var other in order.ToArray())
+                if (other.Definition != quest) Track(other.Definition, false);
+            Track(quest, true);
+        }
+
+        /// <summary>How many known quests are in a state (inactive counts the ones never started).</summary>
+        public int Count(QuestState state)
+        {
+            int n = 0;
+            foreach (var quest in Book.All) if (StateOf(quest) == state) n++;
+            return n;
         }
 
         // ---- task changes
 
-        /// <summary>Completes a task of an active quest. Returns false when the quest is not active or the task is already done.</summary>
+        /// <summary>
+        /// Completes a task of an active quest (and leaves its unfinished subtasks). Returns false when the
+        /// quest is not active or the task is already done.
+        /// </summary>
         public bool CompleteTask(QuestDefinition quest, TaskDefinition task)
         {
             var p = Progress(quest);
             var t = p.Task(task.Id)!;
             if (p.State != QuestState.Active || t.IsDone) return false;
-            t.Count = task.Required;
-            SetTaskState(p, t, TaskState.Completed);
-            Settle(p);
+            Finish(p, t, TaskState.Completed);
             return true;
         }
 
-        /// <summary>Fails a task of an active quest. In an automatic quest, failing a required task fails the quest.</summary>
+        /// <summary>Fails a task of an active quest. A failed required task fails what it belongs to (in an automatic quest, the quest).</summary>
         public bool FailTask(QuestDefinition quest, TaskDefinition task)
         {
             var p = Progress(quest);
             var t = p.Task(task.Id)!;
             if (p.State != QuestState.Active || t.IsDone) return false;
-            SetTaskState(p, t, TaskState.Failed);
-            if (quest.Automatic && !task.Optional && p.State == QuestState.Active) SetState(p, QuestState.Failed);
-            else Settle(p);
+            Finish(p, t, TaskState.Failed);
             return true;
         }
 
         /// <summary>
         /// Adds progress to an active task (a negative amount takes it back, never below 0). Reaching the
-        /// required amount completes the task. Returns false when the task is not active.
+        /// required amount completes the task. Returns false when the task is not active or has subtasks.
         /// </summary>
         public bool AddProgress(QuestDefinition quest, TaskDefinition task, int amount)
         {
             var p = Progress(quest);
             var t = p.Task(task.Id)!;
-            if (p.State != QuestState.Active || t.State != TaskState.Active) return false;
-            int count = (int)Math.Max(0, Math.Min(task.Required, (long)t.Count + amount));
+            return SetCount(p, t, (double)t.Count + amount);
+        }
+
+        /// <summary>Sets the progress of an active task, from 0 to its required amount. Returns false when the task is not active or has subtasks.</summary>
+        public bool SetProgress(QuestDefinition quest, TaskDefinition task, double value) => SetCount(Progress(quest), Progress(quest).Task(task.Id)!, value);
+
+        /// <summary>
+        /// Starts a task of an active quest over: no progress, its subtasks reset, active again. Its parent
+        /// has to be active (or be the quest). Returns false otherwise.
+        /// </summary>
+        public bool RestartTask(QuestDefinition quest, TaskDefinition task)
+        {
+            var p = Progress(quest);
+            var t = p.Task(task.Id)!;
+            string parent = quest.ParentOf(task);
+            if (p.State != QuestState.Active || (parent != "" && p.Task(parent)!.State != TaskState.Active)) return false;
+            Leave(p, task.Id, clear: true);
+            t.Count = 0;
+            t.State = TaskState.Inactive;
+            Activate(p, t);
+            return true;
+        }
+
+        bool SetCount(QuestProgress p, TaskProgress t, double value)
+        {
+            if (p.State != QuestState.Active || t.State != TaskState.Active || p.Definition.HasSubtasks(t.Definition)) return false;
+            int count = (int)Math.Max(0, Math.Min(t.Definition.Required, Math.Floor(value)));
             if (count == t.Count) return true;
             t.Count = count;
             Touch(p);
             Fire(QuestIds.OnTaskProgress, p, t, null);
-            if (t.Count >= task.Required && t.State == TaskState.Active && p.State == QuestState.Active)
-            {
-                SetTaskState(p, t, TaskState.Completed);
-                Settle(p);
-            }
+            if (t.Count >= t.Definition.Required && t.State == TaskState.Active && p.State == QuestState.Active)
+                Finish(p, t, TaskState.Completed);
             return true;
         }
 
-        void ActivateTasks(QuestProgress p)
+        // ---- the task tree
+
+        void Activate(QuestProgress p, TaskProgress t)
+        {
+            SetTaskState(p, t, TaskState.Active);
+            if (t.State != TaskState.Active || p.State != QuestState.Active) return; // an Event changed it meanwhile
+            ActivateChildren(p, t.Definition.Id);
+            ReadVariable(p, t);
+        }
+
+        /// <summary>Activates the inactive subtasks of a parent ("" for the quest): all of them, or the next one in order.</summary>
+        bool ActivateChildren(QuestProgress p, string parent)
+        {
+            var mode = OrderOf(p, parent);
+            foreach (var t in p.Tasks)
+            {
+                // A subtask finished by a variable may already have finished the parent (any) or the quest.
+                if (p.State != QuestState.Active || (parent != "" && p.Task(parent)!.State != TaskState.Active)) return false;
+                if (t.State != TaskState.Inactive || p.Definition.ParentOf(t.Definition) != parent) continue;
+                Activate(p, t);
+                if (mode == TaskOrder.InOrder) return true;
+            }
+            return false;
+        }
+
+        TaskOrder OrderOf(QuestProgress p, string parent) => parent == "" ? p.Definition.Order : p.Definition.Task(parent)?.Order ?? TaskOrder.Together;
+
+        /// <summary>Completes or fails a task, leaves its unfinished subtasks, and settles what it belongs to.</summary>
+        void Finish(QuestProgress p, TaskProgress t, TaskState state)
+        {
+            if (state == TaskState.Completed && !p.Definition.HasSubtasks(t.Definition)) t.Count = t.Definition.Required;
+            Leave(p, t.Definition.Id, clear: false);
+            SetTaskState(p, t, state);
+            Settle(p, p.Definition.ParentOf(t.Definition));
+        }
+
+        /// <summary>Makes the active subtasks of a task inactive (left unfinished), or clears all of them.</summary>
+        void Leave(QuestProgress p, string parent, bool clear)
         {
             foreach (var t in p.Tasks)
             {
-                if (t.State != TaskState.Inactive) continue;
-                SetTaskState(p, t, TaskState.Active);
-                if (p.Definition.Order == TaskOrder.InOrder) break;
+                if (p.Definition.ParentOf(t.Definition) != parent) continue;
+                Leave(p, t.Definition.Id, clear);
+                if (clear) { t.State = TaskState.Inactive; t.Count = 0; }
+                else if (t.State == TaskState.Active) t.State = TaskState.Inactive;
             }
         }
 
-        /// <summary>After a task finishes: starts the next one (in order) and completes an automatic quest that is done.</summary>
-        void Settle(QuestProgress p)
+        /// <summary>
+        /// After a subtask of a parent ("" for the quest) finishes: starts the next one (in order), and
+        /// completes or fails the parent when its subtasks say so (an automatic quest for the quest).
+        /// </summary>
+        void Settle(QuestProgress p, string parent)
         {
             if (p.State != QuestState.Active) return;
-            if (p.Definition.Order == TaskOrder.InOrder)
-            {
-                bool anyActive = false;
-                foreach (var t in p.Tasks) if (t.State == TaskState.Active) anyActive = true;
-                if (!anyActive) ActivateTasks(p);
-            }
-            if (!p.Definition.Automatic || p.Tasks.Length == 0 || p.State != QuestState.Active) return;
+            var owner = parent == "" ? null : p.Task(parent);
+            if (owner != null && owner.State != TaskState.Active) return;
+            var mode = OrderOf(p, parent);
+            bool any = false, anyActive = false, anyCompleted = false, requiredFailed = false, requiredDone = true, allDone = true;
             foreach (var t in p.Tasks)
-                if (!t.Definition.Optional && t.State != TaskState.Completed) return;
-            SetState(p, QuestState.Completed);
+            {
+                if (p.Definition.ParentOf(t.Definition) != parent) continue;
+                any = true;
+                if (t.State == TaskState.Active) anyActive = true;
+                if (t.State == TaskState.Completed) anyCompleted = true;
+                if (!t.IsDone) allDone = false;
+                if (t.Definition.Optional) continue;
+                if (t.State == TaskState.Failed) requiredFailed = true;
+                if (t.State != TaskState.Completed) requiredDone = false;
+            }
+            if (!any) return;
+            if (mode == TaskOrder.InOrder && !anyActive && !requiredFailed && ActivateChildren(p, parent)) return; // the next one settles again
+            bool? completed = mode switch
+            {
+                TaskOrder.Any => anyCompleted ? true : allDone ? false : (bool?)null,
+                TaskOrder.Manual => null,
+                _ => requiredFailed ? false : requiredDone ? true : (bool?)null,
+            };
+            if (completed == null) return;
+            if (owner != null) Finish(p, owner, completed.Value ? TaskState.Completed : TaskState.Failed);
+            else if (p.Definition.Automatic) SetState(p, completed.Value ? QuestState.Completed : QuestState.Failed);
         }
+
+        // ---- progress from variables
+
+        void OnVariable(VariableChange change)
+        {
+            if (change.Scope != VariableScope.Global || change.Value.Kind != ValueKind.Number) return;
+            foreach (var p in order.ToArray())
+            {
+                if (p.State != QuestState.Active) continue;
+                foreach (var t in p.Tasks)
+                    if (t.State == TaskState.Active && t.Definition.Variable == change.Name) SetCount(p, t, change.Value.AsNumber);
+            }
+        }
+
+        void ReadVariable(QuestProgress p, TaskProgress t)
+        {
+            if (t.Definition.Variable.Length == 0 || t.State != TaskState.Active) return;
+            if (host.Variables.TryGet(VariableScope.Global, t.Definition.Variable, out var v) && v.Kind == ValueKind.Number) SetCount(p, t, v.AsNumber);
+        }
+
+        // ---- points of interest
+
+        readonly Dictionary<object, bool> points = new Dictionary<object, bool>();
+
+        /// <summary>Shows or hides a point of interest from an Event, whatever its quest says. Null forgets the override.</summary>
+        public void SetPoint(object point, bool? shown)
+        {
+            if (shown == null) points.Remove(point);
+            else points[point] = shown.Value;
+        }
+
+        /// <summary>True when an Event showed or hid this point of interest.</summary>
+        public bool TryGetPoint(object point, out bool shown) => points.TryGetValue(point, out shown);
 
         void SetState(QuestProgress p, QuestState state)
         {
@@ -256,6 +388,19 @@ namespace Strand.Modules.Quests
             }
             host.FireAll(trigger, (ev, node) => Matches(node, "quest", p.Definition.Id) && (t == null || Matches(node, "task", t.Definition.Id)) &&
                                                 (state == null || Matches(node, "state", state, "any")),
+                _ => new RunArgs(null, null, parameters));
+        }
+
+        void FireTrack(QuestProgress p)
+        {
+            var parameters = new Dictionary<string, Value>
+            {
+                ["quest"] = Value.FromText(p.Definition.Id),
+                ["title"] = Value.FromText(p.Definition.Title),
+                ["tracked"] = Value.FromBool(p.Tracked),
+            };
+            string show = p.Tracked ? "show" : "hide";
+            host.FireAll(QuestIds.OnTrack, (ev, node) => Matches(node, "quest", p.Definition.Id) && Matches(node, "show", show, "any"),
                 _ => new RunArgs(null, null, parameters));
         }
 

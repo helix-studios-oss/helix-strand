@@ -35,6 +35,12 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   ground, Is crouching, Is running, Is moving, Is falling, Is ragdoll, Speed, Velocity.
 - Triggers on the character's own Events: When it jumps, When it lands (with the height of the
   fall), When it leaves the ground, When it takes a step.
+- Props and clothes: Attach prop (a prefab on a bone), Remove prop, Wear clothes (a skinned mesh
+  bound to the character's bones), Take off clothes. Targets: Set target, Clear target, Current
+  target, Has target, When the target changes. Make invulnerable, Set busy and Is busy.
+- Module demos: **Tools > Strand > Demos > Modules > Character** (every move on a treadmill) and
+  **Modules > Core** (Strand's everyday tools: lists, finding, physics, pooling, props, lock-on,
+  bound UI and the console).
 
 Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with `character.action.jump@1`, `character.event.on-land@1`, `character.action.walk-to@1`.
 

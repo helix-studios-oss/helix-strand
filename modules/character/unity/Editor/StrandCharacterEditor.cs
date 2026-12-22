@@ -47,6 +47,7 @@ namespace Strand.Modules.Character.Editing
 
             EditorGUILayout.Space(4);
             StrandInspector.Section(serializedObject.FindProperty("lookAt"));
+            StrandInspector.Section(serializedObject.FindProperty("aim"));
             StrandInspector.Section(serializedObject.FindProperty("feetIK"));
             StrandInspector.Section(serializedObject.FindProperty("lean"));
             StrandInspector.Section(serializedObject.FindProperty("footsteps"));
@@ -161,7 +162,7 @@ namespace Strand.Modules.Character.Editing
             var animator = c.Animation.FindAnimator(c);
             if (c.Animation is AnimationAnimator && animator == null)
                 EditorGUILayout.HelpBox("No Animator on the character or its children: the Animation slot has nothing to drive.", MessageType.Info);
-            if (c.LookAt.enabled || c.FeetIK.enabled)
+            if (c.LookAt.enabled || c.FeetIK.enabled || c.Aim.enabled)
             {
                 if (animator == null || !animator.isHuman)
                     EditorGUILayout.HelpBox("IK needs a humanoid model: an Animator with a Humanoid avatar under the character.", MessageType.Warning);

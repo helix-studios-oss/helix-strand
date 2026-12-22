@@ -1,0 +1,55 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Shooter.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Camera",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Demo.Editor",
+        "HelixStudios.Strand.Inventory.Core",
+        "HelixStudios.Strand.Inventory"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER",
+        "STRAND_CAMERA"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        },
+        {
+            "name": "com.helixstudios.strand.camera",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CAMERA"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        },
+        {
+            "name": "com.helixstudios.strand.inventory",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_INVENTORY"
+        }
+    ],
+    "noEngineReferences": false
+}

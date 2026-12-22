@@ -1,5 +1,83 @@
 # Changelog
 
+## [Unreleased]
+
+### Core
+- **Objects are values.** A Signal or a variable can hold a scene object (a door, the nearest enemy,
+  a spawned copy). Two Events that hold the same object hold the same value, and an object that was
+  destroyed reads as nothing.
+- **Lists**: *For each*, and the Signals Count, Item, Random item, Position of, Shuffled, Sorted,
+  Joined as text, Contains and Is empty; the Instructions Add to list, Remove from list, Remove at,
+  Clear list and Keep where, on a list variable.
+- **Data nodes**: Divide, Remainder, Power, Math function, Smaller, Larger, Clamp, Blend, Remap; Text
+  length, Text case, Replace, Part of text, Number as text, Time as text, Text to number, As text,
+  Split; Equals (any two values), Has a value; Color from RGB, Color from HSV, Mix colors, With alpha.
+- A variable that holds nothing (an object that is gone) can be given any type of value, and any
+  variable can be set to nothing.
+
+### Unity Basics
+- **Object** and **List** variables in Local and Global Variables: drag a scene object or several in
+  the Inspector, and Events read and change them. While playing, objects show by name.
+- **Find**: Objects with tag, Objects with component, Children, Nearest (with a limit), By distance,
+  Parent.
+- **Space**: Distance, Distance to point, Direction (flat or not), Angle, Point near an object, Part
+  of a vector, Add vectors, Scale a vector, Object direction; Set position, Look at, Set parent.
+- **Physics**: Push (a push, a speed change or a force, in world or own directions, 3D and 2D), Set
+  velocity, Explosion, Objects in area (sphere, box, circle and box 2D, by tag, nearest first), and
+  rays: Ray hits, Object hit by ray, Point hit by ray.
+- **Pooling**: Spawn has *reuse* (copies come from a pool and go back to it when destroyed) and *save
+  as* (the copy goes into a variable); Prepare pool makes copies ahead of time.
+- **Triggers**: When enabled (also when a pooled copy is reused), When visible, When hidden, When
+  the game gets or loses focus, On collision exit.
+- **App**: Platform, Quit, Time scale (eased), Cursor.
+- **Strand Console** (Add Component > Strand > Console): a console in the game, opened with \`. It
+  shows Strand logs and runs `help`, `clear`, `vars`, `set <name> <value>`, and any other line as a
+  command for *On command* (its words in the `args`, `arg1`, `arg2`… parameters).
+- **Strand Bound Control** (Add Component > Strand > Bound Control): ties a Slider, Toggle, Dropdown
+  or Input Field (uGUI or TextMesh Pro) to a variable both ways.
+- Module demo **Core** (Tools > Strand > Demos > Modules > Core): coins in a list, a crate blast,
+  pooled balls, a hat prop, lock-on, bound UI and the console. It is in the Character package.
+
+### Audio module
+- **Ambient**: Play ambient loops a clip on the ambient channel (2D or at a place in 3D, with a
+  fade in, never twice the same clip), Stop ambient fades one clip or all.
+- **Voices**: Play voice plays a line on the voice channel, one line per speaker (a new line
+  cuts the old one), in 2D or at the speaker, and can wait for the end.
+- **Mixer**: Fade channel volume, Change mixer snapshot, and **Strand Audio Mixer Routing** (Add
+  Component > Strand > Audio Mixer Routing), which sends each channel to an Audio Mixer Group.
+
+### Input module
+- **Strand Touch Stick** and **Strand Touch Button** (uGUI): an on-screen stick that drives a
+  vector binding (`wasd`, a gamepad stick) and a button that presses a binding, for phones.
+- Button prompts that follow the device in use: `InputDevices` tells whether the player is on the
+  keyboard and mouse or on an Xbox, PlayStation or Switch gamepad, and switches when another device
+  is used. The **Input Prompt** component shows a binding's picture on a UI Image, and its name on a
+  Text when there is no picture.
+- **Input Prompts** assets (Create > Strand > Input Prompts): the button pictures of a kind of
+  device. Keyboard & Mouse, Xbox, PlayStation and Switch sets ship in `Modules/Input/Prompts`, made
+  from Kenney's Input Prompts (CC0).
+- A `<Gamepad>/…` binding reads every connected gamepad, not only the first one found: with an Xbox
+  pad and a DualSense connected, both work.
+- The binding menu lists Left Alt, Caps Lock, L3, R3 and the four D-pad directions, and names the
+  gamepad buttons of each family ("South (A, Cross)"). The old labels had a `/`, which split them
+  into submenus.
+
+### Guide and demos
+- **Demo tours**: every demo has a guided lesson that opens it, presses Play and selects the objects
+  that matter, ticking itself as you go. They are listed apart from the first lessons, under *Demo
+  tours*. Module packages add the tours of their own demos.
+- The **Demos** page groups the demos (Learn Strand, games with modules, one scene per module) and
+  each demo has its own page with every object and its Events: a click opens the demo with that
+  object selected. Module pages show the demos and tours that use them.
+- `demo:` links in the Guide open that demo's page (they led to "page not found"), and a demo of a
+  package that is not installed is left out of "See also".
+- Lessons can select an object (`select:<name>`) and check that a demo is open (`demo:<id>`).
+- **Check Guide Pages and Demos** also reports links, "See also" pages and lesson actions that lead
+  nowhere.
+- `Documentation~/demos.md` (and `.es.md`): every demo with its menu, scene, package and tour steps.
+  Tools > Strand > Help > Demos and Tours.
+- Nebula Run is back in the Demos page and its menu item: the Shooter module's own demo took its id.
+
 ## [0.7.0-preview.1] - 2026-12-12
 
 Pieces for modules that are set up in the Inspector, like Game Creator: the Camera and Character
@@ -20,6 +98,11 @@ modules use them, and so will the others.
 - The node hooks (`Enter`, `Tick`, `ChildEnded`, `Cancel`, `Check`, `Get`) are `protected` instead of
   `protected internal`, so the core can compile into the same assembly as an engine (Godot does).
   Nodes in other assemblies, which already override them as `protected`, need no change.
+- Branch runs: an Instruction can start one of its lists as a run of its own with
+  `InstructionContext.Branch(list)`, so several lists go on at the same time (the Behavior module's
+  Do at the same time, Time limit and Only while use it). A branch belongs to the run that started it:
+  it is highlighted like any run and stops when that run ends. `Run.Parent` and `Run.Ok` tell a
+  branch apart and how it finished.
 
 ### Modules window
 - Registry entries can list `dependencies` (module id → minimum version). Install adds the missing

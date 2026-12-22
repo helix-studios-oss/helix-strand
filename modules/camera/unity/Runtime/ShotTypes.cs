@@ -40,9 +40,11 @@ namespace Strand.Modules.Camera
     public sealed class ShotTypeThirdPerson : ShotType
     {
         public OrbitSystem thirdPerson = new OrbitSystem();
+        public OrbitRingsSystem orbitRings = new OrbitRingsSystem();
         public PlayerLook look = new PlayerLook();
         public ZoomSystem zoom = new ZoomSystem();
         public AlignSystem align = new AlignSystem();
+        public AimSystem aim = new AimSystem();
 
         public override ShotKind Kind => ShotKind.ThirdPerson;
 
@@ -51,15 +53,17 @@ namespace Strand.Modules.Camera
         public override void WriteTo(ShotSettings s, GameObject self, bool full)
         {
             thirdPerson.WriteTo(s, self, full);
+            orbitRings.WriteTo(s);
             look.WriteTo(s, self, full);
             zoom.WriteTo(s, full);
             align.WriteTo(s, full);
+            aim.WriteTo(s, true, full);
         }
 
         public override LookInput ReadLook()
         {
             var v = look.Read();
-            return new LookInput(v.x, v.y, zoom.Read());
+            return new LookInput(v.x, v.y, zoom.Read(), aim.Read(held: true));
         }
     }
 
@@ -73,6 +77,7 @@ namespace Strand.Modules.Camera
         public HeadBobSystem headBobbing = new HeadBobSystem();
         public HeadLeanSystem headLeaning = new HeadLeanSystem();
         public NoiseSystem noise = new NoiseSystem();
+        public AimSystem aim = new AimSystem { distance = 0, side = 0, fieldOfView = 45f };
 
         public override ShotKind Kind => ShotKind.FirstPerson;
 
@@ -83,12 +88,13 @@ namespace Strand.Modules.Camera
             headBobbing.WriteTo(s, self, full);
             headLeaning.WriteTo(s, full);
             noise.WriteTo(s, self, full);
+            aim.WriteTo(s, false, full);
         }
 
         public override LookInput ReadLook()
         {
             var v = look.Read();
-            return new LookInput(v.x, v.y);
+            return new LookInput(v.x, v.y, 0, aim.Read());
         }
     }
 

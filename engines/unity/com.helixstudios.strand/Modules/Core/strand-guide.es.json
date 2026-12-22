@@ -2129,6 +2129,653 @@
           }
         }
       ]
+    },
+    "core.control.for-each@1": {
+      "summary": "Corre las Instructions que tiene adentro una vez por cada elemento de una lista, con el elemento en una variable local.",
+      "use": [
+        "Despertar a todos los guardias, abrir todas las puertas del nivel, dañar todo lo que alcanza una explosión.",
+        "Darle al jugador cada objeto de una lista de premios."
+      ],
+      "tips": [
+        "> *as* es el nombre de la variable local con el elemento actual (\"item\" por defecto): leela con una Variable Signal, scope local. Puede cambiar de tipo de un elemento al siguiente.",
+        "> La lista se lee una vez, al empezar: agregar o quitar elementos mientras tanto no cambia el loop. Break (o Stop) adentro lo termina antes."
+      ],
+      "related": [
+        "core.list.keep-where@1",
+        "unity.find.tagged@1",
+        "core.control.repeat@1",
+        "topic:lists",
+        "demo:core"
+      ],
+      "examples": [
+        {
+          "title": "Despertar a los guardias",
+          "context": "En un panel de alarma: el comando \"alarm\" le manda \"wake up\" a cada objeto con tag Guard.",
+          "event": {
+            "name": "Wake every guard",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "alarm"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.for-each@1",
+                "params": {
+                  "list": {
+                    "signal": "unity.find.tagged@1",
+                    "params": {
+                      "tag": "Guard"
+                    }
+                  },
+                  "as": "guard",
+                  "body": [
+                    {
+                      "type": "unity.event.send-command@1",
+                      "params": {
+                        "target": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "guard"
+                          }
+                        },
+                        "command": "wake up"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.list.count@1": {
+      "summary": "Cuántos elementos tiene una lista.",
+      "use": [
+        "\"Quedan 3 enemigos\" en el HUD.",
+        "Abrir la puerta cuando la lista de palancas activadas llega a 4."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.is-empty@1",
+        "core.list.item@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.item@1": {
+      "summary": "Un elemento de una lista, por su posición desde 0.",
+      "use": [
+        "El primer punto de una ruta (0), el último enemigo que se sumó (-1)."
+      ],
+      "tips": [
+        "> Las posiciones negativas cuentan desde el final: -1 es el último. Fuera de rango no da nada."
+      ],
+      "related": [
+        "core.list.random@1",
+        "core.list.index-of@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.random@1": {
+      "summary": "Un elemento al azar de una lista, o nada si está vacía.",
+      "use": [
+        "Un punto de aparición al azar, una línea de diálogo al azar, un premio al azar."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.shuffled@1",
+        "unity.random.number@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.index-of@1": {
+      "summary": "En qué posición está un valor en una lista, desde 0, o -1 si no está.",
+      "use": [
+        "Qué checkpoint de la ruta tocó el jugador."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.contains@1",
+        "core.list.item@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.shuffled@1": {
+      "summary": "Una copia de una lista en orden al azar.",
+      "use": [
+        "Repartir cartas, pasar canciones al azar, recorrer los puntos de patrulla en otro orden cada vuelta."
+      ],
+      "tips": [
+        "> La variable no cambia: guardá el resultado con Set variable para quedártelo."
+      ],
+      "related": [
+        "core.list.sorted@1",
+        "core.list.random@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.sorted@1": {
+      "summary": "Una copia de una lista ordenada: números de menor a mayor, textos alfabéticamente.",
+      "use": [
+        "Una tabla de récords, nombres en orden alfabético."
+      ],
+      "tips": [
+        "> Para ordenar objetos por distancia usá [[unity.find.by-distance@1|Sorted by distance]]."
+      ],
+      "related": [
+        "core.list.shuffled@1",
+        "unity.find.by-distance@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.join@1": {
+      "summary": "Los elementos de una lista escritos como un solo texto, con un separador entre ellos.",
+      "use": [
+        "\"Espada, Escudo, Poción\" en un texto del inventario."
+      ],
+      "tips": [
+        "> Los objetos se escriben con su nombre."
+      ],
+      "related": [
+        "core.text.split@1",
+        "core.text.of@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.contains@1": {
+      "summary": "Verdadero cuando una lista tiene un valor.",
+      "use": [
+        "¿El jugador ya visitó esta sala? ¿Este enemigo está entre los que me vieron?"
+      ],
+      "tips": [
+        "> Los objetos coinciden cuando son el mismo objeto."
+      ],
+      "related": [
+        "core.list.index-of@1",
+        "core.compare.equals@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.is-empty@1": {
+      "summary": "Verdadero cuando una lista no tiene elementos (o la variable no tiene nada).",
+      "use": [
+        "Todos los enemigos derrotados: la lista de enemigos está vacía."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.count@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.add@1": {
+      "summary": "Agrega un valor a una variable de lista, al final o al principio.",
+      "use": [
+        "Recordar a cada enemigo que ve al jugador.",
+        "Juntar las llaves que levanta el jugador."
+      ],
+      "tips": [
+        "> Una variable que todavía no existe pasa a ser una lista nueva. *unique* saltea un valor que ya está y termina con ok = false, así un Else puede reaccionar.",
+        "> Los objetos se guardan como ellos mismos: la lista sigue nombrando a los mismos objetos después, desde cualquier Event."
+      ],
+      "related": [
+        "core.list.remove@1",
+        "core.list.clear@1",
+        "topic:lists",
+        "demo:core"
+      ]
+    },
+    "core.list.remove@1": {
+      "summary": "Quita un valor de una variable de lista: la primera coincidencia, o todas.",
+      "use": [
+        "Sacar a un enemigo de la lista cuando lo derrotan."
+      ],
+      "tips": [
+        "> Termina con ok = false cuando el valor no estaba."
+      ],
+      "related": [
+        "core.list.remove-at@1",
+        "core.list.keep-where@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.remove-at@1": {
+      "summary": "Quita el elemento de una posición de una variable de lista (desde 0; -1 es el último).",
+      "use": [
+        "Sacar el próximo punto de una ruta cuando se llega."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.remove@1",
+        "core.list.item@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.clear@1": {
+      "summary": "Vacía una variable de lista.",
+      "use": [
+        "Empezar una oleada nueva sin enemigos recordados."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.add@1",
+        "topic:lists"
+      ]
+    },
+    "core.list.keep-where@1": {
+      "summary": "Deja en una variable de lista solo los elementos que cumplen sus Conditions.",
+      "use": [
+        "Olvidar a los enemigos que están lejos o ya fueron derrotados.",
+        "Quedarse con las puertas que siguen cerradas."
+      ],
+      "tips": [
+        "> Cada elemento se pone en la variable local de *as* mientras se miran sus Conditions."
+      ],
+      "related": [
+        "core.control.for-each@1",
+        "core.list.remove@1",
+        "topic:lists",
+        "demo:core"
+      ],
+      "examples": [
+        {
+          "title": "Olvidar a los lejanos",
+          "context": "En un guardia con una lista local \"enemies\": cada segundo deja solo a los que están a menos de 20 m.",
+          "event": {
+            "name": "Forget the far ones",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "core.list.keep-where@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "enemies",
+                        "as": "e",
+                        "conditions": [
+                          {
+                            "type": "core.compare.number@1",
+                            "params": {
+                              "a": {
+                                "signal": "unity.math.distance@1",
+                                "params": {
+                                  "a": {
+                                    "object": "self"
+                                  },
+                                  "b": {
+                                    "signal": "core.variables.get@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "e"
+                                    }
+                                  }
+                                }
+                              },
+                              "op": "lt",
+                              "b": 20
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.math.divide@1": {
+      "summary": "Un número dividido por otro; 0 si se divide por 0.",
+      "use": [
+        "La vida como proporción: vida ÷ vida máxima."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.multiply@1",
+        "core.math.remainder@1",
+        "core.math.remap@1"
+      ]
+    },
+    "core.math.remainder@1": {
+      "summary": "Lo que sobra al dividir (siempre 0 o más): 7 mod 3 es 1.",
+      "use": [
+        "Cada 5 monedas un premio: monedas mod 5 = 0.",
+        "Pasar entre 3 armas: (índice + 1) mod 3."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.divide@1"
+      ]
+    },
+    "core.math.power@1": {
+      "summary": "Un número elevado a una potencia: 2 ^ 3 es 8.",
+      "use": [
+        "Experiencia por nivel que crece rápido: 100 × 1,5 ^ nivel."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.multiply@1",
+        "core.math.function@1"
+      ]
+    },
+    "core.math.function@1": {
+      "summary": "Redondea un número, saca su raíz cuadrada, valor absoluto, signo, seno o coseno…",
+      "use": [
+        "Redondear un puntaje; bajar un tiempo a segundos enteros.",
+        "Una plataforma que flota: el seno del tiempo da un sube y baja suave."
+      ],
+      "tips": [
+        "> Los ángulos van en grados: sin(90) es 1, atan da grados."
+      ],
+      "related": [
+        "core.math.clamp@1",
+        "core.math.power@1"
+      ]
+    },
+    "core.math.min@1": {
+      "summary": "El menor de dos números.",
+      "use": [
+        "Curar sin pasarse del máximo: el menor entre vida + 20 y vida máxima."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.max@1",
+        "core.math.clamp@1"
+      ]
+    },
+    "core.math.max@1": {
+      "summary": "El mayor de dos números.",
+      "use": [
+        "Daño que nunca baja de 1: el mayor entre ataque − defensa y 1."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.min@1",
+        "core.math.clamp@1"
+      ]
+    },
+    "core.math.clamp@1": {
+      "summary": "Un número que se mantiene entre un mínimo y un máximo.",
+      "use": [
+        "Mantener la vida entre 0 y 100 después de cualquier cambio."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.min@1",
+        "core.math.max@1",
+        "core.math.remap@1"
+      ]
+    },
+    "core.math.blend@1": {
+      "summary": "Un número entre a y b: t = 0 da a, t = 1 da b, 0,5 el medio.",
+      "use": [
+        "Llevar un valor hacia una meta un poco en cada cuadro."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.remap@1",
+        "core.color.mix@1"
+      ]
+    },
+    "core.math.remap@1": {
+      "summary": "Pasa un número de un rango a otro: 50 en 0–100 es 0,5 en 0–1.",
+      "use": [
+        "La distancia al jugador (0–20 m) como volumen (1–0).",
+        "La vida (0–100) como el ancho de una barra."
+      ],
+      "tips": [
+        "> *clamp* deja el resultado dentro del rango nuevo."
+      ],
+      "related": [
+        "core.math.clamp@1",
+        "core.math.blend@1"
+      ]
+    },
+    "core.text.length@1": {
+      "summary": "Cuántos caracteres tiene un texto.",
+      "use": [
+        "Un nombre tiene que tener al menos 3 letras."
+      ],
+      "tips": [],
+      "related": [
+        "core.text.part@1"
+      ]
+    },
+    "core.text.case@1": {
+      "summary": "Un texto en MAYÚSCULAS, minúsculas o Tipo Título.",
+      "use": [
+        "Títulos en mayúsculas; nombres de jugador en tipo título."
+      ],
+      "tips": [],
+      "related": [
+        "core.text.replace@1"
+      ]
+    },
+    "core.text.replace@1": {
+      "summary": "Un texto con cada parte que buscás cambiada por otra.",
+      "use": [
+        "Poner el nombre del jugador en una línea: reemplazar {name} por él."
+      ],
+      "tips": [],
+      "related": [
+        "core.text.concat@1",
+        "core.text.part@1"
+      ]
+    },
+    "core.text.part@1": {
+      "summary": "Un pedazo de un texto: tantos caracteres desde una posición (desde 0).",
+      "use": [
+        "La primera letra de un nombre, un adelanto corto de una nota larga."
+      ],
+      "tips": [
+        "> Length -1 toma el resto del texto."
+      ],
+      "related": [
+        "core.text.length@1",
+        "core.text.split@1"
+      ]
+    },
+    "core.text.number@1": {
+      "summary": "Un número como texto, con decimales fijos o un mínimo de dígitos.",
+      "use": [
+        "Plata con 2 decimales (3.50); un puntaje con 6 dígitos (000120)."
+      ],
+      "tips": [],
+      "related": [
+        "core.text.time@1",
+        "core.text.to-number@1"
+      ]
+    },
+    "core.text.time@1": {
+      "summary": "Segundos escritos como reloj: 75 es 1:15.",
+      "use": [
+        "Cuentas regresivas, tiempos de carrera, cuánto tardó un nivel."
+      ],
+      "tips": [
+        "> Formatos: m:ss, h:mm:ss, m:ss.cc (centésimas) y s.c (segundos con décimas)."
+      ],
+      "related": [
+        "core.text.number@1",
+        "core.time.now@1"
+      ],
+      "examples": [
+        {
+          "title": "Mostrar el tiempo que queda",
+          "context": "En un texto del HUD (#0) que muestra la variable global \"time left\" como m:ss.",
+          "event": {
+            "name": "Show the time left",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "unity.ui.set-text@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "text": {
+                          "signal": "core.text.time@1",
+                          "params": {
+                            "seconds": {
+                              "signal": "core.variables.get@1",
+                              "params": {
+                                "scope": "global",
+                                "name": "time left"
+                              }
+                            },
+                            "format": "m:ss"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 0.2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "core.text.to-number@1": {
+      "summary": "Lee un número de un texto, o da otro número cuando no es uno.",
+      "use": [
+        "Un código escrito en un Input Field; un número que llegó en un comando."
+      ],
+      "tips": [
+        "> Los decimales usan punto: 3.5."
+      ],
+      "related": [
+        "core.text.number@1"
+      ]
+    },
+    "core.text.of@1": {
+      "summary": "Cualquier valor escrito como texto: números, true o false, vectores, listas; los objetos por su nombre.",
+      "use": [
+        "Mostrar quién es el objetivo: el nombre del objeto que hay en una variable."
+      ],
+      "tips": [],
+      "related": [
+        "core.text.concat@1",
+        "core.list.join@1"
+      ]
+    },
+    "core.text.split@1": {
+      "summary": "Corta un texto en una lista en cada separador (una coma por defecto); los pedazos se recortan.",
+      "use": [
+        "Una lista escrita en un solo campo: \"red, green, blue\"."
+      ],
+      "tips": [],
+      "related": [
+        "core.list.join@1",
+        "topic:lists"
+      ]
+    },
+    "core.compare.equals@1": {
+      "summary": "Verdadero cuando dos valores son iguales: números, textos, vectores, listas u objetos.",
+      "use": [
+        "¿El objeto de esta variable es el que me tocó (Target)?",
+        "¿El jugador eligió la respuesta correcta?"
+      ],
+      "tips": [
+        "> Los objetos son iguales cuando son el mismo objeto, se hayan escrito como se hayan escrito (Self, Target, una variable)."
+      ],
+      "related": [
+        "core.compare.number@1",
+        "core.list.contains@1",
+        "topic:lists"
+      ]
+    },
+    "core.logic.has-value@1": {
+      "summary": "Verdadero cuando un valor es algo: no está vacío, y si es un objeto, todavía existe.",
+      "use": [
+        "¿Todavía tengo un objetivo, o lo destruyeron?",
+        "¿Nearest encontró algo?"
+      ],
+      "tips": [],
+      "related": [
+        "unity.find.nearest@1",
+        "character.target.has@1",
+        "topic:lists"
+      ]
+    },
+    "core.color.rgb@1": {
+      "summary": "Un color a partir de rojo, verde y azul entre 0 y 1 (y alfa).",
+      "use": [
+        "Un color que cambia con un valor: rojo = 1 − proporción de vida."
+      ],
+      "tips": [],
+      "related": [
+        "core.color.hsv@1",
+        "unity.renderer.set-color@1"
+      ]
+    },
+    "core.color.hsv@1": {
+      "summary": "Un color a partir de un tono en grados (0 rojo, 120 verde, 240 azul), saturación y brillo.",
+      "use": [
+        "Un arco iris: el tono crece con el tiempo.",
+        "Un color distinto para cada jugador."
+      ],
+      "tips": [],
+      "related": [
+        "core.color.rgb@1",
+        "core.color.mix@1"
+      ]
+    },
+    "core.color.mix@1": {
+      "summary": "Un color entre otros dos: t = 0 da el primero, 1 el segundo.",
+      "use": [
+        "Una barra de vida de rojo (vacía) a verde (llena)."
+      ],
+      "tips": [],
+      "related": [
+        "core.math.blend@1",
+        "core.color.alpha@1"
+      ]
+    },
+    "core.color.alpha@1": {
+      "summary": "Un color con otro alfa (0 invisible, 1 sólido).",
+      "use": [
+        "Desvanecer un sprite: su color con el alfa yendo a 0."
+      ],
+      "tips": [],
+      "related": [
+        "core.color.mix@1",
+        "core.color.rgb@1"
+      ]
     }
   },
   "topics": [
@@ -2308,7 +2955,7 @@
       "icon": "variable",
       "group": "concepts",
       "order": 7,
-      "summary": "Una variable guarda un valor con nombre: número, texto, sí/no o vector. Las **globales** son del juego; las **locales**, de un objeto.",
+      "summary": "Una variable guarda un valor con nombre: número, texto, sí/no, vector, objeto o lista. Las **globales** son del juego; las **locales**, de un objeto.",
       "body": [
         "## ¿Global o local?",
         "- **Global:** puntaje, monedas, `hasKey`, opciones, el nivel actual. Los valores iniciales viven en un asset **Global Variables** dentro de una carpeta `Resources` (**Tools > Strand > Create Global Variables**).",
@@ -2382,7 +3029,8 @@
         "node:core.variables.on-change@1",
         "lesson:use-a-variable",
         "term:global",
-        "term:local"
+        "term:local",
+        "demo:basics"
       ]
     },
     {
@@ -2401,7 +3049,8 @@
         "term:self",
         "term:target",
         "node:unity.physics.on-trigger-enter@1",
-        "node:unity.event.send-command@1"
+        "node:unity.event.send-command@1",
+        "demo:shooter"
       ]
     },
     {
@@ -3925,6 +4574,31 @@
         "node:unity.physics.on-trigger-enter@1",
         "topic:physics"
       ]
+    },
+    {
+      "id": "lists",
+      "title": "Listas y objetos",
+      "icon": "list-ordered",
+      "group": "concepts",
+      "order": 14,
+      "summary": "Las variables pueden guardar listas de valores y objetos, así un Event trabaja con muchas cosas a la vez.",
+      "body": [
+        "Una variable **List** guarda cualquier cantidad de valores: números, textos, vectores u objetos. Llenala en el Inspector (Local o Global Variables, tipo List) o mientras se juega con [[core.list.add@1|Add to list]].",
+        "## Los objetos son valores",
+        "Una variable **Object** guarda un GameObject: el enemigo que te vio, la última puerta que abriste. Se llena con Set variable desde Self, Target o una Signal como [[unity.find.nearest@1|Nearest]]; sigue nombrando a ese mismo objeto desde cualquier Event, hasta que lo destruyen. [[core.logic.has-value@1|Has a value]] dice si todavía existe.",
+        "## Encontrar muchos objetos",
+        "- [[unity.find.tagged@1|Objects with tag]], [[unity.find.with-component@1|Objects with component]] y [[unity.find.children@1|Children of]] dan listas de objetos.\n- [[unity.physics.overlap@1|Objects in area]] da lo que hay dentro de una esfera o caja.\n- [[unity.find.nearest@1|Nearest]] y [[unity.find.by-distance@1|Sorted by distance]] eligen por distancia.",
+        "## Recorrer una lista",
+        "[[core.control.for-each@1|For each]] corre sus Instructions una vez por elemento, con el elemento en una variable local. [[core.list.keep-where@1|Keep where]] filtra una variable de lista con Conditions. Count, Item, Random item, Shuffled y Sorted leen listas sin cambiarlas.",
+        "> El módulo Save no guarda listas ni objetos: guardá nombres o números en su lugar."
+      ],
+      "related": [
+        "core.control.for-each@1",
+        "core.list.add@1",
+        "unity.find.tagged@1",
+        "topic:variables",
+        "demo:core"
+      ]
     }
   ],
   "glossary": [
@@ -4298,7 +4972,7 @@
       "steps": [
         {
           "text": "Abrí la demo Intermedia: un quiz hecho solo con Strand Events.",
-          "check": "manual",
+          "check": "demo:quiz",
           "action": "open-demo:quiz"
         },
         {
@@ -4307,11 +4981,93 @@
           "action": "play"
         },
         {
-          "text": "Pará, y seleccioná **Game** para leer sus Events: el ciclo de rondas, el timer y la corrección.",
-          "check": "manual"
+          "text": "Seleccioná **Game** y leé sus Events: el ciclo de rondas arranca el timer con [[node:unity.event.send-command@1]] y espera con [[node:core.control.wait-until@1]] hasta que *answered* sea verdadero.",
+          "check": "selection:node:unity.event.send-command@1",
+          "action": "select:Game"
         },
         {
-          "text": "Leé la receta [[topic:recipe-quiz-question]] y agregá tu propia pregunta duplicando una de *Questions*.",
+          "text": "Leé la receta [[topic:recipe-quiz-question]] y agregá tu propia pregunta duplicando una de *Questions*. Las demás demos tienen su recorrido guiado en [[demos|Demos]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-basics",
+      "title": "La puerta y la llave",
+      "icon": "key-round",
+      "order": 10,
+      "summary": "Cuatro objetos y Events chicos que hacen una sola cosa: una llave, una lámpara que reacciona y una puerta que pregunta.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:basics",
+          "action": "open-demo:basics"
+        },
+        {
+          "text": "Dale Play y probala: **K** agarra la llave y **Espacio** abre la puerta. Probá la puerta antes y después. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Key**. *Pick up the key* espera la **K** con [[node:input.button.on-press@1]], lo recuerda con [[node:core.variables.set@1]] y esconde la llave.",
+          "check": "selection:node:core.variables.set@1",
+          "action": "select:Key"
+        },
+        {
+          "text": "Seleccioná **Lamp**. Nunca pregunta por la llave: [[node:core.variables.on-change@1]] corre su Event cuando cambia la variable, y [[node:core.control.if@1]] elige el color.",
+          "check": "selection:node:core.variables.on-change@1",
+          "action": "select:Lamp"
+        },
+        {
+          "text": "Seleccioná **Door**. Un Event, dos respuestas: con la llave, [[node:core.control.if@1]] la abre con [[node:tween.transform.move-by@1]]; sin ella, [[node:core.control.else@1]] avisa que está cerrada.",
+          "check": "selection:node:core.control.else@1",
+          "action": "select:Door"
+        },
+        {
+          "text": "Seleccioná **Game**. **F5** guarda con [[node:save.game.save@1]] y **F9** carga con [[node:save.game.load@1]].",
+          "check": "selection:node:save.game.save@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Leé la receta [[topic:recipe-door-key]], y después [[topic:variables]] y [[topic:save-games]]. Probá: cambiá el movimiento de la puerta para que se corra de costado.",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-shooter",
+      "title": "Nebula Run",
+      "icon": "rocket",
+      "order": 11,
+      "summary": "Un arcade completo: prefabs que llevan sus propios Events, oleadas de enemigos, un power-up y récord guardado.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:shooter",
+          "action": "open-demo:shooter"
+        },
+        {
+          "text": "Dale Play y probala: movete con las flechas o **WASD** y mantené **Espacio** para disparar. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Ship**. *Fly* la mueve con [[node:input.move.with-input@1]]; *Fire* pregunta [[node:input.button.is-held@1]] y crea un láser con [[node:unity.gameobject.spawn@1]].",
+          "check": "selection:node:input.button.is-held@1",
+          "action": "select:Ship"
+        },
+        {
+          "text": "Seleccioná **Spawner**. *Waves* es un ciclo [[node:core.control.while@1]]: espera, tira [[node:unity.random.chance@1]] para elegir un enemigo y lo crea en un lugar al azar.",
+          "check": "selection:node:unity.random.chance@1",
+          "action": "select:Spawner"
+        },
+        {
+          "text": "Seleccioná **Game**. Responde comandos como *Game over* con [[node:core.event.on-command@1]], cuenta los niveles y guarda el récord con [[node:save.game.save@1]].",
+          "check": "selection:node:core.event.on-command@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Los láseres y los enemigos son prefabs en *Assets/Strand Demos/3 Advanced*: abrí uno para leer *Fly down* y *Get hit*. Después leé [[topic:recipe-shooter-bullets]] y [[topic:self-and-target]].",
           "check": "manual"
         }
       ]

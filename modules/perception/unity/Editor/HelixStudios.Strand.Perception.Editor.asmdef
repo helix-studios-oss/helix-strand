@@ -1,0 +1,23 @@
+{
+    "name": "HelixStudios.Strand.Perception.Editor",
+    "rootNamespace": "Strand.Modules.Perception",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Perception.Core",
+        "HelixStudios.Strand.Behavior.Core",
+        "HelixStudios.Strand.Perception"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

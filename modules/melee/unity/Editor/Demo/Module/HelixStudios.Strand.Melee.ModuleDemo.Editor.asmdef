@@ -1,0 +1,50 @@
+{
+    "name": "HelixStudios.Strand.Melee.ModuleDemo.Editor",
+    "rootNamespace": "Strand.Modules.Melee.ModuleDemo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Melee",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Demo.Editor",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Camera",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER",
+        "STRAND_CAMERA",
+        "STRAND_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        },
+        {
+            "name": "com.helixstudios.strand.camera",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CAMERA"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

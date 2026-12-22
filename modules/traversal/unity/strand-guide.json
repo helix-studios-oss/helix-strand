@@ -187,7 +187,8 @@
       "related": [
         "traversal.action.grab@1",
         "traversal.event.on-start@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:cloud-climb"
       ]
     },
     {
@@ -207,7 +208,48 @@
       "related": [
         "traversal.action.parkour@1",
         "topic:climbing-and-ledges",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:cloud-climb"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-cloud-climb",
+      "title": "Cloud Climb",
+      "icon": "mountain",
+      "order": 14,
+      "summary": "A course of floating islands: a jump pad, a feather that adds a jump, a ladder, a ledge and a zip line, with footsteps and landings.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:cloud-climb",
+          "action": "open-demo:cloud-climb"
+        },
+        {
+          "text": "Press Play and try it: climb to the cloud island. Hold **Space** to jump higher, **Q** dashes. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Player**. *Footsteps*, *Jump sound* and *Hard landing* hang on [[node:character.event.on-step@1]], [[node:character.event.on-jump@1]] and [[node:character.event.on-land@1]]; *Grab* and *Zip* on [[node:traversal.event.on-start@1]].",
+          "check": "selection:node:character.event.on-land@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Select **Feather**. Taking it changes the jump with [[node:character.settings.jump@1]]: one more jump in the air.",
+          "check": "selection:node:character.settings.jump@1",
+          "action": "select:Feather"
+        },
+        {
+          "text": "Select **Kill Zone**. A fall sends you back to the last checkpoint with [[node:character.action.teleport@1]].",
+          "check": "selection:node:character.action.teleport@1",
+          "action": "select:Kill Zone"
+        },
+        {
+          "text": "Read [[topic:climbing-and-ledges]] and [[topic:parkour]]. Try it: select **Jump Pad** and raise the force of its [[node:character.action.launch@1]].",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- Lean node (`camera.effect.lean@1`): lean the view left, right or back to the middle, eased, with
+  its own distance and tilt (peeking around a corner).
+- Camera lean: `CameraService.Lean` moves the view sideways and rolls it (the Shooter's lean out of cover).
+- `StrandMainCamera.CursorNeeded`: a module can keep the cursor free while Lock Cursor is on (guns
+  that aim at the cursor in top-down and side views).
+
 ## [0.2.0-preview.2] - 2026-12-12
 
 - The Inspector pieces (type picker, sections, numbers that read variables, Player/Self/Object

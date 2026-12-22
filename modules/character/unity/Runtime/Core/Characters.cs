@@ -464,9 +464,10 @@ namespace Strand.Modules.Character
             if (Grounded && flat.Length > 0.5 && s.StepLength > 0)
             {
                 stride += flat.Length * dt;
-                if (stride >= s.StepLength)
+                double step = s.StepAt(flat.Length);
+                if (stride >= step)
                 {
-                    stride -= s.StepLength;
+                    stride -= step;
                     leftFoot = !leftFoot;
                     events.Add(new CharacterEvent(CharacterEventKind.Step, speed: flat.Length, foot: leftFoot ? "left" : "right"));
                 }

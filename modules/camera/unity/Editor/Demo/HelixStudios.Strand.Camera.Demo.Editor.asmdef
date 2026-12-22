@@ -8,7 +8,8 @@
         "HelixStudios.Strand.Camera",
         "HelixStudios.Strand.Camera.Core",
         "HelixStudios.Strand.Character",
-        "HelixStudios.Strand.Character.Core"
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character.Demo.Editor"
     ],
     "includePlatforms": [
         "Editor"

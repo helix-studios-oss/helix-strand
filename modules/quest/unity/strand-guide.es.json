@@ -3,9 +3,10 @@
   "language": "es",
   "nodes": {
     "quest.quest.start@1": {
-      "summary": "Empieza una misión: aparece en el diario y en el seguimiento, y se activan sus primeras tareas.",
+      "summary": "Empieza una misión: sus primeras tareas se activan y aparece en el seguimiento (una misión oculta nunca).",
       "use": [
-        "Aceptar un pedido en una conversación, leer un cartel, entrar a una zona nueva."
+        "El \"Sí, te ayudo\" de quien da la misión.",
+        "Una misión que empieza al entrar a un lugar."
       ],
       "avoid": [
         "> Empezar una misión activa, completa o fallida no hace nada. Reseteala antes para jugarla de nuevo.",
@@ -13,9 +14,13 @@
       ],
       "related": [
         "quest.quest.is@1",
-        "quest.task.add-progress@1",
+        "quest.quest.on-change@1",
         "topic:quests-and-tasks",
-        "demo:mushroom-gate"
+        "demo:quests"
+      ],
+      "tips": [
+        "> Una misión activa, completada o fallada no vuelve a empezar (ok = false). Una abandonada empieza de nuevo.",
+        "> Las tareas que leen una variable toman su valor apenas empiezan: los cristales juntados antes cuentan."
       ]
     },
     "quest.quest.complete@1": {
@@ -56,28 +61,41 @@
       ]
     },
     "quest.quest.track@1": {
-      "summary": "Muestra u oculta una misión en el seguimiento en pantalla.",
+      "summary": "Muestra una misión en el seguimiento en pantalla, la oculta, o muestra solo esa.",
       "use": [
-        "Dejar que el jugador elija qué misión seguir; esconder misiones secundarias."
+        "Que el jugador elija qué misión seguir; ocultar las secundarias.",
+        "Enfocar la principal después de una escena."
       ],
       "avoid": [
         "> Empezar una misión ya la sigue."
       ],
       "related": [
-        "quest.quest.start@1"
+        "quest.quest.is-tracked@1",
+        "quest.quest.on-track@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> *Show only* oculta todas las demás.",
+        "> Los puntos de interés de una misión sin seguir también se ocultan (salvo que digan otra cosa).",
+        "> El diario tiene los mismos botones para el jugador."
       ]
     },
     "quest.task.complete@1": {
-      "summary": "Completa una tarea de una misión. En orden, se activa la siguiente.",
+      "summary": "Completa una tarea de una misión activa. Sus subtareas sin terminar quedan así, y su tarea padre (o la misión) se resuelve: empieza la siguiente en orden, o el padre se completa.",
       "use": [
-        "Hablar con alguien, llegar a un lugar, tirar de una palanca."
+        "Hablar con alguien, llegar a un lugar, abrir una puerta.",
+        "Completar directamente el padre de un árbol (\"alcanza\")."
       ],
       "avoid": [
         "Contar cosas (3 de 3): Add progress completa la tarea al llegar a lo pedido."
       ],
       "related": [
-        "quest.task.add-progress@1",
-        "quest.task.on-change@1"
+        "quest.task.fail@1",
+        "quest.task.on-change@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> Termina con ok = false si la misión no está activa o la tarea ya terminó."
       ]
     },
     "quest.task.fail@1": {
@@ -90,16 +108,13 @@
       ]
     },
     "quest.task.add-progress@1": {
-      "summary": "Suma al contador de una tarea (\"3 de 5 lobos\"). La tarea se completa al llegar a lo pedido.",
+      "summary": "Suma a la cuenta de una tarea (\"3 de 5 lobos\"). La tarea se completa cuando llega a lo requerido.",
       "use": [
         "Juntar, derrotar, visitar varios lugares."
       ],
-      "avoid": [
-        "> Solo cuentan las tareas activas, así que el progreso antes de empezar la misión se ignora: sumá lo que el jugador ya tiene cuando empieza."
-      ],
       "tips": [
-        "quest.task.on-progress@1",
-        "quest.task.progress@1"
+        "> Solo cuentan las tareas activas sin subtareas: el progreso antes de empezar la misión, o en un padre, se ignora (ok = false).",
+        "> Una cantidad negativa resta progreso, nunca por debajo de 0."
       ],
       "examples": [
         {
@@ -157,6 +172,12 @@
             ]
           }
         }
+      ],
+      "related": [
+        "quest.task.set-progress@1",
+        "quest.task.on-progress@1",
+        "quest.task.progress@1",
+        "demo:quests"
       ]
     },
     "quest.ui.toggle-journal@1": {
@@ -290,6 +311,107 @@
       "related": [
         "quest.task.add-progress@1"
       ]
+    },
+    "quest.task.set-progress@1": {
+      "summary": "Pone el progreso de una tarea activa en un valor, de 0 a su meta. Llegar a la meta la completa.",
+      "use": [
+        "\"Tener 10 monedas\": ponerla en las monedas de la bolsa cada vez que cambian.",
+        "Un stat o un tiempo que cuenta hacia una meta."
+      ],
+      "related": [
+        "quest.task.add-progress@1",
+        "quest.task.progress@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> Si el número vive en una variable global, poné el nombre de la variable en la tarea (su campo *Variable*): la sigue sola.",
+        "> Los decimales se redondean para abajo."
+      ]
+    },
+    "quest.task.restart@1": {
+      "summary": "Empieza una tarea de nuevo: sin progreso, sus subtareas reiniciadas, activa otra vez.",
+      "use": [
+        "Una escolta en la que el cordero se escapó.",
+        "Una carrera para correr de nuevo.",
+        "Un acertijo que el jugador erró."
+      ],
+      "related": [
+        "quest.task.fail@1",
+        "quest.task.is@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> Su misión tiene que estar activa, y su tarea padre también (si no, ok = false).",
+        "> También sirve con una tarea completada o fallada: una segunda oportunidad."
+      ]
+    },
+    "quest.point.show@1": {
+      "summary": "Muestra u oculta un punto de interés en la brújula, los marcadores en pantalla y el minimapa, diga lo que diga su misión.",
+      "use": [
+        "Marcar a quien da la misión antes de que exista la misión.",
+        "Ocultar el marcador de un ladrón mientras se esconde; mostrarlo cuando corre."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "topic:quest-trees-and-markers",
+        "demo:quests"
+      ],
+      "tips": [
+        "> *As its quest says* vuelve a lo normal.",
+        "> El objeto necesita un **Strand Quest Point**."
+      ]
+    },
+    "quest.quest.is-tracked@1": {
+      "summary": "Verdadero mientras una misión se ve en el seguimiento.",
+      "use": [
+        "Recordarle al jugador solo la misión que sigue.",
+        "Una pista que espera a que la misión se siga."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "quest.quest.on-track@1"
+      ]
+    },
+    "quest.task.title@1": {
+      "summary": "El título de una tarea.",
+      "use": [
+        "Mensajes como \"Nuevo objetivo: …\"."
+      ],
+      "related": [
+        "quest.quest.title@1",
+        "quest.task.progress@1"
+      ]
+    },
+    "quest.quest.count@1": {
+      "summary": "Cuántas misiones están en un estado (completadas, falladas, activas…). Inactive cuenta las que nunca empezaron.",
+      "use": [
+        "\"Terminaste todo\": completadas ≥ 4.",
+        "Un logro por no fallar ninguna.",
+        "Un tablero que dice cuántas misiones hay abiertas."
+      ],
+      "related": [
+        "quest.quest.is@1",
+        "demo:quests"
+      ],
+      "tips": [
+        "> Cuenta cada misión de una carpeta Resources, también las de otras escenas."
+      ]
+    },
+    "quest.quest.on-track@1": {
+      "summary": "Se dispara cuando una misión se muestra en el seguimiento o se oculta, por un Event o por el jugador en el diario.",
+      "use": [
+        "Decirle al jugador cómo volver a seguirla.",
+        "Cambiar la música al tema de la misión que se sigue."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "quest.quest.is-tracked@1",
+        "demo:quests"
+      ],
+      "tips": [
+        "> Args: quest, title, tracked.",
+        "> Un *Quest* vacío escucha todas las misiones."
+      ]
     }
   },
   "topics": [
@@ -303,16 +425,126 @@
       "body": [
         "## Hacer una misión",
         "**Assets > Create > Strand > Quest**, en una carpeta Resources: un id, un título, una descripción y tareas. Una tarea puede pedir varios pasos (*Required* 3) o ser opcional.",
-        "- **Together**: todas las tareas están activas a la vez. **In order**: cada una se abre cuando termina la anterior.",
-        "- **Completes by itself**: la misión se completa cuando se cumplen sus tareas obligatorias, y falla si una falla. Apagalo para completarla desde un Event.",
+        "- **Together**: todas las tareas están activas a la vez, y las obligatorias la completan. **In order**: cada una se abre cuando termina la anterior. **Any**: alcanza con la primera que se complete (una llave *o* un peaje). **Manual**: solo un Event la completa.",
+        "- **Completes by itself**: la misión se completa cuando sus tareas lo dicen, y falla si falla una obligatoria. Apagalo para completarla desde un Event.",
         "## Jugarla",
         "[[quest.quest.start@1|Start quest]] → [[quest.task.add-progress@1|Add progress]] o [[quest.task.complete@1|Complete task]] → [[quest.quest.on-change@1|When a quest changes]] da la recompensa.",
-        "> El progreso de las misiones se guarda con la partida gracias al módulo Save."
+        "> El progreso de las misiones se guarda con la partida gracias al módulo Save. Árboles, tareas ocultas y marcadores: [[topic:quest-trees-and-markers|Árboles de tareas, marcadores y el diario]]."
       ],
       "related": [
         "quest.quest.start@1",
         "quest.quest.is@1",
-        "demo:mushroom-gate"
+        "demo:mushroom-gate",
+        "topic:quest-trees-and-markers",
+        "demo:quests",
+        "demo:plaza"
+      ]
+    },
+    {
+      "id": "quest-trees-and-markers",
+      "title": "Árboles de tareas, marcadores y el diario",
+      "icon": "map-pin",
+      "group": "concepts",
+      "order": 42,
+      "summary": "Tareas con subtareas, misiones y tareas ocultas, colores e íconos, progreso desde una variable, puntos de interés en una brújula, marcadores en pantalla y un minimapa, y un diario con pestañas.",
+      "related": [
+        "quest.task.set-progress@1",
+        "quest.task.restart@1",
+        "quest.point.show@1",
+        "quest.quest.track@1",
+        "topic:quests-and-tasks",
+        "demo:quests"
+      ],
+      "body": [
+        "## Árboles de tareas",
+        "El *Parent* de una tarea la vuelve un paso de una tarea anterior de la lista. El modo *Subtasks* del padre (Together, In order, Any, Manual) dice cómo se abren sus pasos y cuándo lo terminan, igual que el orden de la misión con las tareas de arriba. \"Limpiar el campo\" puede tener \"Aplastar 5 slimes\" y \"Romper el nido\"; \"Avisar\" se abre después.",
+        "## Ocultas, colores e íconos",
+        "Una misión oculta corre pero nunca se ve: cuentas para los Events. Una tarea oculta se ve cuando termina, y el diario cuenta las que faltan (objetivos secretos, un bestiario). Un color y un ícono en una misión o una tarea tiñen el seguimiento, el diario y sus marcadores.",
+        "## Progreso desde una variable",
+        "Poné el nombre de una variable global numérica en una tarea (su campo *Variable*) y su progreso sigue a esa variable mientras está activa, y la vuelve a leer al empezar. [[quest.task.set-progress@1|Set task progress]] hace lo mismo desde un Event.",
+        "## Puntos de interés",
+        "Un **Strand Quest Point** en un objeto lo marca en la brújula, los marcadores en pantalla y el minimapa mientras su misión (o una de sus tareas) está activa y se sigue; sin misión se ve siempre. Las tres vistas aparecen solas; agregá **Strand Quest Compass**, **Strand Quest Indicators** o **Strand Quest Minimap** a una escena para cambiarlas. [[quest.point.show@1|Show point of interest]] fuerza un punto desde un Event.",
+        "## El diario",
+        "El diario tiene pestañas (Active, Done, Failed, All), el árbol de tareas de la misión elegida, y botones para seguirla o seguir solo esa. [[quest.ui.toggle-journal@1|Quest journal]] lo abre; [[quest.quest.on-track@1|When a quest is tracked]] reacciona a lo que elige el jugador.",
+        "> Probalo en Tools > Strand > Demos > Modules > Quests."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-quests",
+      "title": "Misiones y marcadores",
+      "icon": "scroll-text",
+      "order": 28,
+      "summary": "Un árbol de tareas, una escolta, tareas ocultas, una misión que cuenta desde una variable, marcadores y un diario.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:quests",
+          "action": "open-demo:quests"
+        },
+        {
+          "text": "Dale Play y probala: hablá con el Guardián con **E** y después aplastá los slimes. **J** abre el diario. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Warden**. Sus respuestas empiezan misiones con [[node:quest.quest.start@1]] y terminan tareas con [[node:quest.task.complete@1]].",
+          "check": "selection:node:quest.quest.start@1",
+          "action": "select:Warden"
+        },
+        {
+          "text": "Seleccioná **Slime 1**. Aplastarlo suma con [[node:quest.task.add-progress@1]], solo mientras [[node:quest.task.is@1]] dice que la tarea está activa.",
+          "check": "selection:node:quest.task.add-progress@1",
+          "action": "select:Slime 1"
+        },
+        {
+          "text": "Seleccioná **Player**. [[node:quest.point.show@1]] pone un marcador en la brújula, en pantalla y en el minimapa.",
+          "check": "selection:node:quest.point.show@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Las misiones y sus tareas son assets. Leé [[topic:quests-and-tasks]] y [[topic:quest-trees-and-markers]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-mushroom-gate",
+      "title": "El portón de los hongos",
+      "icon": "scroll-text",
+      "order": 29,
+      "summary": "Dialogue, Quest e Inventory en un pueblito, con guardar y cargar.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:mushroom-gate",
+          "action": "open-demo:mushroom-gate"
+        },
+        {
+          "text": "Dale Play y probala: hablá con el guardia con **E**, juntá los hongos, vaciá el cofre y abrí el portón. **F5** guarda, **F9** carga. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Guard**. Un [[node:dialogue.choice.menu@1]] empieza la misión con [[node:quest.quest.start@1]]; cuando traés los hongos, [[node:inventory.item.remove@1]] te los saca.",
+          "check": "selection:node:quest.quest.start@1",
+          "action": "select:Guard"
+        },
+        {
+          "text": "Seleccioná **Mushroom 1**. Al juntarlo suma un objeto con [[node:inventory.item.add@1]] y cuenta para la misión con [[node:quest.task.add-progress@1]].",
+          "check": "selection:node:inventory.item.add@1",
+          "action": "select:Mushroom 1"
+        },
+        {
+          "text": "Seleccioná **Gate**. Se abre sola cuando la misión termina: [[node:quest.quest.on-change@1]].",
+          "check": "selection:node:quest.quest.on-change@1",
+          "action": "select:Gate"
+        },
+        {
+          "text": "Leé [[topic:save-games]]: una sola partida guarda la misión, la mochila y las variables.",
+          "check": "manual"
+        }
       ]
     }
   ]

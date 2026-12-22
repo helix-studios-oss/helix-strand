@@ -63,6 +63,7 @@ namespace Strand.Unity.Editing
         {
             RegisterAssetType("audio", typeof(AudioClip));
             RegisterAssetType("prefab", typeof(GameObject));
+            RegisterAssetType("audio-snapshot", typeof(UnityEngine.Audio.AudioMixerSnapshot));
             Register("variable-name", VariableNameField);
             Register("tag", TagField);
             Register("scene", SceneField);

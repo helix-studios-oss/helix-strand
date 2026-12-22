@@ -1,0 +1,210 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "destruction-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 1",
+      "references": [
+        "Player",
+        "Dummy 1 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "destruction-dummy-1",
+        "name": "Fall and stand up whole again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 4
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "destruction.limb.mend@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 2",
+      "references": [
+        "Player",
+        "Dummy 2 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "destruction-dummy-2",
+        "name": "Fall and stand up whole again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 4
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "destruction.limb.mend@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 3",
+      "references": [
+        "Player",
+        "Dummy 3 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "destruction-dummy-3",
+        "name": "Fall and stand up whole again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 4
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "destruction.limb.mend@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

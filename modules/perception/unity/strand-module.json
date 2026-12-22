@@ -1,0 +1,35 @@
+{
+  "format": "strand.module/0",
+  "id": "perception",
+  "name": "Perception",
+  "version": "0.1.0-preview.1",
+  "summary": "Stealth senses: awareness from sight, light, noise, scent and touch, evidence and guards that alert each other.",
+  "description": "Each guard has an awareness of each target, from 0 to 1, in four stages: none, suspicious, alert and aware. Seeing a target raises it: faster in the middle of its view, up close, in bright light and when the target stands up and moves; cover and camouflage slow it down. Noises (footsteps, shots, a thrown stone) carry less through walls and over loud places, scent trails fade, and a guard feels whoever touches it. Awareness fades when the guard loses track. Guards notice tampered evidence and can alert each other. Events react with When awareness changes, When it hears and When it notices evidence.",
+  "icon": "eye",
+  "color": "#F59E0B",
+  "category": "AI",
+  "nodes": "perception.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "ai",
+    "stealth",
+    "senses",
+    "awareness",
+    "light"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Perception",
+      "editorAssembly": "HelixStudios.Strand.Perception.Editor"
+    }
+  },
+  "dependencies": {
+    "behavior": "0.1.0-preview.1",
+    "character": "0.1.0-preview.1"
+  }
+}

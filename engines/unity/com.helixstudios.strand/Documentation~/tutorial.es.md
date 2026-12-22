@@ -77,9 +77,13 @@ cada salto, *Set variable* `jumps` con **ƒ Add** (**ƒ Variable** `jumps` + 1).
   Registro, desde donde instalás Inventory, Quests y Dialogue.
 - **Tools > Strand > Guide**: cada nodo con para qué sirve, cuándo usarlo y ejemplos que agregás con
   un click; conceptos, recetas, un glosario y lecciones paso a paso, en español e inglés.
-- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer),
-  Avanzado (Nebula Run, un shooter espacial vertical) y, con los módulos Inventory, Quests y Dialogue
-  instalados, El portón de los hongos (hablar, aceptar una misión, juntar, saquear y abrir un portón).
+- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer) y
+  Avanzado (Nebula Run, un shooter espacial vertical). Cada paquete de módulo suma sus propias demos:
+  juegos que mezclan módulos (El portón de los hongos, La guardia nocturna, Subida a las nubes, La
+  prueba de la arena, el parque de cámaras) y una escena por módulo (Modules > Core, Character, Camera,
+  Behavior, Shooter, Melee, Stats…). Cada demo tiene un **recorrido guiado** en la Guía, en *Recorridos
+  por las demos*: abre la demo, le da Play y te lleva por los objetos importantes. La lista completa con
+  cada recorrido está en `demos.es.md` (**Tools > Strand > Help > Demos and Tours (Español)**).
 - **Tools > Strand > Help**: cómo funciona el Registro de Módulos y cómo escribir uno propio.
 
 ## 6. Correr los tests en Unity (opcional)

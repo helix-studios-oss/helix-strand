@@ -1,0 +1,138 @@
+{
+ "format": "strand.guide/0",
+ "language": "en",
+ "nodes": {
+  "vfx.death.play@1": {
+   "summary": "Plays a character's Strand Death Effect now, made from its body as it is posed at this moment, and hides the body.",
+   "use": [
+    "A boss that only breaks up when its death cutscene ends.",
+    "A trap that erases whoever steps on it.",
+    "A character without Strand Stats that your own Events kill."
+   ],
+   "tips": [
+    "> With *When: Health Runs Out* the effect already starts by itself when health reaches 0: this is for deaths that Events decide. Set *When* to *Only From Events* to keep it from starting twice.",
+    "> *Wait until it ends* holds the list until the last cube is gone. Finishes with ok = false when the character has no Strand Death Effect or its body is already hidden."
+   ],
+   "related": [
+    "vfx.death.restore@1",
+    "vfx.death.on-end@1",
+    "topic:death-effect"
+   ]
+  },
+  "vfx.death.restore@1": {
+   "summary": "Brings back the body a Strand Death Effect hid: shows it, turns its colliders on again and reactivates the object.",
+   "use": [
+    "A respawn at a checkpoint.",
+    "A revive by a teammate."
+   ],
+   "tips": [
+    "> With *Restore When Alive* on (the When section), filling its health is enough: the body comes back by itself.",
+    "> It also stops an effect that is still playing."
+   ],
+   "related": [
+    "vfx.death.play@1",
+    "topic:death-effect"
+   ]
+  },
+  "vfx.death.is-playing@1": {
+   "summary": "True while a character's Strand Death Effect plays.",
+   "use": [
+    "A door that waits until the guard is completely gone."
+   ],
+   "related": [
+    "vfx.death.on-end@1"
+   ]
+  },
+  "vfx.death.on-start@1": {
+   "summary": "Fires on a character's own Events when its Strand Death Effect starts.",
+   "use": [
+    "The glitch sound, in time with the picture.",
+    "A camera shake."
+   ],
+   "tips": [
+    "> It fires after the *Delay* of the When section, when the cubes appear, not when the health runs out. For that moment use *When an attribute runs out* (Stats)."
+   ],
+   "related": [
+    "vfx.death.on-end@1",
+    "topic:death-effect"
+   ]
+  },
+  "vfx.death.on-end@1": {
+   "summary": "Fires on a character's own Events when the last piece of its Strand Death Effect is gone.",
+   "use": [
+    "Loot that appears where the enemy was.",
+    "A respawn a moment later: wait, fill its health.",
+    "The kill counted for a quest."
+   ],
+   "tips": [
+    "> It fires before *After* (the Body section) deactivates or destroys the object, so its Events still run. With *After: Nothing* they keep running after it too."
+   ],
+   "related": [
+    "vfx.death.on-start@1",
+    "vfx.death.restore@1",
+    "topic:death-effect"
+   ]
+  }
+ },
+ "topics": [
+  {
+   "id": "death-effect",
+   "title": "Death effects: glitch cubes",
+   "icon": "sparkles",
+   "group": "concepts",
+   "order": 57,
+   "summary": "Strand Death Effect breaks a dying character into translucent cubes that glitch, fall and go out like sparks.",
+   "body": [
+    "## One component",
+    "Add **Strand Death Effect** to a character or an NPC. If it has a **Strand Stats**, nothing else is needed: when its health reaches 0 the body is cut into small cubes on a grid, holds its shape for a moment as a torn silhouette, and bursts. The cubes jump in jerks like a retro glitch, fall, bounce on the floor and go out one by one with a last bright blink.",
+    "## Tune it in the Inspector",
+    "**Cubes**: size, how many at most, colour and opacity. **Burst**: how hard they fly, and how long the silhouette holds and lets go. **Glitch**: from smooth to all in jerks. **Fall**: gravity, bounce and the layers they land on. **Fade**: how long they last. Out of Play mode, **Preview** plays it in the Scene view over the body as it stands.",
+    "## When, and what is left",
+    "**When** picks who starts it: the health running out, or only [[vfx.death.play@1|Play death effect]] from Events. A *Delay* gives a death animation or a ragdoll time to finish: the cubes are made from the pose the body has at that moment, so a body that fell breaks up on the floor. **Body** hides the body, turns its colliders off, and decides what happens *After*: nothing (for respawns), deactivate or destroy.",
+    "## Events",
+    "[[vfx.death.on-start@1|When its death effect starts]] and [[vfx.death.on-end@1|When its death effect ends]] fire on the character's own Events: a sound, loot, a respawn. [[vfx.death.restore@1|Restore body]] brings the body back; with *Restore When Alive* on, filling its health does it."
+   ],
+   "related": [
+    "vfx.death.play@1",
+    "vfx.death.on-end@1",
+    "topic:destruction",
+    "demo:vfx"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "tour-vfx",
+   "title": "A death that glitches",
+   "icon": "sparkles",
+   "order": 26,
+   "summary": "Dummies that break into translucent cubes when they die, and come back.",
+   "steps": [
+    {
+     "text": "Open the demo. The first time, it builds the scene for you.",
+     "check": "demo:vfx",
+     "action": "open-demo:vfx"
+    },
+    {
+     "text": "**Dummy 1** is selected. In its **Strand Death Effect**, press **Preview**: the effect plays in the Scene view without entering Play mode. Change *Glitch* or the cube *Size* and preview again.",
+     "check": "manual",
+     "action": "select:Dummy 1"
+    },
+    {
+     "text": "Press Play and kill the dummies with **1**, **2** and **3** (**K**: the three, **4**: yourself). Dummy 2 falls into its ragdoll first and breaks up on the floor. Keep it playing for the next step.",
+     "check": "playing",
+     "action": "play"
+    },
+    {
+     "text": "Select **Dummy 1**. Nothing starts its effect from Events: its health running out does. Its only Event brings it back with [[node:vfx.death.on-end@1]], a wait and a full heal.",
+     "check": "selection:node:vfx.death.on-end@1",
+     "action": "select:Dummy 1"
+    },
+    {
+     "text": "To start an effect yourself, use [[node:vfx.death.play@1]]; to bring a body back, [[node:vfx.death.restore@1]]. Read [[topic:death-effect]].",
+     "check": "manual"
+    }
+   ]
+  }
+ ]
+}

@@ -307,6 +307,612 @@
           }
         }
       ]
+    },
+    "inventory.copy.set-value@1": {
+      "summary": "Le da a una copia de un objeto un valor propio: la durabilidad de esta espada, las cargas de esta varita. Las demás copias siguen con la propiedad del objeto.",
+      "use": [
+        "Durabilidad que baja con cada golpe.",
+        "Cargas, el nombre de un dueño, un grabado."
+      ],
+      "related": [
+        "inventory.copy.value@1",
+        "inventory.item.property@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> La copia es la primera pila del objeto en la bolsa. Una copia con valores propios nunca se apila con las comunes, y los conserva al moverse a otra bolsa o al guardarse.",
+        "> *Add* parte de la propiedad del objeto cuando la copia todavía no tiene valor."
+      ]
+    },
+    "inventory.copy.value@1": {
+      "summary": "Un valor de la copia que tiene una bolsa: el propio (Set item value), si no la propiedad del objeto. Los números suman lo que tienen sus engarces con el mismo nombre.",
+      "use": [
+        "Mostrar la durabilidad de una espada; romperla en 0.",
+        "El daño con las gemas de sus engarces."
+      ],
+      "related": [
+        "inventory.copy.set-value@1",
+        "inventory.socket.attach@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Usá *Item property* para el valor que comparten todas las copias."
+      ]
+    },
+    "inventory.bag.sort@1": {
+      "summary": "Junta pilas a medio llenar y ordena los objetos por nombre, tipo, precio, cantidad o peso. Una bolsa en grilla se vuelve a acomodar, los más grandes primero.",
+      "use": [
+        "Un botón de ordenar propio.",
+        "Ordenar un cofre antes de que el jugador lo abra."
+      ],
+      "related": [
+        "inventory.bag.expand@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Termina con ok = false cuando una grilla no se pudo acomodar; entonces no se mueve nada.",
+        "> La ventana tiene un botón *Sort by* que hace lo mismo."
+      ]
+    },
+    "inventory.bag.expand@1": {
+      "summary": "Agranda una bolsa, como una mejora de mochila: una bolsa en lista gana espacios, una en grilla filas o columnas. Una cantidad negativa la achica.",
+      "use": [
+        "Un objeto de mejora de mochila (su Event *When used*).",
+        "Un banco que crece con el nivel del jugador."
+      ],
+      "related": [
+        "inventory.bag.can-add@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Termina con ok = false cuando achicarla dejaría objetos sin lugar."
+      ]
+    },
+    "inventory.bag.can-add@1": {
+      "summary": "Verdadero cuando entra esta cantidad de un objeto en una bolsa: lugar en sus pilas, espacios o celdas libres, y peso.",
+      "use": [
+        "Dar una recompensa solo si entra; si no, avisar.",
+        "Un objeto en el piso que se queda cuando la bolsa está llena."
+      ],
+      "related": [
+        "inventory.bag.is-full@1",
+        "inventory.item.add@1",
+        "demo:inventory"
+      ]
+    },
+    "inventory.bag.weight@1": {
+      "summary": "Cuánto pesan los objetos de una bolsa, su peso máximo, o el peso que todavía acepta (0 cuando no tiene límite).",
+      "use": [
+        "Frenar al jugador pasada la mitad del peso.",
+        "Una barra de carga en pantalla."
+      ],
+      "related": [
+        "inventory.bag.can-add@1",
+        "topic:items-and-bags"
+      ],
+      "tips": [
+        "> El peso de un objeto se pone en su asset."
+      ]
+    },
+    "inventory.item.is-kind@1": {
+      "summary": "Verdadero cuando el objeto es este objeto o un tipo de él: su Parent, o el Parent de su Parent.",
+      "use": [
+        "\"Cualquier arma\", \"cualquier comida\" en una condición.",
+        "Una puerta que se abre con cualquier llave."
+      ],
+      "related": [
+        "inventory.item.property@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Los disparadores que nombran un objeto (When used, When added, When bought…) también saltan con sus tipos: un When used de *food* salta con el pan y las manzanas."
+      ]
+    },
+    "inventory.item.price@1": {
+      "summary": "Lo que vale uno de un objeto, antes de las tarifas de una tienda. Un objeto sin precio toma el de su Parent.",
+      "use": [
+        "Mostrar un valor en un tooltip propio.",
+        "Una recompensa de precio fijo."
+      ],
+      "related": [
+        "inventory.shop.price@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.socket.attach@1": {
+      "summary": "Pone una gema (runa, mira) de la bolsa en un engarce libre de un objeto de ahí. Sus valores numéricos se suman a los del objeto, y su precio al del objeto.",
+      "use": [
+        "Un NPC joyero.",
+        "Engarces llenos como recompensa."
+      ],
+      "related": [
+        "inventory.socket.detach@1",
+        "inventory.copy.value@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> El objeto necesita Sockets, y su *Sockets Take* (un tipo, como Gem) tiene que aceptar la gema.",
+        "> Termina con ok = false si no hay gema, engarce libre, o el engarce no la acepta.",
+        "> En la ventana: clic derecho en la gema."
+      ]
+    },
+    "inventory.socket.detach@1": {
+      "summary": "Saca un objeto engarzado y lo devuelve a la bolsa.",
+      "use": [
+        "Cambiar gemas antes de una pelea.",
+        "Un joyero que libera gemas por un precio."
+      ],
+      "related": [
+        "inventory.socket.attach@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> *gem* vacío saca la última. Termina con ok = false si no hay ninguna o no hay lugar."
+      ]
+    },
+    "inventory.socket.can-attach@1": {
+      "summary": "Verdadero cuando la bolsa tiene la gema y un objeto con un engarce libre que la acepta.",
+      "use": [
+        "Ofrecer la línea del joyero solo cuando funcionaría."
+      ],
+      "related": [
+        "inventory.socket.attach@1"
+      ]
+    },
+    "inventory.socket.on-attach@1": {
+      "summary": "Salta cuando algo se pone en el engarce de un objeto, desde un Event o por el jugador en la ventana.",
+      "use": [
+        "Decirle al jugador el daño nuevo.",
+        "Un sonido y un brillo."
+      ],
+      "related": [
+        "inventory.socket.attach@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target es el dueño de la bolsa. Args: item, name, gem.",
+        "> *item* vacío escucha todos los objetos; un tipo (weapon) escucha a todos los de ese tipo."
+      ]
+    },
+    "inventory.socket.on-detach@1": {
+      "summary": "Salta cuando algo se saca del engarce de un objeto.",
+      "use": [
+        "Deshacer un efecto que daba la gema."
+      ],
+      "related": [
+        "inventory.socket.detach@1"
+      ],
+      "tips": [
+        "> Target es el dueño de la bolsa. Args: item, name, gem."
+      ]
+    },
+    "inventory.cooldown.start@1": {
+      "summary": "Hace que un objeto, y todos los de su grupo de espera, esperen antes de poder usarse otra vez desde esta bolsa.",
+      "use": [
+        "Una espera que no viene de usarlo: un pergamino que bloquea todos los hechizos un rato."
+      ],
+      "related": [
+        "inventory.cooldown.clear@1",
+        "inventory.cooldown.is-cooling@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Usar un objeto con Cooldown la empieza solo; casi nunca hace falta.",
+        "> *seconds* negativo usa el Cooldown del objeto."
+      ]
+    },
+    "inventory.cooldown.clear@1": {
+      "summary": "Termina una espera para que el objeto se pueda usar ya. Un objeto vacío borra todas las esperas de la bolsa.",
+      "use": [
+        "Una poción de \"recarga\".",
+        "Reiniciar todo en un checkpoint."
+      ],
+      "related": [
+        "inventory.cooldown.start@1"
+      ]
+    },
+    "inventory.cooldown.is-cooling@1": {
+      "summary": "Verdadero mientras un objeto espera para poder usarse otra vez desde esta bolsa.",
+      "use": [
+        "Decir \"todavía no\" cuando el jugador lo intenta."
+      ],
+      "related": [
+        "inventory.cooldown.left@1",
+        "topic:item-kinds-and-copies"
+      ]
+    },
+    "inventory.cooldown.left@1": {
+      "summary": "Segundos que faltan para poder usar un objeto otra vez; 0 cuando está listo.",
+      "use": [
+        "\"Listo en 3 s\" en un mensaje.",
+        "Una barra propia."
+      ],
+      "related": [
+        "inventory.cooldown.is-cooling@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> La barra rápida y la ventana dibujan las esperas solas, con un barrido oscuro."
+      ]
+    },
+    "inventory.hotbar.set@1": {
+      "summary": "Pone un objeto en un espacio de la barra rápida de una bolsa. Un **Strand Hotbar** muestra los espacios y los usa con sus teclas.",
+      "use": [
+        "Poner un hechizo nuevo en la barra al aprenderlo.",
+        "Vaciar un espacio (objeto vacío)."
+      ],
+      "related": [
+        "inventory.hotbar.use@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Un objeto está en un espacio como mucho: ponerlo en otro lo mueve.",
+        "> El jugador arrastra objetos a la barra desde la ventana, o usa *Put on hotbar* en el menú de un objeto."
+      ]
+    },
+    "inventory.hotbar.use@1": {
+      "summary": "Usa el objeto de un espacio de la barra rápida, como apretar su tecla.",
+      "use": [
+        "Botones de gamepad o táctiles propios."
+      ],
+      "related": [
+        "inventory.hotbar.set@1"
+      ],
+      "tips": [
+        "> Termina con ok = false si el espacio está vacío, la bolsa no tiene ninguno o el objeto está en espera."
+      ]
+    },
+    "inventory.wealth.change@1": {
+      "summary": "Suma dinero a una bolsa, lo gasta o lo fija. El dinero se cuenta en la moneda más chica.",
+      "use": [
+        "Juntar una bolsita de monedas.",
+        "Pagar un peaje; una recompensa."
+      ],
+      "related": [
+        "inventory.wealth.has@1",
+        "inventory.wealth.text@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Gastar más de lo que tiene termina con ok = false y no gasta nada.",
+        "> Una moneda vacía es la primera del juego (un asset **Strand Currency** en una carpeta Resources)."
+      ]
+    },
+    "inventory.wealth.move@1": {
+      "summary": "Mueve dinero de una bolsa a otra: saquear un monedero, pagar un peaje, un banco.",
+      "use": [
+        "Llevarse el oro de un cofre.",
+        "Pagarle a un barquero que se lo queda."
+      ],
+      "related": [
+        "inventory.wealth.change@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Mueve lo que hay; ok = false cuando es menos de lo pedido. Una cantidad negativa mueve todo.",
+        "> *Move all* y el botón *Take all* de la ventana también mueven el dinero."
+      ]
+    },
+    "inventory.wealth.has@1": {
+      "summary": "Verdadero cuando una bolsa lleva al menos este dinero.",
+      "use": [
+        "\"¿Pagás 50 de cobre?\" solo cuando el jugador puede."
+      ],
+      "related": [
+        "inventory.wealth.amount@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.wealth.amount@1": {
+      "summary": "Cuánto dinero lleva una bolsa, en la moneda más chica.",
+      "use": [
+        "Cuentas con dinero; un récord."
+      ],
+      "related": [
+        "inventory.wealth.text@1"
+      ],
+      "tips": [
+        "> *Money as text* lo escribe en monedas: 1g 2s 5c."
+      ]
+    },
+    "inventory.wealth.text@1": {
+      "summary": "El dinero de una bolsa escrito en sus monedas, la más grande primero: 1g 2s 5c.",
+      "use": [
+        "Mensajes y carteles."
+      ],
+      "related": [
+        "inventory.wealth.amount@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ]
+    },
+    "inventory.wealth.on-change@1": {
+      "summary": "Salta cuando el dinero de una bolsa sube o baja, por un Event, una compra o un traspaso.",
+      "use": [
+        "Un sonido de monedas.",
+        "Actualizar un cartel propio."
+      ],
+      "related": [
+        "inventory.wealth.change@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Target es el dueño de la bolsa. Args: currency, amount (ahora), change."
+      ]
+    },
+    "inventory.shop.buy@1": {
+      "summary": "Compra objetos a una tienda: el cliente paga el precio de la tienda y los recibe.",
+      "use": [
+        "Una respuesta de diálogo que compra.",
+        "Una máquina expendedora."
+      ],
+      "related": [
+        "inventory.shop.can-buy@1",
+        "inventory.shop.on-buy@1",
+        "inventory.ui.open-shop@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Todo o nada: ok = false si a la tienda le faltan, o al cliente le falta dinero o lugar.",
+        "> La tienda es un objeto con una bolsa y un **Strand Shop** (sus tarifas, qué tipos compra, stock o dinero sin fin)."
+      ]
+    },
+    "inventory.shop.sell@1": {
+      "summary": "Vende objetos a una tienda por su precio.",
+      "use": [
+        "Un objeto de misión que el mercader vuelve a comprar."
+      ],
+      "related": [
+        "inventory.shop.can-sell@1",
+        "inventory.shop.on-sell@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Todo o nada: ok = false si al cliente le faltan, o la tienda no compra ese tipo o no puede pagar.",
+        "> Las copias con gemas valen más: se suma el precio de sus gemas."
+      ]
+    },
+    "inventory.shop.can-buy@1": {
+      "summary": "Verdadero cuando el cliente podría comprar esto ahora: la tienda los tiene y el cliente tiene el dinero y el lugar.",
+      "use": [
+        "Atenuar una respuesta."
+      ],
+      "related": [
+        "inventory.shop.buy@1"
+      ]
+    },
+    "inventory.shop.can-sell@1": {
+      "summary": "Verdadero cuando el cliente podría vender esto ahora.",
+      "use": [
+        "Ofrecer vender solo lo que la tienda acepta."
+      ],
+      "related": [
+        "inventory.shop.sell@1"
+      ]
+    },
+    "inventory.shop.price@1": {
+      "summary": "Lo que una tienda cobra por un objeto, o paga por uno: su precio por la tarifa de la tienda (comprar redondea para arriba, vender para abajo).",
+      "use": [
+        "\"Son 15 de cobre\" en una línea de diálogo."
+      ],
+      "related": [
+        "inventory.item.price@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.shop.on-buy@1": {
+      "summary": "Salta cuando alguien le compra a una tienda, desde un Event o en la ventana.",
+      "use": [
+        "El mercader le agradece al jugador.",
+        "Contar ventas para una misión."
+      ],
+      "related": [
+        "inventory.shop.buy@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Ponelo en la tienda. Target es el cliente. Args: item, name, amount, price (total pagado)."
+      ]
+    },
+    "inventory.shop.on-sell@1": {
+      "summary": "Salta cuando alguien le vende a una tienda.",
+      "use": [
+        "El mercader comenta el objeto."
+      ],
+      "related": [
+        "inventory.shop.sell@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Ponelo en la tienda. Target es el cliente. Args: item, name, amount, price."
+      ]
+    },
+    "inventory.craft.make@1": {
+      "summary": "Fabrica una receta con los objetos de la bolsa: saca los ingredientes y pone los resultados.",
+      "use": [
+        "Cocinar en una fogata sin ventana.",
+        "Una recompensa que se fabrica."
+      ],
+      "related": [
+        "inventory.craft.can-make@1",
+        "inventory.ui.open-crafting@1",
+        "topic:crafting-and-equipment"
+      ],
+      "tips": [
+        "> Todo o nada: ok = false si falta un ingrediente o los resultados no entran.",
+        "> Las recetas son assets **Strand Recipe** en una carpeta Resources; una *Station* (anvil) las lista solo ahí."
+      ]
+    },
+    "inventory.craft.dismantle@1": {
+      "summary": "Desarma objetos en sus partes (la lista Dismantle del objeto); lo que tenían en sus engarces también vuelve.",
+      "use": [
+        "Reciclar en un banco de trabajo.",
+        "Un arma que se rompe en chatarra."
+      ],
+      "related": [
+        "inventory.craft.can-dismantle@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> ok = false si la bolsa no los tiene o las partes no entran.",
+        "> El jugador desarma desde el menú de un objeto en la ventana."
+      ]
+    },
+    "inventory.craft.can-make@1": {
+      "summary": "Verdadero cuando la bolsa tiene los ingredientes y lugar para los resultados.",
+      "use": [
+        "Marcar las estaciones donde se puede fabricar algo."
+      ],
+      "related": [
+        "inventory.craft.make@1"
+      ]
+    },
+    "inventory.craft.can-dismantle@1": {
+      "summary": "Verdadero cuando la bolsa tiene los objetos, se desarman en algo y las partes entran.",
+      "use": [
+        "Ofrecer reciclar solo cuando funciona."
+      ],
+      "related": [
+        "inventory.craft.dismantle@1"
+      ]
+    },
+    "inventory.craft.on-craft@1": {
+      "summary": "Salta cuando se fabrica una receta, desde un Event o en la ventana.",
+      "use": [
+        "Un sonido en el yunque.",
+        "Contar fabricaciones para una misión; aprender la receta siguiente."
+      ],
+      "related": [
+        "inventory.craft.make@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target es el dueño de la bolsa. Args: recipe, name, item (su primer resultado), amount (veces)."
+      ]
+    },
+    "inventory.craft.on-dismantle@1": {
+      "summary": "Salta cuando se desarman objetos.",
+      "use": [
+        "Decirle al jugador qué salió."
+      ],
+      "related": [
+        "inventory.craft.dismantle@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target es el dueño de la bolsa. Args: item, name, amount."
+      ]
+    },
+    "inventory.ui.open-transfer@1": {
+      "summary": "Muestra dos bolsas lado a lado: un cofre, un banco, un depósito. Clic en un objeto lo pasa al otro lado; arrastrarlo lo deja donde cae; *Take all* vacía la otra bolsa, dinero incluido.",
+      "use": [
+        "Abrir un cofre con E."
+      ],
+      "related": [
+        "inventory.bag.move-all@1",
+        "inventory.ui.open@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> *Wait* frena el Event hasta que el jugador cierra la ventana."
+      ]
+    },
+    "inventory.ui.open-shop@1": {
+      "summary": "Muestra el stock de una tienda al lado de la bolsa del cliente, con precios y dinero. Clic en los objetos de la tienda los compra; en los del cliente los vende.",
+      "use": [
+        "Hablar con un mercader."
+      ],
+      "related": [
+        "inventory.shop.buy@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Los botones de cantidad compran o venden varios a la vez; el clic derecho ofrece *Buy all* y *Sell all*."
+      ]
+    },
+    "inventory.ui.open-crafting@1": {
+      "summary": "Muestra las recetas de una estación, lo que necesita cada una y lo que tiene la bolsa, con un botón para fabricarlas.",
+      "use": [
+        "Un yunque, una mesa de alquimia, una fogata."
+      ],
+      "related": [
+        "inventory.craft.make@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> *station* vacío lista todas las recetas. Los objetos con partes se desarman desde su menú."
+      ]
+    },
+    "inventory.equip.put-on@1": {
+      "summary": "Se pone un objeto de la bolsa del personaje: aparece en su lugar del **Strand Equipment**.",
+      "use": [
+        "Equipar una recompensa al instante.",
+        "Un vestuario para una escena."
+      ],
+      "related": [
+        "inventory.equip.take-off@1",
+        "inventory.equip.on-change@1",
+        "topic:crafting-and-equipment"
+      ],
+      "tips": [
+        "> El objeto dice su lugar (*Equip Slot*: hip, back, head); lo que había ahí se saca.",
+        "> El jugador se pone cosas haciéndoles clic en la mochila."
+      ]
+    },
+    "inventory.equip.take-off@1": {
+      "summary": "Se saca lo que lleva un lugar, o un objeto por su id.",
+      "use": [
+        "Desarmar al jugador en un portón."
+      ],
+      "related": [
+        "inventory.equip.put-on@1"
+      ]
+    },
+    "inventory.equip.is-worn@1": {
+      "summary": "Verdadero mientras el personaje lleva puesto el objeto.",
+      "use": [
+        "Una puerta para quien lleva la insignia."
+      ],
+      "related": [
+        "inventory.equip.worn@1"
+      ]
+    },
+    "inventory.equip.worn@1": {
+      "summary": "El id de lo que lleva un lugar, vacío si no hay nada.",
+      "use": [
+        "Gastar la espada puesta (*Set item value* sobre ella).",
+        "Mostrar el nombre del arma puesta."
+      ],
+      "related": [
+        "inventory.equip.is-worn@1",
+        "inventory.copy.set-value@1",
+        "demo:inventory"
+      ]
+    },
+    "inventory.equip.on-change@1": {
+      "summary": "Salta cuando un personaje se pone o se saca algo.",
+      "use": [
+        "Cambiar estadísticas con el equipo.",
+        "Decir qué lleva puesto el jugador."
+      ],
+      "related": [
+        "inventory.equip.put-on@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Args: item, name, slot, worn (verdadero cuando se lo puso).",
+        "> Un tipo como *item* (weapon) escucha a todos los de ese tipo."
+      ]
     }
   },
   "topics": [
@@ -329,7 +935,128 @@
       "related": [
         "inventory.item.add@1",
         "inventory.ui.toggle@1",
-        "demo:mushroom-gate"
+        "demo:mushroom-gate",
+        "topic:item-kinds-and-copies",
+        "topic:money-and-shops",
+        "topic:crafting-and-equipment",
+        "demo:inventory",
+        "demo:plaza"
+      ]
+    },
+    {
+      "id": "item-kinds-and-copies",
+      "title": "Tipos, grillas y copias",
+      "icon": "gem",
+      "group": "concepts",
+      "order": 41,
+      "summary": "Los objetos pueden ser tipos de otros objetos, ocupar varias celdas de una bolsa en grilla, llevar gemas en engarces, esperar entre usos y guardar valores propios por copia.",
+      "related": [
+        "inventory.item.is-kind@1",
+        "inventory.copy.set-value@1",
+        "inventory.socket.attach@1",
+        "inventory.hotbar.set@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Tipos",
+        "Poné el **Parent** de un objeto en otro objeto (Weapon, Food) y pasa a ser un tipo de él: toma el ícono, el color, la descripción, el precio y las propiedades del padre cuando los suyos están vacíos, [[inventory.item.is-kind@1|Item is a kind of]] lo confirma, y los disparadores que nombran al padre también saltan con él. Un When used de *food* corre igual para el pan y las manzanas.",
+        "## Bolsas en grilla",
+        "Marcá **Grid** en un Strand Inventory y pasa a ser una grilla de celdas: los objetos ocupan su **Width × Height** (una espada 1 × 3, un escudo 2 × 2), el jugador los arrastra donde entran, y la ventana muestra las celdas libres. [[inventory.bag.expand@1|Expand bag]] agrega filas o columnas; [[inventory.bag.sort@1|Sort bag]] la vuelve a acomodar.",
+        "## Valores por copia",
+        "Las propiedades de un objeto son las mismas para todas sus copias. [[inventory.copy.set-value@1|Set item value]] le da a una copia un valor propio (la durabilidad de esta espada); [[inventory.copy.value@1|Item value]] lo lee. Esa copia se apila sola, se mueve con sus valores y se guarda con ellos.",
+        "## Engarces",
+        "Un objeto con **Sockets** acepta gemas (cualquier objeto cuyo tipo coincida con **Sockets Take**). Una gema engarzada suma sus valores numéricos a los del objeto y su precio al del objeto; al desarmarlo vuelve. El jugador hace clic derecho en una gema para engarzarla, o en el objeto para sacarla.",
+        "## Esperas y barra rápida",
+        "Un objeto con **Cooldown** espera después de cada uso; los objetos con el mismo **Cooldown Group** esperan juntos (todas las pociones). Un **Strand Hotbar** en el jugador muestra una barra de espacios con teclas (1-5); el jugador arrastra objetos a ella, y la espera se ve como un barrido oscuro.",
+        "> Probalo en Tools > Strand > Demos > Modules > Inventory."
+      ]
+    },
+    {
+      "id": "money-and-shops",
+      "title": "Dinero y tiendas",
+      "icon": "coins",
+      "group": "concepts",
+      "order": 42,
+      "summary": "Las bolsas llevan dinero en una moneda de varias piezas; un Strand Shop convierte una bolsa en una tienda que compra y vende con sus propias tarifas.",
+      "related": [
+        "inventory.wealth.change@1",
+        "inventory.shop.buy@1",
+        "inventory.ui.open-shop@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Monedas",
+        "Creá una con **Assets > Create > Strand > Currency** en una carpeta Resources: sus piezas y cuánto vale cada una en la más chica (cobre 1, plata 10, oro 100). Las cantidades se cuentan en la pieza más chica y se escriben en piezas: 1g 2s 5c. La primera moneda es la del juego.",
+        "## Dinero",
+        "Toda bolsa puede llevar dinero: **Starting Money** en su Strand Inventory, [[inventory.wealth.change@1|Change money]] para sumar o gastar, [[inventory.wealth.move@1|Move money]] entre bolsas. La ventana lo muestra debajo de la bolsa.",
+        "## Tiendas",
+        "Agregá un **Strand Shop** a un objeto con bolsa: su stock es esa bolsa. **Buy Rate** multiplica lo que cobra la tienda, **Sell Rate** lo que paga (0.5: mitad de precio); puede comprar solo algunos tipos, no quedarse nunca sin stock, o tener dinero sin fin. [[inventory.ui.open-shop@1|Open shop]] se la muestra al jugador; [[inventory.shop.buy@1|Buy item]] y [[inventory.shop.sell@1|Sell item]] comercian desde Events.",
+        "## Precios",
+        "El **Price** de un objeto (o el de su padre) es lo que vale uno. Las gemas de sus engarces suman su precio. Comprar redondea para arriba, vender para abajo.",
+        "> Probalo en Tools > Strand > Demos > Modules > Inventory."
+      ]
+    },
+    {
+      "id": "crafting-and-equipment",
+      "title": "Fabricación y equipo",
+      "icon": "hammer",
+      "group": "concepts",
+      "order": 43,
+      "summary": "Las recetas convierten ingredientes en resultados en una estación; los objetos con partes se pueden desarmar; el equipo se ve en el personaje.",
+      "related": [
+        "inventory.craft.make@1",
+        "inventory.ui.open-crafting@1",
+        "inventory.equip.put-on@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Recetas",
+        "Creá una con **Assets > Create > Strand > Recipe** en una carpeta Resources: sus ingredientes, sus resultados y una **Station** opcional (anvil, alchemy). [[inventory.ui.open-crafting@1|Open crafting]] lista las recetas de una estación con lo que necesita cada una y un botón Make; [[inventory.craft.make@1|Craft]] fabrica desde un Event.",
+        "## Desarmar",
+        "La lista **Dismantle** de un objeto dice en qué se desarma. El jugador desarma desde el menú del objeto; [[inventory.craft.dismantle@1|Dismantle]] lo hace desde un Event. Las gemas de sus engarces también vuelven.",
+        "## Equipo",
+        "Un **Strand Equipment** en un personaje tiene lugares (hip, back, head) en sus huesos. Un objeto con **Equip Slot** y un modelo se pone haciéndole clic en la mochila, o con [[inventory.equip.put-on@1|Put on]]; [[inventory.equip.worn@1|Worn in slot]] dice qué lleva un lugar y [[inventory.equip.on-change@1|When equipment changes]] reacciona.",
+        "> Probalo en Tools > Strand > Demos > Modules > Inventory."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-inventory",
+      "title": "Mochila, tienda y fabricación",
+      "icon": "backpack",
+      "order": 26,
+      "summary": "Una mochila en grilla, una tienda, un cofre, mesas de fabricación, gemas en engarces, durabilidad y una barra rápida.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:inventory",
+          "action": "open-demo:inventory"
+        },
+        {
+          "text": "Dale Play y probala: **I** abre la mochila; acercate a Mara, al cofre y al yunque y apretá **E**. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Mara**. **E** cerca de ella abre su tienda con [[node:inventory.ui.open-shop@1]], y [[node:inventory.shop.on-buy@1]] le deja responder a una venta.",
+          "check": "selection:node:inventory.ui.open-shop@1",
+          "action": "select:Mara"
+        },
+        {
+          "text": "Seleccioná **Anvil**. [[node:inventory.ui.open-crafting@1]] abre las recetas que puede fabricar.",
+          "check": "selection:node:inventory.ui.open-crafting@1",
+          "action": "select:Anvil"
+        },
+        {
+          "text": "Seleccioná **Training Dummy**. Cada golpe gasta la espada que tenés puesta: [[node:inventory.equip.worn@1]] la encuentra y [[node:inventory.copy.set-value@1]] baja la durabilidad de esa copia.",
+          "check": "selection:node:inventory.copy.set-value@1",
+          "action": "select:Training Dummy"
+        },
+        {
+          "text": "Los objetos, las recetas y las tiendas son assets. Leé [[topic:items-and-bags]], [[topic:money-and-shops]] y [[topic:crafting-and-equipment]].",
+          "check": "manual"
+        }
       ]
     }
   ]

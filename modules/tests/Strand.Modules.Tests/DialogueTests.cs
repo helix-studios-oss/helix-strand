@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Strand.Modules.Dialogue;
 using Strand.Runtime;
@@ -25,7 +26,8 @@ public class DialogueTests
     {
         public readonly List<string> Shown = new();
         public void ShowLine(DialogueLine line) => Shown.Add((line.Name.Length > 0 ? line.Name + ": " : "") + line.Text);
-        public void ShowChoices(IReadOnlyList<string> options) => Shown.Add("[" + string.Join(" | ", options) + "]");
+        public void ShowBubble(object speaker, string text, double seconds) => Shown.Add(text);
+        public void ShowChoices(IReadOnlyList<DialogueOption> options, double seconds) => Shown.Add("[" + string.Join(" | ", options.Select(option => option.Text)) + "]");
         public void ClearLine() { }
         public void Hide() => Shown.Add("(hidden)");
     }

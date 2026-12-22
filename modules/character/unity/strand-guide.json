@@ -770,6 +770,190 @@
         "character.action.do@1",
         "character.event.on-action-start@1"
       ]
+    },
+    "character.state.make-invulnerable@1": {
+      "summary": "Hits miss the character for some seconds.",
+      "use": [
+        "A moment of safety after being hurt or after respawning; a star power-up."
+      ],
+      "tips": [
+        "> Is invulnerable is true meanwhile, as in the middle of a dodge. 0 seconds ends it."
+      ],
+      "related": [
+        "character.state.is-invulnerable@1"
+      ]
+    },
+    "character.busy.set@1": {
+      "summary": "Marks body parts of a character busy, or free again.",
+      "use": [
+        "Hands busy carrying a box: no drinking potions or drawing weapons.",
+        "Legs in a trap: no climbing until free."
+      ],
+      "tips": [],
+      "related": [
+        "character.busy.is@1"
+      ]
+    },
+    "character.busy.is@1": {
+      "summary": "True while a body part of the character is marked busy.",
+      "use": [
+        "Before using an item: only if the arms are free."
+      ],
+      "tips": [
+        "> *an arm* is true when either arm is busy; *any part* when anything is."
+      ],
+      "related": [
+        "character.busy.set@1"
+      ]
+    },
+    "character.target.set@1": {
+      "summary": "Gives the character a target: the enemy it locks on, the one it talks to.",
+      "use": [
+        "Lock on to the nearest enemy; keep who the player is talking to."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.current@1",
+        "character.target.clear@1",
+        "character.event.on-target-change@1",
+        "demo:core"
+      ],
+      "examples": [
+        {
+          "title": "Lock on",
+          "context": "On the player: Tab targets the nearest Enemy within 15 m.",
+          "event": {
+            "name": "Lock on",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/tab"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.target.set@1",
+                "params": {
+                  "character": {
+                    "object": "self"
+                  },
+                  "target": {
+                    "signal": "unity.find.nearest@1",
+                    "params": {
+                      "list": {
+                        "signal": "unity.find.tagged@1",
+                        "params": {
+                          "tag": "Enemy"
+                        }
+                      },
+                      "to": {
+                        "object": "self"
+                      },
+                      "within": 15
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.target.clear@1": {
+      "summary": "The character targets nothing.",
+      "use": [
+        "Release the lock-on; end a conversation."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.set@1"
+      ]
+    },
+    "character.target.current@1": {
+      "summary": "What the character targets, or nothing.",
+      "use": [
+        "Turn the camera to the target; show its name on the HUD."
+      ],
+      "tips": [
+        "> A destroyed target counts as nothing."
+      ],
+      "related": [
+        "character.target.has@1",
+        "core.text.of@1"
+      ]
+    },
+    "character.target.has@1": {
+      "summary": "True while the character has a target that still exists.",
+      "use": [
+        "Strafe around the target only while there is one."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.current@1",
+        "core.logic.has-value@1"
+      ]
+    },
+    "character.event.on-target-change@1": {
+      "summary": "Fires on a character's own Events when its target changes.",
+      "use": [
+        "Show or hide a lock-on marker; play a sound when a new enemy is targeted."
+      ],
+      "tips": [
+        "> Run parameters: target (empty when cleared) and previous."
+      ],
+      "related": [
+        "character.target.set@1",
+        "core.args.param@1"
+      ]
+    },
+    "character.prop.attach@1": {
+      "summary": "Puts a copy of a prefab on a bone of a humanoid character, so it moves with it.",
+      "use": [
+        "A sword in the right hand, a hat on the head, a backpack on the chest."
+      ],
+      "tips": [
+        "> *offset* and *rotation* are in the bone's own directions. Its colliders are turned off so it doesn't push the character. *save-as* keeps it in a variable."
+      ],
+      "related": [
+        "character.prop.remove@1",
+        "character.clothes.wear@1",
+        "demo:core"
+      ]
+    },
+    "character.prop.remove@1": {
+      "summary": "Removes the props made from a prefab, or all of them, from a character.",
+      "use": [
+        "Put the sword away; take the hat off."
+      ],
+      "tips": [],
+      "related": [
+        "character.prop.attach@1"
+      ]
+    },
+    "character.clothes.wear@1": {
+      "summary": "Dresses a character in clothes that bend with its body.",
+      "use": [
+        "Armor, a jacket, a helmet made for the same rig; outfits picked in a menu."
+      ],
+      "tips": [
+        "> The clothes prefab needs a Skinned Mesh Renderer rigged to a skeleton with the same bone names as the character. Missing bones are reported in the Console."
+      ],
+      "related": [
+        "character.clothes.take-off@1",
+        "character.prop.attach@1"
+      ]
+    },
+    "character.clothes.take-off@1": {
+      "summary": "Takes clothes put on with Wear off a character.",
+      "use": [
+        "Change outfits: take off the old one, wear the new one."
+      ],
+      "tips": [],
+      "related": [
+        "character.clothes.wear@1"
+      ]
     }
   },
   "topics": [
@@ -797,7 +981,8 @@
         "character.action.jump@1",
         "character.action.walk-to@1",
         "character.action.do@1",
-        "character.control.set-player@1"
+        "character.control.set-player@1",
+        "demo:character"
       ]
     },
     {
@@ -816,7 +1001,76 @@
       ],
       "related": [
         "character.event.on-land@1",
-        "character.settings.jump@1"
+        "character.settings.jump@1",
+        "demo:character"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-core",
+      "title": "The Core toolbox",
+      "icon": "boxes",
+      "order": 12,
+      "summary": "Lists, finding things, physics, pooling, props and lock-on: the everyday tools, each in a short Event.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:core",
+          "action": "open-demo:core"
+        },
+        {
+          "text": "Press Play and try it: walk to a coin and press **F**, press **B** near the crates, **G** throws balls, **H** puts on the hat and **Tab** locks on. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Game**. *Pick up the nearest coin* finds it with [[node:unity.find.nearest@1]] and adds it to the *collected* list with [[node:core.list.add@1]]: watch the list grow in the Inspector.",
+          "check": "selection:node:core.list.add@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Select **Player**. *Lock on* finds the nearest dummy and sets it as the target with [[node:character.target.set@1]]; *Show the target* reacts with [[node:character.event.on-target-change@1]].",
+          "check": "selection:node:character.target.set@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Back on **Game**, read *Blast the crates*: [[node:unity.physics.overlap@1]] finds what is around, [[node:core.list.keep-where@1]] keeps the crates, [[node:core.control.for-each@1]] colors each one and [[node:unity.physics.explode@1]] throws them.",
+          "check": "selection:node:unity.physics.explode@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Press **`** and type `spawn 5`: the console runs *Console: spawn*. Read [[topic:lists]] and [[topic:physics]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-character",
+      "title": "The Character module",
+      "icon": "person-standing",
+      "order": 13,
+      "summary": "Walk, run, jump and every action of an Action Set, and the few Events that react to them.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:character",
+          "action": "open-demo:character"
+        },
+        {
+          "text": "Press Play and try it: try **Shift**, **Space**, **C**, **Alt**, **V** and **Z**, then **H** for a super hit. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Player**. *Look at the ball* turns the head with [[node:character.action.look-at@1]]. *H super hit* pushes the body with [[node:character.action.push@1]], drops it into [[node:character.action.ragdoll@1]] and stands it up with [[node:character.action.recover@1]].",
+          "check": "selection:node:character.action.ragdoll@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Walking, jumping and the actions need no Events: they are settings of the **Strand Character** component and its Action Set. Read [[topic:character-movement]] and [[topic:jumps-and-landings]].",
+          "check": "manual"
+        }
       ]
     }
   ]

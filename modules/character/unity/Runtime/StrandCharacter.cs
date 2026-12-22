@@ -36,6 +36,7 @@ namespace Strand.Modules.Character
         [SerializeReference] CharacterAnimation? animationType = new AnimationAnimator();
 
         [SerializeField] CharacterLookAt lookAt = new CharacterLookAt();
+        [SerializeField] CharacterAim aim = new CharacterAim();
         [SerializeField] CharacterFeetIK feetIK = new CharacterFeetIK();
         [SerializeField] CharacterLean lean = new CharacterLean();
         [SerializeField] CharacterFootsteps footsteps = new CharacterFootsteps();
@@ -66,6 +67,7 @@ namespace Strand.Modules.Character
         public CharacterAnimation Animation { get => animationType ??= new AnimationNone(); set => animationType = value; }
 
         public CharacterLookAt LookAt => lookAt;
+        public CharacterAim Aim => aim;
         public CharacterFeetIK FeetIK => feetIK;
         public CharacterLean Lean => lean;
         public CharacterFootsteps Footsteps => footsteps;
@@ -165,10 +167,13 @@ namespace Strand.Modules.Character
 
         void Update()
         {
+            aim.Update(this, Time.deltaTime);
             var host = StrandRunner.Host;
-            if (host == null || !PlayerControlled) return;
+            if (host == null) return;
             var state = State;
-            if (state == null || state.Controller != null) return;
+            // A gun out (aiming, firing, reloading or just held) isn't idle: a stretch would drop it.
+            if (state != null) state.HandsFull = aim.Current != null;
+            if (!PlayerControlled || state == null || state.Controller != null) return;
             actions.ReadPresses(this, CharacterService.Of(host));
         }
 
@@ -179,7 +184,7 @@ namespace Strand.Modules.Character
             Animation.Animate(this, state, Time.deltaTime);
             SlowAnimator(state);
             lean.Apply(this, Time.deltaTime);
-            if (lookAt.enabled || feetIK.enabled || state.LookTarget != null)
+            if (lookAt.enabled || feetIK.enabled || aim.enabled || state.LookTarget != null)
             {
                 var animator = Animation.FindAnimator(this);
                 if (animator != null && ikRelay == null)
@@ -189,6 +194,8 @@ namespace Strand.Modules.Character
                     ikRelay.Owner = this;
                 }
             }
+            // After the Animator's pose and the lean: the Animation hold of IK: Aim.
+            aim.Hold(this, Time.deltaTime);
         }
 
         float animatorSpeed = 1f;
@@ -211,6 +218,8 @@ namespace Strand.Modules.Character
         {
             float dt = Time.deltaTime;
             lookAt.Apply(this, animator, dt);
+            // After Look At: while it aims, the aim turns the head.
+            aim.Apply(this, animator, dt);
             feetIK.Apply(this, animator, dt);
         }
 

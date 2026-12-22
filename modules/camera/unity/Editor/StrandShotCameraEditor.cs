@@ -115,6 +115,71 @@ namespace Strand.Modules.Camera.Editing
             }
         }
 
+        static readonly Color OrbitColor = new Color(0.506f, 0.549f, 0.973f);
+
+        /// <summary>
+        /// Third person: the orbit around the target. With Orbit Rings on, the three rings and the curve the camera
+        /// slides on, and a handle on each ring to drag its height and radius (Play mode too); off, the sphere's arc.
+        /// </summary>
+        void OnSceneGUI()
+        {
+            var shot = (StrandShotCamera)target;
+            if (!(shot.Type is ShotTypeThirdPerson tp)) return;
+            var follow = tp.thirdPerson.target.Resolve(shot.gameObject);
+            if (follow == null) return;
+            var at = follow.transform.position;
+            double yaw = tp.thirdPerson.yaw, pitch = tp.thirdPerson.pitch;
+            var host = Application.isPlaying ? StrandRunner.Host : null;
+            if (host != null && CameraService.Of(host).TryGetShot(shot.gameObject, out var state)) { yaw = state.Yaw; pitch = state.Pitch; }
+            var flat = Quaternion.Euler(0, (float)yaw, 0);
+            Vector3 back = flat * Vector3.back, right = flat * Vector3.right;
+            var pivot = at + Vector3.up * tp.thirdPerson.pivotHeight + right * tp.thirdPerson.side.Constant;
+            float minPitch = Mathf.Min(tp.thirdPerson.minPitch, tp.thirdPerson.maxPitch), maxPitch = Mathf.Max(tp.thirdPerson.minPitch, tp.thirdPerson.maxPitch);
+            Handles.color = OrbitColor;
+
+            var curve = new Vector3[25];
+            Vector3 cameraAt;
+            var r = tp.orbitRings;
+            if (r.enabled)
+            {
+                var rings = new OrbitRings(new OrbitRing(r.top.height, r.top.radius), new OrbitRing(r.middle.height, r.middle.radius), new OrbitRing(r.bottom.height, r.bottom.radius));
+                // Around the target moved by Side, like the camera places it.
+                var around = at + right * tp.thirdPerson.side.Constant;
+                Vector3 On(OrbitRing ring) => around + Vector3.up * (float)ring.Height + back * (float)ring.Radius;
+                for (int i = 0; i < curve.Length; i++) curve[i] = On(rings.At(i / (curve.Length - 1.0)));
+                cameraAt = On(rings.At(OrbitRings.T(pitch, minPitch, maxPitch)));
+                RingHandle(shot, "Top", around, back, ref r.top);
+                RingHandle(shot, "Middle", around, back, ref r.middle);
+                RingHandle(shot, "Bottom", around, back, ref r.bottom);
+            }
+            else
+            {
+                float distance = tp.thirdPerson.distance.Constant;
+                for (int i = 0; i < curve.Length; i++)
+                    curve[i] = pivot - Quaternion.Euler(Mathf.Lerp(minPitch, maxPitch, i / (curve.Length - 1f)), (float)yaw, 0) * Vector3.forward * distance;
+                cameraAt = pivot - Quaternion.Euler((float)pitch, (float)yaw, 0) * Vector3.forward * distance;
+            }
+            Handles.DrawAAPolyLine(3, curve);
+            Handles.DrawDottedLine(cameraAt, pivot, 4);
+            Handles.SphereHandleCap(0, cameraAt, Quaternion.identity, HandleUtility.GetHandleSize(cameraAt) * 0.12f, EventType.Repaint);
+        }
+
+        /// <summary>A ring around the target, and a dot on it (toward the camera) that drags its height and radius.</summary>
+        static void RingHandle(StrandShotCamera shot, string name, Vector3 at, Vector3 back, ref OrbitRingsSystem.Ring ring)
+        {
+            var center = at + Vector3.up * ring.height;
+            Handles.DrawWireDisc(center, Vector3.up, ring.radius, 2);
+            var dot = center + back * ring.radius;
+            Handles.Label(dot + Vector3.up * HandleUtility.GetHandleSize(dot) * 0.25f, name);
+            EditorGUI.BeginChangeCheck();
+            var moved = Handles.Slider2D(dot, Vector3.Cross(Vector3.up, back), Vector3.up, back, HandleUtility.GetHandleSize(dot) * 0.1f, Handles.DotHandleCap, 0f);
+            if (!EditorGUI.EndChangeCheck()) return;
+            Undo.RecordObject(shot, "Move Orbit Ring");
+            ring.height = moved.y - at.y;
+            ring.radius = Mathf.Max(0, Vector3.Dot(moved - at, back));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shot);
+        }
+
         void Status()
         {
             if (!Application.isPlaying || targets.Length != 1) return;

@@ -31,6 +31,8 @@ namespace Strand.Runtime
         public const string Stopped = "stopped";
         public const string Destroyed = "destroyed";
         public const string Restart = "restart";
+        /// <summary>A branch whose parent run ended (or stopped it).</summary>
+        public const string Parent = "parent";
     }
 
     /// <summary>The context of a run (execution §4): Source, Target and named parameters.</summary>
@@ -100,7 +102,8 @@ namespace Strand.Runtime
         {
             var store = Store(scope, owner, create: true)!;
             bool existed = store.TryGetValue(name, out var current);
-            if (existed && current.TypeName != value.TypeName)
+            // Nothing (null) fits any type: an empty object variable can take an object, and any can be cleared.
+            if (existed && !current.IsNull && !value.IsNull && current.TypeName != value.TypeName)
                 throw new StrandException(ErrorCodes.TypeMismatch, $"{ScopeName(scope)}.{name} is {current.TypeName}, not {value.TypeName}");
             store[name] = value;
             if (!existed || current != value) Changed?.Invoke(new VariableChange(scope, name, owner, existed ? current : Value.Null, value));

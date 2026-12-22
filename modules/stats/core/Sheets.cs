@@ -7,12 +7,15 @@ namespace Strand.Modules.Stats
     [Serializable]
     public sealed class StatDefinition
     {
-        public StatDefinition(string id, double value) { Id = id; Value = value; }
+        public StatDefinition(string id, double value, string formula = "") { Id = id; Value = value; Formula = formula ?? ""; }
 
         public string Id { get; }
 
         /// <summary>The base value, before modifiers.</summary>
         public double Value { get; }
+
+        /// <summary>A formula that works the stat out from other stats (base reads the value above); empty: none.</summary>
+        public string Formula { get; }
     }
 
     /// <summary>
@@ -22,8 +25,9 @@ namespace Strand.Modules.Stats
     [Serializable]
     public sealed class AttributeDefinition
     {
-        public AttributeDefinition(string id, string max, double start = 1, double regen = 0, double regenDelay = 0)
+        public AttributeDefinition(string id, string max, double start = 1, double regen = 0, double regenDelay = 0, double min = 0)
         {
+            Min = min;
             Id = id;
             Max = max;
             Start = start;
@@ -44,6 +48,9 @@ namespace Strand.Modules.Stats
 
         /// <summary>Seconds without going down before it starts to recover.</summary>
         public double RegenDelay { get; }
+
+        /// <summary>The lowest it goes (0 by default); at it, it counts as empty.</summary>
+        public double Min { get; }
     }
 
     /// <summary>What an engine says an object has: its stats and attributes, and which attribute damage lowers.</summary>
@@ -54,6 +61,15 @@ namespace Strand.Modules.Stats
 
         /// <summary>The attribute that damage lowers. Defaults to health.</summary>
         public string Health { get; set; } = "health";
+
+        /// <summary>Levels from experience; null: it does not level up.</summary>
+        public Progression? Progression { get; set; }
+
+        /// <summary>The stat that holds the level (made at 1 when missing).</summary>
+        public string LevelStat { get; set; } = "level";
+
+        /// <summary>The stat that holds the total experience (made at 0 when missing).</summary>
+        public string XpStat { get; set; } = "xp";
 
         /// <summary>A sheet with max-health and health, the shape most things that can be hurt have.</summary>
         public static StatSheet WithHealth(double maxHealth = 100)

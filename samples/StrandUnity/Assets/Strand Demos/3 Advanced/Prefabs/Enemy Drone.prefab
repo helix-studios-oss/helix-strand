@@ -1,0 +1,492 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2665938724289661765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5168090108003449536}
+  - component: {fileID: 1182613010756233583}
+  - component: {fileID: 9092490913178809904}
+  m_Layer: 0
+  m_Name: Wing R
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5168090108003449536
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665938724289661765}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0.1305262, w: 0.9914449}
+  m_LocalPosition: {x: 0.875, y: 0.125, z: 0}
+  m_LocalScale: {x: 1, y: 0.22500001, z: 0.4375}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 79213775011630837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &1182613010756233583
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665938724289661765}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &9092490913178809904
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2665938724289661765}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c7e093b04f411bc44b15feb65ee93e2e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6930395818053599548
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1259726903446034968}
+  - component: {fileID: 5509401998058541758}
+  - component: {fileID: 1278265653718016099}
+  m_Layer: 0
+  m_Name: Eye
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1259726903446034968
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6930395818053599548}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.25, z: -0.475}
+  m_LocalScale: {x: 0.39999998, y: 0.39999998, z: 0.39999998}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 79213775011630837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &5509401998058541758
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6930395818053599548}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &1278265653718016099
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6930395818053599548}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 901f3b77d3c198b4eb7efd03123f500d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7897533093989268222
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2146528455715613200}
+  - component: {fileID: 6336333587735065882}
+  - component: {fileID: 7986818626446455833}
+  m_Layer: 0
+  m_Name: Wing L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2146528455715613200
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897533093989268222}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.1305262, w: 0.9914449}
+  m_LocalPosition: {x: -0.875, y: 0.125, z: 0}
+  m_LocalScale: {x: 1, y: 0.22500001, z: 0.4375}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 79213775011630837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6336333587735065882
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897533093989268222}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &7986818626446455833
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897533093989268222}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c7e093b04f411bc44b15feb65ee93e2e, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &9156912147331502942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 79213775011630837}
+  - component: {fileID: 6379781767413079131}
+  - component: {fileID: 944794124549580656}
+  - component: {fileID: 3996828680153537907}
+  - component: {fileID: 5042407822445139994}
+  - component: {fileID: 6212160094667065217}
+  - component: {fileID: 5065218447648652044}
+  - component: {fileID: 1098872846883186081}
+  - component: {fileID: 2861754381455254419}
+  m_Layer: 0
+  m_Name: Enemy Drone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &79213775011630837
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2146528455715613200}
+  - {fileID: 5168090108003449536}
+  - {fileID: 1259726903446034968}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6379781767413079131
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!135 &944794124549580656
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &3996828680153537907
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 1696b20b01ea7364a8392777a9d629f0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!54 &5042407822445139994
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &6212160094667065217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0109bee33bd903adb8cacc20450be575, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HelixStudios.Strand.Unity::Strand.Unity.StrandLocalVariables
+  variables:
+  - name: hp
+    type: 0
+    number: 1
+    text: 
+    flag: 0
+    vector: {x: 0, y: 0, z: 0}
+  - name: points
+    type: 0
+    number: 100
+    text: 
+    flag: 0
+    vector: {x: 0, y: 0, z: 0}
+--- !u!114 &5065218447648652044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e66a18624bcb93dd500515d4d80f36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HelixStudios.Strand.Unity::Strand.Unity.StrandEvent
+  document: "{\n  \"format\": \"strand.event/0\",\n  \"id\": \"shooter-enemy-drone-move\",\n  \"name\": \"Fly down\",\n  \"triggers\": [\n    {\n      \"type\": \"core.lifecycle.on-start@1\"\n    }\n  ],\n  \"instructions\": [\n    {\n      \"type\": \"unity.gameobject.destroy@1\",\n      \"params\": {\n        \"delay\": 16\n      }\n    },\n    {\n      \"type\": \"unity.transform.keep-moving@1\",\n      \"params\": {\n        \"velocity\": {\n          \"signal\": \"unity.math.vector@1\",\n          \"params\": {\n            \"x\": 0,\n            \"y\": {\n              \"signal\": \"core.math.subtract@1\",\n              \"params\": {\n                \"a\": {\n                  \"signal\": \"core.math.multiply@1\",\n                  \"params\": {\n                    \"a\": {\n                      \"signal\": \"core.variables.get@1\",\n                      \"params\": {\n                        \"name\": \"level\"\n                      }\n                    },\n                    \"b\": -0.3\n                  }\n                },\n                \"b\": 3\n              }\n            },\n            \"z\": 0\n          }\n        }\n      }\n    }\n  ]\n}\n"
+  references: []
+--- !u!114 &1098872846883186081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e66a18624bcb93dd500515d4d80f36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HelixStudios.Strand.Unity::Strand.Unity.StrandEvent
+  document: "{\n  \"format\": \"strand.event/0\",\n  \"id\": \"shooter-enemy-drone-shoot\",\n  \"name\": \"Shoot sometimes\",\n  \"triggers\": [\n    {\n      \"type\": \"core.lifecycle.on-start@1\"\n    }\n  ],\n  \"instructions\": [\n    {\n      \"type\": \"core.control.while@1\",\n      \"params\": {\n        \"body\": [\n          {\n            \"type\": \"core.control.wait-seconds@1\",\n            \"params\": {\n              \"seconds\": {\n                \"signal\": \"unity.random.number@1\",\n                \"params\": {\n                  \"min\": 1.2,\n                  \"max\": 2.6\n                }\n              }\n            }\n          },\n          {\n            \"type\": \"core.control.if@1\",\n            \"params\": {\n              \"conditions\": [\n                {\n                  \"type\": \"unity.random.chance@1\",\n                  \"params\": {\n                    \"percent\": 30\n                  }\n                }\n              ],\n              \"then\": [\n                {\n                  \"type\": \"unity.gameobject.spawn@1\",\n                  \"params\": {\n                    \"prefab\": {\n                      \"asset\": \"#0\"\n                    },\n                    \"offset\": [0, -0.6, 0]\n                  }\n                },\n                {\n                  \"type\": \"audio.sound.play@1\",\n                  \"params\": {\n                    \"clip\": {\n                      \"asset\": \"#1\"\n                    },\n                    \"volume\": 0.5\n                  }\n                }\n              ]\n            }\n          }\n        ]\n      }\n    }\n  ]\n}\n"
+  references:
+  - {fileID: 2324590442836444586, guid: 1c7512eb4d34dc14985dc4826e9f74d1, type: 3}
+  - {fileID: 8300000, guid: 453ad6d93a2d87642852be370613c4f0, type: 3}
+--- !u!114 &2861754381455254419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9156912147331502942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e66a18624bcb93dd500515d4d80f36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HelixStudios.Strand.Unity::Strand.Unity.StrandEvent
+  document: "{\n  \"format\": \"strand.event/0\",\n  \"id\": \"shooter-enemy-drone-hit\",\n  \"name\": \"Get hit\",\n  \"reentry\": {\n    \"policy\": \"parallel\",\n    \"limit\": 8\n  },\n  \"triggers\": [\n    {\n      \"type\": \"unity.physics.on-trigger-enter@1\"\n    }\n  ],\n  \"instructions\": [\n    {\n      \"type\": \"core.control.exit@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"core.compare.number@1\",\n            \"params\": {\n              \"a\": {\n                \"signal\": \"core.variables.get@1\",\n                \"params\": {\n                  \"name\": \"hp\",\n                  \"scope\": \"local\"\n                }\n              },\n              \"op\": \"le\",\n              \"b\": 0\n            }\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.control.exit@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"core.logic.is-true@1\",\n            \"params\": {\n              \"value\": {\n                \"signal\": \"core.variables.get@1\",\n                \"params\": {\n                  \"name\": \"gameOver\"\n                }\n              }\n            }\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.control.if@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"core.compare.text@1\",\n            \"params\": {\n              \"a\": {\n                \"signal\": \"unity.gameobject.name@1\",\n                \"params\": {\n                  \"target\": {\n                    \"object\": \"target\"\n                  }\n                }\n              },\n              \"op\": \"contains\",\n              \"b\": \"Laser\"\n            }\n          }\n        ],\n        \"then\": [\n          {\n            \"type\": \"unity.gameobject.destroy@1\",\n            \"params\": {\n              \"target\": {\n                \"object\": \"target\"\n              }\n            }\n          },\n          {\n            \"type\": \"core.variables.set@1\",\n            \"params\": {\n              \"scope\": \"local\",\n              \"name\": \"hp\",\n              \"value\": {\n                \"signal\": \"core.math.subtract@1\",\n                \"params\": {\n                  \"a\": {\n                    \"signal\": \"core.variables.get@1\",\n                    \"params\": {\n                      \"name\": \"hp\",\n                      \"scope\": \"local\"\n                    }\n                  },\n                  \"b\": 1\n                }\n              }\n            }\n          },\n          {\n            \"type\": \"audio.sound.play@1\",\n            \"params\": {\n              \"clip\": {\n                \"asset\": \"#0\"\n              },\n              \"volume\": 0.7\n            }\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.control.else-if@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"unity.gameobject.has-tag@1\",\n            \"params\": {\n              \"target\": {\n                \"object\": \"target\"\n              },\n              \"tag\": \"Player\"\n            }\n          }\n        ],\n        \"then\": [\n          {\n            \"type\": \"core.variables.set@1\",\n            \"params\": {\n              \"scope\": \"local\",\n              \"name\": \"hp\",\n              \"value\": 0\n            }\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.control.else@1\",\n      \"params\": {\n        \"then\": [\n          {\n            \"type\": \"core.control.stop@1\"\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.control.if@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"core.compare.number@1\",\n            \"params\": {\n              \"a\": {\n                \"signal\": \"core.variables.get@1\",\n                \"params\": {\n                  \"name\": \"hp\",\n                  \"scope\": \"local\"\n                }\n              },\n              \"op\": \"gt\",\n              \"b\": 0\n            }\n          }\n        ],\n        \"then\": [\n          {\n            \"type\": \"unity.renderer.set-color@1\",\n            \"params\": {\n              \"color\": \"#FFFFFF\"\n            }\n          },\n          {\n            \"type\": \"tween.renderer.color-to@1\",\n            \"params\": {\n              \"color\": \"#F87171\",\n              \"duration\": 0.15\n            }\n          },\n          {\n            \"type\": \"core.control.stop@1\"\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"core.variables.set@1\",\n      \"params\": {\n        \"name\": \"score\",\n        \"value\": {\n          \"signal\": \"core.math.add@1\",\n          \"params\": {\n            \"a\": {\n              \"signal\": \"core.variables.get@1\",\n              \"params\": {\n                \"name\": \"score\"\n              }\n            },\n            \"b\": {\n              \"signal\": \"core.variables.get@1\",\n              \"params\": {\n                \"name\": \"points\",\n                \"scope\": \"local\"\n              }\n            }\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"unity.gameobject.spawn@1\",\n      \"params\": {\n        \"prefab\": {\n          \"asset\": \"#1\"\n        }\n      }\n    },\n    {\n      \"type\": \"audio.sound.play@1\",\n      \"params\": {\n        \"clip\": {\n          \"asset\": \"#2\"\n        },\n        \"volume\": 0.8,\n        \"pitch\": {\n          \"signal\": \"unity.random.number@1\",\n          \"params\": {\n            \"min\": 0.85,\n            \"max\": 1.1\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"core.control.if@1\",\n      \"params\": {\n        \"conditions\": [\n          {\n            \"type\": \"unity.random.chance@1\",\n            \"params\": {\n              \"percent\": 12\n            }\n          }\n        ],\n        \"then\": [\n          {\n            \"type\": \"unity.gameobject.spawn@1\",\n            \"params\": {\n              \"prefab\": {\n                \"asset\": \"#3\"\n              }\n            }\n          }\n        ]\n      }\n    },\n    {\n      \"type\": \"unity.gameobject.destroy@1\"\n    }\n  ]\n}\n"
+  references:
+  - {fileID: 8300000, guid: 9ef4262773445264cbb11f96e130332b, type: 3}
+  - {fileID: 7225922313951840681, guid: ff1554d98824ad64fb6daa6158c419c2, type: 3}
+  - {fileID: 8300000, guid: bc8c63cdf4c772249847a00b9827b73a, type: 3}
+  - {fileID: 4846085110824990249, guid: 6f90107617f109b419b60175395227f4, type: 3}

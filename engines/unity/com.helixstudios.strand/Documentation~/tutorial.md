@@ -77,9 +77,13 @@ change** `jumps` → *Show message* with **ƒ Join text** (`Jumps: ` + **ƒ Run 
   Registry, where you can install Inventory, Quests and Dialogue.
 - **Tools > Strand > Guide**: every node with what it is for, when to use it and examples you can add
   with one click; concepts, recipes, a glossary and step-by-step lessons, in English and Spanish.
-- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer),
-  Advanced (Nebula Run, a vertical space shooter) and, with the Inventory, Quests and Dialogue
-  modules installed, The Mushroom Gate (talk, accept a quest, collect, loot and open a gate).
+- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer)
+  and Advanced (Nebula Run, a vertical space shooter). Each module package adds its own demos: games
+  that mix modules (The Mushroom Gate, The Night Watch, Cloud Climb, Arena Trial, the camera park)
+  and one scene per module (Modules > Core, Character, Camera, Behavior, Shooter, Melee, Stats…).
+  Every demo has a **guided tour** in the Guide, under *Demo tours*: it opens the demo, presses Play
+  and walks you through the objects that matter. The full list with every tour is in `demos.md`
+  (**Tools > Strand > Help > Demos and Tours**).
 - **Tools > Strand > Help**: how the Module Registry works and how to write your own module.
 
 ## 6. Run the tests in Unity (optional)

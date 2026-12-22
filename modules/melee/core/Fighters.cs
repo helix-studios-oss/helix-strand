@@ -37,6 +37,48 @@ namespace Strand.Modules.Melee
         /// <summary>It cannot be blocked or parried: it must be dodged.</summary>
         public bool Unblockable;
 
+        /// <summary>A guard catching it in its parry window parries it. Off: it is only blocked.</summary>
+        public bool Parryable = true;
+
+        /// <summary>The button that starts it: empty is the attack button; a name (heavy) is another button or the Attack Instruction's input.</summary>
+        public string Input = "";
+
+        /// <summary>
+        /// The combo tree: the name of the attack it follows. Empty: it starts a combo. "*": it can follow any attack.
+        /// When no attack names one, the attacks of each input follow each other in the list's order.
+        /// </summary>
+        public string After = "";
+
+        /// <summary>Seconds the button must be held for it (a charged attack). 0: a press.</summary>
+        public double Charge;
+
+        /// <summary>Optional: a formula over the fighter's stats that must hold for it (stamina >= 20, level >= 3).</summary>
+        public string Condition = "";
+
+        /// <summary>The Animator state it plays. Empty: the one named like it.</summary>
+        public string State = "";
+
+        /// <summary>The phases a block, a dodge or the next attack can cut short.</summary>
+        public MeleeCancel Cancel = MeleeCancel.Recovery;
+
+        /// <summary>Meters it steps toward its target (or forward) during the wind-up, stopping at reach. 0: none.</summary>
+        public double Lunge;
+
+        /// <summary>Seconds the attacker and what it hits freeze when it lands (hit pause). 0: none.</summary>
+        public double HitPause = 0.06;
+
+        /// <summary>How much it wears down the poise of a fighter it hits (with poise: it staggers only when it breaks).</summary>
+        public double PoiseDamage = 10;
+
+        /// <summary>How much it wears down a guard that blocks it (with a guard: at 0 the guard breaks).</summary>
+        public double GuardDamage = 10;
+
+        /// <summary>It hits what the weapon's blade passes through instead of everything within reach and angle (needs a weapon model).</summary>
+        public bool Sweep;
+
+        /// <summary>The attack's animation moves the fighter (root motion) instead of its Lunge (needs an Animator).</summary>
+        public bool RootMotion;
+
         public MeleeAttack Clone() => (MeleeAttack)MemberwiseClone();
 
         /// <summary>A three-hit combo: two slashes and a slower, stronger finisher.</summary>
@@ -44,8 +86,51 @@ namespace Strand.Modules.Melee
         {
             new MeleeAttack { Name = "Slash", Damage = 10 },
             new MeleeAttack { Name = "Slash 2", Damage = 12, Windup = 0.12 },
-            new MeleeAttack { Name = "Finisher", Damage = 20, Windup = 0.3, Active = 0.15, Recovery = 0.55, Reach = 2.2, Arc = 140, Force = 6, Stagger = 0.6 },
+            new MeleeAttack { Name = "Finisher", Damage = 20, Windup = 0.3, Active = 0.15, Recovery = 0.55, Reach = 2.2, Arc = 140, Force = 6, Stagger = 0.6, PoiseDamage = 25, GuardDamage = 25 },
         };
+    }
+
+    /// <summary>The phases of an attack that can be cut short.</summary>
+    [Flags]
+    public enum MeleeCancel { None = 0, Windup = 1, Active = 2, Recovery = 4 }
+
+    /// <summary>
+    /// A shield (or a weapon's guard): how it blocks and parries. A fighter blocks with its highest-priority shield
+    /// that fits the weapon in hand; without one, with the Defense numbers.
+    /// </summary>
+    [Serializable]
+    public sealed class MeleeShield
+    {
+        public string Name = "Shield";
+
+        /// <summary>Only with this weapon in hand. Empty: with any (or none).</summary>
+        public string Weapon = "";
+
+        /// <summary>The highest one that fits is used.</summary>
+        public int Priority;
+
+        /// <summary>The angle in front it covers, in degrees.</summary>
+        public double BlockArc = 140;
+
+        /// <summary>Percent of a blocked hit's damage it stops.</summary>
+        public double BlockReduction = 100;
+
+        /// <summary>Seconds after raising it in which a hit is parried.</summary>
+        public double ParryWindow = 0.2;
+
+        /// <summary>Seconds an attacker it parries is staggered.</summary>
+        public double ParryStagger = 1;
+
+        /// <summary>How much blocking it can take before it breaks (0: the Defense guard).</summary>
+        public double Guard;
+
+        /// <summary>Seconds after it breaks before it can block again.</summary>
+        public double Cooldown = 1.5;
+
+        /// <summary>A response: blocking a hit pushes the attacker back this hard (impulse). 0: none.</summary>
+        public double Push;
+
+        public MeleeShield Clone() => (MeleeShield)MemberwiseClone();
     }
 
     /// <summary>
@@ -154,6 +239,38 @@ namespace Strand.Modules.Melee
         public double SheatheAfterInCombat = 6;
         public double ThreatRadius = 8;
 
+        /// <summary>Seconds before the current attack can go on in which a press queues the next. 0: any press during an attack.</summary>
+        public double InputBuffer;
+
+        /// <summary>Poise: hits wear it down and it is staggered only when it breaks (heavy armor). 0: every hit staggers.</summary>
+        public double Poise;
+
+        /// <summary>Poise it gets back each second, after <see cref="PoiseDelay"/> seconds without being hit.</summary>
+        public double PoiseRecovery = 25;
+        public double PoiseDelay = 1;
+
+        /// <summary>Guard: blocked hits wear it down and at 0 it breaks (the fighter is staggered). 0: it never breaks.</summary>
+        public double Guard;
+
+        /// <summary>Guard it gets back each second, after <see cref="GuardDelay"/> seconds without blocking a hit.</summary>
+        public double GuardRecovery = 20;
+        public double GuardDelay = 1;
+
+        /// <summary>Seconds a fighter whose guard breaks is staggered.</summary>
+        public double GuardBreakStagger = 1.4;
+
+        /// <summary>Shields it can block with (see <see cref="MeleeShield"/>). Empty: the numbers above.</summary>
+        public List<MeleeShield> Shields = new List<MeleeShield>();
+
+        /// <summary>Meters within which it picks targets (Select target, the target button).</summary>
+        public double TargetRadius = 12;
+
+        /// <summary>It turns toward its target (or the nearest foe in reach) when an attack starts.</summary>
+        public bool FaceTarget = true;
+
+        /// <summary>A hit at least this strong (its push) counts as heavy for reactions.</summary>
+        public double HeavyForce = 5;
+
         public MeleeSettings Clone()
         {
             var copy = (MeleeSettings)MemberwiseClone();
@@ -161,6 +278,8 @@ namespace Strand.Modules.Melee
             foreach (var a in Attacks) copy.Attacks.Add(a.Clone());
             copy.Weapons = new List<MeleeWeapon>();
             foreach (var w in Weapons) copy.Weapons.Add(w.Clone());
+            copy.Shields = new List<MeleeShield>();
+            foreach (var s in Shields) copy.Shields.Add(s.Clone());
             return copy;
         }
     }
@@ -178,16 +297,53 @@ namespace Strand.Modules.Melee
         public Vec3 Point { get; }
     }
 
+    /// <summary>An attack that landed unblocked, after its damage: who struck what, where, which way and how hard.</summary>
+    public readonly struct MeleeStrike
+    {
+        public MeleeStrike(object attacker, object target, Vec3 point, Vec3 direction, double damage, double force, string attack)
+        {
+            Attacker = attacker;
+            Target = target;
+            Point = point;
+            Direction = direction;
+            Damage = damage;
+            Force = force;
+            Attack = attack;
+        }
+
+        public object Attacker { get; }
+        public object Target { get; }
+        public Vec3 Point { get; }
+        /// <summary>Flat, from the attacker to the target.</summary>
+        public Vec3 Direction { get; }
+        public double Damage { get; }
+        public double Force { get; }
+        /// <summary>The attack's name.</summary>
+        public string Attack { get; }
+    }
+
     /// <summary>The player's buttons for one fighter this tick.</summary>
     public readonly struct MeleeInput
     {
-        public MeleeInput(bool attack, bool block, bool draw = false, bool switchWeapon = false)
+        public MeleeInput(bool attack, bool block, bool draw = false, bool switchWeapon = false, bool heavy = false, bool target = false, bool nextTarget = false)
         {
+            NextTarget = nextTarget;
             Attack = attack;
             Block = block;
             Draw = draw;
             Switch = switchWeapon;
+            Heavy = heavy;
+            Target = target;
         }
+
+        /// <summary>The second attack button: attacks whose input is "heavy".</summary>
+        public bool Heavy { get; }
+
+        /// <summary>The target button: locks on the nearest foe, or lets go.</summary>
+        public bool Target { get; }
+
+        /// <summary>The next target button: goes on to the next foe, left to right.</summary>
+        public bool NextTarget { get; }
 
         public bool Attack { get; }
         public bool Block { get; }
@@ -202,7 +358,7 @@ namespace Strand.Modules.Melee
     }
 
     /// <summary>What a fighter is doing.</summary>
-    public enum MeleePhase { Idle, Windup, Active, Recovery, Stagger, Draw, Sheathe }
+    public enum MeleePhase { Idle, Windup, Active, Recovery, Stagger, Draw, Sheathe, Charge, Execute }
 
     /// <summary>What happened to a fighter's defense, for <see cref="MeleeService.Happened"/>.</summary>
     public enum MeleeEventKind
@@ -215,6 +371,8 @@ namespace Strand.Modules.Melee
         Evaded,
         /// <summary>It dodged just before a hit (once per dodge, before the caught attacks' Evaded).</summary>
         PerfectDodge,
+        /// <summary>Its guard broke under a blocked hit.</summary>
+        GuardBroken,
     }
 
     /// <summary>What the Melee module needs from an engine.</summary>
@@ -251,6 +409,18 @@ namespace Strand.Modules.Melee
 
         /// <summary>A fighter's time runs at <paramref name="scale"/> (a perfect dodge against it); 1 when it is back to normal. Slow its animation.</summary>
         void ShowSlow(object fighter, double scale);
+
+        /// <summary>
+        /// What the blade of the fighter's weapon passed through since the last call in this strike (the first call of a
+        /// strike only starts the path). False when the weapon has no blade to follow: the module uses reach and angle.
+        /// </summary>
+        bool TrySweep(object attacker, bool first, List<MeleeTarget> into);
+
+        /// <summary>Something was hit: from which side (front, back, left, right) and whether hard (heavy). Play a reaction.</summary>
+        void ShowHurt(object obj, string side, bool heavy);
+
+        /// <summary>An execution or a grab starts: the attacker holds the target for some seconds.</summary>
+        void ShowExecution(object attacker, object target, double seconds);
     }
 
     /// <summary>
@@ -350,5 +520,14 @@ namespace Strand.Modules.Melee
         public void ShowWeapon(object fighter, int weapon, bool inHand) => Weapons.Add((fighter, weapon, inHand));
 
         public void ShowSlow(object fighter, double scale) => Slow[fighter] = scale;
+
+        public bool TrySweep(object attacker, bool first, List<MeleeTarget> into) => false;
+
+        /// <summary>Reactions shown, for tests: object, side, heavy.</summary>
+        public List<(object Obj, string Side, bool Heavy)> Hurt { get; } = new List<(object, string, bool)>();
+
+        public void ShowHurt(object obj, string side, bool heavy) => Hurt.Add((obj, side, heavy));
+
+        public void ShowExecution(object attacker, object target, double seconds) { }
     }
 }

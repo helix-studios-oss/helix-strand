@@ -6,8 +6,10 @@
         "HelixStudios.Strand.Stats.Core",
         "HelixStudios.Strand.Shooter.Core",
         "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Audio",
         "HelixStudios.Strand.Input",
-        "HelixStudios.Strand.Stats"
+        "HelixStudios.Strand.Stats",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -16,6 +18,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        }
+    ],
     "noEngineReferences": false
 }

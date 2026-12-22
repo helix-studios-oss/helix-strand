@@ -282,6 +282,161 @@
       ]
     },
     {
+      "id": "melee.fighter.charge-attack@1",
+      "kind": "instruction",
+      "title": "Charged attack",
+      "description": "Holds an attack button for a fighter: it charges, then lets go. Held for the attack's Charge seconds, the charged attack goes; let go before, the tapped one. Finishes with ok = false when no charged attack fits (busy, staggered, its condition fails).",
+      "icon": "gauge",
+      "summary": "{fighter} charges[ its {input}] attack",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Whose charged attack: empty is the attack button's, heavy the second button's (an attack's Input)."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How long to hold it. 0: until it is full. Less than its Charge: the tapped attack instead.",
+          "label": "Hold"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until the attack is over.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.select-target@1",
+      "kind": "instruction",
+      "title": "Select target",
+      "description": "Locks a fighter on a foe (fighters and objects with stats within its target radius): it faces it as each attack starts, and lunges at it. A camera can frame it from When its target changes. Finishes with ok = false when there is none.",
+      "icon": "crosshair",
+      "summary": "{fighter} targets the {mode}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "nearest",
+          "values": [
+            "nearest",
+            "next",
+            "previous",
+            "direction",
+            "object",
+            "clear"
+          ],
+          "description": "nearest: the closest foe; next / previous: the one to its right / left; direction: the one most in front; object: Target; clear: none."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "For object: the one to lock on."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.execute@1",
+      "kind": "instruction",
+      "title": "Execute",
+      "description": "An execution or a grab: the fighter takes hold of a target in front of it, both play their parts (the Animator states Execute and Executed), the damage lands and the target can be thrown. Finishes with ok = false when it cannot now (busy, too far, no opening).",
+      "icon": "skull",
+      "summary": "{fighter} executes {target}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who it executes or grabs. Empty: its target when open, else the nearest open foe close by."
+        },
+        {
+          "name": "damage",
+          "type": "number",
+          "required": false,
+          "default": 100,
+          "description": "Damage when the blow lands. 0: a grab (no damage)."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1.4,
+          "description": "How long both are held in it."
+        },
+        {
+          "name": "hitAt",
+          "type": "number",
+          "required": false,
+          "default": 0.8,
+          "description": "Seconds in when the damage lands.",
+          "label": "Hit at"
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 1.1,
+          "description": "Meters in front of the fighter the target is put."
+        },
+        {
+          "name": "throw",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "How hard the target is thrown at the blow (a grab and throw). 0: not."
+        },
+        {
+          "name": "needsOpening",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Only when the target is open: staggered (a parry, a broken guard or poise), or not a fighter.",
+          "label": "Needs an opening"
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until it is over.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
       "id": "melee.fighter.is-attacking@1",
       "kind": "condition",
       "title": "Is attacking",
@@ -423,6 +578,135 @@
           "required": false,
           "default": null,
           "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-charging@1",
+      "kind": "condition",
+      "title": "Is charging",
+      "description": "True while a fighter holds an attack button for a charged attack.",
+      "icon": "gauge",
+      "summary": "{fighter} is charging",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.charge-progress@1",
+      "kind": "signal",
+      "title": "Charge",
+      "description": "How full a fighter's charge is, 0 to 1; 0 when not charging.",
+      "icon": "gauge",
+      "summary": "charge of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.has-target@1",
+      "kind": "condition",
+      "title": "Has target",
+      "description": "True while a fighter is locked on a foe.",
+      "icon": "crosshair",
+      "summary": "{fighter} has a target",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-target@1",
+      "kind": "condition",
+      "title": "Is its target",
+      "description": "True when a fighter is locked on this object.",
+      "icon": "crosshair",
+      "summary": "{target} is the target of {fighter}",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object to check."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.poise@1",
+      "kind": "signal",
+      "title": "Poise",
+      "description": "A fighter's poise left: hits wear it down and it is staggered only when it breaks. 0 for fighters without poise.",
+      "icon": "shield",
+      "summary": "poise of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.guard@1",
+      "kind": "signal",
+      "title": "Guard",
+      "description": "A fighter's guard left: blocked hits wear it down and at 0 it breaks. 0 for fighters whose guard never breaks.",
+      "icon": "shield",
+      "summary": "guard of {fighter}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "fighter",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (an object with a Strand Melee). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "melee.fighter.is-open@1",
+      "kind": "condition",
+      "title": "Is open",
+      "description": "True when an object is open to an execution: a staggered fighter (parried, its guard or poise broken), or something with stats that is not a fighter.",
+      "icon": "skull",
+      "summary": "{target} is open",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The fighter (or object) to check."
         }
       ]
     },
@@ -596,6 +880,87 @@
           "hint": "melee-attack"
         }
       ]
+    },
+    {
+      "id": "melee.event.on-attack-end@1",
+      "kind": "trigger",
+      "title": "When its attack ends",
+      "description": "Fires on a fighter's own Events when an attack is over: its recovery ended, the next attack followed it, or a block, a dodge or a stagger cut it short. Args: attack, interrupted.",
+      "icon": "circle-check",
+      "summary": "When its attack ends[ ({attack})]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-charge@1",
+      "kind": "trigger",
+      "title": "When it starts charging",
+      "description": "Fires on a fighter's own Events when it starts holding a button for a charged attack. Args: attack (the charged one), seconds (how long it takes).",
+      "icon": "gauge",
+      "summary": "When it charges[ {attack}]",
+      "params": [
+        {
+          "name": "attack",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this attack. Empty: any.",
+          "hint": "melee-attack"
+        }
+      ]
+    },
+    {
+      "id": "melee.event.on-hurt@1",
+      "kind": "trigger",
+      "title": "When it is hit",
+      "description": "Fires on the Events of anything a melee attack hits for damage (not blocked). Target is the attacker. Args: side (front, back, left, right), heavy, damage, attack, staggered. Pick the hit reaction from the side here.",
+      "icon": "heart-crack",
+      "summary": "When it is hit",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-poise-break@1",
+      "kind": "trigger",
+      "title": "When its poise breaks",
+      "description": "Fires on a fighter's own Events when hits wear its poise down to 0 and it is staggered. Target is the attacker. Args: attack.",
+      "icon": "shield",
+      "summary": "When its poise breaks",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-guard-break@1",
+      "kind": "trigger",
+      "title": "When its guard breaks",
+      "description": "Fires on a fighter's own Events when blocked hits wear its guard down to 0: it is staggered and cannot block for its shield's cooldown. Target is the attacker. Args: seconds.",
+      "icon": "shield-off",
+      "summary": "When its guard breaks",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-target-change@1",
+      "kind": "trigger",
+      "title": "When its target changes",
+      "description": "Fires on a fighter's own Events when it locks on a foe or lets go. Target is the new target (none when it let go). Args: locked. Point a lock-on camera here.",
+      "icon": "crosshair",
+      "summary": "When its target changes",
+      "params": []
+    },
+    {
+      "id": "melee.event.on-execute@1",
+      "kind": "trigger",
+      "title": "When it executes",
+      "description": "Fires on a fighter's own Events when an execution or a grab starts. Target is who it holds. Args: damage, seconds.",
+      "icon": "skull",
+      "summary": "When it executes",
+      "params": []
     }
   ]
 }

@@ -95,6 +95,7 @@ namespace Strand.Modules.Interaction
                 InteractiveUsage.HandChoice.Left => InteractionHand.Left,
                 InteractiveUsage.HandChoice.Right => InteractionHand.Right,
                 InteractiveUsage.HandChoice.Both => InteractionHand.Both,
+                InteractiveUsage.HandChoice.None => InteractionHand.None,
                 _ => defaults.Hand,
             };
             if (defaults.Hand == InteractionHand.None) i.Hand = InteractionHand.None;

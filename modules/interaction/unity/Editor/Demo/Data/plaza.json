@@ -1,0 +1,3936 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Talk Prompt"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-talk-start",
+        "name": "A conversation holds the player",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              },
+              "on": false
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Talk Prompt"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-talk-end",
+        "name": "Free again after talking",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.15
+            }
+          },
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              },
+              "on": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "interaction.state.has-focus@1",
+                  "params": {
+                    "character": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": true
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-journal",
+        "name": "Quest journal",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/j|<Gamepad>/select"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "quest.ui.toggle-journal@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-backpack",
+        "name": "Backpack",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/i|<Keyboard>/tab|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "inventory.ui.toggle@1",
+            "params": {
+              "bag": {
+                "object": "#0"
+              },
+              "title": "Backpack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Talk Prompt Text",
+        "Talk Prompt"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-focus",
+        "name": "Show what the interact button does",
+        "triggers": [
+          {
+            "type": "interaction.event.on-focus@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "text": {
+                "signal": "interaction.state.focus-verb@1"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Talk Prompt"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-unfocus",
+        "name": "Hide it",
+        "triggers": [
+          {
+            "type": "interaction.event.on-unfocus@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Pip",
+        "Pip Bubble",
+        "Pip Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-jump-pip",
+        "name": "Pip jumps with you",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "distance": 4,
+                    "agent": {
+                      "object": "#0"
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.15
+            }
+          },
+          {
+            "type": "character.action.jump@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "text": "Whee! Again!"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.6
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Rosa",
+        "Rosa Bubble",
+        "Rosa Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-jump-rosa",
+        "name": "Rosa startles",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "distance": 3.5,
+                    "agent": {
+                      "object": "#0"
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.do@1",
+            "params": {
+              "action": "react",
+              "wait": false,
+              "character": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "text": "Careful! You'll knock\nover my apples!"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.6
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Tom",
+        "Tom Bubble",
+        "Tom Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-jump-tom",
+        "name": "Tom grumbles",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "distance": 3.5,
+                    "agent": {
+                      "object": "#0"
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "text": "Young people... always\nhopping about."
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.6
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Ivy",
+        "Ivy Bubble",
+        "Ivy Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-jump-ivy",
+        "name": "Ivy minds her flowers",
+        "triggers": [
+          {
+            "type": "character.event.on-jump@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "distance": 3.5,
+                    "agent": {
+                      "object": "#0"
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.do@1",
+            "params": {
+              "action": "react",
+              "wait": false,
+              "character": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "text": "Not on the tulips!"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.6
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rosa",
+      "references": [
+        "Player",
+        "Rosa Bubble",
+        "Rosa Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "rosa-greet",
+        "name": "Wave when the player comes",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-see@1",
+            "params": {
+              "tag": "Player",
+              "range": 7
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "greeted",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "greeted",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "character.action.do@1",
+            "params": {
+              "action": "wave",
+              "wait": false
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "text": "The pie is in the\noven!"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2.6
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "text": "Hello! Fresh pies\nsoon!"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2.6
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rosa",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "rosa-forget",
+        "name": "Greet again next time",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-lose-sight@1",
+            "params": {
+              "tag": "Player",
+              "range": 10
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "greeted",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rosa",
+      "references": [
+        "Player",
+        "Rosa Bubble",
+        "Rosa Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "rosa-talk",
+        "name": "Talk",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Thanks again! The whole plaza smells of apple pie."
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Did you bring my apples?"
+                  }
+                },
+                {
+                  "type": "dialogue.choice.menu@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Here are three apples.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Here are three apples.",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "inventory.item.remove@1",
+                              "params": {
+                                "item": "apple",
+                                "amount": 3,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "quest.task.complete@1",
+                              "params": {
+                                "quest": "apples-for-rosa",
+                                "task": "bring"
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "cheer",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Three red apples, perfect! Here, the first slice is yours."
+                              }
+                            },
+                            {
+                              "type": "inventory.item.add@1",
+                              "params": {
+                                "item": "pie",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.narrate@1",
+                              "params": {
+                                "text": "Rosa gives you a slice of apple pie. It is in your backpack."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "apple",
+                                "amount": 3,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Here are some apples.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Here are some apples.",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": {
+                                  "signal": "core.text.concat@1",
+                                  "params": {
+                                    "parts": [
+                                      "That's a start! I need ",
+                                      {
+                                        "signal": "core.math.subtract@1",
+                                        "params": {
+                                          "a": 3,
+                                          "b": {
+                                            "signal": "inventory.item.count@1",
+                                            "params": {
+                                              "item": "apple",
+                                              "bag": {
+                                                "object": "#0"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      " more."
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "apple",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "apple",
+                                "amount": 3,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              },
+                              "negate": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Will a pear do?",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Will a pear do?",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "react",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Hey! That's not an apple, that's a pear!"
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "tap",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Apples are red and round. Pears are yellow and... pear-shaped."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "pear",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Will these glasses do?",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Will these glasses do?",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Glasses? I can't bake a pie with glasses! They look like Tom's, though."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "glasses",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Not yet.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "The orchard is right behind my stall. Red ones, please!"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Hi, I'm Rosa! I'm baking an apple pie, but I ran out of apples."
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "decided",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "decided",
+                              "scope": "local"
+                            }
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "body": [
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "I'll bring you some.",
+                                "then": [
+                                  {
+                                    "type": "quest.quest.start@1",
+                                    "params": {
+                                      "quest": "apples-for-rosa"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.if@1",
+                                    "params": {
+                                      "conditions": [
+                                        {
+                                          "type": "inventory.item.has@1",
+                                          "params": {
+                                            "item": "apple",
+                                            "amount": 1,
+                                            "bag": {
+                                              "object": "#0"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "quest.task.add-progress@1",
+                                          "params": {
+                                            "quest": "apples-for-rosa",
+                                            "task": "pick",
+                                            "amount": {
+                                              "signal": "inventory.item.count@1",
+                                              "params": {
+                                                "item": "apple",
+                                                "bag": {
+                                                  "object": "#0"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "character.action.do@1",
+                                    "params": {
+                                      "action": "nod",
+                                      "wait": false
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Three red apples, please. The orchard is right behind my stall."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "What kind of pie?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Apple pie, the pride of the plaza. Well, the only pie in the plaza."
+                                    }
+                                  }
+                                ],
+                                "repeat": "once"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Sorry, not now.",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "No worries, I'll be here."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Apple 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-apple-1",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "apple",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Apple 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-apple-2",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "apple",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Apple 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-apple-3",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "apple",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Apple 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-apple-4",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "apple",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Apple 5",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-apple-5",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "apple",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "apples-for-rosa",
+                    "task": "pick",
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pear 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-pear-1",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "pear",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pear 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-pear-2",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "pear",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pear 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-pear-3",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "pear",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Glasses",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "plaza-glasses",
+        "name": "Pick up",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.item.add@1",
+            "params": {
+              "item": "glasses",
+              "amount": 1,
+              "bag": {
+                "object": "target"
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "toms-glasses",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "toms-glasses",
+                    "task": "find"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player",
+        "Tom Seat",
+        "Tom Bubble",
+        "Tom Bubble Text",
+        "Tom Fountain Spot",
+        "Tom Stall Spot",
+        "Fountain",
+        "Rosa"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-sit",
+        "name": "Sit on the bench",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "sitting"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "interaction.action.set-enabled@1",
+            "params": {
+              "interactive": {
+                "object": "#1"
+              },
+              "enabled": true
+            }
+          },
+          {
+            "type": "interaction.action.interact@1",
+            "params": {
+              "with": {
+                "object": "#1"
+              }
+            }
+          },
+          {
+            "type": "interaction.action.set-enabled@1",
+            "params": {
+              "interactive": {
+                "object": "#1"
+              },
+              "enabled": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player",
+        "Tom Seat",
+        "Tom Bubble",
+        "Tom Bubble Text",
+        "Tom Fountain Spot",
+        "Tom Stall Spot",
+        "Fountain",
+        "Rosa"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-notice",
+        "name": "Squint at the player",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-see@1",
+            "params": {
+              "tag": "Player",
+              "range": 5
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "noticed",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "noticed",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "toms-glasses",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "text": "Ah, my favorite\nhelper!"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2.6
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "text": "Hm? Who goes there?\nEverything's so\nblurry..."
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 3
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-forget",
+        "name": "Notice again next time",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-lose-sight@1",
+            "params": {
+              "tag": "Player",
+              "range": 8
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "noticed",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player",
+        "Tom Seat",
+        "Tom Bubble",
+        "Tom Bubble Text",
+        "Tom Fountain Spot",
+        "Tom Stall Spot",
+        "Fountain",
+        "Rosa"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-talk",
+        "name": "Talk",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "stroll"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "chat"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": false
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "thanked",
+              "value": false
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "toms-glasses",
+                    "state": "completed"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Thank you again, young one. I can count every pigeon now."
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else-if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "toms-glasses",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Any luck with my glasses?"
+                  }
+                },
+                {
+                  "type": "dialogue.choice.menu@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Here are your glasses.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Here are your glasses.",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "inventory.item.remove@1",
+                              "params": {
+                                "item": "glasses",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "quest.task.complete@1",
+                              "params": {
+                                "quest": "toms-glasses",
+                                "task": "bring"
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "My glasses! Oh, now I can see the whole plaza!"
+                              }
+                            },
+                            {
+                              "type": "inventory.item.add@1",
+                              "params": {
+                                "item": "lucky-coin",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.narrate@1",
+                              "params": {
+                                "text": "Tom gives you his lucky coin. It is in your backpack."
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "I haven't seen the fountain clearly in years. Let's have a look!"
+                              }
+                            },
+                            {
+                              "type": "core.variables.set@1",
+                              "params": {
+                                "scope": "local",
+                                "name": "thanked",
+                                "value": true
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "glasses",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Here, an apple.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Here, an apple.",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "react",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "That's not my glasses, that's an apple! I may be half blind, but I know an apple."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "apple",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Here, a pear.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Here, a pear.",
+                                "speaker": {
+                                  "object": "#0"
+                                }
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "react",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "A pear? My glasses are not that juicy."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "inventory.item.has@1",
+                              "params": {
+                                "item": "pear",
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Still looking.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Ivy might know. I was smelling her flowers when everything went blurry."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Oh, hello there. Have you seen my glasses? I can't find them anywhere."
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "decided",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.is-true@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "name": "decided",
+                              "scope": "local"
+                            }
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "body": [
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "I'll look for them.",
+                                "then": [
+                                  {
+                                    "type": "quest.quest.start@1",
+                                    "params": {
+                                      "quest": "toms-glasses"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.if@1",
+                                    "params": {
+                                      "conditions": [
+                                        {
+                                          "type": "inventory.item.has@1",
+                                          "params": {
+                                            "item": "glasses",
+                                            "amount": 1,
+                                            "bag": {
+                                              "object": "#0"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "quest.task.complete@1",
+                                          "params": {
+                                            "quest": "toms-glasses",
+                                            "task": "find"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Bless you. I was smelling the flowers in Ivy's garden this morning."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "How did you lose them?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "I bent down to smell the roses, and then... everything went blurry."
+                                    }
+                                  }
+                                ],
+                                "repeat": "once"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Sorry, I can't help.",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "text": "Ah well. I'll just sit here and squint."
+                                    }
+                                  },
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "decided",
+                                      "value": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": false
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "thanked",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.conversation.end@1"
+                },
+                {
+                  "type": "interaction.action.release@1"
+                },
+                {
+                  "type": "interaction.action.set-enabled@1",
+                  "params": {
+                    "interactive": {
+                      "object": "#1"
+                    },
+                    "enabled": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "cheer",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "stroll"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player",
+        "Tom Seat",
+        "Tom Bubble",
+        "Tom Bubble Text",
+        "Tom Fountain Spot",
+        "Tom Stall Spot",
+        "Fountain",
+        "Rosa"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-stroll",
+        "name": "Stroll: fountain, Rosa's stall, back to the bench",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "stroll"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "interaction.action.release@1"
+          },
+          {
+            "type": "interaction.action.set-enabled@1",
+            "params": {
+              "interactive": {
+                "object": "#1"
+              },
+              "enabled": true
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#4"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#6"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "look",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "text": "What a lovely\nfountain!"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": false
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#5"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#7"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "nod",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#3"
+                    },
+                    "text": "Mm, that pie smells\ngood."
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "active": false
+                  }
+                },
+                {
+                  "type": "interaction.action.set-enabled@1",
+                  "params": {
+                    "interactive": {
+                      "object": "#1"
+                    },
+                    "enabled": true
+                  }
+                },
+                {
+                  "type": "interaction.action.interact@1",
+                  "params": {
+                    "with": {
+                      "object": "#1"
+                    }
+                  }
+                },
+                {
+                  "type": "interaction.action.set-enabled@1",
+                  "params": {
+                    "interactive": {
+                      "object": "#1"
+                    },
+                    "enabled": false
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 8
+                  }
+                },
+                {
+                  "type": "interaction.action.release@1"
+                },
+                {
+                  "type": "interaction.action.set-enabled@1",
+                  "params": {
+                    "interactive": {
+                      "object": "#1"
+                    },
+                    "enabled": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-stop",
+        "name": "Stop when the player comes near",
+        "triggers": [
+          {
+            "type": "behavior.state.while-in@1",
+            "params": {
+              "state": "stroll",
+              "every": 0.3
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 2.5
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "chat"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-chat",
+        "name": "Face the player",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "chat"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "#0"
+              },
+              "wait": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Tom",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "tom-chat-end",
+        "name": "Walk on when the player leaves",
+        "triggers": [
+          {
+            "type": "behavior.state.while-in@1",
+            "params": {
+              "state": "chat",
+              "every": 0.5
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 4.5
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "stroll"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ivy",
+      "references": [
+        "Player",
+        "Ivy Bubble",
+        "Ivy Bubble Text",
+        "Ivy Stop 1",
+        "Ivy Stop 2",
+        "Ivy Stop 3",
+        "Ivy Stop 4",
+        "Garden Center"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ivy-patrol",
+        "name": "Water the garden, bed by bed",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#3"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#7"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "water",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.4
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#4"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#7"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "water",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.4
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#5"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#7"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "water",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.4
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "to": {
+                      "object": "#6"
+                    },
+                    "stop": 0.3,
+                    "run": false
+                  }
+                },
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "to": {
+                      "object": "#7"
+                    },
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "water",
+                    "wait": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.4
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ivy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ivy-notice",
+        "name": "Stop when the player comes near",
+        "triggers": [
+          {
+            "type": "behavior.state.while-in@1",
+            "params": {
+              "state": "patrol",
+              "every": 0.3
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 2.8
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "talk"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ivy",
+      "references": [
+        "Player",
+        "Ivy Bubble",
+        "Ivy Bubble Text",
+        "Ivy Stop 1",
+        "Ivy Stop 2",
+        "Ivy Stop 3",
+        "Ivy Stop 4",
+        "Garden Center"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ivy-greet",
+        "name": "Greet, or tell off a runner",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "talk"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "#0"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "character.state.is-running@1",
+                  "params": {
+                    "character": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "react",
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "text": "Whoa! Slow down,\nyou'll trample my\ntulips!"
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 3
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "character.action.do@1",
+                  "params": {
+                    "action": "wave",
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#2"
+                    },
+                    "text": "Oh, hello! Lovely day\nfor gardening."
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": true
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 2.6
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "#1"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ivy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ivy-resume",
+        "name": "Back to work when the player leaves",
+        "triggers": [
+          {
+            "type": "behavior.state.while-in@1",
+            "params": {
+              "state": "talk",
+              "every": 0.5
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.sense.is-near@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "distance": 4.5
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "behavior.state.set@1",
+            "params": {
+              "state": "patrol"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ivy",
+      "references": [
+        "Player",
+        "Ivy Bubble",
+        "Ivy Bubble Text",
+        "Ivy Stop 1",
+        "Ivy Stop 2",
+        "Ivy Stop 3",
+        "Ivy Stop 4",
+        "Garden Center"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ivy-talk",
+        "name": "Talk",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "patrol"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "behavior.state.set@1",
+                  "params": {
+                    "state": "talk"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "dialogue.line.say@1",
+            "params": {
+              "text": "These tulips took me all spring. Aren't they lovely?"
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "decided",
+              "value": false
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "decided",
+                        "scope": "local"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "body": [
+                {
+                  "type": "dialogue.choice.menu@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "They're beautiful.",
+                          "then": [
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "nod",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Thank you! I water them four times a day."
+                              }
+                            }
+                          ],
+                          "repeat": "once"
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Have you seen Tom's glasses?",
+                          "then": [
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "point",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Tom? He was sniffing my roses this morning, by the hedge behind the garden."
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "If his glasses are anywhere, they're in the grass over there."
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "quest.quest.is@1",
+                              "params": {
+                                "quest": "toms-glasses",
+                                "state": "active"
+                              }
+                            },
+                            {
+                              "type": "quest.task.is@1",
+                              "params": {
+                                "quest": "toms-glasses",
+                                "task": "find",
+                                "state": "completed"
+                              },
+                              "negate": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Where can I find apples?",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "In the orchard past Rosa's stall. Careful, the yellow ones are pears!"
+                              }
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "quest.quest.is@1",
+                              "params": {
+                                "quest": "apples-for-rosa",
+                                "state": "active"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "See you, Ivy.",
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Mind the flowers on your way out!"
+                              }
+                            },
+                            {
+                              "type": "core.variables.set@1",
+                              "params": {
+                                "scope": "local",
+                                "name": "decided",
+                                "value": true
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player",
+        "Pip Bubble",
+        "Pip Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "pip-greet",
+        "name": "Wave at the player",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-see@1",
+            "params": {
+              "tag": "Player",
+              "range": 6
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "name": "greeted",
+                        "scope": "local"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "greeted",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "follow"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.exit@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "character.action.do@1",
+            "params": {
+              "action": "wave",
+              "wait": false
+            }
+          },
+          {
+            "type": "unity.ui.set-text@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "text": "Hi! Hi! Over here!"
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": true
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.6
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "pip-forget",
+        "name": "Greet again next time",
+        "triggers": [
+          {
+            "type": "behavior.sense.on-lose-sight@1",
+            "params": {
+              "tag": "Player",
+              "range": 12
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "greeted",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "pip-follow",
+        "name": "Follow the player",
+        "triggers": [
+          {
+            "type": "behavior.state.on-enter@1",
+            "params": {
+              "state": "follow"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "behavior.sense.is-near@1",
+                        "params": {
+                          "target": {
+                            "object": "#0"
+                          },
+                          "distance": 2.4
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "core.control.if@1",
+                        "params": {
+                          "conditions": [
+                            {
+                              "type": "behavior.sense.is-near@1",
+                              "params": {
+                                "target": {
+                                  "object": "#0"
+                                },
+                                "distance": 6
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "character.action.walk-to@1",
+                              "params": {
+                                "to": {
+                                  "object": "#0"
+                                },
+                                "stop": 1.6,
+                                "run": false
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "core.control.else@1",
+                        "params": {
+                          "then": [
+                            {
+                              "type": "character.action.walk-to@1",
+                              "params": {
+                                "to": {
+                                  "object": "#0"
+                                },
+                                "stop": 1.6,
+                                "run": true
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 0.25
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player",
+        "Pip Bubble",
+        "Pip Bubble Text"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "pip-talk",
+        "name": "Talk",
+        "triggers": [
+          {
+            "type": "interaction.event.on-use@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.face@1",
+            "params": {
+              "to": {
+                "object": "target"
+              },
+              "wait": true
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "behavior.state.is@1",
+                  "params": {
+                    "state": "follow"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Where are we going? Huh? Huh?"
+                  }
+                },
+                {
+                  "type": "dialogue.choice.menu@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Wait here, Pip.",
+                          "then": [
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "wait"
+                              }
+                            },
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "nod",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Okay! I'll count the pigeons."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Keep following me.",
+                          "then": [
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "cheer",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Yay! Adventure!"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "dialogue.line.say@1",
+                  "params": {
+                    "text": "Hi! I'm Pip. Can I come with you? Please, please, please?"
+                  }
+                },
+                {
+                  "type": "dialogue.choice.menu@1",
+                  "params": {
+                    "options": [
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Sure, follow me!",
+                          "then": [
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "cheer",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Yay! Let's go!"
+                              }
+                            },
+                            {
+                              "type": "behavior.state.set@1",
+                              "params": {
+                                "state": "follow"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.option@1",
+                        "params": {
+                          "text": "Not now, Pip.",
+                          "then": [
+                            {
+                              "type": "character.action.do@1",
+                              "params": {
+                                "action": "tap",
+                                "wait": false
+                              }
+                            },
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "text": "Aww... okay."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "character.action.look-at@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "look": false
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

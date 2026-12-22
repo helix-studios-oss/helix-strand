@@ -78,6 +78,12 @@ namespace Strand.Modules.Behavior
 
         /// <summary>A random point an agent could walk to, within <paramref name="radius"/> of a center.</summary>
         Point3 RandomPoint(object agent, Point3 center, double radius, Random random);
+
+        /// <summary>
+        /// The agent an object acts for: itself, or the agent it belongs to (in Unity, a child object with
+        /// Events and no agent of its own acts for the agent above it).
+        /// </summary>
+        object AgentFor(object obj);
     }
 
     /// <summary>
@@ -87,6 +93,11 @@ namespace Strand.Modules.Behavior
     public sealed class SimpleWorld : IBehaviorWorld
     {
         readonly Dictionary<object, Body> bodies = new Dictionary<object, Body>();
+
+        /// <summary>Objects that act for another one (a sub-behavior and its agent).</summary>
+        public Dictionary<object, object> Owners { get; } = new Dictionary<object, object>();
+
+        public object AgentFor(object obj) => Owners.TryGetValue(obj, out var owner) ? owner : obj;
         readonly List<Body> order = new List<Body>();
 
         /// <summary>A point in the simple world.</summary>

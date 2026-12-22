@@ -3,9 +3,10 @@
   "language": "en",
   "nodes": {
     "quest.quest.start@1": {
-      "summary": "Starts a quest: it shows in the journal and the tracker, and its first tasks become active.",
+      "summary": "Starts a quest: its first tasks become active and it shows in the tracker (a hidden quest never does).",
       "use": [
-        "Accepting a request in a conversation, reading a notice board, entering a new area."
+        "A quest giver's \"Yes, I'll help\".",
+        "A quest that starts when you walk into a place."
       ],
       "avoid": [
         "> Starting an active, completed or failed quest does nothing. Reset it first to play it again.",
@@ -13,9 +14,13 @@
       ],
       "related": [
         "quest.quest.is@1",
-        "quest.task.add-progress@1",
+        "quest.quest.on-change@1",
         "topic:quests-and-tasks",
-        "demo:mushroom-gate"
+        "demo:quests"
+      ],
+      "tips": [
+        "> An active, completed or failed quest does not start again (ok = false). An abandoned one starts over.",
+        "> Tasks that read a variable take its value as soon as they start: crystals picked up earlier count."
       ]
     },
     "quest.quest.complete@1": {
@@ -56,28 +61,41 @@
       ]
     },
     "quest.quest.track@1": {
-      "summary": "Shows or hides a quest in the on-screen tracker.",
+      "summary": "Shows a quest in the on-screen tracker, hides it, or shows only it.",
       "use": [
-        "Let the player pick which quest to follow; hide side quests."
+        "Let the player pick which quest to follow; hide side quests.",
+        "Focus on the main quest after a cutscene."
       ],
       "avoid": [
         "> Starting a quest tracks it."
       ],
       "related": [
-        "quest.quest.start@1"
+        "quest.quest.is-tracked@1",
+        "quest.quest.on-track@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> *Show only* hides every other quest.",
+        "> Points of interest of an untracked quest hide too (unless they say otherwise).",
+        "> The journal has the same buttons for the player."
       ]
     },
     "quest.task.complete@1": {
-      "summary": "Completes a task of a quest. In order, the next task becomes active.",
+      "summary": "Completes a task of an active quest. Its unfinished subtasks are left, and its parent (or the quest) settles: the next task in order starts, or the parent completes.",
       "use": [
-        "Talking to someone, reaching a place, pulling a lever."
+        "Talk to someone, reach a place, open a door.",
+        "Complete the parent of a tree directly (\"good enough\")."
       ],
       "avoid": [
         "Counting things (3 of 3): Add progress completes the task at the required amount."
       ],
       "related": [
-        "quest.task.add-progress@1",
-        "quest.task.on-change@1"
+        "quest.task.fail@1",
+        "quest.task.on-change@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> Finishes with ok = false when the quest is not active or the task is already done."
       ]
     },
     "quest.task.fail@1": {
@@ -94,12 +112,9 @@
       "use": [
         "Collecting, defeating, visiting several places."
       ],
-      "avoid": [
-        "> Only active tasks count, so progress before the quest starts is ignored: add what the player already has when it starts."
-      ],
       "tips": [
-        "quest.task.on-progress@1",
-        "quest.task.progress@1"
+        "> Only active tasks without subtasks count: progress before the quest starts, or on a parent, is ignored (ok = false).",
+        "> A negative amount takes progress back, never below 0."
       ],
       "examples": [
         {
@@ -157,6 +172,12 @@
             ]
           }
         }
+      ],
+      "related": [
+        "quest.task.set-progress@1",
+        "quest.task.on-progress@1",
+        "quest.task.progress@1",
+        "demo:quests"
       ]
     },
     "quest.ui.toggle-journal@1": {
@@ -290,6 +311,107 @@
       "related": [
         "quest.task.add-progress@1"
       ]
+    },
+    "quest.task.set-progress@1": {
+      "summary": "Sets the progress of an active task to a value, from 0 to its goal. Reaching the goal completes it.",
+      "use": [
+        "\"Have 10 coins\": set it to the coins in the bag each time they change.",
+        "A stat or a timer that counts toward a goal."
+      ],
+      "related": [
+        "quest.task.add-progress@1",
+        "quest.task.progress@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> When the number lives in a global variable, put the variable's name on the task (its *Variable* field) instead: it follows by itself.",
+        "> Decimals round down."
+      ]
+    },
+    "quest.task.restart@1": {
+      "summary": "Starts a task over: no progress, its subtasks reset, active again.",
+      "use": [
+        "An escort where the lamb ran off.",
+        "A race to run again.",
+        "A puzzle the player got wrong."
+      ],
+      "related": [
+        "quest.task.fail@1",
+        "quest.task.is@1",
+        "topic:quest-trees-and-markers"
+      ],
+      "tips": [
+        "> Its quest has to be active, and its parent task too (ok = false otherwise).",
+        "> It works on a completed or failed task too: a second chance."
+      ]
+    },
+    "quest.point.show@1": {
+      "summary": "Shows or hides a point of interest on the compass, the screen markers and the minimap, whatever its quest says.",
+      "use": [
+        "Mark the quest giver before the quest exists.",
+        "Hide a thief's marker while he hides; show it when he runs."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "topic:quest-trees-and-markers",
+        "demo:quests"
+      ],
+      "tips": [
+        "> *As its quest says* goes back to normal.",
+        "> The object needs a **Strand Quest Point**."
+      ]
+    },
+    "quest.quest.is-tracked@1": {
+      "summary": "True while a quest shows in the tracker.",
+      "use": [
+        "Only nag the player about the quest they follow.",
+        "A hint that waits until the quest is tracked."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "quest.quest.on-track@1"
+      ]
+    },
+    "quest.task.title@1": {
+      "summary": "The title of a task.",
+      "use": [
+        "Messages like \"New objective: …\"."
+      ],
+      "related": [
+        "quest.quest.title@1",
+        "quest.task.progress@1"
+      ]
+    },
+    "quest.quest.count@1": {
+      "summary": "How many quests are in a state (completed, failed, active…). Inactive counts the quests never started.",
+      "use": [
+        "\"Every job is done\": completed ≥ 4.",
+        "An achievement for failing none.",
+        "A board that says how many quests are open."
+      ],
+      "related": [
+        "quest.quest.is@1",
+        "demo:quests"
+      ],
+      "tips": [
+        "> It counts every quest asset in a Resources folder, also those of other scenes."
+      ]
+    },
+    "quest.quest.on-track@1": {
+      "summary": "Fires when a quest is shown in the tracker or hidden from it, by an Event or by the player in the journal.",
+      "use": [
+        "Tell the player how to track a quest again.",
+        "Switch the music to the theme of the followed quest."
+      ],
+      "related": [
+        "quest.quest.track@1",
+        "quest.quest.is-tracked@1",
+        "demo:quests"
+      ],
+      "tips": [
+        "> Args: quest, title, tracked.",
+        "> An empty *Quest* listens to every quest."
+      ]
     }
   },
   "topics": [
@@ -303,16 +425,126 @@
       "body": [
         "## Make a quest",
         "**Assets > Create > Strand > Quest**, in a Resources folder: an id, a title, a description and tasks. A task can need several steps (*Required* 3) or be optional.",
-        "- **Together**: every task is active at once. **In order**: each one opens when the one before is done.",
-        "- **Completes by itself**: the quest completes when its required tasks are done, and fails if one fails. Turn it off to complete it from an Event.",
+        "- **Together**: every task is active at once, and all the required ones complete it. **In order**: each one opens when the one before is done. **Any**: the first one completed is enough (a key *or* a toll). **Manual**: only an Event completes it.",
+        "- **Completes by itself**: the quest completes when its tasks say so, and fails if a required one fails. Turn it off to complete it from an Event.",
         "## Play it",
         "[[quest.quest.start@1|Start quest]] → [[quest.task.add-progress@1|Add progress]] or [[quest.task.complete@1|Complete task]] → [[quest.quest.on-change@1|When a quest changes]] gives the reward.",
-        "> Quest progress is saved with the game by the Save module."
+        "> Quest progress is saved with the game by the Save module. Trees, hidden tasks and markers: [[topic:quest-trees-and-markers|Task trees, markers and the journal]]."
       ],
       "related": [
         "quest.quest.start@1",
         "quest.quest.is@1",
-        "demo:mushroom-gate"
+        "demo:mushroom-gate",
+        "topic:quest-trees-and-markers",
+        "demo:quests",
+        "demo:plaza"
+      ]
+    },
+    {
+      "id": "quest-trees-and-markers",
+      "title": "Task trees, markers and the journal",
+      "icon": "map-pin",
+      "group": "concepts",
+      "order": 42,
+      "summary": "Tasks with subtasks, hidden quests and tasks, colors and icons, progress from a variable, points of interest on a compass, screen markers and a minimap, and a journal with tabs.",
+      "related": [
+        "quest.task.set-progress@1",
+        "quest.task.restart@1",
+        "quest.point.show@1",
+        "quest.quest.track@1",
+        "topic:quests-and-tasks",
+        "demo:quests"
+      ],
+      "body": [
+        "## Task trees",
+        "A task's *Parent* makes it a step of an earlier task in the list. The parent's *Subtasks* mode (Together, In order, Any, Manual) says how its steps open and when they finish it, the same way the quest's order does for the top tasks. \"Clear the field\" can hold \"Squash 5 slimes\" and \"Smash the nest\"; \"Report\" opens after it.",
+        "## Hidden, colors and icons",
+        "A hidden quest runs but never shows: bookkeeping for Events. A hidden task shows once it is done, and the journal counts the ones left (secret objectives, a bestiary). A color and an icon on a quest or a task tint the tracker, the journal and its markers.",
+        "## Progress from a variable",
+        "Put a global number variable's name on a task (its *Variable* field) and its progress follows that variable while it is active, read again when it starts. [[quest.task.set-progress@1|Set task progress]] does the same from an Event.",
+        "## Points of interest",
+        "A **Strand Quest Point** on an object marks it on the compass, the screen markers and the minimap while its quest (or one of its tasks) is active and tracked; with no quest it always shows. The three views appear by themselves; add **Strand Quest Compass**, **Strand Quest Indicators** or **Strand Quest Minimap** to a scene to change them. [[quest.point.show@1|Show point of interest]] overrides a point from an Event.",
+        "## The journal",
+        "The journal has tabs (Active, Done, Failed, All), the task tree of the picked quest, and buttons to track it or track only it. [[quest.ui.toggle-journal@1|Quest journal]] opens it; [[quest.quest.on-track@1|When a quest is tracked]] reacts to the player's choice.",
+        "> Try it in Tools > Strand > Demos > Modules > Quests."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-quests",
+      "title": "Quests and markers",
+      "icon": "scroll-text",
+      "order": 28,
+      "summary": "A task tree, an escort, hidden tasks, a quest counted from a variable, markers and a journal.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:quests",
+          "action": "open-demo:quests"
+        },
+        {
+          "text": "Press Play and try it: talk to the Warden with **E**, then squash the slimes. **J** opens the journal. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Warden**. His answers start quests with [[node:quest.quest.start@1]] and finish tasks with [[node:quest.task.complete@1]].",
+          "check": "selection:node:quest.quest.start@1",
+          "action": "select:Warden"
+        },
+        {
+          "text": "Select **Slime 1**. Squashing it counts with [[node:quest.task.add-progress@1]], only while [[node:quest.task.is@1]] says the task is active.",
+          "check": "selection:node:quest.task.add-progress@1",
+          "action": "select:Slime 1"
+        },
+        {
+          "text": "Select **Player**. [[node:quest.point.show@1]] puts a marker on the compass, on screen and on the minimap.",
+          "check": "selection:node:quest.point.show@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Quests and their tasks are assets. Read [[topic:quests-and-tasks]] and [[topic:quest-trees-and-markers]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-mushroom-gate",
+      "title": "The Mushroom Gate",
+      "icon": "scroll-text",
+      "order": 29,
+      "summary": "Dialogue, Quest and Inventory in a small village, with save and load.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:mushroom-gate",
+          "action": "open-demo:mushroom-gate"
+        },
+        {
+          "text": "Press Play and try it: talk to the guard with **E**, pick the mushrooms, loot the chest and open the gate. **F5** saves, **F9** loads. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Guard**. A [[node:dialogue.choice.menu@1]] starts the quest with [[node:quest.quest.start@1]]; when you bring the mushrooms, [[node:inventory.item.remove@1]] takes them.",
+          "check": "selection:node:quest.quest.start@1",
+          "action": "select:Guard"
+        },
+        {
+          "text": "Select **Mushroom 1**. Picking it adds an item with [[node:inventory.item.add@1]] and counts for the quest with [[node:quest.task.add-progress@1]].",
+          "check": "selection:node:inventory.item.add@1",
+          "action": "select:Mushroom 1"
+        },
+        {
+          "text": "Select **Gate**. It opens by itself when the quest is done: [[node:quest.quest.on-change@1]].",
+          "check": "selection:node:quest.quest.on-change@1",
+          "action": "select:Gate"
+        },
+        {
+          "text": "Read [[topic:save-games]]: one save keeps the quest, the backpack and the variables.",
+          "check": "manual"
+        }
       ]
     }
   ]

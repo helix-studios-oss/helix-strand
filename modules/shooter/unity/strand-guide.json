@@ -248,6 +248,168 @@
       "related": [
         "shooter.gun.add-ammo@1"
       ]
+    },
+    "shooter.gun.set-sight@1": {
+      "summary": "Makes a gun aim with another of its sights.",
+      "use": [
+        "A scope picked up in a level snaps onto the rifle.",
+        "A tutorial that shows each sight in turn."
+      ],
+      "tips": [
+        "> An empty *Sight* goes to the next one, as the sight button does (T, or up on the d-pad). It finishes with ok = false when the gun has no sight by that name.",
+        "> Each sight sets its own zoom, spread and look: *Down Sight* brings the gun to the eye, *Scope* hides the gun behind a scope, *Laser* draws a beam and *Trajectory* draws the arc a grenade will fly."
+      ],
+      "related": [
+        "shooter.gun.sight@1",
+        "shooter.event.on-sight@1",
+        "topic:sights-and-scopes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.hold-trigger@1": {
+      "summary": "Holds a gun's trigger down, or lets it go.",
+      "use": [
+        "A turret minigun that spins up and keeps firing.",
+        "An enemy flamethrower that pours while the player is near.",
+        "A flashlight a guard switches on."
+      ],
+      "tips": [
+        "> Unlike [[shooter.gun.fire@1|Fire]], the trigger stays down until another Hold the trigger lets it go: automatic guns keep shooting, streams keep pouring, barrels spin up, and a Toggle gun switches on.",
+        "> **Strand Turret** holds its gun's trigger by itself while it is lined up on its target."
+      ],
+      "related": [
+        "shooter.gun.fire@1",
+        "topic:special-guns",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.lean@1": {
+      "summary": "Makes the holder of a gun lean out round cover, or stand up straight.",
+      "use": [
+        "Enemies that lean out from behind a pillar to shoot.",
+        "Leaning the player automatically at the edge of cover."
+      ],
+      "tips": [
+        "> -1 leans out to the left, 1 to the right, 0 stands up. The player leans with Q and E (left and right on the d-pad).",
+        "> The camera moves and tilts with the lean, and the upper body bends by **Character Aim**'s *Lean Angle*."
+      ],
+      "related": [
+        "topic:sights-and-scopes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.wind.set@1": {
+      "summary": "Changes the wind that pushes flying bullets.",
+      "use": [
+        "A storm level where grenades drift.",
+        "A sniper challenge whose wind changes every few seconds."
+      ],
+      "tips": [
+        "> Only bullets that fly (a *Projectile Speed* above 0) feel it, each by its gun's *Wind Influence*. Hitscan bullets go straight.",
+        "> Strength 0 stills the air. The gun HUD shows where the wind blows and how hard."
+      ],
+      "related": [
+        "shooter.wind.speed@1",
+        "topic:surfaces-and-wind",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.is-aiming@1": {
+      "summary": "True while the player holds a gun's aim button.",
+      "use": [
+        "Slowing the player down while aiming.",
+        "Showing a tip only while aiming."
+      ],
+      "related": [
+        "shooter.gun.sight@1",
+        "topic:sights-and-scopes"
+      ]
+    },
+    "shooter.gun.is-jammed@1": {
+      "summary": "True while a gun is jammed.",
+      "use": [
+        "A \"Press R to clear\" hint.",
+        "Enemies that take cover while their gun is jammed."
+      ],
+      "tips": [
+        "> A gun jams by its *Jam Chance*; its trigger only clicks until a reload clears it."
+      ],
+      "related": [
+        "shooter.event.on-jam@1",
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.gun.sight@1": {
+      "summary": "The name of the sight a gun aims with now.",
+      "use": [
+        "The sight's name on your own HUD.",
+        "Checking that the scope is on before a long shot."
+      ],
+      "tips": [
+        "> Empty for a gun without Sights."
+      ],
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.event.on-sight@1"
+      ]
+    },
+    "shooter.wind.speed@1": {
+      "summary": "How hard the wind blows now, in m/s².",
+      "use": [
+        "A wind meter on the HUD.",
+        "Flags that flap harder with the wind."
+      ],
+      "related": [
+        "shooter.wind.set@1",
+        "topic:surfaces-and-wind"
+      ]
+    },
+    "shooter.event.on-sight@1": {
+      "summary": "Fires on a gun's own Events when it goes to another of its sights.",
+      "use": [
+        "A click when the scope goes on.",
+        "A hint that says what the new sight does."
+      ],
+      "tips": [
+        "> Args: `sight`, the new sight's name."
+      ],
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.gun.sight@1"
+      ]
+    },
+    "shooter.event.on-jam@1": {
+      "summary": "Fires on a gun's own Events when a shot jams it.",
+      "use": [
+        "A jam sound and a \"Jammed!\" text.",
+        "An enemy that shouts and runs for cover."
+      ],
+      "tips": [
+        "> [[shooter.gun.reload@1|Reload]] or the reload button clears it."
+      ],
+      "related": [
+        "shooter.gun.is-jammed@1",
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.gun.set-aim@1": {
+      "summary": "Changes how player guns aim: where the camera looks, at the cursor, across a side view or along the muzzle.",
+      "use": [
+        "A level that turns to a top-down view: guns aim at the cursor.",
+        "A side-scrolling stretch: guns aim at the cursor across the view.",
+        "Back to third person: guns aim where the camera looks."
+      ],
+      "tips": [
+        "> *Gun* can be the player: it changes every gun they carry.",
+        "> With *mouse* or *side* the cursor stays free and the character faces it; on a gamepad the right stick aims.",
+        "> Change the camera shot at the same time with [[camera.shot.change@1|Change shot]] so the view matches."
+      ],
+      "related": [
+        "camera.shot.change@1",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module"
+      ]
     }
   },
   "topics": [
@@ -272,7 +434,183 @@
         "shooter.gun.aim-at@1",
         "shooter.event.on-hit@1",
         "topic:health-and-damage",
-        "demo:arena-trial"
+        "demo:arena-trial",
+        "topic:sights-and-scopes",
+        "topic:special-guns",
+        "topic:surfaces-and-wind",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module",
+        "demo:range"
+      ]
+    },
+    {
+      "id": "sights-and-scopes",
+      "title": "Sights, scopes and leaning",
+      "icon": "scan",
+      "group": "concepts",
+      "order": 51,
+      "summary": "Give a gun several ways to aim: down the sights, a scope, a laser or a grenade arc. Lean out of cover.",
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.gun.lean@1",
+        "shooter.gun.is-aiming@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Sights",
+        "A gun's *Sights* list holds the ways it can aim. The sight button (T, or up on the d-pad) goes to the next one, and so does [[shooter.gun.set-sight@1|Switch sight]]. Each sight has its own *Zoom* (the field of view while aiming), *Distance* (how close the camera comes) and *Spread*.",
+        "- *Down Sight*: in first person the character brings the gun up to the eye. Put a child named **Sight** on the gun where the eye goes; without one it guesses a little over the muzzle line.",
+        "- *Scope*: the view closes in and the gun hides behind a scope with a reticle. Turn its *Crosshair* off.",
+        "- *Laser*: a beam from the muzzle to what it points at.",
+        "- *Trajectory*: the arc a grenade will fly, with a ring where it lands. The wind bends it.",
+        "## Leaning",
+        "Q and E (left and right on the d-pad) lean the player out of cover: the camera moves and tilts, and the upper body bends by **Character Aim**'s *Lean Angle*. Enemies lean with [[shooter.gun.lean@1|Lean]].",
+        "> [[shooter.gun.is-aiming@1|Is aiming]] and [[shooter.gun.sight@1|Sight]] tell Events how the player aims now; [[shooter.event.on-sight@1|When it changes sight]] fires on each change."
+      ]
+    },
+    {
+      "id": "special-guns",
+      "title": "Flamethrowers, miniguns and rockets",
+      "icon": "flame",
+      "group": "concepts",
+      "order": 52,
+      "summary": "Streams, spinning barrels, toggles, piercing, homing and timed bullets: all settings of Strand Gun.",
+      "related": [
+        "shooter.gun.hold-trigger@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Streams",
+        "*Stream* pours instead of shooting single bullets: it hurts everything in a cone of *Spread* degrees out to *Range*, *Fire Rate* times a second. Its look is the gun's *Stream Object*, shown while it pours, or a built-in flame.",
+        "## Spinning barrels and toggles",
+        "*Spin Up* is how many seconds the barrels spin before the first shot (a minigun); the part that spins goes in *Spinner*. *Toggle* switches the gun on and off with each press: a flashlight is a Toggle stream with *Damage* 0 and a light as its *Stream Object*.",
+        "## Bullets that fly",
+        "With a *Projectile Speed* above 0 bullets fly: *Projectile Gravity* drops them, *Projectile Drag* slows them and *Wind Influence* lets the wind push them. *Homing* turns them toward what the gun aims at (degrees a second), *Fuse* blows them up after that many seconds, and *Blast Radius* hurts everything around where they burst.",
+        "## Piercing",
+        "*Pierce* lets a bullet go on through that many bodies: a sniper with Pierce 2 hits three targets in a row.",
+        "> Enemies and turrets hold these guns' triggers with [[shooter.gun.hold-trigger@1|Hold the trigger]]."
+      ]
+    },
+    {
+      "id": "surfaces-and-wind",
+      "title": "Surfaces and wind",
+      "icon": "wind",
+      "group": "concepts",
+      "order": 53,
+      "summary": "Impacts that look and sound like what they hit; wind that pushes flying bullets.",
+      "related": [
+        "shooter.wind.set@1",
+        "shooter.event.on-hit@1",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Surfaces",
+        "Make a **Surface Type** asset (Create > Strand > Surface Type) for each material, with its impact sounds and effects, and add **Strand Surface** with that type to the objects made of it. Bullets that hit them use those instead of the gun's own impacts.",
+        "> [[shooter.event.on-hit@1|When a shot hits]] gets the surface's name in its `surface` arg.",
+        "## Wind",
+        "[[shooter.wind.set@1|Set wind]] sets where the wind blows and how hard. Only flying bullets feel it, each by its gun's *Wind Influence*. The gun HUD shows an arrow and the strength while there is wind, and [[shooter.wind.speed@1|Wind strength]] reads it."
+      ]
+    },
+    {
+      "id": "turrets-and-aim-modes",
+      "title": "Turrets, top-down and side aim",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 54,
+      "summary": "A turret that finds, follows and shoots the player; guns that aim at the cursor in top-down and side views.",
+      "related": [
+        "shooter.gun.set-aim@1",
+        "shooter.gun.hold-trigger@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Turrets",
+        "Add **Strand Turret** over a gun with *Player Controlled* off. Its *Yaw* part turns sideways and its *Pitch* part tilts (or one part does both). It looks for the nearest object tagged *Target Tag* within *Range*, turns at *Turn Speed* and fires once it is within *Fire Angle*; with *Needs Sight* on, walls and cover hide the player. With nothing to shoot it sweeps from side to side.",
+        "> Give the turret a **Strand Stats** with health: it stops when it dies.",
+        "## Top-down and side views",
+        "A gun's *Aim* picks where shots go: *Camera* (third and first person), *Mouse* (at the cursor on the ground, or along the right stick), *Side* (at the cursor across a side view) and *Muzzle*. With *Mouse* or *Side* the cursor stays free and the character turns to face it.",
+        "Change it from Events with [[shooter.gun.set-aim@1|Set gun aim]] when a level changes its camera: the Shooter demo turns to a top-down shot with *mouse* aim in its west yard, and to a side shot with *side* aim in its south gallery."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-shooter-module",
+      "title": "Eight guns",
+      "icon": "crosshair",
+      "order": 23,
+      "summary": "Sights, bullets that go through, grenades in the wind, a flamethrower, a homing rocket, cover and aim modes.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:shooter-module",
+          "action": "open-demo:shooter-module"
+        },
+        {
+          "text": "Press Play and try it: fire with the left mouse, aim with the right, **1-8** change guns and **Q / E** lean. **Esc** frees the cursor to click in the Editor. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Wind Pad**. Stepping on it sets the wind with [[node:shooter.wind.set@1]]: watch the grenade arc bend.",
+          "check": "selection:node:shooter.wind.set@1",
+          "action": "select:Wind Pad"
+        },
+        {
+          "text": "Select **Yard Zone**. Walking in switches to a top-down shot with [[node:camera.shot.change@1]] and aims with the mouse with [[node:shooter.gun.set-aim@1]].",
+          "check": "selection:node:shooter.gun.set-aim@1",
+          "action": "select:Yard Zone"
+        },
+        {
+          "text": "Select **Ammo Crate**. [[node:shooter.gun.add-ammo@1]] refills the gun in your hands.",
+          "check": "selection:node:shooter.gun.add-ammo@1",
+          "action": "select:Ammo Crate"
+        },
+        {
+          "text": "Each gun is an asset with its sight, bullets and sounds. Read [[topic:guns-and-shooting]], [[topic:sights-and-scopes]] and [[topic:special-guns]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-range",
+      "title": "The Shooting Range",
+      "icon": "crosshair",
+      "order": 24,
+      "summary": "Guns held with IK, recoil, reloads by hand and dummies that fall into their ragdoll.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:range",
+          "action": "open-demo:range"
+        },
+        {
+          "text": "Press Play and try it: shoot the dummies and the plates. **1-4** change guns, **V** goes first person and **X** switches shoulder. **Esc** frees the cursor to click in the Editor. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Dummy 1**. When its health runs out, [[node:stats.attribute.on-empty@1]] drops it into [[node:character.action.ragdoll@1]], waits and stands it up with full health ([[node:stats.attribute.fill@1]]).",
+          "check": "selection:node:stats.attribute.on-empty@1",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Select **Runner**. A moving target: [[node:character.action.walk-to@1]] back and forth in a loop.",
+          "check": "selection:node:character.action.walk-to@1",
+          "action": "select:Runner"
+        },
+        {
+          "text": "Select **Main Camera**. **V** and **X** change the shot with [[node:camera.shot.change@1]] and [[node:camera.shot.switch-shoulder@1]].",
+          "check": "selection:node:camera.shot.switch-shoulder@1",
+          "action": "select:Main Camera"
+        },
+        {
+          "text": "Read [[topic:guns-and-shooting]] and [[topic:camera-shots]].",
+          "check": "manual"
+        }
       ]
     }
   ]

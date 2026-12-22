@@ -380,7 +380,7 @@
       "id": "inventory.item.property@1",
       "kind": "signal",
       "title": "Item property",
-      "description": "A property of an item (a number or a text), or nothing when the item does not have it.",
+      "description": "A property of an item (a number or a text), or of the item it is a kind of; nothing when neither has it.",
       "icon": "tag",
       "summary": "{property} of {item}",
       "returns": "any",
@@ -472,6 +472,1315 @@
           "required": false,
           "default": null,
           "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.copy.set-value@1",
+      "kind": "instruction",
+      "title": "Set item value",
+      "description": "Gives one copy of an item a value of its own: a sword's durability, a lamp's oil. It acts on the bag's first copy that has values (else its first stack) and finishes with ok = false when the bag has none. With \"plus\", adds to a number (a negative value takes away).",
+      "icon": "pencil",
+      "summary": "Set {property} of {item} in {bag} {mode} {value}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "required": true,
+          "description": "The value's name: durability, charges, owner."
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "set",
+          "values": [
+            "set",
+            "add"
+          ],
+          "optionLabels": {
+            "set": "to",
+            "add": "plus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.copy.value@1",
+      "kind": "signal",
+      "title": "Item value",
+      "description": "A value of the copy a bag holds: its own value (Set item value), else the item's property. Numbers add what its sockets hold under the same name.",
+      "icon": "tag",
+      "summary": "{property} of the {item} in {bag}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "required": true,
+          "description": "The value's name."
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.sort@1",
+      "kind": "instruction",
+      "title": "Sort bag",
+      "description": "Merges part-filled stacks and orders the items. A grid bag is packed again, the biggest items first; ok = false when they could not be packed (nothing moves then).",
+      "icon": "list-ordered",
+      "summary": "Sort {bag} by {by}",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "by",
+          "type": "enum",
+          "required": false,
+          "default": "name",
+          "values": [
+            "name",
+            "kind",
+            "price",
+            "amount",
+            "weight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.expand@1",
+      "kind": "instruction",
+      "title": "Expand bag",
+      "description": "Makes a bag bigger, like a backpack upgrade: a list bag gets slots, a grid bag rows or columns. Finishes with ok = false when making it smaller would leave items without room.",
+      "icon": "scaling",
+      "summary": "Add {amount} {what} to {bag}",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many to add; negative makes it smaller."
+        },
+        {
+          "name": "what",
+          "type": "enum",
+          "required": false,
+          "default": "slots",
+          "values": [
+            "slots",
+            "rows",
+            "columns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.can-add@1",
+      "kind": "condition",
+      "title": "Has room for",
+      "description": "True when this many of an item fit in a bag: room in its stacks, free slots or cells, and weight.",
+      "icon": "package-check",
+      "summary": "{bag} has room for {amount} {item}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.bag.weight@1",
+      "kind": "signal",
+      "title": "Bag weight",
+      "description": "How heavy a bag's items are, its Max Weight, or the weight it can still take (0 when it has no limit).",
+      "icon": "weight",
+      "summary": "{which} weight of {bag}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "which",
+          "type": "enum",
+          "required": false,
+          "default": "current",
+          "values": [
+            "current",
+            "max",
+            "free"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.is-kind@1",
+      "kind": "condition",
+      "title": "Item is a kind of",
+      "description": "True when the item is this item or a kind of it (its Parent, or its Parent's Parent).",
+      "icon": "git-branch",
+      "summary": "{item} is a kind of {kind}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "description": "An item that others name as their Parent: weapon, potion.",
+          "hint": "item"
+        }
+      ]
+    },
+    {
+      "id": "inventory.item.price@1",
+      "kind": "signal",
+      "title": "Item price",
+      "description": "What one of an item is worth, before a shop's rates.",
+      "icon": "coins",
+      "summary": "price of {item}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        }
+      ]
+    },
+    {
+      "id": "inventory.socket.attach@1",
+      "kind": "instruction",
+      "title": "Attach to socket",
+      "description": "Puts one gem (rune, scope) from the bag into a free socket of an item there. Its number values add to the item's. Finishes with ok = false when there is no gem, no free socket or the socket does not take it.",
+      "icon": "gem",
+      "summary": "Attach {gem} to {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "gem",
+          "type": "string",
+          "required": true,
+          "description": "The item that goes in the socket.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.socket.detach@1",
+      "kind": "instruction",
+      "title": "Take out of socket",
+      "description": "Takes a socketed item out of an item and back into the bag. Finishes with ok = false when there is none or no room.",
+      "icon": "gem",
+      "summary": "Take [{gem} ]out of {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "gem",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The socketed item to take out. Empty: the last one.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.socket.can-attach@1",
+      "kind": "condition",
+      "title": "Can attach",
+      "description": "True when the bag holds the gem and an item with a free socket that takes it.",
+      "icon": "gem",
+      "summary": "{gem} can go in {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "gem",
+          "type": "string",
+          "required": true,
+          "description": "The item that goes in the socket.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.socket.on-attach@1",
+      "kind": "trigger",
+      "title": "When attached to a socket",
+      "description": "Fires when something is put in an item's socket. Target is the bag's owner; Args: item, name, gem.",
+      "icon": "gem",
+      "summary": "When something is attached to {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.socket.on-detach@1",
+      "kind": "trigger",
+      "title": "When taken out of a socket",
+      "description": "Fires when something is taken out of an item's socket. Target is the bag's owner; Args: item, name, gem.",
+      "icon": "gem",
+      "summary": "When something is taken out of {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.cooldown.start@1",
+      "kind": "instruction",
+      "title": "Start item cooldown",
+      "description": "Makes an item (and every item in its cooldown group) wait before it can be used again from this bag. Using an item with a Cooldown starts it by itself.",
+      "icon": "timer",
+      "summary": "Start the cooldown of {item} in {bag}[ for {seconds} s]",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": -1,
+          "description": "How long. Negative: the item's own Cooldown."
+        }
+      ]
+    },
+    {
+      "id": "inventory.cooldown.clear@1",
+      "kind": "instruction",
+      "title": "Clear item cooldown",
+      "description": "Ends a cooldown so the item can be used at once.",
+      "icon": "timer",
+      "summary": "Clear the cooldown of [{item} in ]{bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty: every cooldown of the bag.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.cooldown.is-cooling@1",
+      "kind": "condition",
+      "title": "Item is cooling down",
+      "description": "True while an item waits before it can be used again from this bag.",
+      "icon": "timer",
+      "summary": "{item} in {bag} is cooling down",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.cooldown.left@1",
+      "kind": "signal",
+      "title": "Cooldown left",
+      "description": "Seconds left before an item can be used again; 0 when it is ready.",
+      "icon": "timer",
+      "summary": "cooldown left of {item} in {bag}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.hotbar.set@1",
+      "kind": "instruction",
+      "title": "Put on hotbar",
+      "description": "Puts an item on a slot of a bag's hotbar (a Strand Hotbar shows it; its key uses it). An item sits on one slot at most.",
+      "icon": "layout-list",
+      "summary": "Put [{item} ]on hotbar slot {slot} of {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty clears the slot.",
+          "hint": "item"
+        },
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "The slot, 1 first."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.hotbar.use@1",
+      "kind": "instruction",
+      "title": "Use hotbar slot",
+      "description": "Uses the item on a hotbar slot, like pressing its key. Finishes with ok = false when the slot is empty, the bag has none or it is cooling down.",
+      "icon": "layout-list",
+      "summary": "Use hotbar slot {slot} of {bag}",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "The slot, 1 first."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.change@1",
+      "kind": "instruction",
+      "title": "Change money",
+      "description": "Gives or takes money (gold, credits). Spending more than the bag has changes nothing and finishes with ok = false, so an Else can say \"Not enough gold\".",
+      "icon": "coins",
+      "summary": "{mode} {amount} {currency} [to ]{bag}",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "How much. Negative spends."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty: the game's first currency.",
+          "hint": "currency"
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "add",
+          "values": [
+            "add",
+            "set"
+          ],
+          "optionLabels": {
+            "add": "add",
+            "set": "set to"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.move@1",
+      "kind": "instruction",
+      "title": "Move money",
+      "description": "Moves money from one bag to another (loot a purse, pay a toll). Moves what there is; ok = false when that is less than asked.",
+      "icon": "coins",
+      "summary": "Move {amount} {currency} from {from} to {to}",
+      "params": [
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": -1,
+          "description": "How much. Negative: all of it."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty: the game's first currency.",
+          "hint": "currency"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "From"
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "To"
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.has@1",
+      "kind": "condition",
+      "title": "Has money",
+      "description": "True when a bag carries at least this much money.",
+      "icon": "coins",
+      "summary": "{bag} has {amount} {currency}",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty: the game's first currency.",
+          "hint": "currency"
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.amount@1",
+      "kind": "signal",
+      "title": "Money",
+      "description": "How much money a bag carries, in the currency's smallest coin.",
+      "icon": "coins",
+      "summary": "{currency} of {bag}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty: the game's first currency.",
+          "hint": "currency"
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.text@1",
+      "kind": "signal",
+      "title": "Money as text",
+      "description": "A bag's money written with its currency's coins: \"1g 20s 5c\".",
+      "icon": "coins",
+      "summary": "{currency} of {bag} as text",
+      "returns": "string",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty: the game's first currency.",
+          "hint": "currency"
+        }
+      ]
+    },
+    {
+      "id": "inventory.wealth.on-change@1",
+      "kind": "trigger",
+      "title": "When money changes",
+      "description": "Fires when a bag's money goes up or down. Target is the bag's owner; Args: currency, amount (now), change.",
+      "icon": "coins",
+      "summary": "When {currency} of {bag} changes",
+      "params": [
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The currency's id. Empty means any.",
+          "hint": "currency"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.buy@1",
+      "kind": "instruction",
+      "title": "Buy item",
+      "description": "Buys items from a shop: the client pays the shop's price and gets them. All or nothing: ok = false when the shop lacks them, or the client lacks money or room.",
+      "icon": "shopping-cart",
+      "summary": "{client} buys {amount} {item} from {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "client",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who buys and sells: the player.",
+          "label": "Client"
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.sell@1",
+      "kind": "instruction",
+      "title": "Sell item",
+      "description": "Sells items to a shop for its price. All or nothing: ok = false when the client lacks them, or the shop does not buy them or cannot pay.",
+      "icon": "coins",
+      "summary": "{client} sells {amount} {item} to {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "client",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who buys and sells: the player.",
+          "label": "Client"
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.can-buy@1",
+      "kind": "condition",
+      "title": "Can buy",
+      "description": "True when the client could buy this now: the shop has them and the client has the money and room.",
+      "icon": "shopping-cart",
+      "summary": "{client} can buy {amount} {item} from {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "client",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who buys and sells: the player.",
+          "label": "Client"
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.can-sell@1",
+      "kind": "condition",
+      "title": "Can sell",
+      "description": "True when the client could sell this now.",
+      "icon": "coins",
+      "summary": "{client} can sell {amount} {item} to {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "client",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who buys and sells: the player.",
+          "label": "Client"
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.price@1",
+      "kind": "signal",
+      "title": "Shop price",
+      "description": "What a shop charges for one item, or pays for one.",
+      "icon": "coins",
+      "summary": "price of {item} at {shop} {side}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "required": false,
+          "default": "buy",
+          "values": [
+            "buy",
+            "sell"
+          ],
+          "optionLabels": {
+            "buy": "to buy",
+            "sell": "to sell"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.on-buy@1",
+      "kind": "trigger",
+      "title": "When an item is bought",
+      "description": "Fires when someone buys from a shop. Target is the client; Args: item, name, amount, price (paid in all).",
+      "icon": "shopping-cart",
+      "summary": "When {item} is bought from {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        }
+      ]
+    },
+    {
+      "id": "inventory.shop.on-sell@1",
+      "kind": "trigger",
+      "title": "When an item is sold",
+      "description": "Fires when someone sells to a shop. Target is the client; Args: item, name, amount, price (paid in all).",
+      "icon": "coins",
+      "summary": "When {item} is sold to {shop}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.make@1",
+      "kind": "instruction",
+      "title": "Craft",
+      "description": "Makes a recipe from the bag's items: takes the ingredients, puts in the results. All or nothing: ok = false when an ingredient is missing or the results do not fit.",
+      "icon": "hammer",
+      "summary": "Craft {recipe}[ ×{amount}] in {bag}",
+      "params": [
+        {
+          "name": "recipe",
+          "type": "string",
+          "required": true,
+          "description": "The recipe's id.",
+          "hint": "recipe"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many times."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.dismantle@1",
+      "kind": "instruction",
+      "title": "Dismantle",
+      "description": "Breaks items into their parts (an item's Dismantle list); what was in their sockets comes back too. ok = false when the bag lacks them or the parts do not fit.",
+      "icon": "wrench",
+      "summary": "Dismantle {amount} {item} in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.can-make@1",
+      "kind": "condition",
+      "title": "Can craft",
+      "description": "True when the bag has the ingredients and room for the results.",
+      "icon": "hammer",
+      "summary": "{bag} can craft {recipe}[ ×{amount}]",
+      "params": [
+        {
+          "name": "recipe",
+          "type": "string",
+          "required": true,
+          "description": "The recipe's id.",
+          "hint": "recipe"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.can-dismantle@1",
+      "kind": "condition",
+      "title": "Can dismantle",
+      "description": "True when the bag holds the items, they break into something and the parts fit.",
+      "icon": "wrench",
+      "summary": "{bag} can dismantle {amount} {item}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "How many."
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.on-craft@1",
+      "kind": "trigger",
+      "title": "When crafted",
+      "description": "Fires when a recipe is made. Target is the bag's owner; Args: recipe, name, item (its first result), amount (times).",
+      "icon": "hammer",
+      "summary": "When {recipe} is crafted in {bag}",
+      "params": [
+        {
+          "name": "recipe",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The recipe's id. Empty means any.",
+          "hint": "recipe"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.craft.on-dismantle@1",
+      "kind": "trigger",
+      "title": "When dismantled",
+      "description": "Fires when items are dismantled. Target is the bag's owner; Args: item, name, amount.",
+      "icon": "wrench",
+      "summary": "When {item} is dismantled in {bag}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id. Empty means any item.",
+          "hint": "item"
+        },
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.open-transfer@1",
+      "kind": "instruction",
+      "title": "Open two bags",
+      "description": "Shows two bags side by side (a chest, a bank, a stash). Clicking an item moves it across; dragging puts it where it drops.",
+      "icon": "archive-restore",
+      "summary": "Open {bag} beside {other}[ titled {title}][ {mode}]",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag.",
+          "label": "Bag"
+        },
+        {
+          "name": "other",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The chest, bank or stash shown beside the bag.",
+          "label": "Other bag"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "optionLabels": {
+            "continue": "and go on",
+            "wait": "and wait until it closes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.open-shop@1",
+      "kind": "instruction",
+      "title": "Open shop",
+      "description": "Shows a shop's stock beside the client's bag, with prices and money. Clicking the shop's items buys them; clicking the client's sells them.",
+      "icon": "store",
+      "summary": "Open the shop {shop} for {client}[ titled {title}][ {mode}]",
+      "params": [
+        {
+          "name": "shop",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object whose bag is the shop's stock (a Strand Shop sets its prices).",
+          "label": "Shop"
+        },
+        {
+          "name": "client",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who buys and sells: the player.",
+          "label": "Client"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "optionLabels": {
+            "continue": "and go on",
+            "wait": "and wait until it closes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory.ui.open-crafting@1",
+      "kind": "instruction",
+      "title": "Open crafting",
+      "description": "Shows the recipes of a station, what each needs and what the bag has, with a button to make them. Items with parts are dismantled from their menu.",
+      "icon": "hammer",
+      "summary": "Open crafting[ at {station}] for {bag}[ titled {title}][ {mode}]",
+      "params": [
+        {
+          "name": "bag",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object that carries the bag. Objects without a Strand Inventory get an empty bag."
+        },
+        {
+          "name": "station",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Lists only the recipes made here (anvil, alchemy). Empty: every recipe."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "optionLabels": {
+            "continue": "and go on",
+            "wait": "and wait until it closes"
+          }
         }
       ]
     }

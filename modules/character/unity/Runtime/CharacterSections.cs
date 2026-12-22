@@ -40,18 +40,22 @@ namespace Strand.Modules.Character
             bool want = (enabled || looking != null) && character.State?.Ragdoll != true && Point(character, looking, out point);
             if (want)
             {
-                var to = point - character.transform.position;
+                var to = point - StrandCharacter.HeadOf(character.gameObject);
                 to.y = 0;
-                want = to.sqrMagnitude < 1e-4f || Vector3.Angle(character.transform.forward, to) <= maxAngle;
+                // Right over or inside the head the direction swings with every breath: fade out instead of shaking.
+                near = Mathf.Clamp01((to.magnitude - 0.2f) / 0.4f);
+                // A little slack once looking, so a target on the edge doesn't flicker in and out.
+                want = near > 0f && Vector3.Angle(character.transform.forward, to) <= maxAngle + (blend > 0f ? 10f : 0f);
             }
             blend = Mathf.MoveTowards(blend, want ? 1f : 0f, speed * dt);
             if (blend <= 0f) return;
             if (want) last = point;
-            animator.SetLookAtWeight(weight * blend, body, head, 1f, 0.5f);
+            animator.SetLookAtWeight(weight * blend * near, body, head, 1f, 0.5f);
             animator.SetLookAtPosition(last);
         }
 
         Vector3 last;
+        float near = 1f;
 
         bool Point(StrandCharacter character, GameObject? looking, out Vector3 point)
         {
@@ -116,7 +120,7 @@ namespace Strand.Modules.Character
             var foot = animator.GetIKPosition(goal);
             float feet = character.transform.position.y;
             var from = new Vector3(foot.x, feet + reach, foot.z);
-            if (!Physics.Raycast(from, Vector3.down, out var hit, reach * 2f, ground, QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(character.transform))
+            if (!Ground.Below(character.transform, from, reach * 2f, ground, out var hit))
             {
                 animator.SetIKPositionWeight(goal, 0f);
                 animator.SetIKRotationWeight(goal, 0f);
@@ -194,7 +198,7 @@ namespace Strand.Modules.Character
             float accel = started ? (local.z - lastLocalZ) / dt : 0f;
             lastLocalZ = local.z;
             started = true;
-            bool on = !state.Ragdoll && state.Controller == null;
+            bool on = !state.Ragdoll && state.Controller == null && !state.Prone; // bending a body lying face down drives it into the floor
             float wantForward = on ? Mathf.Clamp(accel / top, -1f, 1f) : 0f;
             float wantSide = on ? Mathf.Clamp(local.x / top, -1f, 1f) : 0f;
             float time = smoothing * (wantForward >= forward ? 0.5f : 1f);
@@ -233,6 +237,12 @@ namespace Strand.Modules.Character
         [Tooltip("Played when no surface matches. Steps happen every Step Length meters (Motion > Body).")]
         public AudioClip[] clips = new AudioClip[0];
 
+        [Tooltip("Played while running. Empty: the clips above.")]
+        public AudioClip[] runClips = new AudioClip[0];
+
+        [Tooltip("Played while crouched or crawling. Empty: the clips above.")]
+        public AudioClip[] crouchClips = new AudioClip[0];
+
         [Tooltip("Sounds for tagged ground (wood, metal, grass…).")]
         public List<Surface> surfaces = new List<Surface>();
 
@@ -244,7 +254,11 @@ namespace Strand.Modules.Character
         [Tooltip("Running steps are louder by this much.")]
         [Range(1f, 2f)] public float runBoost = 1.3f;
 
+        [Tooltip("How much of it is 3D: 1 is heard from where the character is (louder nearby, to its side of the view), 0 the same everywhere.")]
         [Range(0f, 1f)] public float spatialBlend = 1f;
+
+        [Tooltip("Meters from the listener (the camera), for 3D steps: at full volume within the first, fading evenly to silence at the second.")]
+        public Vector2 range = new Vector2(5f, 30f);
 
         AudioSource? source;
         int lastClip = -1;
@@ -252,7 +266,7 @@ namespace Strand.Modules.Character
         internal void Play(StrandCharacter character, CharacterState state, CharacterEvent e)
         {
             if (!enabled || e.Kind != CharacterEventKind.Step) return;
-            var list = ClipsFor(character);
+            var list = ClipsFor(character, state);
             if (list == null || list.Length == 0) return;
             int i = UnityEngine.Random.Range(0, list.Length);
             if (list.Length > 1 && i == lastClip) i = (i + 1) % list.Length;
@@ -267,15 +281,22 @@ namespace Strand.Modules.Character
                 source.playOnAwake = false;
             }
             source.spatialBlend = spatialBlend;
+            // Even falloff: Unity's default one never reaches silence, and is already faint at a third person camera's distance.
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = Mathf.Min(range.x, range.y);
+            source.maxDistance = Mathf.Max(range.x, range.y);
+            source.dopplerLevel = 0f;
             source.pitch = UnityEngine.Random.Range(Mathf.Min(pitch.x, pitch.y), Mathf.Max(pitch.x, pitch.y));
             source.PlayOneShot(clip, volume * (state.Sprinting ? runBoost : 1f));
         }
 
-        AudioClip[]? ClipsFor(StrandCharacter character)
+        AudioClip[]? ClipsFor(StrandCharacter character, CharacterState state)
         {
-            if (surfaces.Count > 0 && Physics.Raycast(character.transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore))
+            if (surfaces.Count > 0 && Ground.Below(character.transform, character.transform.position + Vector3.up * 0.3f, 1f, ~0, out var hit))
                 foreach (var s in surfaces)
                     if (s.clips.Length > 0 && hit.collider.CompareTag(s.tag)) return s.clips;
+            if ((state.Crouching || state.Prone) && crouchClips.Length > 0) return crouchClips;
+            if (state.Sprinting && runClips.Length > 0) return runClips;
             return clips;
         }
 
@@ -357,7 +378,7 @@ namespace Strand.Modules.Character
             // Stand up where the body lies, facing the way the hips point.
             var hips = Hips(character, animator);
             var at = hips != null ? hips.position : character.transform.position;
-            if (Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var hit, 5f, ground, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(character.transform))
+            if (Ground.Below(character.transform, at + Vector3.up * 0.5f, 5f, ground, out var hit))
                 at = hit.point;
             var facing = hips != null ? Vector3.ProjectOnPlane(hips.forward, Vector3.up) : character.transform.forward;
             if (facing.sqrMagnitude < 1e-4f) facing = character.transform.forward;
@@ -394,5 +415,21 @@ namespace Strand.Modules.Character
 
         /// <summary>Goes limp, keeping <paramref name="velocity"/>, or stands up where the body lies.</summary>
         bool SetLimp(bool on, Vector3 velocity);
+    }
+
+    /// <summary>The ground under a point, looking past the character's own colliders (its ragdoll's limbs).</summary>
+    static class Ground
+    {
+        static readonly RaycastHit[] hits = new RaycastHit[16];
+
+        public static bool Below(Transform self, Vector3 from, float distance, int mask, out RaycastHit hit)
+        {
+            hit = default;
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, distance, mask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < n; i++)
+                if (hits[i].distance < best && !hits[i].transform.IsChildOf(self)) { best = hits[i].distance; hit = hits[i]; }
+            return best < float.MaxValue;
+        }
     }
 }

@@ -177,6 +177,13 @@ namespace Strand.Modules.Camera
         public double MinPitch = -40;
         public double MaxPitch = 75;
 
+        /// <summary>
+        /// Third person: when set, the camera slides on a curve through three rings around Follow instead of a
+        /// sphere at <see cref="Distance"/>: Min Pitch is on the bottom ring, Max Pitch on the top one. The zoom
+        /// scales it by the zoomed distance over Distance.
+        /// </summary>
+        public OrbitRings? Rings;
+
         /// <summary>When set, the yaw stays within this many degrees of the start yaw (Anchor: of the object's facing).</summary>
         public double? MaxYaw;
 
@@ -211,6 +218,23 @@ namespace Strand.Modules.Camera
 
         /// <summary>The player's zoom input changes the zoom level.</summary>
         public bool UseZoomInput = true;
+
+        // ---- aiming (Third person, First person): while the player holds the aim button
+
+        /// <summary>Third person: meters from the pivot while aiming; null keeps the distance.</summary>
+        public double? AimDistance;
+
+        /// <summary>Third person: meters to the side while aiming, on the shoulder the shot is on; null keeps the side.</summary>
+        public double? AimSide;
+
+        /// <summary>Field of view while aiming; null keeps it.</summary>
+        public double? AimFov;
+
+        /// <summary>Look speed while aiming (1: the same).</summary>
+        public double AimSensitivity = 1;
+
+        /// <summary>Seconds aiming takes to come in and to go back.</summary>
+        public double AimSmooth = 0.1;
 
         // ---- first person feel
 
@@ -292,14 +316,48 @@ namespace Strand.Modules.Camera
         }
     }
 
+    /// <summary>A ring of a third person orbit: meters above Follow's position, and meters away from it.</summary>
+    public readonly struct OrbitRing
+    {
+        public OrbitRing(double height, double radius) { Height = height; Radius = radius; }
+        public double Height { get; }
+        public double Radius { get; }
+    }
+
+    /// <summary>Three rings that shape a third person orbit, like a crane: the camera slides on a curve through them.</summary>
+    public readonly struct OrbitRings
+    {
+        public OrbitRings(OrbitRing top, OrbitRing middle, OrbitRing bottom) { Top = top; Middle = middle; Bottom = bottom; }
+        public OrbitRing Top { get; }
+        public OrbitRing Middle { get; }
+        public OrbitRing Bottom { get; }
+
+        /// <summary>The point of the curve at <paramref name="t"/>: 0 on the bottom ring, 0.5 on the middle one, 1 on the top one.</summary>
+        public OrbitRing At(double t)
+        {
+            t = Math.Max(0, Math.Min(1, t));
+            // The parabola through the three rings (at t 0, 0.5 and 1).
+            double b = (1 - t) * (1 - 2 * t), m = 4 * t * (1 - t), u = t * (2 * t - 1);
+            return new OrbitRing(b * Bottom.Height + m * Middle.Height + u * Top.Height, Math.Max(0, b * Bottom.Radius + m * Middle.Radius + u * Top.Radius));
+        }
+
+        /// <summary>Where a pitch puts the camera on the curve: Min Pitch at the bottom, Max Pitch at the top.</summary>
+        public static double T(double pitch, double minPitch, double maxPitch) =>
+            maxPitch - minPitch < 1e-6 ? 0.5 : Math.Max(0, Math.Min(1, (pitch - minPitch) / (maxPitch - minPitch)));
+    }
+
     /// <summary>The player's look input this tick: X turns right and Y up (degrees), Zoom moves in (scroll notches).</summary>
     public readonly struct LookInput
     {
-        public LookInput(double x, double y, double zoom = 0) { X = x; Y = y; Zoom = zoom; }
+        public LookInput(double x, double y, double zoom = 0, bool aim = false) { X = x; Y = y; Zoom = zoom; Aim = aim; }
         public double X { get; }
         public double Y { get; }
         public double Zoom { get; }
-        public bool IsNone => X == 0 && Y == 0 && Zoom == 0;
+
+        /// <summary>The player holds the aim button (see <see cref="ShotSettings.AimFov"/>).</summary>
+        public bool Aim { get; }
+
+        public bool IsNone => X == 0 && Y == 0 && Zoom == 0 && !Aim;
         public static readonly LookInput None = new LookInput(0, 0);
     }
 

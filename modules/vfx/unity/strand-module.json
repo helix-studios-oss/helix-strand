@@ -1,0 +1,34 @@
+{
+  "format": "strand.module/0",
+  "id": "vfx",
+  "name": "VFX",
+  "version": "0.1.0-preview.1",
+  "summary": "Death effects: the body breaks into translucent cubes that glitch, fall and go out like sparks.",
+  "description": "Add a Strand Death Effect to a character or an NPC. When its Strand Stats health runs out (or when the Play death effect Instruction runs), its body is cut into small cubes on a grid, trembles for a moment as a torn silhouette, and bursts: the cubes jump in jerks like a retro glitch, fall, bounce on the floor and go out one by one like sparks. Everything is set in the Inspector: the size, number, colour and opacity of the cubes, the strength of the burst, how glitchy it moves, gravity and bounce, how long they last, a delay for a death animation or a ragdoll fall, and what happens to the body afterwards. A Preview button plays it in the Scene view without entering Play mode. When its death effect starts and When its death effect ends fire on the character's own Events, for sounds, loot and respawns.",
+  "icon": "sparkles",
+  "color": "#E879F9",
+  "category": "Presentation",
+  "nodes": "vfx.*",
+  "license": "MIT OR Apache-2.0",
+  "authors": [
+    "Helix Studios"
+  ],
+  "repository": "https://github.com/maxshdev/helix-strand",
+  "docs": "README.md",
+  "tags": [
+    "vfx",
+    "effects",
+    "death",
+    "glitch",
+    "dissolve"
+  ],
+  "engines": {
+    "unity": {
+      "assembly": "HelixStudios.Strand.Vfx",
+      "editorAssembly": "HelixStudios.Strand.Vfx.Editor"
+    }
+  },
+  "dependencies": {
+    "stats": "0.1.0-preview.1"
+  }
+}

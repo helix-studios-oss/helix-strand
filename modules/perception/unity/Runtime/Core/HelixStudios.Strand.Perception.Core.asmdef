@@ -1,0 +1,17 @@
+{
+    "name": "HelixStudios.Strand.Perception.Core",
+    "rootNamespace": "Strand.Modules.Perception",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Behavior.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

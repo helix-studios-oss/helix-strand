@@ -28,8 +28,19 @@ Actions, set up in the Inspector and shared in Action Sets.
 - Reflexes: another module (Traversal's parkour) may take the character over before it moves, on a
   jump or crouch press.
 - Set stance crouches and stands up at once, also while another module controls the character (cover).
+- **Props**: Attach prop puts a prefab on a bone (hands, feet, head, chest, hips or the whole body),
+  at its own size even on rigs in centimeters, with its colliders off; Remove prop. **Clothes**: Wear
+  clothes binds a skinned mesh to the character's bones by name, Take off clothes removes it.
+- **Targets**: Set target, Clear target, Current target, Has target and *When the target changes*,
+  for lock-on and enemy selection.
+- Make invulnerable for some seconds; Set busy and Is busy (arms, one arm, legs or all), so other
+  Events know that a hand is taken.
 - A ragdoll hook: a component that implements **IStrandRagdollBody** (the Ragdoll module's Strand
   Ragdoll) runs Start ragdoll and Recover from ragdoll instead of the Ragdoll section.
+- Character Aim: **Lean** bends the spine, chest and head out to the side (*Lean Angle*), **Down
+  Sight** brings a held gun to the eye in first person (its *Sight* child, or a little over the muzzle
+  line, at *Down Sight Distance*), and the **Target** hook lets a module point the aim and the facing
+  somewhere else than the camera (the Shooter's cursor aim).
 
 ## [0.2.0-preview.1] - 2026-12-12
 

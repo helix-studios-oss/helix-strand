@@ -9,19 +9,20 @@
       "title": "Say",
       "description": "Shows a line in the dialogue box and waits until the player continues. Opens the conversation if none is open; while another Event is talking, waits for it to end.",
       "icon": "message-circle",
-      "summary": "{speaker}[ as {name}] says “{text}”[ for {seconds} s]",
+      "summary": "{speaker}[ as {name}] says “{text}”[ ({expression})][ for {seconds} s]",
       "params": [
         {
           "name": "speaker",
           "type": "object",
           "required": false,
           "default": null,
-          "description": "Who speaks. The name shown is its Strand Speaker name, or the object's name."
+          "description": "Who speaks. The name shown is its Strand Speaker name (or its actor's), or the object's name."
         },
         {
           "name": "text",
           "type": "string",
           "required": true,
+          "description": "The line. **bold**, *italic* and <color=#F59E0B>color</color> work; {name} puts in a variable (local, else global).",
           "hint": "multiline"
         },
         {
@@ -37,8 +38,63 @@
           "type": "number",
           "required": false,
           "default": 0,
-          "description": "Seconds after which the line goes on by itself. 0 waits for the player.",
+          "description": "Seconds after which the line goes on by itself. 0 waits for Until.",
           "label": "Auto continue"
+        },
+        {
+          "name": "expression",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The portrait to show: an expression of the speaker's actor (happy, angry…). Empty: its usual one."
+        },
+        {
+          "name": "voice",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "A voice clip played with the line.",
+          "hint": "audio"
+        },
+        {
+          "name": "gesture",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "An Animator state the speaker plays while it talks (on its Speaker's gesture layer, whose mask decides which bones move)."
+        },
+        {
+          "name": "until",
+          "type": "enum",
+          "required": false,
+          "default": "input",
+          "values": [
+            "input",
+            "voice",
+            "gesture"
+          ],
+          "description": "What ends the line when Auto continue is 0.",
+          "label": "Until",
+          "optionLabels": {
+            "input": "the player continues",
+            "voice": "the voice ends",
+            "gesture": "the gesture ends"
+          }
+        },
+        {
+          "name": "shot",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "A camera shot shown during the line. Empty: the speaker's Strand Speaker shot, if it has one.",
+          "label": "Camera"
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Marks this tag visited when the line shows (see Was visited)."
         }
       ]
     },
@@ -54,6 +110,7 @@
           "name": "text",
           "type": "string",
           "required": true,
+          "description": "The line. **bold**, *italic*, <color=…> and {variables} work.",
           "hint": "multiline"
         },
         {
@@ -61,8 +118,72 @@
           "type": "number",
           "required": false,
           "default": 0,
-          "description": "Seconds after which the line goes on by itself. 0 waits for the player.",
+          "description": "Seconds after which the line goes on by itself. 0 waits for Until.",
           "label": "Auto continue"
+        },
+        {
+          "name": "voice",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "A voice clip played with the line.",
+          "hint": "audio"
+        },
+        {
+          "name": "until",
+          "type": "enum",
+          "required": false,
+          "default": "input",
+          "values": [
+            "input",
+            "voice"
+          ],
+          "label": "Until",
+          "optionLabels": {
+            "input": "the player continues",
+            "voice": "the voice ends"
+          }
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Marks this tag visited when the line shows."
+        }
+      ]
+    },
+    {
+      "id": "dialogue.line.random@1",
+      "kind": "instruction",
+      "title": "Random line",
+      "description": "Runs one of the Instructions inside, picked at random: greetings and barks that do not sound the same every time.",
+      "icon": "shuffle",
+      "summary": "One random line[ ({order})]",
+      "params": [
+        {
+          "name": "lines",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "The lines to pick from: each Instruction inside is one (a Say, or anything else)."
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "required": false,
+          "default": "no-repeat",
+          "values": [
+            "random",
+            "no-repeat",
+            "each-once"
+          ],
+          "description": "How it picks.",
+          "optionLabels": {
+            "random": "any",
+            "no-repeat": "not the same twice in a row",
+            "each-once": "each once, then again"
+          }
         }
       ]
     },
@@ -70,9 +191,9 @@
       "id": "dialogue.choice.menu@1",
       "kind": "instruction",
       "title": "Choice",
-      "description": "Lets the player choose one of the Options inside it, below the last line. Options whose Conditions are false are not shown. Runs the chosen Option, then goes on. Finishes with ok = false when no option can be shown. Put it in a Repeat to come back to the menu, and leave with Break.",
+      "description": "Lets the player choose one of the Options inside it, below the last line. Runs the chosen Option, then goes on. Finishes with ok = false when no option can be picked (or the timer ran out with none). Put it in a While to come back to the menu, and leave with Break.",
       "icon": "messages-square",
-      "summary": "Let the player choose",
+      "summary": "Let the player choose[ in {seconds} s]",
       "params": [
         {
           "name": "options",
@@ -80,6 +201,69 @@
           "required": false,
           "default": [],
           "description": "Option nodes. Each one shows a text; the chosen one runs its Instructions."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Seconds to choose. 0: no timer.",
+          "label": "Timer"
+        },
+        {
+          "name": "timeout",
+          "type": "enum",
+          "required": false,
+          "default": "first",
+          "values": [
+            "first",
+            "last",
+            "random",
+            "none"
+          ],
+          "description": "What is picked when the timer ends.",
+          "label": "When time runs out",
+          "optionLabels": {
+            "none": "pick none (ok = false)"
+          }
+        },
+        {
+          "name": "unavailable",
+          "type": "enum",
+          "required": false,
+          "default": "hide",
+          "values": [
+            "hide",
+            "show"
+          ],
+          "description": "Options whose Show when is false: hidden, or shown but not pickable.",
+          "label": "Unavailable options",
+          "optionLabels": {
+            "show": "show them greyed out"
+          }
+        },
+        {
+          "name": "hideSeen",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Hides the options the player picked before (in any conversation, saved).",
+          "label": "Hide picked ones"
+        },
+        {
+          "name": "skipSingle",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "With only one option to pick, picks it without showing the menu.",
+          "label": "Pick a lone option"
+        },
+        {
+          "name": "shuffle",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Shows the options in a random order."
         }
       ]
     },
@@ -94,14 +278,15 @@
         {
           "name": "text",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The answer. {variables} and markup work."
         },
         {
           "name": "when",
           "type": "conditions",
           "required": false,
           "default": [],
-          "description": "The option is shown only when these are true.",
+          "description": "The option can be picked only when these are true.",
           "label": "Show when"
         },
         {
@@ -113,11 +298,18 @@
             "always",
             "once"
           ],
-          "description": "\"only once\" hides the option after the player picks it.",
+          "description": "\"only once\" hides the option after the player picks it (saved).",
           "optionLabels": {
             "always": "every time",
             "once": "only once"
           }
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Marks this tag visited when the player picks it."
         },
         {
           "name": "then",
@@ -125,6 +317,116 @@
           "required": false,
           "default": [],
           "description": "What happens when the player picks it."
+        }
+      ]
+    },
+    {
+      "id": "dialogue.bubble.say@1",
+      "kind": "instruction",
+      "title": "Bubble",
+      "description": "A speech bubble over a character's head that does not stop the game or open a conversation: barks, villagers chatting, a hint.",
+      "icon": "message-square-text",
+      "summary": "{speaker} bubbles “{text}”",
+      "params": [
+        {
+          "name": "speaker",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Over whose head."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "What it says. {variables} and markup work.",
+          "hint": "multiline"
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 3,
+          "description": "How long the bubble stays."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Waits until the bubble goes.",
+          "label": "Wait for it"
+        }
+      ]
+    },
+    {
+      "id": "dialogue.tag.visit@1",
+      "kind": "instruction",
+      "title": "Mark visited",
+      "description": "Marks a tag visited. Lines and options mark their own tag too. Saved with the Save module.",
+      "icon": "book-marked",
+      "summary": "Mark “{tag}” visited",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": true,
+          "description": "Any name: met-bram, told-the-secret…"
+        }
+      ]
+    },
+    {
+      "id": "dialogue.tag.forget@1",
+      "kind": "instruction",
+      "title": "Forget visited",
+      "description": "Forgets a visited tag, so the conversation acts as if it never happened.",
+      "icon": "undo-2",
+      "summary": "Forget[ “{tag}”] visited",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The tag to forget. Empty: every tag and every picked option."
+        }
+      ]
+    },
+    {
+      "id": "dialogue.tag.visited@1",
+      "kind": "condition",
+      "title": "Was visited",
+      "description": "True when a tag was visited: a line or an option with that tag was shown or picked, or Mark visited ran. \"Already said\", \"met before\".",
+      "icon": "book-marked",
+      "summary": "“{tag}” was visited",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "dialogue.conversation.set-style@1",
+      "kind": "instruction",
+      "title": "Dialogue style",
+      "description": "Changes how the dialogue box looks, from now on. Saved with the Save module.",
+      "icon": "palette",
+      "summary": "Dialogue style {style}",
+      "params": [
+        {
+          "name": "style",
+          "type": "enum",
+          "required": false,
+          "default": "classic",
+          "values": [
+            "classic",
+            "chat",
+            "pixel",
+            "neon"
+          ],
+          "description": "classic: a box at the bottom; chat: message bubbles; pixel: a retro box; neon: glowing lines."
         }
       ]
     },
@@ -162,6 +464,15 @@
       "description": "Fires when a conversation closes. Target is the owner of the Event that talked.",
       "icon": "message-circle-x",
       "summary": "When a conversation ends",
+      "params": []
+    },
+    {
+      "id": "dialogue.line.on-line@1",
+      "kind": "trigger",
+      "title": "When a line shows",
+      "description": "Fires for every line of a conversation. Target is the speaker (none for narration). Args: name, text, tag.",
+      "icon": "message-circle",
+      "summary": "When a line shows",
       "params": []
     }
   ]

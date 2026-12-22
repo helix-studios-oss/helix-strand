@@ -236,7 +236,9 @@
       "related": [
         "module:save",
         "node:save.game.save@1",
-        "topic:recipe-checkpoint"
+        "topic:recipe-checkpoint",
+        "demo:basics",
+        "demo:mushroom-gate"
       ]
     }
   ]

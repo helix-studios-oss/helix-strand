@@ -307,6 +307,612 @@
           }
         }
       ]
+    },
+    "inventory.copy.set-value@1": {
+      "summary": "Gives one copy of an item a value of its own: this sword's durability, this wand's charges. Other copies keep the item's property.",
+      "use": [
+        "Durability that wears down with each hit.",
+        "Charges, an owner's name, an engraving."
+      ],
+      "related": [
+        "inventory.copy.value@1",
+        "inventory.item.property@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> The copy is the bag's first stack of the item. A copy with values of its own never stacks with plain ones, and keeps them when it moves to another bag or is saved.",
+        "> *Add* starts from the item's property when the copy has no value yet."
+      ]
+    },
+    "inventory.copy.value@1": {
+      "summary": "A value of the copy a bag holds: its own (Set item value), else the item's property. Numbers add what its sockets hold under the same name.",
+      "use": [
+        "Show a sword's durability; break it at 0.",
+        "Damage with the gems in its sockets."
+      ],
+      "related": [
+        "inventory.copy.set-value@1",
+        "inventory.socket.attach@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Use *Item property* for the value every copy shares."
+      ]
+    },
+    "inventory.bag.sort@1": {
+      "summary": "Merges part-filled stacks and orders the items by name, kind, price, amount or weight. A grid bag is packed again, the biggest items first.",
+      "use": [
+        "A Sort button of your own.",
+        "Tidy a chest before the player opens it."
+      ],
+      "related": [
+        "inventory.bag.expand@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Finishes with ok = false when a grid could not be packed; nothing moves then.",
+        "> The window has a *Sort by* button that does the same."
+      ]
+    },
+    "inventory.bag.expand@1": {
+      "summary": "Makes a bag bigger, like a backpack upgrade: a list bag gets slots, a grid bag rows or columns. A negative amount makes it smaller.",
+      "use": [
+        "A backpack upgrade item (its *When used* Event).",
+        "A bank that grows with the player's level."
+      ],
+      "related": [
+        "inventory.bag.can-add@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Finishes with ok = false when making it smaller would leave items without room."
+      ]
+    },
+    "inventory.bag.can-add@1": {
+      "summary": "True when this many of an item fit in a bag: room in its stacks, free slots or cells, and weight.",
+      "use": [
+        "Give a reward only when it fits; otherwise say so.",
+        "A pickup that stays when the bag is full."
+      ],
+      "related": [
+        "inventory.bag.is-full@1",
+        "inventory.item.add@1",
+        "demo:inventory"
+      ]
+    },
+    "inventory.bag.weight@1": {
+      "summary": "How heavy a bag's items are, its Max Weight, or the weight it can still take (0 when it has no limit).",
+      "use": [
+        "Slow the player down past half the weight.",
+        "A HUD bar of the load."
+      ],
+      "related": [
+        "inventory.bag.can-add@1",
+        "topic:items-and-bags"
+      ],
+      "tips": [
+        "> An item's Weight is set on its asset."
+      ]
+    },
+    "inventory.item.is-kind@1": {
+      "summary": "True when the item is this item or a kind of it: its Parent, or its Parent's Parent.",
+      "use": [
+        "\"Any weapon\", \"any food\" in a condition.",
+        "A door that opens with any key."
+      ],
+      "related": [
+        "inventory.item.property@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Triggers that name an item (When used, When added, When bought…) also fire for its kinds: a When used on *food* fires for bread and apples."
+      ]
+    },
+    "inventory.item.price@1": {
+      "summary": "What one of an item is worth, before a shop's rates. An item with no Price takes its Parent's.",
+      "use": [
+        "Show a value in a tooltip of your own.",
+        "A reward worth a fixed price."
+      ],
+      "related": [
+        "inventory.shop.price@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.socket.attach@1": {
+      "summary": "Puts one gem (rune, scope) from the bag into a free socket of an item there. Its number values add to the item's, and its price to the item's.",
+      "use": [
+        "A gem smith NPC.",
+        "Sockets filled as a quest reward."
+      ],
+      "related": [
+        "inventory.socket.detach@1",
+        "inventory.copy.value@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> The item needs Sockets, and its *Sockets Take* (a kind, like Gem) has to fit the gem.",
+        "> Finishes with ok = false when there is no gem, no free socket or the socket does not take it.",
+        "> In the window: right-click the gem."
+      ]
+    },
+    "inventory.socket.detach@1": {
+      "summary": "Takes a socketed item out of an item and back into the bag.",
+      "use": [
+        "Swap gems before a fight.",
+        "A jeweler who frees gems for a fee."
+      ],
+      "related": [
+        "inventory.socket.attach@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Empty *gem* takes out the last one. Finishes with ok = false when there is none or no room."
+      ]
+    },
+    "inventory.socket.can-attach@1": {
+      "summary": "True when the bag holds the gem and an item with a free socket that takes it.",
+      "use": [
+        "Only offer the smith's dialogue line when it would work."
+      ],
+      "related": [
+        "inventory.socket.attach@1"
+      ]
+    },
+    "inventory.socket.on-attach@1": {
+      "summary": "Fires when something is put in an item's socket, by an Event or by the player in the window.",
+      "use": [
+        "Tell the player the new damage.",
+        "A sound and a sparkle."
+      ],
+      "related": [
+        "inventory.socket.attach@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target is the bag's owner. Args: item, name, gem.",
+        "> An empty *item* listens to every item; a kind (weapon) listens to all of them."
+      ]
+    },
+    "inventory.socket.on-detach@1": {
+      "summary": "Fires when something is taken out of an item's socket.",
+      "use": [
+        "Undo an effect the gem gave."
+      ],
+      "related": [
+        "inventory.socket.detach@1"
+      ],
+      "tips": [
+        "> Target is the bag's owner. Args: item, name, gem."
+      ]
+    },
+    "inventory.cooldown.start@1": {
+      "summary": "Makes an item, and every item in its cooldown group, wait before it can be used again from this bag.",
+      "use": [
+        "A cooldown from something else than using it: a scroll that blocks every spell for a while."
+      ],
+      "related": [
+        "inventory.cooldown.clear@1",
+        "inventory.cooldown.is-cooling@1",
+        "topic:item-kinds-and-copies"
+      ],
+      "tips": [
+        "> Using an item with a Cooldown starts it by itself; you rarely need this.",
+        "> Negative *seconds* uses the item's own Cooldown."
+      ]
+    },
+    "inventory.cooldown.clear@1": {
+      "summary": "Ends a cooldown so the item can be used at once. An empty item clears every cooldown of the bag.",
+      "use": [
+        "A \"refresh\" potion.",
+        "Reset everything at a checkpoint."
+      ],
+      "related": [
+        "inventory.cooldown.start@1"
+      ]
+    },
+    "inventory.cooldown.is-cooling@1": {
+      "summary": "True while an item waits before it can be used again from this bag.",
+      "use": [
+        "Say \"not yet\" when the player tries."
+      ],
+      "related": [
+        "inventory.cooldown.left@1",
+        "topic:item-kinds-and-copies"
+      ]
+    },
+    "inventory.cooldown.left@1": {
+      "summary": "Seconds left before an item can be used again; 0 when it is ready.",
+      "use": [
+        "\"Ready in 3 s\" in a message.",
+        "A bar of your own."
+      ],
+      "related": [
+        "inventory.cooldown.is-cooling@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> The hotbar and the window draw cooldowns as a dark sweep by themselves."
+      ]
+    },
+    "inventory.hotbar.set@1": {
+      "summary": "Puts an item on a slot of a bag's hotbar. A **Strand Hotbar** shows the slots and uses them with its keys.",
+      "use": [
+        "Put a new spell on the bar when it is learned.",
+        "Clear a slot (empty item)."
+      ],
+      "related": [
+        "inventory.hotbar.use@1",
+        "topic:item-kinds-and-copies",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> An item sits on one slot at most: putting it on another moves it.",
+        "> The player drags items onto the bar from the window, or uses *Put on hotbar* in an item's menu."
+      ]
+    },
+    "inventory.hotbar.use@1": {
+      "summary": "Uses the item on a hotbar slot, like pressing its key.",
+      "use": [
+        "Gamepad buttons or touch buttons of your own."
+      ],
+      "related": [
+        "inventory.hotbar.set@1"
+      ],
+      "tips": [
+        "> Finishes with ok = false when the slot is empty, the bag has none or the item is cooling down."
+      ]
+    },
+    "inventory.wealth.change@1": {
+      "summary": "Adds money to a bag, spends it, or sets it. Money is counted in the currency's smallest coin.",
+      "use": [
+        "Pick up a purse.",
+        "Pay a toll; a quest reward."
+      ],
+      "related": [
+        "inventory.wealth.has@1",
+        "inventory.wealth.text@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Spending more than the bag has finishes with ok = false and spends nothing.",
+        "> An empty currency is the game's first one (a **Strand Currency** asset in a Resources folder)."
+      ]
+    },
+    "inventory.wealth.move@1": {
+      "summary": "Moves money from one bag to another: loot a purse, pay a toll, a bank.",
+      "use": [
+        "Take a chest's gold.",
+        "Pay a ferryman who keeps it."
+      ],
+      "related": [
+        "inventory.wealth.change@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Moves what there is; ok = false when that is less than asked. A negative amount moves all of it.",
+        "> *Move all* and the window's *Take all* move money too."
+      ]
+    },
+    "inventory.wealth.has@1": {
+      "summary": "True when a bag carries at least this much money.",
+      "use": [
+        "\"Pay 50 copper?\" only when the player can."
+      ],
+      "related": [
+        "inventory.wealth.amount@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.wealth.amount@1": {
+      "summary": "How much money a bag carries, in the currency's smallest coin.",
+      "use": [
+        "Math on money; a high score."
+      ],
+      "related": [
+        "inventory.wealth.text@1"
+      ],
+      "tips": [
+        "> *Money as text* writes it in coins: 1g 2s 5c."
+      ]
+    },
+    "inventory.wealth.text@1": {
+      "summary": "A bag's money written in its coins, biggest first: 1g 2s 5c.",
+      "use": [
+        "Messages and labels."
+      ],
+      "related": [
+        "inventory.wealth.amount@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ]
+    },
+    "inventory.wealth.on-change@1": {
+      "summary": "Fires when a bag's money goes up or down, by an Event, a trade or a transfer.",
+      "use": [
+        "A coin sound.",
+        "Update a label of your own."
+      ],
+      "related": [
+        "inventory.wealth.change@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> Target is the bag's owner. Args: currency, amount (now), change."
+      ]
+    },
+    "inventory.shop.buy@1": {
+      "summary": "Buys items from a shop: the client pays the shop's price and gets them.",
+      "use": [
+        "A dialogue answer that buys.",
+        "A vending machine."
+      ],
+      "related": [
+        "inventory.shop.can-buy@1",
+        "inventory.shop.on-buy@1",
+        "inventory.ui.open-shop@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> All or nothing: ok = false when the shop lacks them, or the client lacks money or room.",
+        "> The shop is an object with a bag and a **Strand Shop** (its rates, which kinds it buys, endless stock or money)."
+      ]
+    },
+    "inventory.shop.sell@1": {
+      "summary": "Sells items to a shop for its price.",
+      "use": [
+        "A quest item the merchant buys back."
+      ],
+      "related": [
+        "inventory.shop.can-sell@1",
+        "inventory.shop.on-sell@1",
+        "topic:money-and-shops"
+      ],
+      "tips": [
+        "> All or nothing: ok = false when the client lacks them, or the shop does not buy that kind or cannot pay.",
+        "> Copies with values of their own and gems are worth more: their gems' price is added."
+      ]
+    },
+    "inventory.shop.can-buy@1": {
+      "summary": "True when the client could buy this now: the shop has them and the client has the money and room.",
+      "use": [
+        "Grey out an answer."
+      ],
+      "related": [
+        "inventory.shop.buy@1"
+      ]
+    },
+    "inventory.shop.can-sell@1": {
+      "summary": "True when the client could sell this now.",
+      "use": [
+        "Offer to sell only what the shop takes."
+      ],
+      "related": [
+        "inventory.shop.sell@1"
+      ]
+    },
+    "inventory.shop.price@1": {
+      "summary": "What a shop charges for one item, or pays for one: its price times the shop's rate (buy rounds up, sell down).",
+      "use": [
+        "\"That will be 15 copper\" in a line of dialogue."
+      ],
+      "related": [
+        "inventory.item.price@1",
+        "topic:money-and-shops"
+      ]
+    },
+    "inventory.shop.on-buy@1": {
+      "summary": "Fires when someone buys from a shop, by an Event or in the window.",
+      "use": [
+        "The merchant thanks the player.",
+        "Count sales for a quest."
+      ],
+      "related": [
+        "inventory.shop.buy@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Put it on the shop. Target is the client. Args: item, name, amount, price (paid in all)."
+      ]
+    },
+    "inventory.shop.on-sell@1": {
+      "summary": "Fires when someone sells to a shop.",
+      "use": [
+        "The merchant comments on the item."
+      ],
+      "related": [
+        "inventory.shop.sell@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Put it on the shop. Target is the client. Args: item, name, amount, price."
+      ]
+    },
+    "inventory.craft.make@1": {
+      "summary": "Makes a recipe from the bag's items: takes the ingredients, puts in the results.",
+      "use": [
+        "Cook at a campfire with no window.",
+        "A quest reward that is crafted."
+      ],
+      "related": [
+        "inventory.craft.can-make@1",
+        "inventory.ui.open-crafting@1",
+        "topic:crafting-and-equipment"
+      ],
+      "tips": [
+        "> All or nothing: ok = false when an ingredient is missing or the results do not fit.",
+        "> Recipes are **Strand Recipe** assets in a Resources folder; a *Station* (anvil) lists them only there."
+      ]
+    },
+    "inventory.craft.dismantle@1": {
+      "summary": "Breaks items into their parts (an item's Dismantle list); what was in their sockets comes back too.",
+      "use": [
+        "Salvage at a workbench.",
+        "A weapon that breaks into scrap."
+      ],
+      "related": [
+        "inventory.craft.can-dismantle@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> ok = false when the bag lacks them or the parts do not fit.",
+        "> The player dismantles from an item's menu in the window."
+      ]
+    },
+    "inventory.craft.can-make@1": {
+      "summary": "True when the bag has the ingredients and room for the results.",
+      "use": [
+        "Mark the stations where something can be made."
+      ],
+      "related": [
+        "inventory.craft.make@1"
+      ]
+    },
+    "inventory.craft.can-dismantle@1": {
+      "summary": "True when the bag holds the items, they break into something and the parts fit.",
+      "use": [
+        "Offer salvage only when it works."
+      ],
+      "related": [
+        "inventory.craft.dismantle@1"
+      ]
+    },
+    "inventory.craft.on-craft@1": {
+      "summary": "Fires when a recipe is made, by an Event or in the window.",
+      "use": [
+        "A sound at the anvil.",
+        "Count crafts for a quest; learn the next recipe."
+      ],
+      "related": [
+        "inventory.craft.make@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target is the bag's owner. Args: recipe, name, item (its first result), amount (times)."
+      ]
+    },
+    "inventory.craft.on-dismantle@1": {
+      "summary": "Fires when items are dismantled.",
+      "use": [
+        "Tell the player what came out."
+      ],
+      "related": [
+        "inventory.craft.dismantle@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Target is the bag's owner. Args: item, name, amount."
+      ]
+    },
+    "inventory.ui.open-transfer@1": {
+      "summary": "Shows two bags side by side: a chest, a bank, a stash. Clicking an item moves it across; dragging puts it where it drops; *Take all* empties the other bag, money too.",
+      "use": [
+        "Open a chest with E."
+      ],
+      "related": [
+        "inventory.bag.move-all@1",
+        "inventory.ui.open@1",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> *Wait* holds the Event until the player closes the window."
+      ]
+    },
+    "inventory.ui.open-shop@1": {
+      "summary": "Shows a shop's stock beside the client's bag, with prices and money. Clicking the shop's items buys them; clicking the client's sells them.",
+      "use": [
+        "Talk to a merchant."
+      ],
+      "related": [
+        "inventory.shop.buy@1",
+        "topic:money-and-shops",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> The amount buttons buy or sell several at once; right-click offers *Buy all* and *Sell all*."
+      ]
+    },
+    "inventory.ui.open-crafting@1": {
+      "summary": "Shows the recipes of a station, what each needs and what the bag has, with a button to make them.",
+      "use": [
+        "An anvil, an alchemy table, a campfire."
+      ],
+      "related": [
+        "inventory.craft.make@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Empty *station* lists every recipe. Items with parts are dismantled from their menu."
+      ]
+    },
+    "inventory.equip.put-on@1": {
+      "summary": "Puts an item from the character's bag on: it shows in its slot of the **Strand Equipment**.",
+      "use": [
+        "Equip a reward at once.",
+        "An outfit for a cutscene."
+      ],
+      "related": [
+        "inventory.equip.take-off@1",
+        "inventory.equip.on-change@1",
+        "topic:crafting-and-equipment"
+      ],
+      "tips": [
+        "> The item names its slot (*Equip Slot*: hip, back, head); what was there comes off.",
+        "> The player puts things on by clicking them in the backpack."
+      ]
+    },
+    "inventory.equip.take-off@1": {
+      "summary": "Takes off what a slot wears, or an item by its id.",
+      "use": [
+        "Disarm the player at a gate."
+      ],
+      "related": [
+        "inventory.equip.put-on@1"
+      ]
+    },
+    "inventory.equip.is-worn@1": {
+      "summary": "True while the character wears the item.",
+      "use": [
+        "A door for those who wear the badge."
+      ],
+      "related": [
+        "inventory.equip.worn@1"
+      ]
+    },
+    "inventory.equip.worn@1": {
+      "summary": "The id of what a slot wears, empty when nothing.",
+      "use": [
+        "Wear down the worn sword (*Set item value* on it).",
+        "Show the worn weapon's name."
+      ],
+      "related": [
+        "inventory.equip.is-worn@1",
+        "inventory.copy.set-value@1",
+        "demo:inventory"
+      ]
+    },
+    "inventory.equip.on-change@1": {
+      "summary": "Fires when a character puts something on or takes it off.",
+      "use": [
+        "Change stats with the gear.",
+        "Say what the player now wears."
+      ],
+      "related": [
+        "inventory.equip.put-on@1",
+        "topic:crafting-and-equipment",
+        "demo:inventory"
+      ],
+      "tips": [
+        "> Args: item, name, slot, worn (true when it went on).",
+        "> A kind as *item* (weapon) listens to all of them."
+      ]
     }
   },
   "topics": [
@@ -329,7 +935,128 @@
       "related": [
         "inventory.item.add@1",
         "inventory.ui.toggle@1",
-        "demo:mushroom-gate"
+        "demo:mushroom-gate",
+        "topic:item-kinds-and-copies",
+        "topic:money-and-shops",
+        "topic:crafting-and-equipment",
+        "demo:inventory",
+        "demo:plaza"
+      ]
+    },
+    {
+      "id": "item-kinds-and-copies",
+      "title": "Kinds, grids and copies",
+      "icon": "gem",
+      "group": "concepts",
+      "order": 41,
+      "summary": "Items can be kinds of other items, take several cells of a grid bag, hold gems in sockets, wait between uses and keep values of their own per copy.",
+      "related": [
+        "inventory.item.is-kind@1",
+        "inventory.copy.set-value@1",
+        "inventory.socket.attach@1",
+        "inventory.hotbar.set@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Kinds",
+        "Set an item's **Parent** to another item (Weapon, Food) and it is a kind of it: it takes the parent's icon, color, description, price and properties when its own are empty, [[inventory.item.is-kind@1|Item is a kind of]] says so, and triggers that name the parent fire for it too. A When used on *food* runs for bread and apples alike.",
+        "## Grid bags",
+        "Tick **Grid** on a Strand Inventory and it becomes a grid of cells: items cover their **Width × Height** (a sword 1 × 3, a shield 2 × 2), the player drags them where they fit, and the window shows the free cells. [[inventory.bag.expand@1|Expand bag]] adds rows or columns; [[inventory.bag.sort@1|Sort bag]] packs it again.",
+        "## Values per copy",
+        "An item's properties are shared by every copy. [[inventory.copy.set-value@1|Set item value]] gives one copy a value of its own (this sword's durability); [[inventory.copy.value@1|Item value]] reads it. Such a copy stacks alone, moves with its values and is saved with them.",
+        "## Sockets",
+        "An item with **Sockets** takes gems (any item whose kind matches **Sockets Take**). A socketed gem adds its number values to the item's and its price to the item's; dismantling gives it back. The player right-clicks a gem to attach it, or the item to take it out.",
+        "## Cooldowns and the hotbar",
+        "An item with a **Cooldown** waits after each use; items with the same **Cooldown Group** wait together (every potion). A **Strand Hotbar** on the player shows a bar of slots with keys (1-5); the player drags items onto it, and the cooldown shows as a dark sweep.",
+        "> Try it in Tools > Strand > Demos > Modules > Inventory."
+      ]
+    },
+    {
+      "id": "money-and-shops",
+      "title": "Money and shops",
+      "icon": "coins",
+      "group": "concepts",
+      "order": 42,
+      "summary": "Bags carry money in a currency of several coins; a Strand Shop turns a bag into a shop that buys and sells at its own rates.",
+      "related": [
+        "inventory.wealth.change@1",
+        "inventory.shop.buy@1",
+        "inventory.ui.open-shop@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Currencies",
+        "Create one with **Assets > Create > Strand > Currency** in a Resources folder: its coins and what each is worth in the smallest (copper 1, silver 10, gold 100). Amounts are counted in the smallest coin and written in coins: 1g 2s 5c. The first currency is the game's default.",
+        "## Money",
+        "Every bag can carry money: **Starting Money** on its Strand Inventory, [[inventory.wealth.change@1|Change money]] to add or spend, [[inventory.wealth.move@1|Move money]] between bags. The window shows it under the bag.",
+        "## Shops",
+        "Add a **Strand Shop** to an object with a bag: its stock is that bag. **Buy Rate** multiplies what the shop charges, **Sell Rate** what it pays (0.5: half price); it can buy only some kinds, never run out of stock, or have endless money. [[inventory.ui.open-shop@1|Open shop]] shows it to the player; [[inventory.shop.buy@1|Buy item]] and [[inventory.shop.sell@1|Sell item]] trade from Events.",
+        "## Prices",
+        "An item's **Price** (or its parent's) is what one is worth. Gems in its sockets add their price. Buying rounds up, selling rounds down.",
+        "> Try it in Tools > Strand > Demos > Modules > Inventory."
+      ]
+    },
+    {
+      "id": "crafting-and-equipment",
+      "title": "Crafting and equipment",
+      "icon": "hammer",
+      "group": "concepts",
+      "order": 43,
+      "summary": "Recipes turn ingredients into results at a station; items with parts can be taken apart; equipment shows on the character.",
+      "related": [
+        "inventory.craft.make@1",
+        "inventory.ui.open-crafting@1",
+        "inventory.equip.put-on@1",
+        "demo:inventory"
+      ],
+      "body": [
+        "## Recipes",
+        "Create one with **Assets > Create > Strand > Recipe** in a Resources folder: its ingredients, its results and an optional **Station** (anvil, alchemy). [[inventory.ui.open-crafting@1|Open crafting]] lists a station's recipes with what each needs and a Make button; [[inventory.craft.make@1|Craft]] makes one from an Event.",
+        "## Dismantling",
+        "An item's **Dismantle** list says what it breaks into. The player dismantles from the item's menu; [[inventory.craft.dismantle@1|Dismantle]] does it from an Event. Gems in its sockets come back too.",
+        "## Equipment",
+        "A **Strand Equipment** on a character has slots (hip, back, head) on its bones. An item with an **Equip Slot** and a Model is put on by clicking it in the backpack, or with [[inventory.equip.put-on@1|Put on]]; [[inventory.equip.worn@1|Worn in slot]] says what a slot wears and [[inventory.equip.on-change@1|When equipment changes]] reacts.",
+        "> Try it in Tools > Strand > Demos > Modules > Inventory."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-inventory",
+      "title": "Backpack, shop and crafting",
+      "icon": "backpack",
+      "order": 26,
+      "summary": "A grid backpack, a shop, a chest, crafting tables, gems in sockets, durability and a hotbar.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:inventory",
+          "action": "open-demo:inventory"
+        },
+        {
+          "text": "Press Play and try it: **I** opens the backpack; walk up to Mara, the chest and the anvil and press **E**. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Mara**. **E** near her opens her shop with [[node:inventory.ui.open-shop@1]], and [[node:inventory.shop.on-buy@1]] lets her answer a sale.",
+          "check": "selection:node:inventory.ui.open-shop@1",
+          "action": "select:Mara"
+        },
+        {
+          "text": "Select **Anvil**. [[node:inventory.ui.open-crafting@1]] opens the recipes it can make.",
+          "check": "selection:node:inventory.ui.open-crafting@1",
+          "action": "select:Anvil"
+        },
+        {
+          "text": "Select **Training Dummy**. Each hit wears down the sword you wear: [[node:inventory.equip.worn@1]] finds it and [[node:inventory.copy.set-value@1]] lowers that copy's durability.",
+          "check": "selection:node:inventory.copy.set-value@1",
+          "action": "select:Training Dummy"
+        },
+        {
+          "text": "Items, recipes and shops are assets. Read [[topic:items-and-bags]], [[topic:money-and-shops]] and [[topic:crafting-and-equipment]].",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -30,6 +30,18 @@ namespace Strand.Modules.Stats
         public const string AddEffect = "stats.effect.add@1";
         public const string RemoveEffect = "stats.effect.remove@1";
         public const string HasEffect = "stats.effect.has@1";
+        public const string ClearEffects = "stats.effect.clear@1";
+        public const string EffectStacks = "stats.effect.stacks@1";
+        public const string EffectRemaining = "stats.effect.remaining@1";
+
+        public const string FormulaValue = "stats.formula.value@1";
+        public const string FormulaCheck = "stats.formula.check@1";
+
+        public const string AddExperience = "stats.level.add-xp@1";
+        public const string ToNextLevel = "stats.level.xp-to-next@1";
+        public const string LevelProgress = "stats.level.progress@1";
+        public const string OnLevelUp = "stats.level.on-level-up@1";
+        public const string OnEffectTick = "stats.effect.on-tick@1";
 
         public const string OnChange = "stats.attribute.on-change@1";
         public const string OnEmpty = "stats.attribute.on-empty@1";
@@ -49,7 +61,7 @@ namespace Strand.Modules.Stats
         {
             // ---- stats
             catalog.Add(NodeDescriptor.ForSignal(StatsIds.StatValue, "Stat", ParamType.Number,
-                    c => Value.FromNumber(Service(c).StatOf(Target(c), c.Text("stat")).Value), Who(), StatParam())
+                    c => Value.FromNumber(Guard(() => Service(c).StatOf(Target(c), c.Text("stat")).Value)), Who(), StatParam())
                 .WithDescription("The value of a stat with its modifiers: (base + flat) × (1 + percent / 100).")
                 .WithIcon("bar-chart-3").WithSummary("{stat} of {target}"));
             catalog.Add(NodeDescriptor.Instruction(StatsIds.SetBase, "Set stat", () => SetBaseStep.Shared, Who(), StatParam(),
@@ -122,8 +134,11 @@ namespace Strand.Modules.Stats
                     Number("flat", 0).WithDescription("Added to the stat."),
                     Number("percent", 0).WithDescription("Multiplies the stat: -50 halves it."),
                     String("attribute", "").WithHint(StatsIds.AttributeHint).WithDescription("An attribute it changes every second. Empty: none."),
-                    Number("perSecond", 0).WithLabel("Per second").WithDescription("Change each second: -5 is poison, +5 is a healing aura."))
-                .WithDescription("Puts a timed effect on an object: poisoned, burning, slowed, hasted, regenerating. When an effect starts and ends fire on its own Events.")
+                    Number("perSecond", 0).WithLabel("Per second").WithDescription("Change each second: -5 is poison, +5 is a healing aura."),
+                    Enum("kind", "neutral", "neutral", "positive", "negative").WithDescription("Whether it helps or harms: Remove effects can clear one kind, and effect lists color it."),
+                    Number("maxStacks", 1).WithLabel("Max stacks").WithDescription("Adding it again while it is on adds a stack, up to this: each stack adds its change again (3 stacks of -5 poison is -15)."),
+                    Bool("hidden", false).WithDescription("On: effect lists do not show it."))
+                .WithDescription("Puts a timed effect on an object: poisoned, burning, slowed, hasted, regenerating. When an effect starts, ticks (every second) and ends fire on its own Events.")
                 .WithIcon("sparkles").WithSummary("Add {effect} to {target}[ for {seconds} s]"));
             catalog.Add(NodeDescriptor.Instruction(StatsIds.RemoveEffect, "Remove effect", () => RemoveEffectStep.Shared, Who(),
                     String("effect", "poison"))
@@ -134,7 +149,60 @@ namespace Strand.Modules.Stats
                 .WithDescription("True while the object has the effect.")
                 .WithIcon("sparkles").WithSummary("{target} has {effect}"));
 
+            catalog.Add(NodeDescriptor.Instruction(StatsIds.ClearEffects, "Remove effects", () => new ClearEffectsStep(), Who(),
+                    Enum("kind", "negative", "any", "positive", "negative", "neutral").WithDescription("Which effects end: negative is a cleanse, positive a dispel."))
+                .WithDescription("Ends every effect of one kind at once. Finishes with ok = false when there were none.")
+                .WithIcon("sparkles").WithSummary("Remove {kind} effects from {target}"));
+            catalog.Add(NodeDescriptor.ForSignal(StatsIds.EffectStacks, "Effect stacks", ParamType.Number,
+                    c => Value.FromNumber(Service(c).TryGetBlock(Target(c), out var b) && b.FindEffect(c.Text("effect")) is { } e ? e.Stacks : 0), Who(),
+                    String("effect", "poison"))
+                .WithDescription("How many stacks of an effect the object has; 0 without it.")
+                .WithIcon("layers").WithSummary("stacks of {effect} on {target}"));
+            catalog.Add(NodeDescriptor.ForSignal(StatsIds.EffectRemaining, "Effect time left", ParamType.Number,
+                    c => Value.FromNumber(Service(c).TryGetBlock(Target(c), out var b) && b.FindEffect(c.Text("effect")) is { } e
+                        ? (double.IsPositiveInfinity(e.Until) ? -1 : Math.Max(0, e.Until - c.Host.Time)) : 0), Who(),
+                    String("effect", "poison"))
+                .WithDescription("Seconds until an effect ends: 0 without it, -1 for one that lasts until removed.")
+                .WithIcon("timer").WithSummary("time left of {effect} on {target}"));
+
+            // ---- formulas
+            catalog.Add(NodeDescriptor.ForSignal(StatsIds.FormulaValue, "Formula", ParamType.Number,
+                    c => Value.FromNumber(Service(c).Evaluate(c.Text("formula"), c.ResolveObject("self"), c.ResolveObject("target"))),
+                    FormulaParam("self.attack * 2 - target.defense"),
+                    Object("self").WithDescription("Whose stats bare names and self.name read. Self by default."),
+                    Object("target").WithDescription("Whose stats target.name reads, such as the run's Target."))
+                .WithDescription("Works out a formula from stats: damage, prices, chances, rewards. Numbers, + - * / % ^, dice (2d6), stats and attributes by name, and min, max, round, floor, ceil, abs, sqrt, clamp, random, roll and chance.")
+                .WithIcon("square-function").WithSummary("{formula}"));
+            catalog.Add(NodeDescriptor.ForCondition(StatsIds.FormulaCheck, "Formula check",
+                    c => Service(c).Evaluate(c.Text("formula"), c.ResolveObject("self"), c.ResolveObject("target")) != 0,
+                    FormulaParam("roll(1, 20) + strength >= 15"),
+                    Object("self").WithDescription("Whose stats bare names and self.name read. Self by default."),
+                    Object("target").WithDescription("Whose stats target.name reads."))
+                .WithDescription("True when a formula with a comparison holds (or works out to anything but 0): skill checks, saving throws, chances.")
+                .WithIcon("dices").WithSummary("{formula}"));
+
+            // ---- levels
+            catalog.Add(NodeDescriptor.Instruction(StatsIds.AddExperience, "Add experience", () => new AddExperienceStep(), Who(),
+                    Number("amount", 50).WithDescription("Experience to add. Its level goes up as its progression table says."))
+                .WithDescription("Gives experience to an object with a progression table: it levels up, and When it levels up fires on its own Events. Finishes with ok = false when it gained no level.")
+                .WithIcon("chevrons-up").WithSummary("Give {amount} experience to {target}"));
+            catalog.Add(NodeDescriptor.ForSignal(StatsIds.ToNextLevel, "Experience to next level", ParamType.Number,
+                    c => Value.FromNumber(Service(c).ExperienceToNext(Target(c))), Who())
+                .WithDescription("Experience still needed for the next level; 0 at the highest level.")
+                .WithIcon("chevrons-up").WithSummary("experience {target} needs"));
+            catalog.Add(NodeDescriptor.ForSignal(StatsIds.LevelProgress, "Level progress", ParamType.Number,
+                    c => Value.FromNumber(Service(c).LevelProgress(Target(c)) * 100), Who())
+                .WithDescription("How far into its current level, from 0 to 100: experience bars.")
+                .WithIcon("percent").WithSummary("level progress of {target}"));
+
             // ---- triggers
+            catalog.Add(NodeDescriptor.Trigger(StatsIds.OnLevelUp, "When it levels up")
+                .WithDescription("Fires on an object's own Events when experience takes it to a higher level. Target is who gave it. Args: level, previous.")
+                .WithIcon("chevrons-up").WithSummary("When it levels up"));
+            catalog.Add(NodeDescriptor.Trigger(StatsIds.OnEffectTick, "While an effect lasts",
+                    String("effect", "").WithDescription("Only this effect. Empty: any."))
+                .WithDescription("Fires on an object's own Events every second while an effect is on it: sparks, sounds, spreading fire. Target is who caused the effect. Args: effect, stacks.")
+                .WithIcon("sparkles").WithSummary("Every second while[ {effect}] lasts"));
             catalog.Add(NodeDescriptor.Trigger(StatsIds.OnChange, "When an attribute changes",
                     String("attribute", "").WithHint(StatsIds.AttributeHint).WithDescription("Only this attribute. Empty: any."))
                 .WithDescription("Fires on an object's own Events when one of its attributes changes (not for regeneration). Target is who caused it. Args: attribute, value, previous, change.")
@@ -160,6 +228,8 @@ namespace Strand.Modules.Stats
 
         static ParamDescriptor Who() => Object("target").WithLabel("Of").WithDescription("The object with stats. Self by default.");
         static ParamDescriptor StatParam() => String("stat", "max-health").WithHint(StatsIds.StatHint).WithDescription("A stat of the object, such as max-health, attack or defense.");
+        static ParamDescriptor FormulaParam(string example) => String("formula", example)
+            .WithDescription("Like self.attack * 2 - target.defense, or roll(1, 20) + strength >= 15. Write max_health for the stat max-health.");
         static ParamDescriptor AttributeParam() => String("attribute", "health").WithHint(StatsIds.AttributeHint).WithDescription("An attribute of the object, such as health or stamina.");
 
         internal static StatsService Service(NodeContext c) => StatsService.Of(c.Host);
@@ -169,7 +239,14 @@ namespace Strand.Modules.Stats
         {
             var service = Service(c);
             var obj = Target(c);
-            return service.Block(obj).MaxOf(service.AttributeOf(obj, c.Text("attribute")));
+            return Guard(() => service.Block(obj).MaxOf(service.AttributeOf(obj, c.Text("attribute"))));
+        }
+
+        /// <summary>A stat formula that cannot be worked out fails the run with its message.</summary>
+        static double Guard(Func<double> read)
+        {
+            try { return read(); }
+            catch (FormulaException e) { throw new StrandException(ErrorCodes.InvalidValue, e.Message); }
         }
     }
 
@@ -213,7 +290,7 @@ namespace Strand.Modules.Stats
             var obj = StatsNodes.Target(ctx);
             string id = ctx.Text("attribute");
             double amount = ctx.Number("amount");
-            if (ctx.Bool("needsEnough") && amount < 0 && service.AttributeOf(obj, id).Current + amount < 0) return Step.Fail;
+            if (ctx.Bool("needsEnough") && amount < 0 && service.AttributeOf(obj, id) is { } a && a.Current + amount < a.Min) return Step.Fail;
             service.Change(obj, id, amount, service.OwnerOf(ctx.Event));
             return Step.Next;
         }
@@ -265,8 +342,32 @@ namespace Strand.Modules.Stats
         {
             var service = StatsNodes.Service(ctx);
             service.AddEffect(StatsNodes.Target(ctx), ctx.Text("effect"), ctx.Number("seconds"), ctx.Text("stat"), ctx.Number("flat"),
-                ctx.Number("percent"), ctx.Text("attribute"), ctx.Number("perSecond"), service.OwnerOf(ctx.Event));
+                ctx.Number("percent"), ctx.Text("attribute"), ctx.Number("perSecond"), service.OwnerOf(ctx.Event),
+                KindOf(ctx.Enum("kind")) ?? EffectKind.Neutral, (int)Math.Max(1, Math.Round(ctx.Number("maxStacks"))), ctx.Bool("hidden"));
             return Step.Next;
+        }
+
+        internal static EffectKind? KindOf(string kind) => kind switch
+        {
+            "positive" => EffectKind.Positive,
+            "negative" => EffectKind.Negative,
+            "neutral" => EffectKind.Neutral,
+            _ => null,
+        };
+    }
+
+    sealed class ClearEffectsStep : Instruction
+    {
+        protected override Step Enter(InstructionContext ctx) =>
+            StatsNodes.Service(ctx).ClearEffects(StatsNodes.Target(ctx), AddEffectStep.KindOf(ctx.Enum("kind"))) > 0 ? Step.Next : Step.Fail;
+    }
+
+    sealed class AddExperienceStep : Instruction
+    {
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var service = StatsNodes.Service(ctx);
+            return service.AddExperience(StatsNodes.Target(ctx), ctx.Number("amount"), service.OwnerOf(ctx.Event)) > 0 ? Step.Next : Step.Fail;
         }
     }
 

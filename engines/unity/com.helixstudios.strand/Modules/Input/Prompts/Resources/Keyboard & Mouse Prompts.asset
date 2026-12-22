@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e9d7b184bfba774bb57b55c9a9bad50, type: 3}
+  m_Name: Keyboard & Mouse Prompts
+  m_EditorClassIdentifier: HelixStudios.Strand.Input::Strand.Modules.Input.StrandInputPrompts
+  devices: 1
+  priority: 0
+  prompts:
+  - control: <Keyboard>/a
+    sprite: {fileID: 21300000, guid: ff996944ac430ca42ae04051ceca0858, type: 3}
+  - control: <Keyboard>/b
+    sprite: {fileID: 21300000, guid: d7a4f6bf82522204581d8dac7fd973f3, type: 3}
+  - control: <Keyboard>/c
+    sprite: {fileID: 21300000, guid: bfa083ef29836064997454624f45f6ad, type: 3}
+  - control: <Keyboard>/d
+    sprite: {fileID: 21300000, guid: 2622a72a35a85be439036b35c6cc94d8, type: 3}
+  - control: <Keyboard>/e
+    sprite: {fileID: 21300000, guid: cd4a3e7bca4c59946b8e9791dd4e5a24, type: 3}
+  - control: <Keyboard>/f
+    sprite: {fileID: 21300000, guid: 17faa36219a6a844fa5bae892679c213, type: 3}
+  - control: <Keyboard>/g
+    sprite: {fileID: 21300000, guid: d50a50142f4d8b04ca1369d11a716c17, type: 3}
+  - control: <Keyboard>/h
+    sprite: {fileID: 21300000, guid: ab0f226b94534ff4e85ba122191c396c, type: 3}
+  - control: <Keyboard>/i
+    sprite: {fileID: 21300000, guid: 17e526c220c297441af46319cf0b82a0, type: 3}
+  - control: <Keyboard>/j
+    sprite: {fileID: 21300000, guid: 4b5edff1792752248b7cd4144fff8e80, type: 3}
+  - control: <Keyboard>/k
+    sprite: {fileID: 21300000, guid: af0fd252dd720d14e8670cfa1fa3896c, type: 3}
+  - control: <Keyboard>/l
+    sprite: {fileID: 21300000, guid: cc10affe97fc9f3489567c278f17a76e, type: 3}
+  - control: <Keyboard>/m
+    sprite: {fileID: 21300000, guid: fd7490652bd318b4ba50b566fac8acbc, type: 3}
+  - control: <Keyboard>/n
+    sprite: {fileID: 21300000, guid: db1aa361835917d4294a7633681aee28, type: 3}
+  - control: <Keyboard>/o
+    sprite: {fileID: 21300000, guid: caae8b8e0a6f0bd4ca2f8c9abc383362, type: 3}
+  - control: <Keyboard>/p
+    sprite: {fileID: 21300000, guid: 249264e893eb65d49a134667f652dabb, type: 3}
+  - control: <Keyboard>/q
+    sprite: {fileID: 21300000, guid: 7691898a2a6e9a94dbd87019e6f5307e, type: 3}
+  - control: <Keyboard>/r
+    sprite: {fileID: 21300000, guid: 5aa729e20c78b224bb0d55187552b523, type: 3}
+  - control: <Keyboard>/s
+    sprite: {fileID: 21300000, guid: 09e32be1141befa48844e12bd49c6fae, type: 3}
+  - control: <Keyboard>/t
+    sprite: {fileID: 21300000, guid: 94e976936e8cf024ca21dc92807ba9f8, type: 3}
+  - control: <Keyboard>/u
+    sprite: {fileID: 21300000, guid: 2fdc994ccee2d904585444eb03a98af4, type: 3}
+  - control: <Keyboard>/v
+    sprite: {fileID: 21300000, guid: 1a8719c8f6dce964e9a115f7f92fb254, type: 3}
+  - control: <Keyboard>/w
+    sprite: {fileID: 21300000, guid: 2aea6a9650e4b1b428262d9639c28979, type: 3}
+  - control: <Keyboard>/x
+    sprite: {fileID: 21300000, guid: 1d9aebe61c0b00e45a83da06cc982764, type: 3}
+  - control: <Keyboard>/y
+    sprite: {fileID: 21300000, guid: d9fc94f862c05594fa29f5e5adff4b6a, type: 3}
+  - control: <Keyboard>/z
+    sprite: {fileID: 21300000, guid: d91a7533c4a537a42ad1f14d5a82b033, type: 3}
+  - control: <Keyboard>/0
+    sprite: {fileID: 21300000, guid: e1a3374920eabd146a8659d318025802, type: 3}
+  - control: <Keyboard>/1
+    sprite: {fileID: 21300000, guid: b3f9ec7f02943344e895ae7fa0942976, type: 3}
+  - control: <Keyboard>/2
+    sprite: {fileID: 21300000, guid: acb8843a765e6c541b03ce32f40b5cc7, type: 3}
+  - control: <Keyboard>/3
+    sprite: {fileID: 21300000, guid: 437455c11026c7a449d3f920e56e4d0e, type: 3}
+  - control: <Keyboard>/4
+    sprite: {fileID: 21300000, guid: 80f63389118708f4fa5610044c0328d8, type: 3}
+  - control: <Keyboard>/5
+    sprite: {fileID: 21300000, guid: 671c3303505a7d544aeb45800ac020c5, type: 3}
+  - control: <Keyboard>/6
+    sprite: {fileID: 21300000, guid: 2218d6324177c094f823e46ebabdc2f7, type: 3}
+  - control: <Keyboard>/7
+    sprite: {fileID: 21300000, guid: 32e767059ddcd914c9858802ea99ba21, type: 3}
+  - control: <Keyboard>/8
+    sprite: {fileID: 21300000, guid: b6e7b46a101f7b84188a7d597f33814e, type: 3}
+  - control: <Keyboard>/9
+    sprite: {fileID: 21300000, guid: f0f1079bc9884444fb3ecc0f2234b33b, type: 3}
+  - control: <Keyboard>/f1
+    sprite: {fileID: 21300000, guid: 30b2c20dcf106e242819647de02730b0, type: 3}
+  - control: <Keyboard>/f2
+    sprite: {fileID: 21300000, guid: ba6893759d090ed45b50dc1c7780b14c, type: 3}
+  - control: <Keyboard>/f3
+    sprite: {fileID: 21300000, guid: 44d389a41b9b6fb419a57cc926458a27, type: 3}
+  - control: <Keyboard>/f4
+    sprite: {fileID: 21300000, guid: a8dbdac2adc16864488780ef30ca0b37, type: 3}
+  - control: <Keyboard>/f5
+    sprite: {fileID: 21300000, guid: 2fd466157fb3cc642a7372e7631d0e8a, type: 3}
+  - control: <Keyboard>/f6
+    sprite: {fileID: 21300000, guid: 1441f29f228015c4784e58f5b0af9d71, type: 3}
+  - control: <Keyboard>/f7
+    sprite: {fileID: 21300000, guid: f82014d1564f3fe4a91bcf8acf35d3d1, type: 3}
+  - control: <Keyboard>/f8
+    sprite: {fileID: 21300000, guid: 11344b126ec854a42893eb1f6a6c3b1e, type: 3}
+  - control: <Keyboard>/f9
+    sprite: {fileID: 21300000, guid: 508d9cd58460af94b877469b6903edbe, type: 3}
+  - control: <Keyboard>/f10
+    sprite: {fileID: 21300000, guid: ecefd1d1743dac743a9060b10d8ffeae, type: 3}
+  - control: <Keyboard>/f11
+    sprite: {fileID: 21300000, guid: d952ffa7fa466b841a460e5055374f48, type: 3}
+  - control: <Keyboard>/f12
+    sprite: {fileID: 21300000, guid: f0c420831737a0a40b35217e5cae4574, type: 3}
+  - control: <Keyboard>/space
+    sprite: {fileID: 21300000, guid: 4eb54741d2acc954d9f1015e89287ba7, type: 3}
+  - control: <Keyboard>/enter
+    sprite: {fileID: 21300000, guid: 9dbe1ec49e8c0284b92036b19018bd31, type: 3}
+  - control: <Keyboard>/escape
+    sprite: {fileID: 21300000, guid: 270a59559c4d51c469af40a1a0c984f0, type: 3}
+  - control: <Keyboard>/tab
+    sprite: {fileID: 21300000, guid: e6a4a5270b0644d4db27a54b7ca2bcba, type: 3}
+  - control: <Keyboard>/backspace
+    sprite: {fileID: 21300000, guid: d2cd70cb426841240b0e197bd6a20fc4, type: 3}
+  - control: <Keyboard>/capsLock
+    sprite: {fileID: 21300000, guid: a7c9f9f49dd82724184202ecf0f5b603, type: 3}
+  - control: <Keyboard>/leftShift
+    sprite: {fileID: 21300000, guid: b968b9d8ccb12654eb384721ad7be098, type: 3}
+  - control: <Keyboard>/rightShift
+    sprite: {fileID: 21300000, guid: b968b9d8ccb12654eb384721ad7be098, type: 3}
+  - control: <Keyboard>/shift
+    sprite: {fileID: 21300000, guid: b968b9d8ccb12654eb384721ad7be098, type: 3}
+  - control: <Keyboard>/upArrow
+    sprite: {fileID: 21300000, guid: be429f8338c899343bef1c51f5a24ef4, type: 3}
+  - control: <Keyboard>/downArrow
+    sprite: {fileID: 21300000, guid: b1aec7bdf67c2974697168f1d99d0186, type: 3}
+  - control: <Keyboard>/leftArrow
+    sprite: {fileID: 21300000, guid: c5fcb9213a88f09459a4ffb183333925, type: 3}
+  - control: <Keyboard>/rightArrow
+    sprite: {fileID: 21300000, guid: ee21274240669714eb1fc4e0105fed59, type: 3}
+  - control: arrows
+    sprite: {fileID: 21300000, guid: 694e62a6b10f69545a5d0f9a3b3d36e3, type: 3}
+  - control: <Mouse>/leftButton
+    sprite: {fileID: 21300000, guid: 702acf1a7ce1cf849a42684133456125, type: 3}
+  - control: <Mouse>/rightButton
+    sprite: {fileID: 21300000, guid: d0eec36a70eba2b4baeae5ddc1e10d64, type: 3}
+  - control: <Mouse>/middleButton
+    sprite: {fileID: 21300000, guid: 1a0a5b8c54fd39b4995267bc58e6e1a2, type: 3}
+  - control: <Mouse>/scroll
+    sprite: {fileID: 21300000, guid: 1a0a5b8c54fd39b4995267bc58e6e1a2, type: 3}
+  - control: <Mouse>/delta
+    sprite: {fileID: 21300000, guid: 20343884d95e8e042865c222cdfc3212, type: 3}

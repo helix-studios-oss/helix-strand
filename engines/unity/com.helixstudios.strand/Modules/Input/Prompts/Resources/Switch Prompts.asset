@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e9d7b184bfba774bb57b55c9a9bad50, type: 3}
+  m_Name: Switch Prompts
+  m_EditorClassIdentifier: HelixStudios.Strand.Input::Strand.Modules.Input.StrandInputPrompts
+  devices: 8
+  priority: 0
+  prompts:
+  - control: <Gamepad>/buttonSouth
+    sprite: {fileID: 21300000, guid: 710e439fd36f2ce43bdcde87702ac9ce, type: 3}
+  - control: <Gamepad>/buttonEast
+    sprite: {fileID: 21300000, guid: 3924e5da76c88694ab097100ca842bec, type: 3}
+  - control: <Gamepad>/buttonWest
+    sprite: {fileID: 21300000, guid: e4b57f6f2b59e53489967c1b5db33a35, type: 3}
+  - control: <Gamepad>/buttonNorth
+    sprite: {fileID: 21300000, guid: 436269375191e6740b71536b17b61f81, type: 3}
+  - control: <Gamepad>/leftShoulder
+    sprite: {fileID: 21300000, guid: 308808e39a7c72346bb5f1b3d6bed00e, type: 3}
+  - control: <Gamepad>/rightShoulder
+    sprite: {fileID: 21300000, guid: 6bc0328dfd097e94f8e5f3bf2fdab13f, type: 3}
+  - control: <Gamepad>/leftTrigger
+    sprite: {fileID: 21300000, guid: 5b802e692e1ff8c46b0d8b3cd68e7a6d, type: 3}
+  - control: <Gamepad>/rightTrigger
+    sprite: {fileID: 21300000, guid: 027c820617147e04d996af7bbdae3928, type: 3}
+  - control: <Gamepad>/leftStick
+    sprite: {fileID: 21300000, guid: 1d14d4bd251467540beb15617a6813fd, type: 3}
+  - control: <Gamepad>/rightStick
+    sprite: {fileID: 21300000, guid: 0b71b279493e45f4c9909651e6488062, type: 3}
+  - control: <Gamepad>/leftStickPress
+    sprite: {fileID: 21300000, guid: fae469b93bfdf474783607a1a3cf1606, type: 3}
+  - control: <Gamepad>/rightStickPress
+    sprite: {fileID: 21300000, guid: 3fa1c9037d8933c45a39a7662b3b1215, type: 3}
+  - control: <Gamepad>/dpad
+    sprite: {fileID: 21300000, guid: 28e796e025729964e8fc63b7071f0943, type: 3}
+  - control: <Gamepad>/dpad/up
+    sprite: {fileID: 21300000, guid: 1f0b7d3637f9b0f4993ba520aa465873, type: 3}
+  - control: <Gamepad>/dpad/down
+    sprite: {fileID: 21300000, guid: 7c8490c391cc160419187797d1c7c90f, type: 3}
+  - control: <Gamepad>/dpad/left
+    sprite: {fileID: 21300000, guid: 1a5ee95bef7ea54438eedb63d281fbb9, type: 3}
+  - control: <Gamepad>/dpad/right
+    sprite: {fileID: 21300000, guid: 36d8eb0ea0a990f498795e29c1676277, type: 3}
+  - control: <Gamepad>/start
+    sprite: {fileID: 21300000, guid: c8a8478ab697d704a8db7d3ae1d5718f, type: 3}
+  - control: <Gamepad>/select
+    sprite: {fileID: 21300000, guid: 2a54a06ee9545af4aad8beb91b8bfc61, type: 3}

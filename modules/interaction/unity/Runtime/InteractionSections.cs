@@ -26,13 +26,13 @@ namespace Strand.Modules.Interaction
         [Tooltip("Meters in front of it where the character stands to use it: it walks there and turns first. Negative: the type's own (0.6 m; 0.45 m for pushing; 0 for seats and cover).")]
         public float approach = -1f;
 
-        [Tooltip("The hand that reaches. Default: the type's own (the nearer hand; both for carrying, pushing and wheels).")]
+        [Tooltip("The hand that reaches. Default: the type's own (the nearer hand; both for carrying, pushing and wheels). None: no hand reaches (talking to someone).")]
         public HandChoice hand = HandChoice.Default;
 
         [Tooltip("The Animator state (or trigger) the character plays while it reaches. Empty: none (the hand reaches with IK).")]
         public string animation = "";
 
-        public enum HandChoice { Default, Nearer, Left, Right, Both }
+        public enum HandChoice { Default, Nearer, Left, Right, Both, None }
     }
 
     /// <summary>Seconds the hand takes to reach it, stays on it and comes back. Off: the type's own.</summary>

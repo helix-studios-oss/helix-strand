@@ -144,7 +144,9 @@ namespace Strand.Unity
                 LogHandler = OnLog,
                 ObjectResolver = Targets.Resolve,
                 ObjectNamer = o => o is Object uo ? (uo != null ? uo.name : "(destroyed)") : o.ToString() ?? "?",
+                ObjectAlive = o => !(o is Object uo) || uo != null,
             };
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
             host.NodeException += (run, e) => Debug.LogException(e, run.Event.Owner as Object);
             host.RunFailed += OnRunFailed;
 #if UNITY_EDITOR
@@ -255,8 +257,12 @@ namespace Strand.Unity
             }
         }
 
+        // Objects kept in variables and lists that went with the scene are let go.
+        void OnSceneUnloaded(UnityEngine.SceneManagement.Scene _) => host.ForgetObjects();
+
         void OnDestroy()
         {
+            UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= OnSceneUnloaded;
             if (instance == this) instance = null;
         }
     }

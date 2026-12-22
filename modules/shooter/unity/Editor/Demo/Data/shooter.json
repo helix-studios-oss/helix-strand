@@ -1,0 +1,1032 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Main Camera",
+      "references": [
+        "Third Person Shot",
+        "First Person Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-view",
+        "name": "First or third person",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/v|<Gamepad>/rightStickPress"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "camera.shot.is-current@1",
+                  "params": {
+                    "shot": {
+                      "object": "#1"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.change@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "ease-in-out",
+                    "duration": 0.35
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "camera.shot.change@1",
+                  "params": {
+                    "shot": {
+                      "object": "#1"
+                    },
+                    "blend": "ease-in-out",
+                    "duration": 0.35
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Main Camera",
+      "references": [
+        "Third Person Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-shoulder",
+        "name": "Switch shoulder",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/x"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.switch-shoulder@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Row Dummy 1",
+      "references": [
+        "Player",
+        "Row Dummy 1 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-row-dummy-1",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Row Dummy 2",
+      "references": [
+        "Player",
+        "Row Dummy 2 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-row-dummy-2",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Row Dummy 3",
+      "references": [
+        "Player",
+        "Row Dummy 3 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-row-dummy-3",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Yard Dummy 1",
+      "references": [
+        "Player",
+        "Yard Dummy 1 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-yard-dummy-1",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Yard Dummy 2",
+      "references": [
+        "Player",
+        "Yard Dummy 2 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-yard-dummy-2",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gallery Dummy 1",
+      "references": [
+        "Player",
+        "Gallery Dummy 1 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-gallery-dummy-1",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gallery Dummy 2",
+      "references": [
+        "Player",
+        "Gallery Dummy 2 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-gallery-dummy-2",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gallery Dummy 3",
+      "references": [
+        "Player",
+        "Gallery Dummy 3 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-gallery-dummy-3",
+        "name": "Fall and stand up again",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 3
+            }
+          },
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Start"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-player-down",
+        "name": "Back to the start",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Turret",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-turret-down",
+        "name": "Back online after a while",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 6
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Wind Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-wind",
+        "name": "Wind",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "shooter.wind.set@1",
+            "params": {
+              "direction": [
+                1,
+                0,
+                0
+              ],
+              "strength": 6
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.85,
+                1.15
+              ],
+              "duration": 0.08
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Calm Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-calm",
+        "name": "Calm",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "shooter.wind.set@1",
+            "params": {
+              "direction": [
+                1,
+                0,
+                0
+              ],
+              "strength": 0
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.85,
+                1.15
+              ],
+              "duration": 0.08
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ammo Crate",
+      "references": [
+        "Pistol",
+        "Rifle",
+        "Sniper",
+        "Grenade Launcher",
+        "Flamethrower",
+        "Minigun",
+        "Rocket"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-ammo",
+        "name": "More ammo",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#0"
+              },
+              "amount": 24
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#1"
+              },
+              "amount": 60
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#2"
+              },
+              "amount": 10
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#3"
+              },
+              "amount": 4
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#4"
+              },
+              "amount": 120
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#5"
+              },
+              "amount": 200
+            }
+          },
+          {
+            "type": "shooter.gun.add-ammo@1",
+            "params": {
+              "gun": {
+                "object": "#6"
+              },
+              "amount": 4
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1.15,
+                0.85,
+                1.15
+              ],
+              "duration": 0.08
+            }
+          },
+          {
+            "type": "tween.transform.scale-to@1",
+            "params": {
+              "scale": [
+                1,
+                1,
+                1
+              ],
+              "duration": 0.15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Yard Zone",
+      "references": [
+        "Top Down Shot",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-yard-in",
+        "name": "Top-down view",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.6
+            }
+          },
+          {
+            "type": "shooter.gun.set-aim@1",
+            "params": {
+              "gun": {
+                "object": "#1"
+              },
+              "mode": "mouse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Yard Zone",
+      "references": [
+        "Third Person Shot",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-yard-out",
+        "name": "Back over the shoulder",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.6
+            }
+          },
+          {
+            "type": "shooter.gun.set-aim@1",
+            "params": {
+              "gun": {
+                "object": "#1"
+              },
+              "mode": "camera"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gallery Zone",
+      "references": [
+        "Side Shot",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-gallery-in",
+        "name": "Side view",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.6
+            }
+          },
+          {
+            "type": "shooter.gun.set-aim@1",
+            "params": {
+              "gun": {
+                "object": "#1"
+              },
+              "mode": "side"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Gallery Zone",
+      "references": [
+        "Third Person Shot",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "shooter-gallery-out",
+        "name": "Back over the shoulder",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "camera.shot.change@1",
+            "params": {
+              "shot": {
+                "object": "#0"
+              },
+              "blend": "ease-in-out",
+              "duration": 0.6
+            }
+          },
+          {
+            "type": "shooter.gun.set-aim@1",
+            "params": {
+              "gun": {
+                "object": "#1"
+              },
+              "mode": "camera"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

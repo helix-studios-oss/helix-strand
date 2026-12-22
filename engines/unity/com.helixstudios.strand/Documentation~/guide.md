@@ -4,6 +4,7 @@ This guide explains every piece of Strand with examples of **when** to use it an
 context**. If you have never opened Strand, start with the **Quick Start** (`tutorial.md`) and the
 Basics demo (**Tools > Strand > Demos > Basics: Door and Key**), then come back here. The same
 content, with examples you can add in one click, is in the **Guide window** (**Tools > Strand > Guide**).
+Every demo, with a guided tour through its Events, is listed in `demos.md`.
 
 Contents:
 

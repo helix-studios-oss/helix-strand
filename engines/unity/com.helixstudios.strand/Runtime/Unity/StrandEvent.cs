@@ -50,6 +50,7 @@ namespace Strand.Unity
         {
             if (Instance == null) Load();
             Instance?.Enable();
+            Instance?.Fire(UnityMoreNodes.OnEnabled, new RunArgs(this, null, null), _ => true);
 #if STRAND_UGUI
             if (Instance != null && TryGetComponent<UnityEngine.UI.Button>(out var button)) button.onClick.AddListener(OnClick);
 #endif
@@ -116,6 +117,13 @@ namespace Strand.Unity
         void OnTriggerExit2D(Collider2D other) => FireCollision(UnityNodes.OnTriggerExit, other.gameObject);
         void OnCollisionEnter(Collision collision) => FireCollision(UnityNodes.OnCollisionEnter, collision.gameObject);
         void OnCollisionEnter2D(Collision2D collision) => FireCollision(UnityNodes.OnCollisionEnter, collision.gameObject);
+        void OnCollisionExit(Collision collision) => FireCollision(UnityMoreNodes.OnCollisionExit, collision.gameObject);
+        void OnCollisionExit2D(Collision2D collision) => FireCollision(UnityMoreNodes.OnCollisionExit, collision.gameObject);
+        void OnBecameVisible() => Instance?.Fire(UnityMoreNodes.OnVisible, new RunArgs(this, null, null), _ => true);
+        void OnBecameInvisible() => Instance?.Fire(UnityMoreNodes.OnInvisible, new RunArgs(this, null, null), _ => true);
+
+        void OnApplicationFocus(bool focus) => Instance?.Fire(UnityMoreNodes.OnFocus, new RunArgs(this, null, null),
+            t => t.TryGetLiteral("focus", out var v) && v.Kind == Values.ValueKind.Text && v.AsText == (focus ? "gained" : "lost"));
 
         void FireCollision(string trigger, GameObject other)
         {

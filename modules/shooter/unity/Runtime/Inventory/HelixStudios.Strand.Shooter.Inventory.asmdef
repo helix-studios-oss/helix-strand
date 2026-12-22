@@ -1,0 +1,29 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Inventory",
+    "rootNamespace": "Strand.Modules.Shooter",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Inventory.Core",
+        "HelixStudios.Strand.Inventory"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_INVENTORY"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.inventory",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_INVENTORY"
+        }
+    ],
+    "noEngineReferences": false
+}

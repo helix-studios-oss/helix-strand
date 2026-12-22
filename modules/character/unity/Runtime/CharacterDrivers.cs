@@ -25,6 +25,9 @@ namespace Strand.Modules.Character
         [Tooltip("Push rigidbodies it walks into with this much force. 0: no push.")]
         [Min(0f)] public float pushForce = 1f;
 
+        [Tooltip("Walk and run on the spot, like on a treadmill: it turns, animates and jumps, but stays where it is. For showcases.")]
+        public bool inPlace = false;
+
         Transform? ground;
         Vector3 groundPosition;
         Quaternion groundRotation = Quaternion.identity;
@@ -74,6 +77,7 @@ namespace Strand.Modules.Character
                 controller.center = new Vector3(controller.center.x, h / 2f, controller.center.z);
             }
 
+            if (inPlace) motion = new Vector3(0, motion.y, 0);
             ground = null;
             var flags = controller.enabled ? controller.Move(motion) : CollisionFlags.None;
             if (ground != null)

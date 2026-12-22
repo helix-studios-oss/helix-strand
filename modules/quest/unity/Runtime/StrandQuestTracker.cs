@@ -75,7 +75,7 @@ namespace Strand.Modules.Quests
             string id = progress.Definition.Id;
             known.TryGetValue(id, out var before);
             known[id] = progress.State;
-            if (!quiet && banners && before != progress.State)
+            if (!quiet && banners && before != progress.State && !progress.Definition.Hidden)
             {
                 if (progress.State == QuestState.Active || progress.State == QuestState.Completed || progress.State == QuestState.Failed)
                     Banner(progress.State, progress.Definition.Title);
@@ -109,6 +109,9 @@ namespace Strand.Modules.Quests
         void Banner(QuestState state, string title)
         {
             Build();
+            // Under the compass, when there is one.
+            var compass = StrandQuestCompass.Find(create: false);
+            ((RectTransform)banner!.transform).anchoredPosition = new Vector2(0, compass != null && compass.isActiveAndEnabled ? -12 - compass.Bottom : -28);
             bannerLabel!.text = state == QuestState.Active ? "NEW QUEST" : state == QuestState.Completed ? "QUEST COMPLETE" : "QUEST FAILED";
             bannerLabel.color = state == QuestState.Active ? StrandUI.Accent : state == QuestState.Completed ? StrandUI.Good : StrandUI.Bad;
             bannerTitle!.text = title;
@@ -130,16 +133,17 @@ namespace Strand.Modules.Quests
             if (!show) return;
             foreach (var p in service.Started)
             {
-                if (!p.Tracked || p.State != QuestState.Active) continue;
+                if (!p.Tracked || p.State != QuestState.Active || p.Definition.Hidden) continue;
                 var card = Child("Quest " + p.Definition.Id, list!);
                 StrandUI.Panel(card, StrandUI.Surface);
                 StrandUI.Column(card, 6, 12);
-                var title = StrandUI.Text(Child("Title", card), p.Definition.Title, 18, StrandUI.Accent, TextAnchor.UpperLeft, bold: true);
+                var title = StrandUI.Text(Child("Title", card), p.Definition.Title, 18, ColorOf(p.Definition.Color, StrandUI.Accent), TextAnchor.UpperLeft, bold: true);
                 title.horizontalOverflow = HorizontalWrapMode.Wrap;
+                if (p.Definition.Icon is Sprite icon) Icon(title.rectTransform, icon);
                 foreach (var t in p.Tasks)
                 {
-                    if (t.State == TaskState.Inactive) continue;
-                    TaskRow(card, t);
+                    if (t.State == TaskState.Inactive || !Visible(p, t)) continue;
+                    TaskRow(card, t, p.Definition.Depth(t.Definition));
                 }
             }
         }
@@ -152,10 +156,32 @@ namespace Strand.Modules.Quests
             return rect;
         }
 
-        static void TaskRow(Transform parent, TaskProgress t)
+        /// <summary>A hidden task shows once it is done, and only under shown parents.</summary>
+        internal static bool Visible(QuestProgress p, TaskProgress t)
+        {
+            if (t.Definition.Hidden && !t.IsDone) return false;
+            string parent = p.Definition.ParentOf(t.Definition);
+            return parent == "" || Visible(p, p.Task(parent)!);
+        }
+
+        internal static Color ColorOf(string hex, Color fallback) => hex.Length > 0 && ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
+
+        /// <summary>A small icon at the left of a title, which moves the text right.</summary>
+        internal static void Icon(RectTransform title, Sprite sprite)
+        {
+            var image = StrandUI.Rect("Icon", title, new Vector2(0, 1), new Vector2(0, -1), new Vector2(20, 20)).gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var text = title.GetComponent<Text>();
+            text.text = "      " + text.text;
+        }
+
+        static void TaskRow(Transform parent, TaskProgress t, int depth)
         {
             var row = Child("Task " + t.Definition.Id, parent);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(depth * 16, 0, 0, 0);
             layout.spacing = 8;
             layout.childAlignment = TextAnchor.UpperLeft;
             layout.childControlWidth = true;
@@ -168,7 +194,7 @@ namespace Strand.Modules.Quests
             holderLayout.minWidth = holderLayout.preferredWidth = 14;
             holderLayout.minHeight = holderLayout.preferredHeight = 18;
             var box = StrandUI.Rect("Box", holder, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14, 14));
-            Color boxColor = t.State == TaskState.Completed ? StrandUI.Good : t.State == TaskState.Failed ? StrandUI.Bad : StrandUI.Raised;
+            Color boxColor = t.State == TaskState.Completed ? StrandUI.Good : t.State == TaskState.Failed ? StrandUI.Bad : ColorOf(t.Definition.Color, StrandUI.Raised);
             StrandUI.Panel(box, boxColor);
 
             string text = t.Definition.Title;

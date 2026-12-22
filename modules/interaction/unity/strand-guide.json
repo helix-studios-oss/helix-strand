@@ -243,7 +243,48 @@
       "related": [
         "interaction.action.interact@1",
         "interaction.event.on-use@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:plaza"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-plaza",
+      "title": "The Plaza",
+      "icon": "users",
+      "order": 30,
+      "summary": "Four neighbors who talk, ask for things, walk around and react: five modules together.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:plaza",
+          "action": "open-demo:plaza"
+        },
+        {
+          "text": "Press Play and try it: walk up to Rosa and press **E**. Help her and Tom; **I** opens the backpack and **J** the journal. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Rosa**. **E** runs *Talk* through [[node:interaction.event.on-use@1]]; she looks in your bag with [[node:inventory.item.has@1]] and moves the quest on with [[node:quest.task.add-progress@1]].",
+          "check": "selection:node:interaction.event.on-use@1",
+          "action": "select:Rosa"
+        },
+        {
+          "text": "Select **Tom**. Each of his states is an Event with [[node:behavior.state.on-enter@1]]: he sits, strolls with [[node:character.action.walk-to@1]], and stops to face you when you come near.",
+          "check": "selection:node:behavior.state.on-enter@1",
+          "action": "select:Tom"
+        },
+        {
+          "text": "Select **Player**. [[node:interaction.event.on-focus@1]] shows what **E** would do with the thing in front of you.",
+          "check": "selection:node:interaction.event.on-focus@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Read [[topic:interaction]], then [[topic:conversations]], [[topic:quests-and-tasks]] and [[topic:items-and-bags]].",
+          "check": "manual"
+        }
       ]
     }
   ]

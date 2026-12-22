@@ -464,6 +464,20 @@
           }
         }
       ]
+    },
+    "camera.effect.lean@1": {
+      "summary": "Leans the view to one side and keeps it there until you lean it back to center.",
+      "use": [
+        "Peek round a corner; a drunk sway; a dramatic tilt in a cutscene."
+      ],
+      "tips": [
+        "> It adds to the lean of other modules (the Shooter's leaning out), it doesn't replace it."
+      ],
+      "related": [
+        "camera.effect.kick@1",
+        "camera.effect.shake@1",
+        "topic:camera-effects"
+      ]
     }
   },
   "topics": [
@@ -488,7 +502,9 @@
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-effects",
-        "demo:camera-tour"
+        "demo:camera-tour",
+        "demo:camera",
+        "demo:range"
       ]
     },
     {
@@ -506,7 +522,86 @@
         "camera.effect.shake@1",
         "camera.effect.kick@1",
         "camera.shot.zoom@1",
-        "topic:camera-shots"
+        "topic:camera-shots",
+        "demo:camera"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-camera",
+      "title": "The Camera module",
+      "icon": "video",
+      "order": 15,
+      "summary": "Six shots on one platform: third and first person, top down, a fixed side shot, an orbit and a lock-on, with blends, shake and kick.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:camera",
+          "action": "open-demo:camera"
+        },
+        {
+          "text": "Press Play and try it: **1** to **6** change the shot, **Q** shakes, **E** kicks and **H** sends the body flying. **Esc** frees the cursor to click in the Editor. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Main Camera**. Each number is a tiny Event with [[node:camera.shot.change@1]]; the shots themselves are set up in the Inspector.",
+          "check": "selection:node:camera.shot.change@1",
+          "action": "select:Main Camera"
+        },
+        {
+          "text": "Select **Platform**. When the body lands, [[node:unity.physics.on-collision-enter@1]] shakes the camera with [[node:camera.effect.shake@1]].",
+          "check": "selection:node:unity.physics.on-collision-enter@1",
+          "action": "select:Platform"
+        },
+        {
+          "text": "Select **Player**. The super hit follows the flight with its own shot, then [[node:camera.shot.revert@1]] gives the camera back.",
+          "check": "selection:node:camera.shot.revert@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Read [[topic:camera-shots]] and [[topic:camera-effects]]. Then walk the park in [[demo:camera-tour]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-camera-tour",
+      "title": "The camera park",
+      "icon": "video",
+      "order": 16,
+      "summary": "A station for each kind of shot. Most changes need no Events: zones do them.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:camera-tour",
+          "action": "open-demo:camera-tour"
+        },
+        {
+          "text": "Press Play and try it: walk through the stations. **Q** locks on, **F** aims, **X** switches shoulder and **V** goes first person. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Player**. *Lock on* points the shot at a target with [[node:camera.shot.set-look-at@1]]; *Aim* and *First person* use [[node:camera.shot.change@1]] and [[node:camera.shot.revert@1]].",
+          "check": "selection:node:camera.shot.set-look-at@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Select **Lever**. Opening the gate changes the shot with [[node:camera.shot.change@1]], zooms with [[node:camera.shot.zoom@1]] and shakes with [[node:camera.effect.shake@1]].",
+          "check": "selection:node:camera.shot.zoom@1",
+          "action": "select:Lever"
+        },
+        {
+          "text": "Select **Gate Dolly**. [[node:camera.event.on-animation-end@1]] waits for the animated shot to end, then gives the camera back.",
+          "check": "selection:node:camera.event.on-animation-end@1",
+          "action": "select:Gate Dolly"
+        },
+        {
+          "text": "The stations change shots with **Camera Zone** components, set up in the Inspector. Read [[topic:camera-shots]].",
+          "check": "manual"
+        }
       ]
     }
   ]

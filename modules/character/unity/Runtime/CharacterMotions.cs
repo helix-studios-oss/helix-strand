@@ -29,6 +29,7 @@ namespace Strand.Modules.Character
             Number(speeds.walk, ref s.WalkSpeed, self, full, 0);
             Number(speeds.run, ref s.RunSpeed, self, full, 0);
             Number(speeds.crouch, ref s.CrouchSpeed, self, full, 0);
+            Number(speeds.prone, ref s.ProneSpeed, self, full, 0);
             Number(speeds.acceleration, ref s.Acceleration, self, full, 0);
             Number(speeds.deceleration, ref s.Deceleration, self, full, 0);
             Number(speeds.airControl, ref s.AirControl, self, full, 0);
@@ -54,6 +55,7 @@ namespace Strand.Modules.Character
             Number(body.crouchHeight, ref s.CrouchHeight, self, full, 0.2);
             Number(body.radius, ref s.Radius, self, full, 0.05);
             Number(body.stepLength, ref s.StepLength, self, full, 0);
+            Number(body.runStepLength, ref s.RunStepLength, self, full, 0);
         }
 
         /// <summary>Writes a number: always when <paramref name="full"/>, else only when it reads a variable.</summary>
@@ -75,6 +77,9 @@ namespace Strand.Modules.Character
 
         [Tooltip("Meters per second while crouching.")]
         public StrandNumber crouch = new StrandNumber(2f);
+
+        [Tooltip("Meters per second while lying prone (crawling). 0: it stays put.")]
+        public StrandNumber prone = new StrandNumber(1f);
 
         [Tooltip("Off: speeds change at a steady rate. On: like a spring, fast at first and gentle near the target speed, and a new direction eases round too; Acceleration and Deceleration are then how quickly, per second (about 10 and 4).")]
         public bool smooth = false;
@@ -150,5 +155,8 @@ namespace Strand.Modules.Character
 
         [Tooltip("Meters between footsteps.")]
         public StrandNumber stepLength = new StrandNumber(1.6f);
+
+        [Tooltip("Meters between footsteps at run speed; between walk and run speed it blends, so steps keep time with longer strides. 0: Step Length at any speed.")]
+        public StrandNumber runStepLength = new StrandNumber(0f);
     }
 }

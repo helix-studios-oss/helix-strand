@@ -17,11 +17,11 @@ namespace Strand.Unity.Editing
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static readonly string[] TypeIcons = { "hash", "type", "toggle-right", "move", "move-3d" };
+        static readonly string[] TypeIcons = { "hash", "type", "toggle-right", "move", "move-3d", "box", "list-ordered" };
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static readonly string[] TypeColors = { "#38BDF8", "#FCD34D", "#4ADE80", "#F472B6", "#C084FC" };
+        static readonly string[] TypeColors = { "#38BDF8", "#FCD34D", "#4ADE80", "#F472B6", "#C084FC", "#FB923C", "#2DD4BF" };
 
         public static VisualElement Header(string badgeIcon, string badgeColor, string title, string text, string? guidePage = null)
         {
@@ -135,7 +135,7 @@ namespace Strand.Unity.Editing
                 EditorApplication.delayCall += () => { if (name.panel != null) rebuild(); };
             });
             top.Add(name);
-            var typeNames = new List<string> { "Number", "Text", "Bool", "Vector2", "Vector3" };
+            var typeNames = new List<string> { "Number", "Text", "Bool", "Vector2", "Vector3", "Object", "List" };
             var typeField = new DropdownField(typeNames, type) { tooltip = "The variable's type. Events can't assign a value of another type." };
             typeField.style.width = 82;
             typeField.style.flexShrink = 0;
@@ -170,7 +170,10 @@ namespace Strand.Unity.Editing
                 1 => Bound(new TextField { isDelayed = true }, item.FindPropertyRelative("text")),
                 2 => Bound(new Toggle(), item.FindPropertyRelative("flag")),
                 3 => Vector2Bound(so, item.FindPropertyRelative("vector")),
-                _ => Bound(new Vector3Field(), item.FindPropertyRelative("vector")),
+                4 => Bound(new Vector3Field(), item.FindPropertyRelative("vector")),
+                5 => Bound(new ObjectField { objectType = typeof(UnityEngine.Object), allowSceneObjects = !EditorUtility.IsPersistent(so.targetObject) },
+                    item.FindPropertyRelative("reference")),
+                _ => ItemsField(item.FindPropertyRelative("items")),
             };
             field.style.flexGrow = 1;
             field.style.flexShrink = 1;
@@ -187,6 +190,13 @@ namespace Strand.Unity.Editing
         static VisualElement Bound<T>(BaseField<T> field, SerializedProperty prop)
         {
             field.BindProperty(prop);
+            return field;
+        }
+
+        static VisualElement ItemsField(SerializedProperty items)
+        {
+            var field = new PropertyField(items, "Objects") { tooltip = "The list's first items. Events add, remove and sort items while playing." };
+            field.BindProperty(items);
             return field;
         }
 
@@ -220,7 +230,7 @@ namespace Strand.Unity.Editing
             {
                 if (e.button != 0) return;
                 var menu = new GenericMenu();
-                string[] names = { "Number", "Text", "Bool", "Vector2", "Vector3" };
+                string[] names = { "Number", "Text", "Bool", "Vector2", "Vector3", "Object", "List" };
                 for (int t = 0; t < names.Length; t++)
                 {
                     int type = t;
@@ -230,12 +240,14 @@ namespace Strand.Unity.Editing
                         int i = listProp.arraySize;
                         listProp.InsertArrayElementAtIndex(i);
                         var item = listProp.GetArrayElementAtIndex(i);
-                        item.FindPropertyRelative("name").stringValue = UniqueName(listProp, names[type] == "Bool" ? "flag" : names[type] == "Text" ? "text" : "value");
+                        item.FindPropertyRelative("name").stringValue = UniqueName(listProp, names[type] == "Bool" ? "flag" : names[type] == "Text" ? "text" : names[type] == "Object" ? "target" : names[type] == "List" ? "list" : "value");
                         item.FindPropertyRelative("type").enumValueIndex = type;
                         item.FindPropertyRelative("number").doubleValue = 0;
                         item.FindPropertyRelative("text").stringValue = "";
                         item.FindPropertyRelative("flag").boolValue = false;
                         item.FindPropertyRelative("vector").vector3Value = Vector3.zero;
+                        item.FindPropertyRelative("reference").objectReferenceValue = null;
+                        item.FindPropertyRelative("items").arraySize = 0;
                         so.ApplyModifiedProperties();
                         rebuild();
                     });

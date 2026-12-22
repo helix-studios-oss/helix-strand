@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b4e00a2fbe0a7651822462e8d91b0c, type: 3}
+  m_Name: Mushrooms for the Healer
+  m_EditorClassIdentifier: HelixStudios.Strand.Quests::Strand.Modules.Quests.StrandQuest
+  id: mushrooms-for-the-healer
+  title: Mushrooms for the Healer
+  description: The village healer is out of red mushrooms, and Bram won't open the gate to the hills until she has three.
+  tasks:
+  - id: pick
+    title: Pick red mushrooms
+    description: They grow under the old trees.
+    required: 3
+    optional: 0
+  - id: bring
+    title: Bring them to Bram
+    description: Bram guards the north gate.
+    required: 1
+    optional: 0
+  order: 1
+  completesByItself: 1

@@ -13,7 +13,11 @@ namespace Strand.Modules.Character
     /// </summary>
     public sealed class CharacterModule : IStrandNodeProvider, IStrandHostSetup
     {
-        public void AddNodes(NodeCatalog catalog) => CharacterNodes.AddTo(catalog);
+        public void AddNodes(NodeCatalog catalog)
+        {
+            CharacterNodes.AddTo(catalog);
+            CharacterProps.AddTo(catalog);
+        }
 
         public void SetUp(Host host)
         {

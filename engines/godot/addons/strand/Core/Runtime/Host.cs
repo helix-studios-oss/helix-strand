@@ -163,9 +163,105 @@ namespace Strand.Runtime
         /// </summary>
         public Func<EventInstance, RunArgs, Reference?, object?>? ObjectResolver { get; set; }
 
+        // Objects held as values (format §3: an object reference whose path starts with '@').
+        sealed class SameObject : IEqualityComparer<object>
+        {
+            public new bool Equals(object? a, object? b) => ReferenceEquals(a, b);
+            public int GetHashCode(object obj) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
+        }
+
+        readonly Dictionary<object, int> handleIds = new Dictionary<object, int>(new SameObject());
+        readonly Dictionary<int, object> handles = new Dictionary<int, object>();
+        int lastHandle;
+
+        /// <summary>
+        /// An engine object as a value that variables and lists can keep: an object reference
+        /// <c>{ "object": "@n" }</c> that names this object while the Host lives (null gives Null).
+        /// The same object always gives the same value, so values compare equal.
+        /// </summary>
+        public Value ObjectValue(object? obj)
+        {
+            if (obj == null) return Value.Null;
+            if (!handleIds.TryGetValue(obj, out int id))
+            {
+                id = ++lastHandle;
+                handleIds[obj] = id;
+                handles[id] = obj;
+            }
+            return Value.FromReference(new Reference("object", "@" + id));
+        }
+
+        /// <summary>
+        /// Turns object references that depend on the run (<c>self</c>, <c>target</c>, <c>#index</c>, a name)
+        /// into object values, so they keep naming the same object once stored. Lists are pinned item by item.
+        /// </summary>
+        public Value Pin(EventInstance ev, RunArgs args, Value value)
+        {
+            if (value.Kind == ValueKind.Reference)
+            {
+                var r = value.AsReference;
+                if (r.Kind != "object" || r.Path.StartsWith("@")) return value;
+                return ObjectValue(ResolveObject(ev, args, r));
+            }
+            if (value.Kind != ValueKind.List) return value;
+            var list = value.AsList;
+            Value[]? pinned = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = Pin(ev, args, list[i]);
+                if (pinned == null && !p.Equals(list[i]))
+                {
+                    pinned = new Value[list.Count];
+                    for (int j = 0; j < i; j++) pinned[j] = list[j];
+                }
+                if (pinned != null) pinned[i] = p;
+            }
+            return pinned == null ? value : Value.FromList(pinned);
+        }
+
+        /// <summary>
+        /// Whether an engine object still exists (not destroyed). Engine adapters set it; object values
+        /// of objects that are gone then name nothing.
+        /// </summary>
+        public Func<object, bool>? ObjectAlive { get; set; }
+
+        /// <summary>
+        /// Forgets the held objects that are gone (see <see cref="ObjectAlive"/>), so they are not kept
+        /// forever. Engines call it now and then, for example when a scene unloads.
+        /// </summary>
+        public void ForgetObjects()
+        {
+            if (ObjectAlive == null) return;
+            List<object>? gone = null;
+            foreach (var pair in handleIds)
+                if (!ObjectAlive(pair.Key)) (gone ??= new List<object>()).Add(pair.Key);
+            if (gone == null) return;
+            foreach (var obj in gone)
+            {
+                handles.Remove(handleIds[obj]);
+                handleIds.Remove(obj);
+            }
+        }
+
+        /// <summary>The object an object value names (see <see cref="ObjectValue"/>), or null for any other value.</summary>
+        public object? ObjectOf(Value value)
+        {
+            if (value.Kind != ValueKind.Reference) return null;
+            var r = value.AsReference;
+            return r.Kind == "object" && r.Path.StartsWith("@") && int.TryParse(r.Path.Substring(1), out int id)
+                && handles.TryGetValue(id, out var held) && (ObjectAlive == null || ObjectAlive(held)) ? held : null;
+        }
+
+        /// <summary>How many objects are held as values.</summary>
+        public int ObjectValueCount => handles.Count;
+
+        /// <summary>Random numbers for nodes that shuffle or pick (engines may replace it, for example with a seed).</summary>
+        public Random Random { get; set; } = new Random();
+
         /// <summary>The engine object a reference names for an Event and run Args, or null when there is none.</summary>
         public object? ResolveObject(EventInstance ev, RunArgs args, Reference? reference)
         {
+            if (reference != null && reference.Path.StartsWith("@")) return ObjectOf(Value.FromReference(reference));
             if (ObjectResolver != null) return ObjectResolver(ev, args, reference);
             string path = reference?.Path ?? "self";
             return path == "self" ? ev.Owner : path == "target" ? args.Target : null;

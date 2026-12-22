@@ -25,10 +25,21 @@ namespace Strand.Modules.Shooter
         public const string OnHit = "shooter.event.on-hit@1";
         public const string OnReload = "shooter.event.on-reload@1";
         public const string OnEmpty = "shooter.event.on-empty@1";
+
+        public const string SetSight = "shooter.gun.set-sight@1";
+        public const string HoldTrigger = "shooter.gun.hold-trigger@1";
+        public const string Lean = "shooter.gun.lean@1";
+        public const string SetWind = "shooter.wind.set@1";
+        public const string IsAiming = "shooter.gun.is-aiming@1";
+        public const string IsJammed = "shooter.gun.is-jammed@1";
+        public const string Sight = "shooter.gun.sight@1";
+        public const string WindSpeed = "shooter.wind.speed@1";
+        public const string OnSight = "shooter.event.on-sight@1";
+        public const string OnJam = "shooter.event.on-jam@1";
     }
 
     /// <summary>Adds the shooter module's nodes to a catalog. Engines add the world (see <see cref="IShooterWorld"/>).</summary>
-    public static class ShooterNodes
+    public static partial class ShooterNodes
     {
         public static NodeCatalog AddTo(NodeCatalog catalog)
         {
@@ -87,6 +98,7 @@ namespace Strand.Modules.Shooter
             catalog.Add(NodeDescriptor.Trigger(ShooterIds.OnEmpty, "When it is empty")
                 .WithDescription("Fires on a gun's own Events when its trigger is pulled with no bullets: the dry click.")
                 .WithIcon("circle-off").WithSummary("When it is empty"));
+            AddMore(catalog);
             return catalog;
         }
 

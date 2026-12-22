@@ -32,6 +32,12 @@ namespace Strand.Unity.Editing
         [MenuItem("Tools/Strand/Help/Quick Start (English)", false, 46)]
         static void OpenTutorialEn() => OpenDoc("tutorial.md");
 
+        [MenuItem("Tools/Strand/Help/Demos and Tours (Español)", false, 47)]
+        static void OpenDemosEs() => OpenDoc("demos.es.md");
+
+        [MenuItem("Tools/Strand/Help/Demos and Tours (English)", false, 48)]
+        static void OpenDemosEn() => OpenDoc("demos.md");
+
         [MenuItem("Tools/Strand/Help/Module Registry (Español)", false, 40)]
         static void OpenRegistryDocEs() => OpenDoc("registry.es.md");
 

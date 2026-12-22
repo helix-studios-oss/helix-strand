@@ -1,0 +1,2539 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-journal",
+        "name": "J opens the journal",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/j|<Gamepad>/select"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "quest.ui.toggle-journal@1",
+            "params": {
+              "mode": "toggle"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-hold",
+        "name": "Stand still while talking",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "self"
+              },
+              "on": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-release",
+        "name": "Walk again when the talk ends",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "self"
+              },
+              "on": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Warden"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-welcome",
+        "name": "Welcome: start the field notes, mark the Warden",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "quest.point.show@1",
+            "params": {
+              "point": {
+                "object": "#0"
+              },
+              "mode": "show"
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.5
+            }
+          },
+          {
+            "type": "quest.quest.start@1",
+            "params": {
+              "quest": "field-notes"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Follow the marker to the Warden and press E. J opens the journal.",
+              "seconds": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-untracked",
+        "name": "Say how to track a quest again",
+        "triggers": [
+          {
+            "type": "quest.quest.on-track@1",
+            "params": {
+              "quest": "",
+              "show": "hide"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Off the screen. J opens the journal, where you can track it again.",
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Warden",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-warden-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                },
+                {
+                  "type": "dialogue.tag.visited@1",
+                  "params": {
+                    "tag": "met-warden"
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "Over here! Press E.",
+                    "seconds": 2.5,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Warden",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-warden-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Warden",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-warden-talk",
+        "name": "Talk to the Warden",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "quest.point.show@1",
+                  "params": {
+                    "point": {
+                      "object": "self"
+                    },
+                    "mode": "quest"
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "dialogue.tag.visited@1",
+                        "params": {
+                          "tag": "met-warden"
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Ah, a helper at last! The platform is a mess today.",
+                          "tag": "met-warden"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "quest.quest.count@1",
+                            "params": {
+                              "state": "completed"
+                            }
+                          },
+                          "op": "ge",
+                          "b": 4
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Every job on the platform is done. You have my thanks, and my stool."
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "body": [
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Any work for me?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Slimes took the east field. Squash **five** of them and smash their nest, then come back to me."
+                                    }
+                                  },
+                                  {
+                                    "type": "quest.quest.start@1",
+                                    "params": {
+                                      "quest": "slime-trouble"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.break@1"
+                                  }
+                                ],
+                                "when": [
+                                  {
+                                    "type": "quest.quest.is@1",
+                                    "params": {
+                                      "quest": "slime-trouble",
+                                      "state": "inactive"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "The field is clear.",
+                                "then": [
+                                  {
+                                    "type": "quest.task.complete@1",
+                                    "params": {
+                                      "quest": "slime-trouble",
+                                      "task": "report"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Splendid! The field is ours again."
+                                    }
+                                  }
+                                ],
+                                "when": [
+                                  {
+                                    "type": "quest.task.is@1",
+                                    "params": {
+                                      "quest": "slime-trouble",
+                                      "task": "report",
+                                      "state": "active"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Anything else?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "My nephew **Pip** wandered off to the west trees. Bring him to the pen in the south-west, would you?"
+                                    }
+                                  },
+                                  {
+                                    "type": "quest.quest.start@1",
+                                    "params": {
+                                      "quest": "lost-pip"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.break@1"
+                                  }
+                                ],
+                                "when": [
+                                  {
+                                    "type": "quest.quest.is@1",
+                                    "params": {
+                                      "quest": "slime-trouble",
+                                      "state": "inactive"
+                                    },
+                                    "negate": true
+                                  },
+                                  {
+                                    "type": "quest.quest.is@1",
+                                    "params": {
+                                      "quest": "lost-pip",
+                                      "state": "inactive"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "What is in the north?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "The vault. A **key** opens it, or **five crystals** pay the toll. Either one works."
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Press **J** for your journal. You pick there what shows on screen."
+                                    }
+                                  }
+                                ],
+                                "repeat": "once"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Goodbye.",
+                                "then": [
+                                  {
+                                    "type": "core.control.break@1"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "unavailable": "hide"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-1-hop",
+        "name": "Hop about",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0,
+                  "max": 1.2
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      -0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.3,
+                        "max": 1.4
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-1-squash",
+        "name": "Squash it when the quest asks",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Slimes squashed: ",
+                          {
+                            "signal": "quest.task.progress@1",
+                            "params": {
+                              "quest": "slime-trouble",
+                              "task": "slimes"
+                            }
+                          },
+                          " of 5"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A slime! Ask the Warden what to do about it.",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-2-hop",
+        "name": "Hop about",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0,
+                  "max": 1.2
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      -0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.3,
+                        "max": 1.4
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-2-squash",
+        "name": "Squash it when the quest asks",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Slimes squashed: ",
+                          {
+                            "signal": "quest.task.progress@1",
+                            "params": {
+                              "quest": "slime-trouble",
+                              "task": "slimes"
+                            }
+                          },
+                          " of 5"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A slime! Ask the Warden what to do about it.",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-3-hop",
+        "name": "Hop about",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0,
+                  "max": 1.2
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      -0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.3,
+                        "max": 1.4
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-3-squash",
+        "name": "Squash it when the quest asks",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Slimes squashed: ",
+                          {
+                            "signal": "quest.task.progress@1",
+                            "params": {
+                              "quest": "slime-trouble",
+                              "task": "slimes"
+                            }
+                          },
+                          " of 5"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A slime! Ask the Warden what to do about it.",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-4-hop",
+        "name": "Hop about",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0,
+                  "max": 1.2
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      -0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.3,
+                        "max": 1.4
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-4-squash",
+        "name": "Squash it when the quest asks",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Slimes squashed: ",
+                          {
+                            "signal": "quest.task.progress@1",
+                            "params": {
+                              "quest": "slime-trouble",
+                              "task": "slimes"
+                            }
+                          },
+                          " of 5"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A slime! Ask the Warden what to do about it.",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 5",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-5-hop",
+        "name": "Hop about",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": {
+                "signal": "unity.random.number@1",
+                "params": {
+                  "min": 0,
+                  "max": 1.2
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "unity.transform.move-by@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "offset": [
+                      0,
+                      -0.35,
+                      0
+                    ],
+                    "duration": 0.22
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": {
+                      "signal": "unity.random.number@1",
+                      "params": {
+                        "min": 0.3,
+                        "max": 1.4
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime 5",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-slime-5-squash",
+        "name": "Squash it when the quest asks",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.add-progress@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "slimes",
+                    "amount": 1
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Slimes squashed: ",
+                          {
+                            "signal": "quest.task.progress@1",
+                            "params": {
+                              "quest": "slime-trouble",
+                              "task": "slimes"
+                            }
+                          },
+                          " of 5"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A slime! Ask the Warden what to do about it.",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Slime Nest",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-nest",
+        "name": "Smash the nest",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "nest",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "slime-trouble",
+                    "task": "nest"
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "The nest is smashed.",
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-field-clear",
+        "name": "Say the field is clear",
+        "triggers": [
+          {
+            "type": "quest.task.on-change@1",
+            "params": {
+              "quest": "slime-trouble",
+              "task": "clear",
+              "state": "completed"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The east field is clear. Report to the Warden.",
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-pip-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "task": "find",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "task": "find"
+                  }
+                },
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "You found me! Lead the way, I'll follow.",
+                    "seconds": 3,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "state": "inactive"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "Hello? Anyone? I think I'm lost.",
+                    "seconds": 2.5,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-pip-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-pip-follow",
+        "name": "Follow the player while the escort is on",
+        "triggers": [
+          {
+            "type": "quest.task.on-change@1",
+            "params": {
+              "quest": "lost-pip",
+              "task": "lead",
+              "state": "active"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "task": "lead",
+                    "state": "active"
+                  }
+                }
+              ],
+              "body": [
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "stop": 2.2
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pen",
+      "references": [
+        "Pip",
+        "Pen Middle"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-pen",
+        "name": "Pip is home",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": ""
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.compare.text@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.name@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        }
+                      }
+                    },
+                    "op": "eq",
+                    "b": "Pip"
+                  }
+                },
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "task": "lead",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "lost-pip",
+                    "task": "lead"
+                  }
+                },
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "#0"
+                    },
+                    "text": "Home! Thank you!",
+                    "seconds": 3,
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "character.action.walk-to@1",
+                  "params": {
+                    "character": {
+                      "object": "#0"
+                    },
+                    "to": {
+                      "object": "#1"
+                    },
+                    "stop": 0.3
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pond Frog",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-notes-frog",
+        "name": "Discover the pond frog",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "frog",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "frog"
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Field notes, new entry: the pond frog!",
+                    "seconds": 3
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Night Owl",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-notes-owl",
+        "name": "Discover the night owl",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "owl",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "owl"
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Field notes, new entry: the night owl!",
+                    "seconds": 3
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Glowcap",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-notes-glowcap",
+        "name": "Discover the glowcap mushroom",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.task.is@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "glowcap",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "field-notes",
+                    "task": "glowcap"
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Field notes, new entry: the glowcap mushroom!",
+                    "seconds": 3
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-1",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 2",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-2",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-3",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 4",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-4",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 5",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-5",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 6",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-6",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Crystal 7",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-crystal-7",
+        "name": "Pick up the crystal",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "crystals",
+              "value": {
+                "signal": "core.math.add@1",
+                "params": {
+                  "a": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "global",
+                      "name": "crystals"
+                    }
+                  },
+                  "b": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crystals: ",
+                    {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "crystals"
+                      }
+                    }
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Vault Key",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-key",
+        "name": "Pick up the key",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "has_key",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "the-vault",
+                    "state": "active"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "the-vault",
+                    "task": "key"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A heavy key. It must open something up north.",
+                    "seconds": 3
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Vault Door",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-vault-near",
+        "name": "Start the vault quest at the door",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "quest.quest.is@1",
+                  "params": {
+                    "quest": "the-vault",
+                    "state": "inactive"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.quest.start@1",
+                  "params": {
+                    "quest": "the-vault"
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Locked. A key opens it, or five crystals pay the toll.",
+                    "seconds": 3.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Vault Door",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-vault-key",
+        "name": "A key found earlier counts",
+        "triggers": [
+          {
+            "type": "quest.quest.on-change@1",
+            "params": {
+              "quest": "the-vault",
+              "state": "active"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "has_key"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "quest.task.complete@1",
+                  "params": {
+                    "quest": "the-vault",
+                    "task": "key"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Vault Door",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "quests-vault-open",
+        "name": "Open the vault",
+        "triggers": [
+          {
+            "type": "quest.quest.on-change@1",
+            "params": {
+              "quest": "the-vault",
+              "state": "completed"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.transform.move-by@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "offset": [
+                0,
+                -3.2,
+                0
+              ],
+              "duration": 1.5
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The vault is open!",
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
