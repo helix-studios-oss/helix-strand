@@ -92,7 +92,7 @@
       "id": "quest.quest.track@1",
       "kind": "instruction",
       "title": "Track quest",
-      "description": "Shows a quest in the on-screen tracker, or hides it. Started quests are shown.",
+      "description": "Shows a quest in the on-screen tracker, or hides it. Show only hides every other quest. Started quests are shown (hidden quests never are).",
       "icon": "pin",
       "summary": "{show} {quest} in the tracker",
       "params": [
@@ -110,11 +110,13 @@
           "default": "show",
           "values": [
             "show",
-            "hide"
+            "hide",
+            "only"
           ],
           "optionLabels": {
             "show": "Show",
-            "hide": "Hide"
+            "hide": "Hide",
+            "only": "Show only"
           }
         }
       ]
@@ -195,6 +197,94 @@
           "required": false,
           "default": 1,
           "description": "How much to add. Negative takes progress back."
+        }
+      ]
+    },
+    {
+      "id": "quest.task.set-progress@1",
+      "kind": "instruction",
+      "title": "Set task progress",
+      "description": "Sets the progress of an active task to a value (\"have 5 coins\": the coins in the bag). Reaching the goal completes it. Finishes with ok = false when the task is not active or has subtasks.",
+      "icon": "gauge",
+      "summary": "Set {task} of {quest} to {value}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "The progress, from 0 to the task's goal. Plug in a count: items in the bag, a stat, a variable."
+        }
+      ]
+    },
+    {
+      "id": "quest.task.restart@1",
+      "kind": "instruction",
+      "title": "Restart task",
+      "description": "Starts a task over: no progress, its subtasks reset, active again (a failed escort, a race to run again). Its quest has to be active, and its parent task too. Finishes with ok = false otherwise.",
+      "icon": "rotate-ccw",
+      "summary": "Restart {task} of {quest}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.point.show@1",
+      "kind": "instruction",
+      "title": "Show point of interest",
+      "description": "Shows or hides a point of interest on the compass, the indicators and the minimap, whatever its quest says (mark a thief who runs). As its quest says goes back to normal.",
+      "icon": "map-pin",
+      "summary": "{mode} the point {point}",
+      "params": [
+        {
+          "name": "point",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "An object with a Strand Quest Point."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "show",
+          "values": [
+            "show",
+            "hide",
+            "quest"
+          ],
+          "optionLabels": {
+            "show": "Show",
+            "hide": "Hide",
+            "quest": "As its quest says"
+          }
         }
       ]
     },
@@ -297,6 +387,23 @@
       ]
     },
     {
+      "id": "quest.quest.is-tracked@1",
+      "kind": "condition",
+      "title": "Quest is tracked",
+      "description": "True while a quest is shown in the tracker.",
+      "icon": "pin",
+      "summary": "{quest} is tracked",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        }
+      ]
+    },
+    {
       "id": "quest.ui.is-open@1",
       "kind": "condition",
       "title": "Journal is open",
@@ -388,6 +495,58 @@
           "required": true,
           "description": "The task's id within the quest.",
           "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.task.title@1",
+      "kind": "signal",
+      "title": "Task title",
+      "description": "The title of a task.",
+      "icon": "type",
+      "summary": "title of {task} of {quest}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": true,
+          "description": "The quest's id.",
+          "hint": "quest"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "The task's id within the quest.",
+          "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.count@1",
+      "kind": "signal",
+      "title": "Quest count",
+      "description": "How many quests are in a state. Compare it: all completed, at least one failed, none active.",
+      "icon": "hash",
+      "summary": "quests {state}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "state",
+          "type": "enum",
+          "required": false,
+          "default": "completed",
+          "values": [
+            "inactive",
+            "active",
+            "completed",
+            "failed",
+            "abandoned"
+          ],
+          "optionLabels": {
+            "inactive": "not started"
+          }
         }
       ]
     },
@@ -500,6 +659,40 @@
           "default": "",
           "description": "The task's id. Empty means any task.",
           "hint": "quest-task"
+        }
+      ]
+    },
+    {
+      "id": "quest.quest.on-track@1",
+      "kind": "trigger",
+      "title": "When a quest is tracked",
+      "description": "Fires when a quest is shown in the tracker or hidden from it. Args: quest, title, tracked.",
+      "icon": "pin",
+      "summary": "When {quest} {show}",
+      "params": [
+        {
+          "name": "quest",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The quest's id. Empty means any quest.",
+          "hint": "quest"
+        },
+        {
+          "name": "show",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "show",
+            "hide"
+          ],
+          "optionLabels": {
+            "any": "is tracked or untracked",
+            "show": "is tracked",
+            "hide": "is untracked"
+          }
         }
       ]
     }

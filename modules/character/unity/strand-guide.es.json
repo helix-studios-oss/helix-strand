@@ -770,6 +770,190 @@
         "character.action.do@1",
         "character.event.on-action-start@1"
       ]
+    },
+    "character.state.make-invulnerable@1": {
+      "summary": "Los golpes no le hacen nada al personaje durante unos segundos.",
+      "use": [
+        "Un momento a salvo después de recibir daño o de reaparecer; un power-up de estrella."
+      ],
+      "tips": [
+        "> Is invulnerable da verdadero mientras tanto, como en el medio de una esquiva. 0 segundos lo termina."
+      ],
+      "related": [
+        "character.state.is-invulnerable@1"
+      ]
+    },
+    "character.busy.set@1": {
+      "summary": "Marca partes del cuerpo de un personaje como ocupadas, o libres de nuevo.",
+      "use": [
+        "Manos ocupadas llevando una caja: no se toman pociones ni se sacan armas.",
+        "Piernas en una trampa: no trepa hasta liberarse."
+      ],
+      "tips": [],
+      "related": [
+        "character.busy.is@1"
+      ]
+    },
+    "character.busy.is@1": {
+      "summary": "Verdadero mientras una parte del cuerpo del personaje está marcada como ocupada.",
+      "use": [
+        "Antes de usar un objeto: solo si los brazos están libres."
+      ],
+      "tips": [
+        "> *an arm* da verdadero si cualquiera de los brazos está ocupado; *any part* si algo lo está."
+      ],
+      "related": [
+        "character.busy.set@1"
+      ]
+    },
+    "character.target.set@1": {
+      "summary": "Le da un objetivo al personaje: el enemigo que fija, con quién habla.",
+      "use": [
+        "Fijar al enemigo más cercano; recordar con quién habla el jugador."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.current@1",
+        "character.target.clear@1",
+        "character.event.on-target-change@1",
+        "demo:core"
+      ],
+      "examples": [
+        {
+          "title": "Fijar objetivo",
+          "context": "En el jugador: Tab fija al Enemy más cercano a menos de 15 m.",
+          "event": {
+            "name": "Lock on",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Keyboard>/tab"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "character.target.set@1",
+                "params": {
+                  "character": {
+                    "object": "self"
+                  },
+                  "target": {
+                    "signal": "unity.find.nearest@1",
+                    "params": {
+                      "list": {
+                        "signal": "unity.find.tagged@1",
+                        "params": {
+                          "tag": "Enemy"
+                        }
+                      },
+                      "to": {
+                        "object": "self"
+                      },
+                      "within": 15
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "character.target.clear@1": {
+      "summary": "El personaje deja de tener objetivo.",
+      "use": [
+        "Soltar el objetivo fijado; terminar una conversación."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.set@1"
+      ]
+    },
+    "character.target.current@1": {
+      "summary": "Lo que el personaje tiene como objetivo, o nada.",
+      "use": [
+        "Girar la cámara hacia el objetivo; mostrar su nombre en el HUD."
+      ],
+      "tips": [
+        "> Un objetivo destruido cuenta como nada."
+      ],
+      "related": [
+        "character.target.has@1",
+        "core.text.of@1"
+      ]
+    },
+    "character.target.has@1": {
+      "summary": "Verdadero mientras el personaje tiene un objetivo que todavía existe.",
+      "use": [
+        "Moverse alrededor del objetivo solo mientras haya uno."
+      ],
+      "tips": [],
+      "related": [
+        "character.target.current@1",
+        "core.logic.has-value@1"
+      ]
+    },
+    "character.event.on-target-change@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando cambia su objetivo.",
+      "use": [
+        "Mostrar u ocultar una marca de objetivo; sonar algo al fijar un enemigo nuevo."
+      ],
+      "tips": [
+        "> Run parameters: target (vacío cuando se quita) y previous."
+      ],
+      "related": [
+        "character.target.set@1",
+        "core.args.param@1"
+      ]
+    },
+    "character.prop.attach@1": {
+      "summary": "Pone una copia de un prefab en un hueso de un personaje humanoide, así se mueve con él.",
+      "use": [
+        "Una espada en la mano derecha, un sombrero en la cabeza, una mochila en el pecho."
+      ],
+      "tips": [
+        "> *offset* y *rotation* van en las direcciones del hueso. Sus colliders se apagan para que no empuje al personaje. *save-as* lo guarda en una variable."
+      ],
+      "related": [
+        "character.prop.remove@1",
+        "character.clothes.wear@1",
+        "demo:core"
+      ]
+    },
+    "character.prop.remove@1": {
+      "summary": "Saca del personaje los objetos hechos con un prefab, o todos.",
+      "use": [
+        "Guardar la espada; sacar el sombrero."
+      ],
+      "tips": [],
+      "related": [
+        "character.prop.attach@1"
+      ]
+    },
+    "character.clothes.wear@1": {
+      "summary": "Viste a un personaje con ropa que se dobla con su cuerpo.",
+      "use": [
+        "Armadura, una campera, un casco hechos para el mismo esqueleto; ropa elegida en un menú."
+      ],
+      "tips": [
+        "> El prefab de ropa necesita un Skinned Mesh Renderer con un esqueleto de los mismos nombres de huesos que el personaje. Los huesos que faltan se avisan en la Console."
+      ],
+      "related": [
+        "character.clothes.take-off@1",
+        "character.prop.attach@1"
+      ]
+    },
+    "character.clothes.take-off@1": {
+      "summary": "Le saca al personaje la ropa que se puso con Wear.",
+      "use": [
+        "Cambiar de ropa: sacar la vieja, ponerse la nueva."
+      ],
+      "tips": [],
+      "related": [
+        "character.clothes.wear@1"
+      ]
     }
   },
   "topics": [
@@ -797,7 +981,8 @@
         "character.action.jump@1",
         "character.action.walk-to@1",
         "character.action.do@1",
-        "character.control.set-player@1"
+        "character.control.set-player@1",
+        "demo:character"
       ]
     },
     {
@@ -816,7 +1001,76 @@
       ],
       "related": [
         "character.event.on-land@1",
-        "character.settings.jump@1"
+        "character.settings.jump@1",
+        "demo:character"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-core",
+      "title": "La caja de herramientas",
+      "icon": "boxes",
+      "order": 12,
+      "summary": "Listas, buscar cosas, física, pooling, accesorios y fijar objetivo: las herramientas de todos los días, cada una en un Event corto.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:core",
+          "action": "open-demo:core"
+        },
+        {
+          "text": "Dale Play y probala: caminá hasta una moneda y apretá **F**, apretá **B** cerca de las cajas, **G** tira pelotas, **H** pone el sombrero y **Tab** fija un objetivo. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Game**. *Pick up the nearest coin* la busca con [[node:unity.find.nearest@1]] y la suma a la lista *collected* con [[node:core.list.add@1]]: mirá cómo crece la lista en el Inspector.",
+          "check": "selection:node:core.list.add@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Seleccioná **Player**. *Lock on* busca el muñeco más cercano y lo fija con [[node:character.target.set@1]]; *Show the target* reacciona con [[node:character.event.on-target-change@1]].",
+          "check": "selection:node:character.target.set@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "De vuelta en **Game**, leé *Blast the crates*: [[node:unity.physics.overlap@1]] encuentra lo que hay alrededor, [[node:core.list.keep-where@1]] se queda con las cajas, [[node:core.control.for-each@1]] pinta cada una y [[node:unity.physics.explode@1]] las vuela.",
+          "check": "selection:node:unity.physics.explode@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Apretá **`** y escribí `spawn 5`: la consola corre *Console: spawn*. Leé [[topic:lists]] y [[topic:physics]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-character",
+      "title": "El módulo Character",
+      "icon": "person-standing",
+      "order": 13,
+      "summary": "Caminar, correr, saltar y todas las acciones de un Action Set, y los pocos Events que reaccionan a ellas.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:character",
+          "action": "open-demo:character"
+        },
+        {
+          "text": "Dale Play y probala: probá **Shift**, **Espacio**, **C**, **Alt**, **V** y **Z**, y después **H** para un súper golpe. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Player**. *Look at the ball* gira la cabeza con [[node:character.action.look-at@1]]. *H super hit* empuja el cuerpo con [[node:character.action.push@1]], lo suelta en [[node:character.action.ragdoll@1]] y lo levanta con [[node:character.action.recover@1]].",
+          "check": "selection:node:character.action.ragdoll@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Caminar, saltar y las acciones no necesitan Events: son ajustes del componente **Strand Character** y su Action Set. Leé [[topic:character-movement]] y [[topic:jumps-and-landings]].",
+          "check": "manual"
+        }
       ]
     }
   ]

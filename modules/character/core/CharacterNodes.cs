@@ -58,6 +58,7 @@ namespace Strand.Modules.Character
         public const string OnActionStart = "character.event.on-action-start@1";
         public const string OnActionEnd = "character.event.on-action-end@1";
         public const string OnActionMoment = "character.event.on-action-moment@1";
+        public const string OnTargetChange = "character.event.on-target-change@1";
 
         /// <summary>Parameter hint: the id of one of the character's actions (engines offer a menu of them).</summary>
         public const string ActionHint = "character-action";
@@ -246,6 +247,7 @@ namespace Strand.Modules.Character
                     String("moment", "").WithDescription("Only this moment. Empty: any."))
                 .WithDescription("Fires on a character's own Events at a named moment of a timed action (the hand reaches the lid). Args: action, moment.")
                 .WithIcon("timer").WithSummary("When {action} reaches[ {moment}]"));
+            CharacterExtraNodes.AddTo(catalog);
         }
 
         static ParamDescriptor ActionFilter() => String("action", "").WithHint(CharacterIds.ActionHint).WithDescription("Only this action. Empty: any.");

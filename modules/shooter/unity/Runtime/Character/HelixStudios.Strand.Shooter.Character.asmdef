@@ -1,0 +1,30 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Character",
+    "rootNamespace": "Strand.Modules.Shooter",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Input"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_CHARACTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        }
+    ],
+    "noEngineReferences": false
+}

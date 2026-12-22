@@ -1,0 +1,33 @@
+{
+    "name": "HelixStudios.Strand.Behavior.ModuleDemo.Editor",
+    "rootNamespace": "Strand.Modules.Behavior.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Behavior.Core",
+        "HelixStudios.Strand.Behavior",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Demo.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        }
+    ],
+    "noEngineReferences": false
+}

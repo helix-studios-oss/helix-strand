@@ -1,0 +1,1633 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-level-up",
+        "name": "Level up: say so and heal",
+        "triggers": [
+          {
+            "type": "stats.level.on-level-up@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Level up! You are level ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "level"
+                      }
+                    },
+                    " | more attack and max health"
+                  ]
+                }
+              },
+              "seconds": 3
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-faint",
+        "name": "Fainted: back on your feet",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You fainted. Back on your feet, with no effects.",
+              "seconds": 3
+            }
+          },
+          {
+            "type": "stats.effect.clear@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "kind": "any"
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-poison-tick",
+        "name": "Poison also drains stamina",
+        "triggers": [
+          {
+            "type": "stats.effect.on-tick@1",
+            "params": {
+              "effect": "poison"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.attribute.change@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "stamina",
+              "amount": {
+                "signal": "core.math.multiply@1",
+                "params": {
+                  "a": -5,
+                  "b": {
+                    "signal": "core.args.param@1",
+                    "params": {
+                      "name": "stacks"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-might-ends",
+        "name": "Might wore off",
+        "triggers": [
+          {
+            "type": "stats.effect.on-end@1",
+            "params": {
+              "effect": "might"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Might wore off.",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Straw Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-straw-near",
+        "name": "In reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Straw Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-straw-far",
+        "name": "Out of reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Straw Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-straw-hit",
+        "name": "Hit: attack + 1d6, a luck% chance to double; defense softens it",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "stats.attribute.change@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "attribute": "stamina",
+                    "amount": -15
+                  }
+                },
+                {
+                  "type": "stats.damage.deal@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "amount": {
+                      "signal": "stats.formula.value@1",
+                      "params": {
+                        "formula": "(attack + roll(1, 6)) * (1 + chance(luck * 5))",
+                        "self": {
+                          "object": "#0"
+                        }
+                      }
+                    },
+                    "kind": "hit",
+                    "from": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "lt",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Too tired: wait for your stamina.",
+                    "seconds": 1.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Straw Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-straw-broken",
+        "name": "Broken: experience for the player, then mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.level.add-xp@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": {
+                "signal": "stats.stat.value@1",
+                "params": {
+                  "target": {
+                    "object": "self"
+                  },
+                  "stat": "xp-reward"
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Straw",
+                    " dummy broken: +",
+                    {
+                      "signal": "stats.stat.value@1",
+                      "params": {
+                        "target": {
+                          "object": "self"
+                        },
+                        "stat": "xp-reward"
+                      }
+                    },
+                    " XP"
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Wood Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-wood-near",
+        "name": "In reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Wood Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-wood-far",
+        "name": "Out of reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Wood Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-wood-hit",
+        "name": "Hit: attack + 1d6, a luck% chance to double; defense softens it",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "stats.attribute.change@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "attribute": "stamina",
+                    "amount": -15
+                  }
+                },
+                {
+                  "type": "stats.damage.deal@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "amount": {
+                      "signal": "stats.formula.value@1",
+                      "params": {
+                        "formula": "(attack + roll(1, 6)) * (1 + chance(luck * 5))",
+                        "self": {
+                          "object": "#0"
+                        }
+                      }
+                    },
+                    "kind": "hit",
+                    "from": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "lt",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Too tired: wait for your stamina.",
+                    "seconds": 1.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Wood Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-wood-broken",
+        "name": "Broken: experience for the player, then mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.level.add-xp@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": {
+                "signal": "stats.stat.value@1",
+                "params": {
+                  "target": {
+                    "object": "self"
+                  },
+                  "stat": "xp-reward"
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Wood",
+                    " dummy broken: +",
+                    {
+                      "signal": "stats.stat.value@1",
+                      "params": {
+                        "target": {
+                          "object": "self"
+                        },
+                        "stat": "xp-reward"
+                      }
+                    },
+                    " XP"
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Iron Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-iron-near",
+        "name": "In reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Iron Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-iron-far",
+        "name": "Out of reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Iron Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-iron-hit",
+        "name": "Hit: attack + 1d6, a luck% chance to double; defense softens it",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "ge",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "stats.attribute.change@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "attribute": "stamina",
+                    "amount": -15
+                  }
+                },
+                {
+                  "type": "stats.damage.deal@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    },
+                    "amount": {
+                      "signal": "stats.formula.value@1",
+                      "params": {
+                        "formula": "(attack + roll(1, 6)) * (1 + chance(luck * 5))",
+                        "self": {
+                          "object": "#0"
+                        }
+                      }
+                    },
+                    "kind": "hit",
+                    "from": {
+                      "object": "#0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "stats.damage.is-dead@1",
+                  "params": {
+                    "target": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                },
+                {
+                  "type": "core.compare.number@1",
+                  "params": {
+                    "a": {
+                      "signal": "stats.attribute.value@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "attribute": "stamina"
+                      }
+                    },
+                    "op": "lt",
+                    "b": 15
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Too tired: wait for your stamina.",
+                    "seconds": 1.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Iron Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-iron-broken",
+        "name": "Broken: experience for the player, then mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.level.add-xp@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": {
+                "signal": "stats.stat.value@1",
+                "params": {
+                  "target": {
+                    "object": "self"
+                  },
+                  "stat": "xp-reward"
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Iron",
+                    " dummy broken: +",
+                    {
+                      "signal": "stats.stat.value@1",
+                      "params": {
+                        "target": {
+                          "object": "self"
+                        },
+                        "stat": "xp-reward"
+                      }
+                    },
+                    " XP"
+                  ]
+                }
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Poison Pool",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-poison",
+        "name": "Poison: stacks up to 3",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.effect.add@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "effect": "poison",
+              "seconds": 6,
+              "attribute": "health",
+              "perSecond": -3,
+              "kind": "negative",
+              "maxStacks": 3
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Poisoned x",
+                    {
+                      "signal": "stats.effect.stacks@1",
+                      "params": {
+                        "target": {
+                          "object": "target"
+                        },
+                        "effect": "poison"
+                      }
+                    },
+                    ": -3 health a second each. Step in again to stack it."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Healing Shrine",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-regeneration",
+        "name": "Regeneration",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.effect.add@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "effect": "regeneration",
+              "seconds": 6,
+              "attribute": "health",
+              "perSecond": 6,
+              "kind": "positive"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Regeneration: +6 health a second.",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Might Totem",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-might",
+        "name": "Might: +50% strength",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.effect.add@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "effect": "might",
+              "seconds": 15,
+              "stat": "strength",
+              "percent": 50,
+              "kind": "positive"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Might: +50% strength. Attack and max health follow it (their formulas read strength).",
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Curse Stone",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-curse",
+        "name": "Curse: -10 defense",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.effect.add@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "effect": "curse",
+              "seconds": 15,
+              "stat": "defense",
+              "flat": -10,
+              "kind": "negative"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Cursed: -10 defense for 15 seconds.",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Cleanse Fountain",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-cleanse",
+        "name": "Cleanse: remove the negative effects",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.effect.clear@1",
+            "params": {
+              "target": {
+                "object": "target"
+              },
+              "kind": "negative"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Cleansed: the negative effects are gone.",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Boulder",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-boulder-near",
+        "name": "In reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Boulder",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-boulder-far",
+        "name": "Out of reach",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Boulder",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-boulder-push",
+        "name": "Strength roll: d20 + STR/2 against 15",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "roll",
+                    "value": {
+                      "signal": "stats.formula.value@1",
+                      "params": {
+                        "formula": "roll(1, 20)",
+                        "self": {
+                          "object": "#0"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "bonus",
+                    "value": {
+                      "signal": "stats.formula.value@1",
+                      "params": {
+                        "formula": "floor(strength / 2)",
+                        "self": {
+                          "object": "#0"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "total",
+                    "value": {
+                      "signal": "core.math.add@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "roll"
+                          }
+                        },
+                        "b": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "bonus"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Strength roll: ",
+                          {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "roll"
+                            }
+                          },
+                          " + ",
+                          {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "bonus"
+                            }
+                          },
+                          " (STR/2) = ",
+                          {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "total"
+                            }
+                          },
+                          " against 15"
+                        ]
+                      }
+                    },
+                    "seconds": 2
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 1.6
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "total"
+                            }
+                          },
+                          "op": "lt",
+                          "b": 15
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "Not enough. Level up or touch the Might totem, then try again.",
+                          "seconds": 3
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "total"
+                            }
+                          },
+                          "op": "ge",
+                          "b": 15
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "core.variables.set@1",
+                        "params": {
+                          "scope": "global",
+                          "name": "boulder_moved",
+                          "value": true
+                        }
+                      },
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "The boulder rolls away! Open the chest.",
+                          "seconds": 3
+                        }
+                      },
+                      {
+                        "type": "unity.gameobject.set-active@1",
+                        "params": {
+                          "target": {
+                            "object": "self"
+                          },
+                          "active": false
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Chest",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-chest",
+        "name": "Treasure: 150 experience",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "boulder_moved"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "A boulder blocks the chest: push it (E).",
+                    "seconds": 2
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "global",
+                        "name": "boulder_moved"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "open"
+                      }
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "open",
+                    "value": true
+                  }
+                },
+                {
+                  "type": "stats.level.add-xp@1",
+                  "params": {
+                    "target": {
+                      "object": "target"
+                    },
+                    "amount": 150
+                  }
+                },
+                {
+                  "type": "unity.ui.show-message@1",
+                  "params": {
+                    "text": "Treasure! +150 XP",
+                    "seconds": 2.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "HUD",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "stats-start",
+        "name": "Start: the boulder is in place",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "global",
+              "name": "boulder_moved",
+              "value": false
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Hit the dummies (F) to level up. Walk into the zones for effects.",
+              "seconds": 6
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

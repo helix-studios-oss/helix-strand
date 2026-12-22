@@ -29,6 +29,15 @@ namespace Strand.Modules.Behavior
         {
             this.host = host;
             host.Ticked += OnTicked;
+            host.RunEnded += OnRunEnded;
+        }
+
+        /// <summary>A sub-behavior run ended: tell the "Run behavior" waiting for it.</summary>
+        static void OnRunEnded(Run run)
+        {
+            if (run.Parent != null || !(run.Args.Params is StateRunParams { Waiter: SubCall call })) return;
+            call.Ended++;
+            if (run.Status == RunStatus.Error || run.Status == RunStatus.Canceled || !run.Ok) call.Failed = true;
         }
 
         public static BehaviorService Of(Host host) => host.Service(h => new BehaviorService(h));
@@ -80,7 +89,8 @@ namespace Strand.Modules.Behavior
         {
             if (!agentOf.TryGetValue(ev, out var box))
             {
-                box = new[] { host.ResolveObject(ev, RunArgs.Empty, null) };
+                var self = host.ResolveObject(ev, RunArgs.Empty, null);
+                box = new[] { self != null ? World.AgentFor(self) : null };
                 agentOf.Add(ev, box);
             }
             return box[0];
@@ -293,6 +303,16 @@ namespace Strand.Modules.Behavior
                 if (agent.State.Length == 0 && start.Length > 0) SetState(agent.Object, start);
             }
 
+            // Who thinks this tick: "While in state" fires only for them.
+            foreach (var agent in order)
+            {
+                agent.Thinks = agent.ThinkRequested
+                    || agent.ThinkEvery == 0
+                    || (agent.ThinkEvery > 0 && host.Time >= agent.NextThink - 1e-9);
+                agent.ThinkRequested = false;
+                if (agent.Thinks && agent.ThinkEvery > 0) agent.NextThink = host.Time + agent.ThinkEvery;
+            }
+
             eventBuffer.Clear();
             eventBuffer.AddRange(host.Events);
             foreach (var ev in eventBuffer)
@@ -376,7 +396,7 @@ namespace Strand.Modules.Behavior
 
         void FireWhileIn(EventInstance ev, object obj)
         {
-            if (!agents.TryGetValue(obj, out var agent) || agent.State.Length == 0) return;
+            if (!agents.TryGetValue(obj, out var agent) || agent.State.Length == 0 || !agent.Thinks) return;
             int epoch = agent.Epoch;
             foreach (var node in ev.Compiled.Triggers)
             {

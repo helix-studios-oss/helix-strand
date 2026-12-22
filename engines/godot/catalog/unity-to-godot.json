@@ -14,7 +14,7 @@
     "unity.ui.set-text@1": { "id": "godot.ui.set-text@1" },
     "unity.event.send-command@1": { "id": "godot.event.send-command@1" },
     "unity.gameobject.destroy@1": { "id": "godot.node.free@1" },
-    "unity.gameobject.spawn@1": { "id": "godot.node.spawn@1", "params": { "prefab": "scene" } },
+    "unity.gameobject.spawn@1": { "unsupported": ["reuse", "scope", "save-as"], "id": "godot.node.spawn@1", "params": { "prefab": "scene" } },
     "unity.scene.load@1": { "id": "godot.scene.change@1", "check": "scene: Unity takes a scene name, Godot a path such as res://levels/level_2.tscn" },
     "unity.scene.reload@1": { "id": "godot.scene.reload@1" },
     "unity.transform.keep-moving@1": { "id": "godot.node.keep-moving@1" },

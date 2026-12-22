@@ -64,7 +64,11 @@ namespace Strand.Modules.Character
         public CharacterInput ReadPlayerInput(object character)
         {
             var c = CharacterOf(character);
-            return c != null ? c.Player.Read(c) : CharacterInput.None;
+            if (c == null) return CharacterInput.None;
+            var input = c.Player.Read(c);
+            // Aiming, it walks steadily (the Aim's Aim Walk).
+            float share = c.Aim != null ? c.Aim.WalkShare : 1f;
+            return share < 1f ? new CharacterInput(input.Move * share, input.Jump, false, input.Crouch) : input;
         }
 
         public bool TryGetPosition(object obj, out Vec3 position)
@@ -118,6 +122,7 @@ namespace Strand.Modules.Character
         {
             var c = CharacterOf(character);
             if (c == null) return moving.Flat.Length > 1e-9 ? moving : (Vec3?)null;
+            if (c.Aim.Facing(c) is Vector3 aiming) return P(aiming);
             return c.Rotation.Facing(c, state, V(moving)) is Vector3 f ? P(f) : (Vec3?)null;
         }
 

@@ -534,6 +534,239 @@
         "melee.fighter.can-counter@1",
         "topic:melee-defense"
       ]
+    },
+    "melee.fighter.charge-attack@1": {
+      "summary": "Holds an attack button for a fighter: it charges, then lets go.",
+      "use": [
+        "An enemy that winds up a big overhead blow.",
+        "A boss that charges while its shield is up."
+      ],
+      "tips": [
+        "> Give an attack a *Charge* in seconds: holding the button that long starts it; letting go before does the tapped attack.",
+        "> Hold 0 waits until it is full."
+      ],
+      "related": [
+        "melee.fighter.is-charging@1",
+        "melee.event.on-charge@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.is-charging@1": {
+      "summary": "True while a fighter holds a button for a charged attack.",
+      "use": [
+        "Block the charge with a quick hit.",
+        "Glow the blade while it charges."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.charge-progress@1",
+        "melee.fighter.charge-attack@1"
+      ]
+    },
+    "melee.fighter.charge-progress@1": {
+      "summary": "How full a fighter's charge is, from 0 to 1.",
+      "use": [
+        "Fill a charge bar."
+      ],
+      "tips": [
+        "> 0 when it is not charging."
+      ],
+      "related": [
+        "melee.fighter.is-charging@1"
+      ]
+    },
+    "melee.event.on-charge@1": {
+      "summary": "Fires when a fighter starts holding a button for a charged attack.",
+      "use": [
+        "Play a charging sound.",
+        "Warn the player: \"It is charging!\""
+      ],
+      "tips": [
+        "> Args: attack and seconds (how long it takes)."
+      ],
+      "related": [
+        "melee.fighter.charge-attack@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-attack-end@1": {
+      "summary": "Fires when an attack is over, finished or cut short.",
+      "use": [
+        "Let an enemy step back after its combo.",
+        "Spend stamina only when the attack was not interrupted."
+      ],
+      "tips": [
+        "> Args: attack and interrupted (true when a block, a dodge or a stagger cut it)."
+      ],
+      "related": [
+        "melee.event.on-attack@1",
+        "melee.fighter.cancel@1"
+      ]
+    },
+    "melee.fighter.select-target@1": {
+      "summary": "Locks a fighter on a foe, or lets go.",
+      "use": [
+        "Lock on the nearest enemy with Tab.",
+        "Switch to the next enemy to the right."
+      ],
+      "tips": [
+        "> The player's Target and Next Target buttons do it without any Event.",
+        "> With a target, each attack faces it and its Lunge closes in on it."
+      ],
+      "related": [
+        "melee.event.on-target-change@1",
+        "melee.fighter.has-target@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.has-target@1": {
+      "summary": "True while a fighter is locked on a foe.",
+      "use": [
+        "Use a lock-on camera only while locked."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.select-target@1",
+        "melee.fighter.is-target@1"
+      ]
+    },
+    "melee.fighter.is-target@1": {
+      "summary": "True when a fighter is locked on this object.",
+      "use": [
+        "An enemy that only attacks the one targeting it."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.has-target@1"
+      ]
+    },
+    "melee.event.on-target-change@1": {
+      "summary": "Fires when a fighter locks on a foe or lets go.",
+      "use": [
+        "Change to a lock-on camera that looks at the target, and back when it lets go."
+      ],
+      "tips": [
+        "> Target is the new one (none when it let go). Args: locked."
+      ],
+      "related": [
+        "melee.fighter.select-target@1",
+        "camera.shot.set-look-at@1",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.poise@1": {
+      "summary": "How much poise a fighter has left.",
+      "use": [
+        "Show an armor bar on a boss."
+      ],
+      "tips": [
+        "> Hits take away the attack's Poise Damage. At 0 it is staggered and it fills up again."
+      ],
+      "related": [
+        "melee.event.on-poise-break@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-poise-break@1": {
+      "summary": "Fires when hits wear a fighter's poise down to 0.",
+      "use": [
+        "A long stagger, open to an execution.",
+        "A boss changes phase."
+      ],
+      "tips": [
+        "> Target is the attacker. Args: attack."
+      ],
+      "related": [
+        "melee.fighter.poise@1",
+        "melee.fighter.execute@1",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.guard@1": {
+      "summary": "How much guard a fighter has left.",
+      "use": [
+        "Show a guard bar under a shield knight."
+      ],
+      "tips": [
+        "> Blocked hits take away the attack's Guard Damage. It comes back after Guard Delay seconds."
+      ],
+      "related": [
+        "melee.event.on-guard-break@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-guard-break@1": {
+      "summary": "Fires when blocked hits wear a fighter's guard down to 0.",
+      "use": [
+        "Say \"Its guard broke!\"",
+        "Open it to an execution."
+      ],
+      "tips": [
+        "> It is staggered and cannot block for its shield's cooldown. Target is the attacker. Args: seconds."
+      ],
+      "related": [
+        "melee.fighter.guard@1",
+        "melee.fighter.execute@1",
+        "demo:melee"
+      ]
+    },
+    "melee.event.on-hurt@1": {
+      "summary": "Fires on anything a melee attack hits for damage.",
+      "use": [
+        "Play a different reaction from the front and from behind.",
+        "Bleed on heavy hits."
+      ],
+      "tips": [
+        "> Target is the attacker. Args: side (front, back, left, right), heavy, damage, attack, staggered.",
+        "> A Strand Melee plays Hit Front / Back / Left / Right and Hit Heavy by itself when its Animator has them."
+      ],
+      "related": [
+        "melee.event.on-hit@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.execute@1": {
+      "summary": "An execution or a grab: the fighter takes hold of a target, the blow lands, the target can be thrown.",
+      "use": [
+        "Finish a staggered enemy with F.",
+        "Grab and throw (damage 0, throw 6)."
+      ],
+      "tips": [
+        "> Leave Target empty for its target when open, else the nearest open foe.",
+        "> Open: staggered by a parry, a broken guard or poise, or anything with stats that is not a fighter.",
+        "> An attack's recovery gives way to it; during the wind-up or the strike it finishes with ok = false."
+      ],
+      "related": [
+        "melee.fighter.is-open@1",
+        "melee.event.on-execute@1",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.is-open@1": {
+      "summary": "True when a target is open to an execution.",
+      "use": [
+        "Show \"Press F\" over an open enemy."
+      ],
+      "tips": [
+        "> Staggered fighters, and objects with stats that are not fighters."
+      ],
+      "related": [
+        "melee.fighter.execute@1"
+      ]
+    },
+    "melee.event.on-execute@1": {
+      "summary": "Fires when an execution or a grab starts.",
+      "use": [
+        "Slow time and change the camera.",
+        "Say \"Execution!\""
+      ],
+      "tips": [
+        "> Target is who it holds. Args: damage, seconds."
+      ],
+      "related": [
+        "melee.fighter.execute@1"
+      ]
     }
   },
   "topics": [
@@ -562,7 +795,9 @@
         "topic:melee-defense",
         "topic:melee-weapons",
         "topic:health-and-damage",
-        "demo:arena-trial"
+        "demo:arena-trial",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
       ]
     },
     {
@@ -587,7 +822,9 @@
         "melee.event.on-perfect-dodge@1",
         "melee.event.on-counter@1",
         "melee.fighter.can-counter@1",
-        "topic:melee-combat"
+        "topic:melee-combat",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
       ]
     },
     {
@@ -610,6 +847,116 @@
         "melee.fighter.switch-weapon@1",
         "melee.event.on-draw@1",
         "topic:melee-combat"
+      ]
+    },
+    {
+      "id": "melee-combos-and-targets",
+      "title": "Combos, charges, targets and executions",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 54,
+      "summary": "Combo trees, heavy and charged attacks, skills, shields, poise, lock-on and executions.",
+      "related": [
+        "melee.fighter.charge-attack@1",
+        "melee.fighter.select-target@1",
+        "melee.fighter.execute@1",
+        "melee.event.on-hurt@1",
+        "topic:melee-combat",
+        "topic:melee-defense",
+        "demo:melee"
+      ],
+      "body": [
+        "## Combo trees",
+        "Each attack can name the attack it comes *After* (empty starts a combo, * follows any). Give it an *Input* (heavy for the second button) to branch: slash, slash, heavy is a different finisher than slash, slash, slash. A *Condition* is a stats formula (stamina >= 25) that has to hold.",
+        "## Charged attacks and skills",
+        "An attack with a *Charge* starts when its button is held that long; a tap does the plain one. A **Melee Skill** asset (Assets > Create > Strand > Melee) holds one attack you can add to many weapons or fighters.",
+        "## Feel",
+        "*Cancel* says in which parts a block or a dodge can cut an attack. *Lunge* steps toward the target as it swings (or *Root Motion* lets the animation move it), *Hit Pause* freezes both for a moment on a hit, and *Sweep* checks the blade itself frame by frame instead of a reach and an arc. A weapon can draw a trail and play sounds and effects (the Feedback section).",
+        "## Shields, guard and poise",
+        "A **shield** sets the block arc, the reduction, the parry window and how hard a block pushes the attacker back. Blocked hits wear the **guard** down: at 0 it [[melee.event.on-guard-break@1|breaks]]. Hits wear **poise** down: with poise a fighter shrugs off light hits until it [[melee.event.on-poise-break@1|breaks]].",
+        "## Lock-on",
+        "[[melee.fighter.select-target@1|Select target]] (or the player's Target button) locks on a foe: attacks face it and lunge at it. Point a camera at it from [[melee.event.on-target-change@1|When its target changes]].",
+        "## Executions",
+        "A staggered foe is open: [[melee.fighter.execute@1|Execute]] takes hold of it, plays the Execute and Executed states, lands the blow and can throw it.",
+        "> Try it in Tools > Strand > Demos > Modules > Melee."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-melee",
+      "title": "Sword combat",
+      "icon": "swords",
+      "order": 21,
+      "summary": "Combos, blocks and parries, guard and poise breaks, lock-on and executions.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:melee",
+          "action": "open-demo:melee"
+        },
+        {
+          "text": "Press Play and try it: slash with the left mouse, block with the right, **Tab** locks on and **F** executes an open foe. **Esc** frees the cursor to click in the Editor. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Shield Knight**. It keeps its guard up with [[node:melee.fighter.block@1]]; hit it enough and [[node:melee.event.on-guard-break@1]] leaves it open.",
+          "check": "selection:node:melee.event.on-guard-break@1",
+          "action": "select:Shield Knight"
+        },
+        {
+          "text": "Select **Armored Brute**. It attacks with [[node:melee.fighter.attack@1]] when [[node:melee.fighter.in-reach@1]], and [[node:melee.event.on-poise-break@1]] staggers it for a while.",
+          "check": "selection:node:melee.event.on-poise-break@1",
+          "action": "select:Armored Brute"
+        },
+        {
+          "text": "Select **Player**. **F** runs [[node:melee.fighter.execute@1]], and *Lock on* changes the camera shot on [[node:melee.event.on-target-change@1]].",
+          "check": "selection:node:melee.fighter.execute@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "The combo tree and the sword are assets, not Events. Read [[topic:melee-combat]], [[topic:melee-defense]] and [[topic:melee-combos-and-targets]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-arena-trial",
+      "title": "Arena Trial",
+      "icon": "swords",
+      "order": 22,
+      "summary": "Two waves of enemies: Melee, Shooter, Stats, Character and Behavior in one fight.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:arena-trial",
+          "action": "open-demo:arena-trial"
+        },
+        {
+          "text": "Press Play and try it: survive both waves. The left mouse attacks, the right one blocks and **F** casts a spark. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Game**. *Waves* sends a command to each enemy and waits with [[node:core.control.wait-until@1]] until they are all down.",
+          "check": "selection:node:core.control.wait-until@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Select **Goblin 1**. *Charge* runs to you with [[node:behavior.move.to@1]], *Swing* attacks with [[node:melee.fighter.attack@1]] when [[node:melee.fighter.in-reach@1]], and *Die* runs on [[node:stats.attribute.on-empty@1]].",
+          "check": "selection:node:melee.fighter.attack@1",
+          "action": "select:Goblin 1"
+        },
+        {
+          "text": "Select **Crossbow**. A tower that shoots: [[node:shooter.gun.aim-at@1]] and [[node:shooter.gun.fire@1]] in a loop.",
+          "check": "selection:node:shooter.gun.fire@1",
+          "action": "select:Crossbow"
+        },
+        {
+          "text": "Read [[topic:melee-combat]] and [[topic:health-and-damage]].",
+          "check": "manual"
+        }
       ]
     }
   ]

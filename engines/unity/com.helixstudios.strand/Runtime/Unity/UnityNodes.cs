@@ -60,9 +60,12 @@ namespace Strand.Unity
                 .WithDescription("Runs the On command Triggers with this name on every Strand Event of the target. This Event's object becomes their Target."));
             catalog.Add(NodeDescriptor.Instruction("unity.gameobject.destroy@1", "Destroy", () => Destroy.Shared,
                     Object("target"), Number("delay", 0))
-                .WithDescription("Destroys an object, after an optional delay in seconds."));
+                .WithDescription("Destroys an object, after an optional delay in seconds. A copy made by Spawn with Reuse is turned off and kept for the next Spawn instead."));
             catalog.Add(NodeDescriptor.Instruction("unity.gameobject.spawn@1", "Spawn", () => Spawn.Shared,
-                    Asset("prefab"), Object("at"), Vector3("offset"))
+                    Asset("prefab"), Object("at"), Vector3("offset"),
+                    Bool("reuse").WithDescription("Take a copy that was destroyed (or prepared) instead of making a new one: many bullets, coins or effects without hitches."),
+                    Enum("scope", "local", "global", "local"),
+                    String("save-as").WithHint("variable-name").WithDescription("A variable that keeps the new copy, to move, change or destroy it later."))
                 .WithDescription("Creates a copy of a prefab at an object's position, plus an offset."));
             catalog.Add(NodeDescriptor.Instruction("unity.scene.load@1", "Load scene", () => LoadScene.Shared,
                     String("scene", null))
@@ -103,6 +106,7 @@ namespace Strand.Unity
             catalog.Add(NodeDescriptor.ForSignal("unity.math.vector@1", "Vector", ParamType.Vector3,
                     c => Value.FromVector(c.Number("x"), c.Number("y"), c.Number("z")), Number("x"), Number("y"), Number("z"))
                 .WithDescription("Builds a position or direction from three numbers, so each one can come from a Signal (a random x, a variable…)."));
+            UnityMoreNodes.AddTo(catalog);
             Present(catalog);
             return catalog;
         }
@@ -127,7 +131,7 @@ namespace Strand.Unity
             P("unity.ui.set-text@1", "text-cursor-input", "Set text of {target} to {text}");
             P("unity.event.send-command@1", "send", "Send {command} to {target}[ and children: {children}]");
             P("unity.gameobject.destroy@1", "trash-2", "Destroy {target}[ after {delay} s]");
-            P("unity.gameobject.spawn@1", "copy-plus", "Spawn {prefab} at {at}[ + {offset}]");
+            P("unity.gameobject.spawn@1", "copy-plus", "Spawn {prefab} at {at}[ + {offset}][, reuse: {reuse}][ as {save-as}]");
             P("unity.scene.load@1", "clapperboard", "Load scene {scene}");
             P("unity.scene.reload@1", "refresh-cw", "Reload this scene");
             P(KeepMovingId, "move-right", "Keep moving {target} at {velocity} per second[ ({space} space)]");
@@ -329,8 +333,21 @@ namespace Strand.Unity
 
         protected override Step Enter(InstructionContext ctx)
         {
-            UnityEngine.Object.Destroy(Targets.GameObject(ctx, "target"), Mathf.Max(0f, (float)ctx.Number("delay")));
+            var go = Targets.GameObject(ctx, "target");
+            float delay = Mathf.Max(0f, (float)ctx.Number("delay"));
+            if (go.TryGetComponent<StrandPooled>(out var pooled))
+            {
+                if (delay <= 0f) StrandPool.Return(go);
+                else pooled.StartCoroutine(ReturnLater(go, delay));
+            }
+            else UnityEngine.Object.Destroy(go, delay);
             return Step.Next;
+        }
+
+        static System.Collections.IEnumerator ReturnLater(GameObject go, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (go != null && go.activeSelf) StrandPool.Return(go);
         }
     }
 
@@ -347,7 +364,17 @@ namespace Strand.Unity
                 ?? throw new StrandException(ErrorCodes.InvalidValue, "Spawn: choose a prefab");
             var at = Targets.GameObject(ctx, "at").transform;
             var v = ctx.Vector("offset");
-            UnityEngine.Object.Instantiate(prefab, at.position + new Vector3((float)v[0], (float)v[1], (float)v[2]), at.rotation);
+            var position = at.position + new Vector3((float)v[0], (float)v[1], (float)v[2]);
+            var copy = ctx.Bool("reuse") ? StrandPool.Take(prefab, position, at.rotation) : UnityEngine.Object.Instantiate(prefab, position, at.rotation);
+            string saveAs = ctx.Text("save-as");
+            if (saveAs.Length > 0)
+            {
+                var vars = ctx.Host.Variables;
+                var scope = Variables.ParseScope(ctx.Enum("scope"));
+                var value = ctx.Host.ObjectValue(copy);
+                if (vars.TryGet(scope, saveAs, out var old, ctx.Event.LocalScope) && !old.IsNull && old.TypeName != value.TypeName) vars.Remove(scope, saveAs, ctx.Event.LocalScope);
+                vars.Set(scope, saveAs, value, ctx.Event.LocalScope);
+            }
             return Step.Next;
         }
     }
@@ -445,7 +472,7 @@ namespace Strand.Unity
         {
             var reference = ctx.Reference(param);
             string path = reference?.Path ?? Self;
-            var result = Resolve(ctx.Event, ctx.Args, reference) as GameObject;
+            var result = AsGameObject(ctx.Host.ResolveObject(ctx.Event, ctx.Args, reference));
             if (result == null)
             {
                 string what = path == Target ? "this run has no Target object" : $"object '{path}' was not found";

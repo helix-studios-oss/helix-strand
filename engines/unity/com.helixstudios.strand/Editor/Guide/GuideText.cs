@@ -255,7 +255,9 @@ namespace Strand.Unity.Editing
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.flexWrap = Wrap.Wrap;
-            foreach (var page in pages) row.Add(LinkChip(page, open));
+            foreach (var page in pages)
+                // A demo another package adds shows only when that package is installed.
+                if (!page.StartsWith("demo:", StringComparison.Ordinal) || StrandDemos.Find(page.Substring(5)) != null) row.Add(LinkChip(page, open));
             return row;
         }
     }

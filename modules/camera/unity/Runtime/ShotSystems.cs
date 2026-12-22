@@ -144,6 +144,57 @@ namespace Strand.Modules.Camera
         }
     }
 
+    /// <summary>
+    /// Third and first person: while the player holds the aim button the view comes in over the shoulder and narrows,
+    /// and turns slower. Use the same button as the gun's Aim Input.
+    /// </summary>
+    [Serializable]
+    [StrandSection(Icon = "crosshair")]
+    public sealed class AimSystem
+    {
+        public bool enabled = false;
+
+        [Tooltip("Held to aim.")]
+        [StrandInput] public string input = "<Mouse>/rightButton|<Gamepad>/leftTrigger";
+
+        [Tooltip("Third person: meters from the pivot while aiming.")]
+        [Min(0f)] public float distance = 1.6f;
+
+        [Tooltip("Third person: meters to the side while aiming, on the shoulder the shot is on.")]
+        [Min(0f)] public float side = 0.6f;
+
+        [Tooltip("Field of view while aiming, degrees.")]
+        [Range(1f, 179f)] public float fieldOfView = 40f;
+
+        [Tooltip("Look speed while aiming (1: the same as without).")]
+        [Range(0.05f, 1f)] public float lookSpeed = 0.6f;
+
+        [Tooltip("Seconds it takes to come in and to go back.")]
+        [Min(0f)] public float smoothTime = 0.1f;
+
+        public void WriteTo(ShotSettings s, bool thirdPerson, bool full)
+        {
+            if (!full) return;
+            s.AimFov = enabled ? fieldOfView : (double?)null;
+            s.AimDistance = enabled && thirdPerson ? distance : (double?)null;
+            s.AimSide = enabled && thirdPerson ? side : (double?)null;
+            s.AimSensitivity = enabled ? lookSpeed : 1;
+            s.AimSmooth = smoothTime;
+        }
+
+        // Until when a shot holds third person shots in their aim (see Hold).
+        static float heldUntil = -1f;
+
+        /// <summary>
+        /// Third person shots aim for at least <paramref name="seconds"/>, as if the button were held: firing from the
+        /// hip brings the view in too (the Shooter module calls it with each player shot).
+        /// </summary>
+        public static void Hold(float seconds) => heldUntil = Mathf.Max(heldUntil, Time.time + seconds);
+
+        /// <summary>True while the aim button is held (and the section is on); with <paramref name="held"/>, also for a while after <see cref="Hold"/>.</summary>
+        public bool Read(bool held = false) => enabled && (InputBinding.IsHeld(input) || (held && Time.time < heldUntil));
+    }
+
     /// <summary>Turns the camera back by itself after the player stops turning it.</summary>
     [Serializable]
     [StrandSection(Icon = "rotate-ccw")]
@@ -215,6 +266,38 @@ namespace Strand.Modules.Camera
         }
     }
 
+    /// <summary>
+    /// Third person: shapes the orbit with three rings around the target instead of a sphere. Looking up and down
+    /// slides the camera on a curve through them (Min Pitch on the bottom ring, Max Pitch on the top one). Select
+    /// the shot to drag the rings in the Scene view.
+    /// </summary>
+    [Serializable]
+    [StrandSection(Title = "Orbit Rings", Icon = "target")]
+    public sealed class OrbitRingsSystem
+    {
+        [Serializable]
+        public struct Ring
+        {
+            [Tooltip("Meters above the target's position.")]
+            public float height;
+
+            [Tooltip("Meters away from the target.")]
+            [Min(0f)] public float radius;
+
+            public Ring(float height, float radius) { this.height = height; this.radius = radius; }
+
+            internal OrbitRing Core => new OrbitRing(height, radius);
+        }
+
+        public bool enabled = false;
+        public Ring top = new Ring(4.5f, 2.5f);
+        public Ring middle = new Ring(2f, 5f);
+        public Ring bottom = new Ring(0.3f, 3f);
+
+        // Every frame, not only when described: dragging the rings in Play mode reshapes the orbit live.
+        public void WriteTo(ShotSettings s) => s.Rings = enabled ? new OrbitRings(top.Core, middle.Core, bottom.Core) : (OrbitRings?)null;
+    }
+
     /// <summary>First person: at the target's eyes.</summary>
     [Serializable]
     [StrandSection(Icon = "eye")]
@@ -235,6 +318,9 @@ namespace Strand.Modules.Camera
 
         [Tooltip("When the camera changes to this shot, start facing where the camera faces.")]
         public bool matchView = true;
+
+        [Tooltip("Shrink the head of the target's humanoid away while this shot is shown, so the camera never sees its inside.")]
+        public bool hideHead = false;
 
         public void WriteTo(ShotSettings s, GameObject self, bool full)
         {

@@ -129,6 +129,7 @@ namespace Strand.Modules.Input
         {
             Held.Clear();
             InputBinding.Simulated.Clear();
+            InputBinding.Virtual.Clear();
             StrandRunner.Ticked += Step;
         }
 

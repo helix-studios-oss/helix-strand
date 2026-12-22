@@ -21,6 +21,7 @@ namespace Strand.Modules.Camera
         public const string Shake = "camera.effect.shake@1";
         public const string StopShake = "camera.effect.stop-shake@1";
         public const string Kick = "camera.effect.kick@1";
+        public const string Lean = "camera.effect.lean@1";
         public const string SetDefaultBlend = "camera.brain.set-default-blend@1";
         public const string IsCurrent = "camera.shot.is-current@1";
         public const string IsBlending = "camera.brain.is-blending@1";
@@ -96,6 +97,13 @@ namespace Strand.Modules.Camera
                     Number("recover", 0.25).WithDescription("Seconds to ease back."))
                 .WithDescription("A recoil: turns the camera up (and sideways), widens it, and eases back. For shots, heavy landings and punches.")
                 .WithIcon("arrow-up-from-dot").WithSummary("Kick the camera up {pitch}°[, {yaw}° sideways][, field of view +{fov}°]"));
+            catalog.Add(NodeDescriptor.Instruction(CameraIds.Lean, "Lean camera", () => LeanStep.Shared,
+                    Enum("to", "right", "left", "right", "center").WithOptionLabel("center", "back to center"),
+                    Number("distance", 0.35).WithDescription("Meters the view moves to that side."),
+                    Number("tilt", 8).WithDescription("Degrees the view rolls toward that side."),
+                    Number("seconds", 0.25))
+                .WithDescription("Leans the view to one side and keeps it there until you lean it back to center: peeking round a corner, a drunk sway, a dramatic tilt.")
+                .WithIcon("arrow-up-from-dot").WithSummary("Lean the camera {to}[ in {seconds} s]"));
             catalog.Add(NodeDescriptor.Instruction(CameraIds.SetDefaultBlend, "Set default blend", () => SetDefaultBlendStep.Shared,
                     Curve(), Duration())
                 .WithDescription("Changes how the camera blends to another shot when neither the Instruction nor the shot says.")
@@ -324,6 +332,18 @@ namespace Strand.Modules.Camera
         protected override Step Enter(InstructionContext ctx)
         {
             CameraService.Of(ctx.Host).Kick(ctx.Number("pitch"), ctx.Number("yaw"), ctx.Number("fov"), ctx.Number("recover"));
+            return Step.Next;
+        }
+    }
+
+    sealed class LeanStep : Instruction
+    {
+        public static readonly LeanStep Shared = new LeanStep();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            double sign = ctx.Enum("to") switch { "left" => -1, "right" => 1, _ => 0 };
+            CameraService.Of(ctx.Host).LeanTo(sign * ctx.Number("distance"), -sign * ctx.Number("tilt"), ctx.Number("seconds"));
             return Step.Next;
         }
     }

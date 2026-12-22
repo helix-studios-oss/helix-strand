@@ -222,6 +222,67 @@
           }
         }
       ]
+    },
+    "audio.ambient.play@1": {
+      "summary": "Pone un sonido ambiente en loop que entra de a poco.",
+      "use": [
+        "Viento en una colina, lluvia, un río que se oye solo de cerca."
+      ],
+      "tips": [
+        "> Pueden sonar varios ambientes a la vez; poner uno que ya suena no hace nada. *around an object* se apaga del todo a *range* metros."
+      ],
+      "related": [
+        "audio.ambient.stop@1",
+        "audio.channel.fade@1"
+      ]
+    },
+    "audio.ambient.stop@1": {
+      "summary": "Apaga de a poco un sonido ambiente, o todos.",
+      "use": [
+        "Salir del bosque: cortar los pájaros; entrar a un edificio: cortar la lluvia."
+      ],
+      "tips": [],
+      "related": [
+        "audio.ambient.play@1",
+        "audio.channel.stop@1"
+      ]
+    },
+    "audio.voice.play@1": {
+      "summary": "Pone una línea de voz en el canal Voice; cada personaje dice una línea por vez.",
+      "use": [
+        "Gritos de enemigos, líneas de diálogo, un narrador."
+      ],
+      "tips": [
+        "> Una línea nueva del mismo personaje corta la que estaba diciendo. *and wait* hace que la siguiente Instruction empiece cuando termina la línea."
+      ],
+      "related": [
+        "audio.sound.play@1",
+        "audio.channel.fade@1"
+      ]
+    },
+    "audio.channel.fade@1": {
+      "summary": "Cambia el volumen de un canal de a poco en unos segundos.",
+      "use": [
+        "Bajar la música mientras alguien habla y después subirla.",
+        "Apagar todo de a poco antes de cargar una escena (master)."
+      ],
+      "tips": [],
+      "related": [
+        "audio.channel.set-volume@1",
+        "audio.mixer.snapshot@1"
+      ]
+    },
+    "audio.mixer.snapshot@1": {
+      "summary": "Lleva un Audio Mixer a una de sus snapshots de a poco.",
+      "use": [
+        "Sonido apagado bajo el agua, eco en una cueva, el mundo más bajo en un menú."
+      ],
+      "tips": [
+        "> Agregá un componente **Audio Mixer Routing** para mandar cada canal de Strand a un grupo de tu mixer."
+      ],
+      "related": [
+        "audio.channel.fade@1"
+      ]
     }
   }
 }

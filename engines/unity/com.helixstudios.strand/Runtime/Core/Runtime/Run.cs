@@ -30,6 +30,7 @@ namespace Strand.Runtime
             public CompiledNode? CurrentNode;
             public Frame? Parent;
             public string? ParamName;
+            public string? RootPath;
             string? path;
             public readonly InstructionContext Ctx = new InstructionContext();
 
@@ -44,10 +45,11 @@ namespace Strand.Runtime
                 CurrentNode = null;
                 Parent = parent;
                 ParamName = paramName;
+                RootPath = null;
                 path = null;
             }
 
-            public string Path => path ??= Parent == null ? "instructions" : Parent.CurrentPath + "/" + ParamName;
+            public string Path => path ??= Parent == null ? RootPath ?? "instructions" : Parent.CurrentPath + "/" + ParamName;
             public string CurrentPath => Path + "/" + Pc.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
             public InstructionContext Bind(Run run)
@@ -65,6 +67,7 @@ namespace Strand.Runtime
         readonly List<NodeContext> evalPool = new List<NodeContext>();
         int evalDepth;
         int budget;
+        List<Run>? branches;
 
         internal Run(EventInstance ev, int id, RunArgs args, long seq)
         {
@@ -75,6 +78,29 @@ namespace Strand.Runtime
             Seq = seq;
             PushFrame(ev.Compiled.InstructionArray, null, null, 0, ev.Compiled.InstructionArray.Length);
         }
+
+        /// <summary>A branch: a nested list, or one node of it, run on its own beside the run that started it.</summary>
+        internal Run(EventInstance ev, int id, Run parent, CompiledNode[] list, int start, int end, string listPath, long seq)
+        {
+            Event = ev;
+            Host = ev.Host;
+            Id = id;
+            Args = parent.Args;
+            Seq = seq;
+            Parent = parent;
+            PushFrame(list, null, null, start, end);
+            Top.RootPath = listPath;
+            (parent.branches ??= new List<Run>()).Add(this);
+        }
+
+        /// <summary>For a branch: the run that started it. Null for a run a Trigger started.</summary>
+        public Run? Parent { get; }
+
+        /// <summary>
+        /// The ok of the last node that finished in the outermost list (true for an empty list): how a
+        /// finished branch tells the node that started it whether it worked.
+        /// </summary>
+        public bool Ok { get; private set; } = true;
 
         public EventInstance Event { get; }
         public Host Host { get; }
@@ -241,6 +267,7 @@ namespace Strand.Runtime
             framePool.Add(frame);
             if (stack.Count == 0)
             {
+                Ok = frame.Prev.Ok;
                 End(outcome == ListOutcome.Stop ? RunStatus.Stopped : RunStatus.Completed, null);
                 return Flow.Yield;
             }
@@ -291,6 +318,13 @@ namespace Strand.Runtime
             HeldAt = null;
             if (Event.Tracing) Host.Emit(new TraceEvent(TraceKind.RunEnd, Event) { Run = Id, Status = StatusName(status), Reason = reason });
             stack.Clear();
+            // Branches end with the run that started them.
+            if (branches != null)
+            {
+                foreach (var branch in branches.ToArray()) branch.Cancel(CancelReasons.Parent);
+                branches.Clear();
+            }
+            Parent?.branches?.Remove(this);
             if (status == RunStatus.Error) Host.ReportFailure(this);
             Event.OnRunEnded(this);
             Host.ReportEnded(this);

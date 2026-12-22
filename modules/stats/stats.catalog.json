@@ -418,7 +418,7 @@
       "id": "stats.effect.add@1",
       "kind": "instruction",
       "title": "Add effect",
-      "description": "Puts a timed effect on an object: poisoned, burning, slowed, hasted, regenerating. When an effect starts and ends fire on its own Events.",
+      "description": "Puts a timed effect on an object: poisoned, burning, slowed, hasted, regenerating. When an effect starts, ticks (every second) and ends fire on its own Events.",
       "icon": "sparkles",
       "summary": "Add {effect} to {target}[ for {seconds} s]",
       "params": [
@@ -481,6 +481,33 @@
           "default": 0,
           "description": "Change each second: -5 is poison, +5 is a healing aura.",
           "label": "Per second"
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "positive",
+            "negative"
+          ],
+          "description": "Whether it helps or harms: Remove effects can clear one kind, and effect lists color it."
+        },
+        {
+          "name": "maxStacks",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "Adding it again while it is on adds a stack, up to this: each stack adds its change again (3 stacks of -5 poison is -15).",
+          "label": "Max stacks"
+        },
+        {
+          "name": "hidden",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "On: effect lists do not show it."
         }
       ]
     },
@@ -529,6 +556,239 @@
           "type": "string",
           "required": false,
           "default": "poison"
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.clear@1",
+      "kind": "instruction",
+      "title": "Remove effects",
+      "description": "Ends every effect of one kind at once. Finishes with ok = false when there were none.",
+      "icon": "sparkles",
+      "summary": "Remove {kind} effects from {target}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "required": false,
+          "default": "negative",
+          "values": [
+            "any",
+            "positive",
+            "negative",
+            "neutral"
+          ],
+          "description": "Which effects end: negative is a cleanse, positive a dispel."
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.stacks@1",
+      "kind": "signal",
+      "title": "Effect stacks",
+      "description": "How many stacks of an effect the object has; 0 without it.",
+      "icon": "layers",
+      "summary": "stacks of {effect} on {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "poison"
+        }
+      ]
+    },
+    {
+      "id": "stats.effect.remaining@1",
+      "kind": "signal",
+      "title": "Effect time left",
+      "description": "Seconds until an effect ends: 0 without it, -1 for one that lasts until removed.",
+      "icon": "timer",
+      "summary": "time left of {effect} on {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "poison"
+        }
+      ]
+    },
+    {
+      "id": "stats.formula.value@1",
+      "kind": "signal",
+      "title": "Formula",
+      "description": "Works out a formula from stats: damage, prices, chances, rewards. Numbers, + - * / % ^, dice (2d6), stats and attributes by name, and min, max, round, floor, ceil, abs, sqrt, clamp, random, roll and chance.",
+      "icon": "square-function",
+      "summary": "{formula}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "formula",
+          "type": "string",
+          "required": false,
+          "default": "self.attack * 2 - target.defense",
+          "description": "Like self.attack * 2 - target.defense, or roll(1, 20) + strength >= 15. Write max_health for the stat max-health."
+        },
+        {
+          "name": "self",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Whose stats bare names and self.name read. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Whose stats target.name reads, such as the run's Target."
+        }
+      ]
+    },
+    {
+      "id": "stats.formula.check@1",
+      "kind": "condition",
+      "title": "Formula check",
+      "description": "True when a formula with a comparison holds (or works out to anything but 0): skill checks, saving throws, chances.",
+      "icon": "dices",
+      "summary": "{formula}",
+      "params": [
+        {
+          "name": "formula",
+          "type": "string",
+          "required": false,
+          "default": "roll(1, 20) + strength >= 15",
+          "description": "Like self.attack * 2 - target.defense, or roll(1, 20) + strength >= 15. Write max_health for the stat max-health."
+        },
+        {
+          "name": "self",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Whose stats bare names and self.name read. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Whose stats target.name reads."
+        }
+      ]
+    },
+    {
+      "id": "stats.level.add-xp@1",
+      "kind": "instruction",
+      "title": "Add experience",
+      "description": "Gives experience to an object with a progression table: it levels up, and When it levels up fires on its own Events. Finishes with ok = false when it gained no level.",
+      "icon": "chevrons-up",
+      "summary": "Give {amount} experience to {target}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 50,
+          "description": "Experience to add. Its level goes up as its progression table says."
+        }
+      ]
+    },
+    {
+      "id": "stats.level.xp-to-next@1",
+      "kind": "signal",
+      "title": "Experience to next level",
+      "description": "Experience still needed for the next level; 0 at the highest level.",
+      "icon": "chevrons-up",
+      "summary": "experience {target} needs",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        }
+      ]
+    },
+    {
+      "id": "stats.level.progress@1",
+      "kind": "signal",
+      "title": "Level progress",
+      "description": "How far into its current level, from 0 to 100: experience bars.",
+      "icon": "percent",
+      "summary": "level progress of {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with stats. Self by default.",
+          "label": "Of"
+        }
+      ]
+    },
+    {
+      "id": "stats.level.on-level-up@1",
+      "kind": "trigger",
+      "title": "When it levels up",
+      "description": "Fires on an object's own Events when experience takes it to a higher level. Target is who gave it. Args: level, previous.",
+      "icon": "chevrons-up",
+      "summary": "When it levels up",
+      "params": []
+    },
+    {
+      "id": "stats.effect.on-tick@1",
+      "kind": "trigger",
+      "title": "While an effect lasts",
+      "description": "Fires on an object's own Events every second while an effect is on it: sparks, sounds, spreading fire. Target is who caused the effect. Args: effect, stacks.",
+      "icon": "sparkles",
+      "summary": "Every second while[ {effect}] lasts",
+      "params": [
+        {
+          "name": "effect",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only this effect. Empty: any."
         }
       ]
     },

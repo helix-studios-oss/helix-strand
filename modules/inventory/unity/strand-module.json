@@ -3,8 +3,8 @@
   "id": "inventory",
   "name": "Inventory",
   "version": "0.1.0-preview.1",
-  "summary": "Items, bags and an inventory window: pick up, use, move and save items.",
-  "description": "Item assets with a name, icon, stack size and properties. Any object can carry a bag (the player, a chest, a shop). Instructions add, remove, use and move items; Conditions and Signals read them; Triggers fire when items come, go or are used. A ready inventory window shows a bag and uses items on click. Bags are saved with Save State.",
+  "summary": "Items, bags, money, shops, crafting and equipment, with a ready inventory window.",
+  "description": "Item assets with kinds, sizes, sockets, cooldowns and values per copy. Any object can carry a bag (the player, a chest, a shop), as a list or a grid, with money in a currency of several coins. Shops buy and sell at their own rates; recipes craft at stations; items with parts can be dismantled; equipment shows on the character. A ready window shows a bag, two bags, a shop or a crafting station, with drag and drop; a hotbar uses items with keys. Bags are saved with Save State.",
   "icon": "backpack",
   "color": "#A3E635",
   "category": "Gameplay",
@@ -13,13 +13,16 @@
   "authors": [
     "Helix Studios"
   ],
-  "repository": "https://github.com/helix-studios-oss/helix-strand",
+  "repository": "https://github.com/maxshdev/helix-strand",
   "docs": "README.md",
   "tags": [
     "inventory",
     "items",
     "loot",
-    "rpg"
+    "rpg",
+    "shop",
+    "crafting",
+    "equipment"
   ],
   "engines": {
     "unity": {

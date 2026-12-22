@@ -23,6 +23,7 @@ namespace Strand.Modules.Stats
         readonly List<StatBlock> order = new List<StatBlock>();
         readonly ConditionalWeakTable<EventInstance, object?[]> ownerOf = new ConditionalWeakTable<EventInstance, object?[]>();
         readonly List<Effect> ended = new List<Effect>();
+        readonly Dictionary<string, Formula> formulas = new Dictionary<string, Formula>(StringComparer.Ordinal);
 
         StatsService(Host host)
         {
@@ -36,6 +37,18 @@ namespace Strand.Modules.Stats
 
         /// <summary>The engine's world. Defaults to a <see cref="SimpleStatsWorld"/>.</summary>
         public IStatsWorld World { get; set; } = new SimpleStatsWorld();
+
+        /// <summary>Dice, random() and chance() in formulas. Set a seeded one for repeatable tests.</summary>
+        public Random Random { get; set; } = new Random();
+
+        /// <summary>After damage lowered an object's health (or hit an object without stats): object, damage dealt, kind, source.</summary>
+        public event Action<object, double, string, object?>? Damaged;
+
+        /// <summary>After an attribute changed (not by regeneration): block, attribute, change, source.</summary>
+        public event Action<StatBlock, Attribute, double, object?>? AttributeChanged;
+
+        /// <summary>After an object went up one or more levels: block, new level, previous level.</summary>
+        public event Action<StatBlock, int, int>? LeveledUp;
 
         /// <summary>The blocks made so far, in the order they appeared.</summary>
         public IReadOnlyList<StatBlock> Blocks => order;
@@ -54,16 +67,53 @@ namespace Strand.Modules.Stats
             if (blocks.TryGetValue(obj, out block!)) return true;
             if (!World.TryGetSheet(obj, out var sheet)) return false;
             block = new StatBlock(obj, string.IsNullOrEmpty(sheet.Health) ? "health" : sheet.Health);
-            foreach (var s in sheet.Stats) block.stats[s.Id] = new Stat(s.Id, s.Value);
+            block.scope = new StatScope(this, block);
+            foreach (var s in sheet.Stats)
+                block.stats[s.Id] = new Stat(s.Id, s.Value, s.Formula.Trim().Length > 0 ? FormulaOf(s.Formula) : null) { owner = block };
+            if (sheet.Progression != null)
+            {
+                block.Progression = sheet.Progression;
+                block.LevelStat = string.IsNullOrEmpty(sheet.LevelStat) ? "level" : sheet.LevelStat;
+                block.XpStat = string.IsNullOrEmpty(sheet.XpStat) ? "xp" : sheet.XpStat;
+                if (!block.stats.ContainsKey(block.XpStat)) block.stats[block.XpStat] = new Stat(block.XpStat, 0) { owner = block };
+                if (!block.stats.ContainsKey(block.LevelStat)) block.stats[block.LevelStat] = new Stat(block.LevelStat, 1) { owner = block };
+                var level = block.stats[block.LevelStat];
+                level.Base = Math.Max(level.Base, sheet.Progression.LevelFor(block.stats[block.XpStat].Base));
+            }
+            blocks.Add(obj, block);
+            order.Add(block);
             foreach (var a in sheet.Attributes)
             {
                 var attribute = new Attribute(a, 0);
                 block.attributes[a.Id] = attribute;
-                attribute.Current = Clamp01(a.Start) * block.MaxOf(attribute);
+                double max = SafeMax(block, attribute);
+                attribute.Current = Math.Max(attribute.Min, Clamp01(a.Start) * max);
             }
-            blocks.Add(obj, block);
-            order.Add(block);
             return true;
+        }
+
+        /// <summary>A formula parsed once and kept. Fails with a clear error when it is not a formula.</summary>
+        public Formula FormulaOf(string text)
+        {
+            text ??= "";
+            if (formulas.TryGetValue(text, out var f)) return f;
+            if (!Formula.TryParse(text, out f, out var error)) throw new StrandException(ErrorCodes.InvalidValue, error);
+            formulas[text] = f;
+            return f;
+        }
+
+        /// <summary>Works out a formula: bare names and self.name read <paramref name="self"/>, target.name reads <paramref name="target"/>.</summary>
+        public double Evaluate(string formula, object? self, object? target)
+        {
+            var f = FormulaOf(formula);
+            try { return new FormulaRun(this, self, target, null).Run(f); }
+            catch (FormulaException e) { throw new StrandException(ErrorCodes.InvalidValue, e.Message); }
+        }
+
+        double SafeMax(StatBlock block, Attribute a)
+        {
+            try { return block.MaxOf(a); }
+            catch (FormulaException e) { throw new StrandException(ErrorCodes.InvalidValue, $"{host.NameOf(block.Object)}: {e.Message}"); }
         }
 
         /// <summary>Forgets an object's block, so the next read starts from its sheet again.</summary>
@@ -145,10 +195,11 @@ namespace Strand.Modules.Stats
         double SetCurrent(StatBlock block, Attribute a, double value, object? source, bool regen = false)
         {
             double previous = a.Current;
-            a.Current = Clamp(value, 0, block.MaxOf(a));
+            a.Current = Clamp(value, a.Min, SafeMax(block, a));
             double change = a.Current - previous;
             if (change < 0) a.LastDrop = host.Time;
             if (change == 0 || regen) return change;
+            AttributeChanged?.Invoke(block, a, change, source);
             var args = new Dictionary<string, Value>
             {
                 ["attribute"] = Value.FromText(a.Id),
@@ -157,7 +208,7 @@ namespace Strand.Modules.Stats
                 ["change"] = Value.FromNumber(change),
             };
             FireOwn(block.Object, StatsIds.OnChange, AttributeFilter(a.Id), source, args);
-            if (a.Current <= 0 && previous > 0)
+            if (a.Current <= a.Min && previous > a.Min)
                 FireOwn(block.Object, StatsIds.OnEmpty, AttributeFilter(a.Id), source, new Dictionary<string, Value> { ["attribute"] = Value.FromText(a.Id) });
             return change;
         }
@@ -165,7 +216,7 @@ namespace Strand.Modules.Stats
         void ClampAttributes(StatBlock block, object? source)
         {
             foreach (var a in block.attributes.Values)
-                if (a.Current > block.MaxOf(a)) SetCurrent(block, a, a.Current, source);
+                if (a.Current > SafeMax(block, a)) SetCurrent(block, a, a.Current, source);
         }
 
         // ---- damage
@@ -192,12 +243,13 @@ namespace Strand.Modules.Stats
             });
             if (hasStats && block.attributes.TryGetValue(block.Health, out var health) && amount > 0)
                 dealt = -SetCurrent(block, health, health.Current - amount, source);
+            Damaged?.Invoke(obj, hasStats ? dealt : amount, kind, source);
             return dealt;
         }
 
         /// <summary>True when the object has stats and its health attribute is at 0.</summary>
         public bool IsDead(object obj) =>
-            TryGetBlock(obj, out var block) && block.attributes.TryGetValue(block.Health, out var health) && health.Current <= 0;
+            TryGetBlock(obj, out var block) && block.attributes.TryGetValue(block.Health, out var health) && health.Current <= health.Min;
 
         // ---- effects
 
@@ -206,7 +258,7 @@ namespace Strand.Modules.Stats
         /// that id. Seconds 0 or less: until removed.
         /// </summary>
         public Effect AddEffect(object obj, string id, double seconds, string stat, double flat, double percent,
-            string attribute, double perSecond, object? source = null)
+            string attribute, double perSecond, object? source = null, EffectKind kind = EffectKind.Neutral, int maxStacks = 1, bool hidden = false)
         {
             var block = Block(obj);
             if (stat.Length > 0) StatOf(obj, stat);
@@ -219,7 +271,16 @@ namespace Strand.Modules.Stats
                 block.effects.Add(effect);
                 effect.NextPulse = host.Time + 1;
             }
-            else RemoveEffectModifier(block, effect);
+            else
+            {
+                RemoveEffectModifier(block, effect);
+                if (effect.Stacks < Math.Max(1, maxStacks)) effect.Stacks++;
+            }
+            effect.MaxStacks = Math.Max(1, maxStacks);
+            if (effect.Stacks > effect.MaxStacks) effect.Stacks = effect.MaxStacks;
+            effect.Kind = kind;
+            effect.Hidden = hidden;
+            effect.Duration = Math.Max(0, seconds);
             effect.Until = seconds > 0 ? host.Time + seconds : double.PositiveInfinity;
             effect.Stat = stat;
             effect.Flat = flat;
@@ -229,7 +290,7 @@ namespace Strand.Modules.Stats
             effect.Source = source;
             if (stat.Length > 0 && (flat != 0 || percent != 0))
             {
-                block.stats[stat].modifiers.Add(new Modifier(EffectModifierId(id), flat, percent, double.PositiveInfinity));
+                block.stats[stat].modifiers.Add(new Modifier(EffectModifierId(id), flat * effect.Stacks, percent * effect.Stacks, double.PositiveInfinity));
                 ClampAttributes(block, source);
             }
             if (started)
@@ -248,6 +309,65 @@ namespace Strand.Modules.Stats
         }
 
         public bool HasEffect(object obj, string id) => TryGetBlock(obj, out var block) && block.FindEffect(id) != null;
+
+        /// <summary>Ends every effect of one kind, or all of them when <paramref name="kind"/> is null. Returns how many ended.</summary>
+        public int ClearEffects(object obj, EffectKind? kind)
+        {
+            var block = Block(obj);
+            int count = 0;
+            foreach (var e in block.effects.ToArray())
+                if (kind == null || e.Kind == kind) { End(block, e); count++; }
+            return count;
+        }
+
+        // ---- levels
+
+        /// <summary>
+        /// Adds experience to an object with a progression; its level goes up as the table says and
+        /// When it levels up fires. Returns how many levels it gained.
+        /// </summary>
+        public int AddExperience(object obj, double amount, object? source = null)
+        {
+            var block = Block(obj);
+            if (block.Progression == null)
+                throw new StrandException(ErrorCodes.InvalidValue, $"{host.NameOf(obj)} does not level up. Give its Strand Stats a progression table.");
+            var xp = block.stats[block.XpStat];
+            var level = block.stats[block.LevelStat];
+            xp.Base = Math.Max(0, xp.Base + amount);
+            int previous = (int)Math.Round(level.Base);
+            int now = Math.Max(previous, block.Progression.LevelFor(xp.Base));
+            if (now == previous) return 0;
+            level.Base = now;
+            ClampAttributes(block, source);
+            LeveledUp?.Invoke(block, now, previous);
+            FireOwn(obj, StatsIds.OnLevelUp, _ => true, source, new Dictionary<string, Value>
+            {
+                ["level"] = Value.FromNumber(now),
+                ["previous"] = Value.FromNumber(previous),
+            });
+            return now - previous;
+        }
+
+        /// <summary>Experience still needed for the next level (0 at the highest).</summary>
+        public double ExperienceToNext(object obj)
+        {
+            var block = Block(obj);
+            if (block.Progression == null) return 0;
+            int level = (int)Math.Round(block.stats[block.LevelStat].Base);
+            double next = block.Progression.ToNext(level);
+            return double.IsPositiveInfinity(next) ? 0 : Math.Max(0, block.Progression.TotalFor(level) + next - block.stats[block.XpStat].Base);
+        }
+
+        /// <summary>How far into the current level, 0 to 1 (1 at the highest).</summary>
+        public double LevelProgress(object obj)
+        {
+            var block = Block(obj);
+            if (block.Progression == null) return 0;
+            int level = (int)Math.Round(block.stats[block.LevelStat].Base);
+            double next = block.Progression.ToNext(level);
+            if (double.IsPositiveInfinity(next)) return 1;
+            return Clamp01((block.stats[block.XpStat].Base - block.Progression.TotalFor(level)) / next);
+        }
 
         void End(StatBlock block, Effect effect)
         {
@@ -292,10 +412,16 @@ namespace Strand.Modules.Stats
                 ended.Clear();
                 foreach (var e in block.effects.ToArray())
                 {
-                    while (e.Attribute.Length > 0 && e.PerSecond != 0 && e.NextPulse <= now && e.NextPulse <= e.Until)
+                    while (e.NextPulse <= now && e.NextPulse <= e.Until && block.effects.Contains(e))
                     {
                         e.NextPulse += 1;
-                        if (block.attributes.TryGetValue(e.Attribute, out var a)) SetCurrent(block, a, a.Current + e.PerSecond, e.Source);
+                        if (e.Attribute.Length > 0 && e.PerSecond != 0 && block.attributes.TryGetValue(e.Attribute, out var a))
+                            SetCurrent(block, a, a.Current + e.PerSecond * e.Stacks, e.Source);
+                        FireOwn(block.Object, StatsIds.OnEffectTick, EffectFilter(e.Id), e.Source, new Dictionary<string, Value>
+                        {
+                            ["effect"] = Value.FromText(e.Id),
+                            ["stacks"] = Value.FromNumber(e.Stacks),
+                        });
                     }
                     if (e.Until <= now) ended.Add(e);
                 }
@@ -303,7 +429,7 @@ namespace Strand.Modules.Stats
 
                 // Regeneration: no When it changes for it (it would fire every frame).
                 foreach (var a in block.attributes.Values)
-                    if (a.Regen != 0 && now - a.LastDrop >= a.RegenDelay && (a.Regen < 0 ? a.Current > 0 : a.Current < block.MaxOf(a)))
+                    if (a.Regen != 0 && now - a.LastDrop >= a.RegenDelay && (a.Regen < 0 ? a.Current > a.Min : a.Current < SafeMax(block, a)))
                         SetCurrent(block, a, a.Current + a.Regen * Math.Max(0, dt), null, regen: true);
             }
         }
@@ -332,7 +458,9 @@ namespace Strand.Modules.Stats
             foreach (var e in block.effects)
                 effects.Add(Obj(("id", JsonValue.FromString(e.Id)), ("seconds", JsonValue.FromNumber(Remaining(e.Until, now))),
                     ("stat", JsonValue.FromString(e.Stat)), ("flat", JsonValue.FromNumber(e.Flat)), ("percent", JsonValue.FromNumber(e.Percent)),
-                    ("attribute", JsonValue.FromString(e.Attribute)), ("perSecond", JsonValue.FromNumber(e.PerSecond))));
+                    ("attribute", JsonValue.FromString(e.Attribute)), ("perSecond", JsonValue.FromNumber(e.PerSecond)),
+                    ("kind", JsonValue.FromNumber((int)e.Kind)), ("stacks", JsonValue.FromNumber(e.Stacks)), ("maxStacks", JsonValue.FromNumber(e.MaxStacks)),
+                    ("hidden", JsonValue.FromBool(e.Hidden)), ("duration", JsonValue.FromNumber(e.Duration))));
             return Obj(("stats", JsonValue.FromObject(stats)), ("attributes", JsonValue.FromObject(attributes)),
                 ("modifiers", JsonValue.FromArray(modifiers)), ("effects", JsonValue.FromArray(effects)));
         }
@@ -357,15 +485,17 @@ namespace Strand.Modules.Stats
                     {
                         Until = Until(Num(e, "seconds"), now), Stat = e.GetString("stat") ?? "", Flat = Num(e, "flat"), Percent = Num(e, "percent"),
                         Attribute = e.GetString("attribute") ?? "", PerSecond = Num(e, "perSecond"), NextPulse = now + 1,
+                        Kind = (EffectKind)(int)Clamp(Num(e, "kind"), 0, 2), Stacks = Math.Max(1, (int)Num(e, "stacks")), MaxStacks = Math.Max(1, (int)Num(e, "maxStacks")),
+                        Hidden = e.TryGet("hidden", out var hidden) && hidden.Kind == JsonKind.Bool && hidden.AsBool, Duration = Num(e, "duration"),
                     };
                     block.effects.Add(effect);
                     if (effect.Stat.Length > 0 && block.stats.TryGetValue(effect.Stat, out var s) && (effect.Flat != 0 || effect.Percent != 0))
-                        s.modifiers.Add(new Modifier(EffectModifierId(effect.Id), effect.Flat, effect.Percent, double.PositiveInfinity));
+                        s.modifiers.Add(new Modifier(EffectModifierId(effect.Id), effect.Flat * effect.Stacks, effect.Percent * effect.Stacks, double.PositiveInfinity));
                 }
             if (saved.TryGet("attributes", out var attributes))
                 foreach (var p in attributes.Properties)
                     if (block.attributes.TryGetValue(p.Key, out var a) && p.Value.Kind == JsonKind.Number)
-                        a.Current = Clamp(p.Value.AsNumber, 0, block.MaxOf(a));
+                        a.Current = Clamp(p.Value.AsNumber, a.Min, SafeMax(block, a));
         }
 
         static double Remaining(double until, double now) => double.IsPositiveInfinity(until) ? 0 : Math.Max(0.001, until - now);
@@ -396,5 +526,51 @@ namespace Strand.Modules.Stats
 
         static double Clamp(double v, double min, double max) => v < min ? min : v > max ? max : v;
         static double Clamp01(double v) => Clamp(v, 0, 1);
+    }
+}
+
+namespace Strand.Modules.Stats
+{
+    /// <summary>The formula scope of one block, for its stats' formulas.</summary>
+    sealed class StatScope
+    {
+        readonly StatsService service;
+        readonly StatBlock block;
+
+        public StatScope(StatsService service, StatBlock block)
+        {
+            this.service = service;
+            this.block = block;
+        }
+
+        public FormulaRun ForStat(Stat stat) => new FormulaRun(service, block.Object, null, stat);
+    }
+
+    /// <summary>One evaluation of a formula: who self and target are, and (for a stat's formula) which stat base means.</summary>
+    sealed class FormulaRun : IFormulaScope
+    {
+        readonly StatsService service;
+        readonly object? self, target;
+        readonly Stat? stat;
+
+        public FormulaRun(StatsService service, object? self, object? target, Stat? stat)
+        {
+            this.service = service;
+            this.self = self;
+            this.target = target;
+            this.stat = stat;
+        }
+
+        public double Run(Formula formula) => formula.Evaluate(this);
+
+        public bool TryGet(string who, string name, out double value)
+        {
+            if (who == "self" && stat != null && name == "base") { value = stat.Base; return true; }
+            var obj = who == "target" ? target : self;
+            value = 0;
+            return obj != null && service.TryGetBlock(obj, out var block) && block.TryGetValue(name, out value);
+        }
+
+        public double Random() => service.Random.NextDouble();
     }
 }

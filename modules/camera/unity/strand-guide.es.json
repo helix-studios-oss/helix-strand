@@ -464,6 +464,20 @@
           }
         }
       ]
+    },
+    "camera.effect.lean@1": {
+      "summary": "Inclina la vista hacia un lado y la deja así hasta que la volvés al centro.",
+      "use": [
+        "Asomarse por una esquina; un mareo; una inclinación dramática en una escena."
+      ],
+      "tips": [
+        "> Se suma a la inclinación de otros módulos (asomarse del Shooter), no la reemplaza."
+      ],
+      "related": [
+        "camera.effect.kick@1",
+        "camera.effect.shake@1",
+        "topic:camera-effects"
+      ]
     }
   },
   "topics": [
@@ -488,7 +502,9 @@
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-effects",
-        "demo:camera-tour"
+        "demo:camera-tour",
+        "demo:camera",
+        "demo:range"
       ]
     },
     {
@@ -506,7 +522,86 @@
         "camera.effect.shake@1",
         "camera.effect.kick@1",
         "camera.shot.zoom@1",
-        "topic:camera-shots"
+        "topic:camera-shots",
+        "demo:camera"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-camera",
+      "title": "El módulo Camera",
+      "icon": "video",
+      "order": 15,
+      "summary": "Seis tomas en una plataforma: tercera y primera persona, vista cenital, una toma fija de costado, una órbita y un lock-on, con transiciones, sacudón y kick.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:camera",
+          "action": "open-demo:camera"
+        },
+        {
+          "text": "Dale Play y probala: **1** a **6** cambian la toma, **Q** sacude, **E** hace kick y **H** manda a volar el cuerpo. **Esc** libera el cursor para hacer click en el Editor. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Main Camera**. Cada número es un Event chiquito con [[node:camera.shot.change@1]]; las tomas en sí se arman en el Inspector.",
+          "check": "selection:node:camera.shot.change@1",
+          "action": "select:Main Camera"
+        },
+        {
+          "text": "Seleccioná **Platform**. Cuando cae el cuerpo, [[node:unity.physics.on-collision-enter@1]] sacude la cámara con [[node:camera.effect.shake@1]].",
+          "check": "selection:node:unity.physics.on-collision-enter@1",
+          "action": "select:Platform"
+        },
+        {
+          "text": "Seleccioná **Player**. El súper golpe sigue el vuelo con su propia toma, y después [[node:camera.shot.revert@1]] devuelve la cámara.",
+          "check": "selection:node:camera.shot.revert@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:camera-shots]] y [[topic:camera-effects]]. Después recorré el parque en [[demo:camera-tour]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-camera-tour",
+      "title": "El parque de cámaras",
+      "icon": "video",
+      "order": 16,
+      "summary": "Una estación por cada tipo de toma. La mayoría de los cambios no necesitan Events: los hacen las zonas.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:camera-tour",
+          "action": "open-demo:camera-tour"
+        },
+        {
+          "text": "Dale Play y probala: recorré las estaciones. **Q** fija objetivo, **F** apunta, **X** cambia de hombro y **V** pasa a primera persona. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Player**. *Lock on* apunta la toma a un objetivo con [[node:camera.shot.set-look-at@1]]; *Aim* y *First person* usan [[node:camera.shot.change@1]] y [[node:camera.shot.revert@1]].",
+          "check": "selection:node:camera.shot.set-look-at@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Seleccioná **Lever**. Abrir el portón cambia la toma con [[node:camera.shot.change@1]], hace zoom con [[node:camera.shot.zoom@1]] y sacude con [[node:camera.effect.shake@1]].",
+          "check": "selection:node:camera.shot.zoom@1",
+          "action": "select:Lever"
+        },
+        {
+          "text": "Seleccioná **Gate Dolly**. [[node:camera.event.on-animation-end@1]] espera que termine la toma animada y devuelve la cámara.",
+          "check": "selection:node:camera.event.on-animation-end@1",
+          "action": "select:Gate Dolly"
+        },
+        {
+          "text": "Las estaciones cambian de toma con componentes **Camera Zone**, armados en el Inspector. Leé [[topic:camera-shots]].",
+          "check": "manual"
+        }
       ]
     }
   ]

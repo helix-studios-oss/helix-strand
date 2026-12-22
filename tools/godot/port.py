@@ -24,7 +24,11 @@ def port_document(doc, mapping=None, notes=None):
 
     def port_params(params, rule):
         renamed = (rule or {}).get("params", {})
-        return {renamed.get(k, k): port_value(v) for k, v in params.items()}
+        unsupported = (rule or {}).get("unsupported", [])
+        for key in unsupported:
+            if key in params:
+                notes.append(f"Review {key} on {rule['id']}: this option is unavailable in Godot.")
+        return {renamed.get(k, k): port_value(v) for k, v in params.items() if k not in unsupported}
 
     def port_value(v):
         if isinstance(v, list):

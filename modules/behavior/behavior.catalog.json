@@ -671,6 +671,42 @@
       ]
     },
     {
+      "id": "behavior.move.face-position@1",
+      "kind": "instruction",
+      "title": "Turn to face position",
+      "description": "Stops an agent and turns it to face a point (where a noise came from), then goes on.",
+      "icon": "scan-eye",
+      "summary": "{agent} turns to face {position}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        },
+        {
+          "name": "position",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "A point in the world, often a Signal such as Last heard position."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 360,
+          "description": "0 turns at once.",
+          "label": "Degrees per second"
+        }
+      ]
+    },
+    {
       "id": "behavior.move.stop@1",
       "kind": "instruction",
       "title": "Stop moving",
@@ -791,6 +827,517 @@
           "required": false,
           "default": null,
           "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.sequence@1",
+      "kind": "instruction",
+      "title": "Do in order",
+      "description": "Runs the Instructions inside it one after the other and stops at the first one that finishes with ok = false (\"walk to the well; if that works, fill the bucket; if that works, water the plants\"). Finishes with ok = true when all worked. A behavior tree's Sequence.",
+      "icon": "list-checks",
+      "summary": "Do in order[ (random order: {shuffle})]",
+      "params": [
+        {
+          "name": "shuffle",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Runs them in a new random order each time.",
+          "label": "Random order"
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run one after the other."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.random@1",
+      "kind": "instruction",
+      "title": "Try in random order",
+      "description": "Like \"Try in order\", in a random order: it runs the Instructions inside it one at a time and stops at the first one that finishes with ok = true. Finishes with ok = false when none works. A behavior tree's Random Selector.",
+      "icon": "shuffle",
+      "summary": "Try in random order until one works",
+      "params": [
+        {
+          "name": "options",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Tried one after the other, in a new random order each time."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.parallel@1",
+      "kind": "instruction",
+      "title": "Do at the same time",
+      "description": "Starts every Instruction inside it at once, each going on by itself (\"walk to the door while calling out\", \"chase while a timer runs\"). A behavior tree's Parallel.",
+      "icon": "split",
+      "summary": "Do at the same time until {until}",
+      "params": [
+        {
+          "name": "until",
+          "type": "enum",
+          "required": false,
+          "default": "all",
+          "values": [
+            "all",
+            "first"
+          ],
+          "description": "all: it waits for every one and works when all worked. first: it finishes with the first one to end, with its result, and stops the others.",
+          "label": "Until",
+          "optionLabels": {
+            "all": "all finish",
+            "first": "the first one finishes"
+          }
+        },
+        {
+          "name": "branches",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Each one starts at once and goes on beside the others."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.invert@1",
+      "kind": "instruction",
+      "title": "Invert",
+      "description": "Runs the Instructions inside it and finishes with the opposite of their result: ok = true when they failed, ok = false when they worked.",
+      "icon": "flip-horizontal-2",
+      "summary": "Invert the result",
+      "params": [
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run in order; their result is turned around."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.force@1",
+      "kind": "instruction",
+      "title": "Finish with",
+      "description": "Runs the Instructions inside it and always finishes with the same result, whatever theirs was: an optional step in \"Do in order\" (always ok), or one that must not count (always not ok).",
+      "icon": "circle-check",
+      "summary": "Finish with {result}",
+      "params": [
+        {
+          "name": "result",
+          "type": "enum",
+          "required": false,
+          "default": "success",
+          "values": [
+            "success",
+            "failure"
+          ],
+          "description": "The result it always finishes with.",
+          "label": "Result",
+          "optionLabels": {
+            "success": "ok",
+            "failure": "not ok"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run in order."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.repeat-until@1",
+      "kind": "instruction",
+      "title": "Repeat until",
+      "description": "Runs the Instructions inside it again and again, one round per tick, until they fail or until they work. Finishes with ok = true when that happens, and with ok = false after \"At most\" rounds without it.",
+      "icon": "repeat-2",
+      "summary": "Repeat until {until}[ (at most {max})]",
+      "params": [
+        {
+          "name": "until",
+          "type": "enum",
+          "required": false,
+          "default": "failure",
+          "values": [
+            "failure",
+            "success"
+          ],
+          "description": "When to stop: the first time the Instructions fail, or the first time they work.",
+          "label": "Until",
+          "optionLabels": {
+            "failure": "it fails",
+            "success": "it works"
+          }
+        },
+        {
+          "name": "max",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "description": "Times at most. 0: no limit.",
+          "label": "At most"
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run again and again, one round per tick."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.cooldown@1",
+      "kind": "instruction",
+      "title": "Cooldown",
+      "description": "Runs the Instructions inside it only if they last finished at least that many seconds ago (for this agent). Otherwise it finishes at once with ok = false, so \"Try in order\" goes on to something else. Finishes with their result.",
+      "icon": "timer",
+      "summary": "At most every {seconds} s",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "description": "Seconds after it last finished before it runs again."
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run in order when the cooldown is over."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.time-limit@1",
+      "kind": "instruction",
+      "title": "Time limit",
+      "description": "Runs the Instructions inside it and stops them when they take longer than that many seconds, finishing with ok = false. Finishes with their result when they end in time.",
+      "icon": "hourglass",
+      "summary": "With a time limit of {seconds} s",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "description": "How long they may take."
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run in order."
+        }
+      ]
+    },
+    {
+      "id": "behavior.tree.only-while@1",
+      "kind": "instruction",
+      "title": "Only while",
+      "description": "Runs the Instructions inside it while its Conditions stay true, and stops them the moment one turns false (\"chase only while it can see the player\"), finishing with ok = false. Finishes with their result when they end first.",
+      "icon": "shield-check",
+      "summary": "Only while true",
+      "params": [
+        {
+          "name": "while",
+          "type": "conditions",
+          "required": false,
+          "default": [],
+          "description": "Checked when it starts and on every tick.",
+          "label": "While"
+        },
+        {
+          "name": "steps",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Run in order while the Conditions are true."
+        }
+      ]
+    },
+    {
+      "id": "behavior.plan.make@1",
+      "kind": "instruction",
+      "title": "Plan and act",
+      "description": "Lets the agent find its own way to a goal. It takes the goal with the highest weight that is possible and not reached yet, finds the cheapest chain of Actions whose needs and gives lead from what the agent believes now to what the goal wants, and does them one after the other. When an action works, what it gives becomes a belief. When an action fails, or its needs no longer hold, it plans again (up to 3 times). Finishes with ok = true when the goal is reached, and ok = false when no goal has a plan.",
+      "icon": "route",
+      "summary": "Plan and act",
+      "params": [
+        {
+          "name": "goals",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Goal nodes: what the agent wants, and how much."
+        },
+        {
+          "name": "actions",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "Action nodes: what the agent can do, what each needs and what it gives."
+        }
+      ]
+    },
+    {
+      "id": "behavior.plan.goal@1",
+      "kind": "instruction",
+      "title": "Goal",
+      "description": "One goal of \"Plan and act\". Elsewhere it does nothing.",
+      "icon": "target",
+      "summary": "Goal {name}[ ({wants})]",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "A name to recognize the goal (Current goal)."
+        },
+        {
+          "name": "weight",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "How much the agent wants it now. The highest weight with a plan wins. Can be a Signal, such as hunger."
+        },
+        {
+          "name": "wants",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The beliefs it wants, separated by commas: \"has-food, !hungry\". A ! asks for the belief to be false."
+        },
+        {
+          "name": "when",
+          "type": "conditions",
+          "required": false,
+          "default": [],
+          "description": "The goal is only considered when these are true.",
+          "label": "Possible when"
+        }
+      ]
+    },
+    {
+      "id": "behavior.plan.action@1",
+      "kind": "instruction",
+      "title": "Action",
+      "description": "One action of \"Plan and act\". Elsewhere it runs like an If: when its Conditions are false it finishes with ok = false. Finishes with the result of its last Instruction.",
+      "icon": "hammer",
+      "summary": "Action {name}[: {needs}][ gives {gives}]",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "A name to recognize the action (Current plan)."
+        },
+        {
+          "name": "cost",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "How costly it is. Plans take the cheapest chain."
+        },
+        {
+          "name": "needs",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Beliefs that must hold before it, separated by commas: \"has-axe, !tired\"."
+        },
+        {
+          "name": "gives",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Beliefs it makes true (or false, with !) when it works: \"has-wood\"."
+        },
+        {
+          "name": "when",
+          "type": "conditions",
+          "required": false,
+          "default": [],
+          "description": "Checked when planning and again before it runs.",
+          "label": "Possible when"
+        },
+        {
+          "name": "then",
+          "type": "instructions",
+          "required": false,
+          "default": [],
+          "description": "What the agent does. It works when its last Instruction works.",
+          "label": "Do"
+        }
+      ]
+    },
+    {
+      "id": "behavior.plan.current-goal@1",
+      "kind": "signal",
+      "title": "Current goal",
+      "description": "The name of the goal the agent's \"Plan and act\" is working on, or empty.",
+      "icon": "target",
+      "summary": "current goal of {agent}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.plan.current@1",
+      "kind": "signal",
+      "title": "Current plan",
+      "description": "The names of the actions of the agent's current plan, in order, joined by \" > \". Empty without a plan.",
+      "icon": "route",
+      "summary": "current plan of {agent}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.belief.is@1",
+      "kind": "condition",
+      "title": "Believes",
+      "description": "True when the agent believes it: its local variable of that name is true (or a number other than 0). Beliefs are the agent's local variables, so its Blackboard shows them.",
+      "icon": "lightbulb",
+      "summary": "{agent} believes {belief}",
+      "params": [
+        {
+          "name": "belief",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The belief's name."
+        },
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.belief.set@1",
+      "kind": "instruction",
+      "title": "Set belief",
+      "description": "Sets one of the agent's beliefs: a true/false local variable of the agent that goals and actions read. Senses and other Events use it to tell the planner what changed (\"sees-enemy\").",
+      "icon": "lightbulb",
+      "summary": "Set belief {belief} to {value}",
+      "params": [
+        {
+          "name": "belief",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The belief's name."
+        },
+        {
+          "name": "value",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "True: the agent believes it. False: it no longer does."
+        },
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.agent.think@1",
+      "kind": "instruction",
+      "title": "Think now",
+      "description": "Makes the agent think on the next tick: its \"While in state\" Triggers fire then, even if its Think every says it is not time yet. Agents set to think only when told use it (after a noise, a hit, a new order).",
+      "icon": "brain",
+      "summary": "{agent} thinks now",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "behavior.agent.on-run@1",
+      "kind": "trigger",
+      "title": "When told to run",
+      "description": "Starts a sub-behavior: a piece of behavior kept in its own Event, run by \"Run behavior\" from the agent's other Events (or from a child object of the agent). The caller waits for it and goes on with its result. Args: behavior.",
+      "icon": "workflow",
+      "summary": "When told to run {behavior}",
+      "params": [
+        {
+          "name": "behavior",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The behavior's name. \"Run behavior\" with this name starts it."
+        }
+      ]
+    },
+    {
+      "id": "behavior.agent.run@1",
+      "kind": "instruction",
+      "title": "Run behavior",
+      "description": "Runs a sub-behavior: fires the agent's \"When told to run\" Triggers with that name and waits for their runs to end. Finishes with ok = true when they all worked, and ok = false when one failed or none listens. Stopping this node stops them.",
+      "icon": "workflow",
+      "summary": "Run behavior {behavior}",
+      "params": [
+        {
+          "name": "behavior",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The name in the \"When told to run\" Triggers to start."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Waits until it ends and finishes with its result. Off: goes on at once.",
+          "label": "Wait for it"
+        },
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The agent whose Events run it. Self by default."
         }
       ]
     }

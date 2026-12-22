@@ -534,6 +534,239 @@
         "melee.fighter.can-counter@1",
         "topic:melee-defense"
       ]
+    },
+    "melee.fighter.charge-attack@1": {
+      "summary": "Mantiene apretado el botón de ataque de un luchador: carga y suelta.",
+      "use": [
+        "Un enemigo que prepara un golpe grande desde arriba.",
+        "Un jefe que carga con el escudo levantado."
+      ],
+      "tips": [
+        "> Dale a un ataque un *Charge* en segundos: mantener el botón ese tiempo lo lanza; soltarlo antes hace el ataque tocado.",
+        "> Hold 0 espera hasta que esté lleno."
+      ],
+      "related": [
+        "melee.fighter.is-charging@1",
+        "melee.event.on-charge@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.is-charging@1": {
+      "summary": "Verdadero mientras un luchador mantiene un botón para un ataque cargado.",
+      "use": [
+        "Cortar la carga con un golpe rápido.",
+        "Hacer brillar la hoja mientras carga."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.charge-progress@1",
+        "melee.fighter.charge-attack@1"
+      ]
+    },
+    "melee.fighter.charge-progress@1": {
+      "summary": "Qué tan llena está la carga de un luchador, de 0 a 1.",
+      "use": [
+        "Llenar una barra de carga."
+      ],
+      "tips": [
+        "> 0 cuando no está cargando."
+      ],
+      "related": [
+        "melee.fighter.is-charging@1"
+      ]
+    },
+    "melee.event.on-charge@1": {
+      "summary": "Se dispara cuando un luchador empieza a mantener un botón para un ataque cargado.",
+      "use": [
+        "Un sonido de carga.",
+        "Avisarle al jugador: \"¡Está cargando!\""
+      ],
+      "tips": [
+        "> Args: attack y seconds (cuánto tarda)."
+      ],
+      "related": [
+        "melee.fighter.charge-attack@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-attack-end@1": {
+      "summary": "Se dispara cuando termina un ataque, completo o cortado.",
+      "use": [
+        "Que un enemigo retroceda después de su combo.",
+        "Gastar estamina solo si el ataque no se interrumpió."
+      ],
+      "tips": [
+        "> Args: attack e interrupted (verdadero cuando lo cortó un bloqueo, una esquiva o un aturdimiento)."
+      ],
+      "related": [
+        "melee.event.on-attack@1",
+        "melee.fighter.cancel@1"
+      ]
+    },
+    "melee.fighter.select-target@1": {
+      "summary": "Fija a un luchador en un enemigo, o lo suelta.",
+      "use": [
+        "Fijar al enemigo más cercano con Tab.",
+        "Pasar al siguiente enemigo de la derecha."
+      ],
+      "tips": [
+        "> Los botones Target y Next Target del jugador lo hacen sin ningún Event.",
+        "> Con objetivo, cada ataque lo mira y su Lunge se acerca a él."
+      ],
+      "related": [
+        "melee.event.on-target-change@1",
+        "melee.fighter.has-target@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.has-target@1": {
+      "summary": "Verdadero mientras un luchador está fijado en un enemigo.",
+      "use": [
+        "Usar una cámara de fijado solo mientras está fijado."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.select-target@1",
+        "melee.fighter.is-target@1"
+      ]
+    },
+    "melee.fighter.is-target@1": {
+      "summary": "Verdadero cuando un luchador está fijado en este objeto.",
+      "use": [
+        "Un enemigo que solo ataca a quien lo tiene fijado."
+      ],
+      "tips": [],
+      "related": [
+        "melee.fighter.has-target@1"
+      ]
+    },
+    "melee.event.on-target-change@1": {
+      "summary": "Se dispara cuando un luchador se fija en un enemigo o lo suelta.",
+      "use": [
+        "Cambiar a una cámara de fijado que mira al objetivo, y volver cuando lo suelta."
+      ],
+      "tips": [
+        "> Target es el nuevo (ninguno cuando lo soltó). Args: locked."
+      ],
+      "related": [
+        "melee.fighter.select-target@1",
+        "camera.shot.set-look-at@1",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.poise@1": {
+      "summary": "Cuánto aplomo le queda a un luchador.",
+      "use": [
+        "Mostrar una barra de armadura en un jefe."
+      ],
+      "tips": [
+        "> Los golpes le quitan el Poise Damage del ataque. En 0 queda aturdido y se vuelve a llenar."
+      ],
+      "related": [
+        "melee.event.on-poise-break@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-poise-break@1": {
+      "summary": "Se dispara cuando los golpes bajan el aplomo de un luchador a 0.",
+      "use": [
+        "Un aturdimiento largo, abierto a una ejecución.",
+        "Un jefe cambia de fase."
+      ],
+      "tips": [
+        "> Target es el atacante. Args: attack."
+      ],
+      "related": [
+        "melee.fighter.poise@1",
+        "melee.fighter.execute@1",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.guard@1": {
+      "summary": "Cuánta guardia le queda a un luchador.",
+      "use": [
+        "Mostrar una barra de guardia bajo un caballero con escudo."
+      ],
+      "tips": [
+        "> Los golpes bloqueados le quitan el Guard Damage del ataque. Vuelve después de Guard Delay segundos."
+      ],
+      "related": [
+        "melee.event.on-guard-break@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.event.on-guard-break@1": {
+      "summary": "Se dispara cuando los golpes bloqueados bajan la guardia de un luchador a 0.",
+      "use": [
+        "Decir \"¡Se rompió su guardia!\"",
+        "Abrirlo a una ejecución."
+      ],
+      "tips": [
+        "> Queda aturdido y no puede bloquear durante el cooldown de su escudo. Target es el atacante. Args: seconds."
+      ],
+      "related": [
+        "melee.fighter.guard@1",
+        "melee.fighter.execute@1",
+        "demo:melee"
+      ]
+    },
+    "melee.event.on-hurt@1": {
+      "summary": "Se dispara en todo lo que un ataque cuerpo a cuerpo golpea con daño.",
+      "use": [
+        "Una reacción distinta de frente y de espaldas.",
+        "Sangrar con los golpes fuertes."
+      ],
+      "tips": [
+        "> Target es el atacante. Args: side (front, back, left, right), heavy, damage, attack, staggered.",
+        "> Strand Melee reproduce solo Hit Front / Back / Left / Right y Hit Heavy cuando su Animator los tiene."
+      ],
+      "related": [
+        "melee.event.on-hit@1",
+        "topic:melee-combos-and-targets"
+      ]
+    },
+    "melee.fighter.execute@1": {
+      "summary": "Una ejecución o un agarre: el luchador toma a un objetivo, el golpe pega y el objetivo puede salir volando.",
+      "use": [
+        "Rematar a un enemigo aturdido con F.",
+        "Agarrar y lanzar (damage 0, throw 6)."
+      ],
+      "tips": [
+        "> Dejá Target vacío para su objetivo si está abierto, si no el enemigo abierto más cercano.",
+        "> Abierto: aturdido por un parry, una guardia o un aplomo rotos, o cualquier cosa con stats que no sea luchador.",
+        "> La recuperación de un ataque le cede el paso; durante la preparación o el golpe termina con ok = false."
+      ],
+      "related": [
+        "melee.fighter.is-open@1",
+        "melee.event.on-execute@1",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
+      ]
+    },
+    "melee.fighter.is-open@1": {
+      "summary": "Verdadero cuando un objetivo está abierto a una ejecución.",
+      "use": [
+        "Mostrar \"Apretá F\" sobre un enemigo abierto."
+      ],
+      "tips": [
+        "> Luchadores aturdidos, y objetos con stats que no son luchadores."
+      ],
+      "related": [
+        "melee.fighter.execute@1"
+      ]
+    },
+    "melee.event.on-execute@1": {
+      "summary": "Se dispara cuando empieza una ejecución o un agarre.",
+      "use": [
+        "Ralentizar el tiempo y cambiar la cámara.",
+        "Decir \"¡Ejecución!\""
+      ],
+      "tips": [
+        "> Target es a quien sostiene. Args: damage, seconds."
+      ],
+      "related": [
+        "melee.fighter.execute@1"
+      ]
     }
   },
   "topics": [
@@ -562,7 +795,9 @@
         "topic:melee-defense",
         "topic:melee-weapons",
         "topic:health-and-damage",
-        "demo:arena-trial"
+        "demo:arena-trial",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
       ]
     },
     {
@@ -587,7 +822,9 @@
         "melee.event.on-perfect-dodge@1",
         "melee.event.on-counter@1",
         "melee.fighter.can-counter@1",
-        "topic:melee-combat"
+        "topic:melee-combat",
+        "topic:melee-combos-and-targets",
+        "demo:melee"
       ]
     },
     {
@@ -610,6 +847,116 @@
         "melee.fighter.switch-weapon@1",
         "melee.event.on-draw@1",
         "topic:melee-combat"
+      ]
+    },
+    {
+      "id": "melee-combos-and-targets",
+      "title": "Combos, cargas, objetivos y ejecuciones",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 54,
+      "summary": "Árboles de combos, ataques fuertes y cargados, habilidades, escudos, aplomo, fijado y ejecuciones.",
+      "related": [
+        "melee.fighter.charge-attack@1",
+        "melee.fighter.select-target@1",
+        "melee.fighter.execute@1",
+        "melee.event.on-hurt@1",
+        "topic:melee-combat",
+        "topic:melee-defense",
+        "demo:melee"
+      ],
+      "body": [
+        "## Árboles de combos",
+        "Cada ataque puede nombrar el ataque *After* del que viene (vacío empieza un combo, * sigue a cualquiera). Dale un *Input* (heavy para el segundo botón) para ramificar: tajo, tajo, fuerte es otro remate que tajo, tajo, tajo. Una *Condition* es una fórmula de stats (stamina >= 25) que se tiene que cumplir.",
+        "## Ataques cargados y habilidades",
+        "Un ataque con *Charge* sale cuando su botón se mantiene ese tiempo; un toque hace el común. Un asset **Melee Skill** (Assets > Create > Strand > Melee) guarda un ataque que podés sumar a muchas armas o luchadores.",
+        "## Sensación",
+        "*Cancel* dice en qué partes un bloqueo o una esquiva pueden cortar un ataque. *Lunge* avanza hacia el objetivo al golpear (o *Root Motion* deja que lo mueva la animación), *Hit Pause* congela a los dos un instante al pegar y *Sweep* revisa la hoja misma cuadro a cuadro en vez de un alcance y un arco. Un arma puede dejar una estela y reproducir sonidos y efectos (la sección Feedback).",
+        "## Escudos, guardia y aplomo",
+        "Un **escudo** define el arco de bloqueo, la reducción, la ventana de parry y cuánto empuja un bloqueo al atacante. Los golpes bloqueados gastan la **guardia**: en 0 se [[melee.event.on-guard-break@1|rompe]]. Los golpes gastan el **aplomo**: con aplomo un luchador aguanta golpes leves hasta que se [[melee.event.on-poise-break@1|rompe]].",
+        "## Fijado",
+        "[[melee.fighter.select-target@1|Elegir objetivo]] (o el botón Target del jugador) fija un enemigo: los ataques lo miran y avanzan hacia él. Apuntá una cámara desde [[melee.event.on-target-change@1|Cuando cambia su objetivo]].",
+        "## Ejecuciones",
+        "Un enemigo aturdido está abierto: [[melee.fighter.execute@1|Ejecutar]] lo toma, reproduce los estados Execute y Executed, pega el golpe y puede lanzarlo.",
+        "> Probalo en Tools > Strand > Demos > Modules > Melee."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-melee",
+      "title": "Combate con espada",
+      "icon": "swords",
+      "order": 21,
+      "summary": "Combos, bloqueos y desvíos, guardias y aplomo que se rompen, fijar objetivo y ejecuciones.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:melee",
+          "action": "open-demo:melee"
+        },
+        {
+          "text": "Dale Play y probala: tajeá con el botón izquierdo, cubrite con el derecho, **Tab** fija objetivo y **F** ejecuta a un enemigo expuesto. **Esc** libera el cursor para hacer click en el Editor. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Shield Knight**. Mantiene la guardia con [[node:melee.fighter.block@1]]; pegale lo suficiente y [[node:melee.event.on-guard-break@1]] lo deja expuesto.",
+          "check": "selection:node:melee.event.on-guard-break@1",
+          "action": "select:Shield Knight"
+        },
+        {
+          "text": "Seleccioná **Armored Brute**. Ataca con [[node:melee.fighter.attack@1]] cuando [[node:melee.fighter.in-reach@1]], y [[node:melee.event.on-poise-break@1]] lo deja aturdido un rato.",
+          "check": "selection:node:melee.event.on-poise-break@1",
+          "action": "select:Armored Brute"
+        },
+        {
+          "text": "Seleccioná **Player**. **F** corre [[node:melee.fighter.execute@1]], y *Lock on* cambia la toma de cámara con [[node:melee.event.on-target-change@1]].",
+          "check": "selection:node:melee.fighter.execute@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "El árbol de combos y la espada son assets, no Events. Leé [[topic:melee-combat]], [[topic:melee-defense]] y [[topic:melee-combos-and-targets]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-arena-trial",
+      "title": "La prueba de la arena",
+      "icon": "swords",
+      "order": 22,
+      "summary": "Dos oleadas de enemigos: Melee, Shooter, Stats, Character y Behavior en una sola pelea.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:arena-trial",
+          "action": "open-demo:arena-trial"
+        },
+        {
+          "text": "Dale Play y probala: sobreviví las dos oleadas. El botón izquierdo ataca, el derecho cubre y **F** lanza una chispa. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Game**. *Waves* le manda un comando a cada enemigo y espera con [[node:core.control.wait-until@1]] hasta que caen todos.",
+          "check": "selection:node:core.control.wait-until@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Seleccioná **Goblin 1**. *Charge* corre hacia vos con [[node:behavior.move.to@1]], *Swing* ataca con [[node:melee.fighter.attack@1]] cuando [[node:melee.fighter.in-reach@1]], y *Die* corre con [[node:stats.attribute.on-empty@1]].",
+          "check": "selection:node:melee.fighter.attack@1",
+          "action": "select:Goblin 1"
+        },
+        {
+          "text": "Seleccioná **Crossbow**. Una torre que dispara: [[node:shooter.gun.aim-at@1]] y [[node:shooter.gun.fire@1]] en un ciclo.",
+          "check": "selection:node:shooter.gun.fire@1",
+          "action": "select:Crossbow"
+        },
+        {
+          "text": "Leé [[topic:melee-combat]] y [[topic:health-and-damage]].",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -158,6 +158,20 @@ namespace Strand.Runtime
             run.Drive(resume: false);
         }
 
+        /// <summary>
+        /// Starts a branch of <paramref name="parent"/>: nodes <paramref name="start"/> to <paramref name="end"/>
+        /// (excluded) of a nested list, run on their own beside it (execution §5.1). It counts as one of this
+        /// Event's runs, takes the parent's Args, and is canceled when the parent ends.
+        /// </summary>
+        internal Run StartBranch(Run parent, CompiledNode[] list, int start, int end, string listPath)
+        {
+            var run = new Run(this, ++runNumber, parent, list, start, end, listPath, Host.NextRunSeq());
+            runs.Add(run);
+            if (Tracing) Host.Emit(new TraceEvent(TraceKind.RunStart, this) { Run = run.Id });
+            run.Drive(resume: false);
+            return run;
+        }
+
         internal void OnRunEnded(Run run)
         {
             runs.Remove(run);

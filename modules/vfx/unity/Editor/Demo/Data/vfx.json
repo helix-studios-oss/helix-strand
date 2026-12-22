@@ -1,0 +1,373 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [
+        "Dummy 1"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-kill-1",
+        "name": "1 kills dummy 1",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/1|<Gamepad>/dpad/left"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Dummy 2"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-kill-2",
+        "name": "2 kills dummy 2",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/2|<Gamepad>/dpad/up"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Dummy 3"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-kill-3",
+        "name": "3 kills dummy 3",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/3|<Gamepad>/dpad/right"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Dummy 1",
+        "Dummy 2",
+        "Dummy 3"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-kill-all",
+        "name": "K kills the three",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/k|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          },
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#1"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          },
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#2"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-kill-player",
+        "name": "4 kills the player",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/4|<Gamepad>/dpad/down"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.damage.deal@1",
+            "params": {
+              "target": {
+                "object": "#0"
+              },
+              "amount": 1000,
+              "kind": "glitch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Player Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-player-back",
+        "name": "Come back",
+        "triggers": [
+          {
+            "type": "vfx.death.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.2
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 1",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-dummy-1-back",
+        "name": "Come back",
+        "triggers": [
+          {
+            "type": "vfx.death.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 2",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-dummy-2-fall",
+        "name": "Fall limp",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.push@1",
+            "params": {
+              "from": {
+                "object": "#0"
+              },
+              "force": 2.5,
+              "up": 1.5
+            }
+          },
+          {
+            "type": "character.action.ragdoll@1"
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 2",
+      "references": [
+        "Dummy 2 Spot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-dummy-2-back",
+        "name": "Stand up and come back",
+        "triggers": [
+          {
+            "type": "vfx.death.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.action.recover@1"
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "character.action.teleport@1",
+            "params": {
+              "to": {
+                "object": "#0"
+              }
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy 3",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "vfx-dummy-3-back",
+        "name": "Come back",
+        "triggers": [
+          {
+            "type": "vfx.death.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "destruction.limb.sever@1": {
+      "summary": "Corta un miembro de un personaje con Strand Dismember: sale volando con física y los dos cortes llevan tapa y sangre.",
+      "use": [
+        "Una guillotina que se lleva la cabeza.",
+        "Un remate que corta un miembro al azar."
+      ],
+      "tips": [
+        "> Un brazo se lleva el antebrazo, una pierna la canilla. Perder un miembro letal (sección Limbs) vacía la vida del personaje.",
+        "> *Random* elige uno de los miembros que siguen puestos. Termina con ok = false cuando ese miembro ya no está."
+      ],
+      "related": [
+        "destruction.limb.mend@1",
+        "destruction.event.on-sever@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.limb.mend@1": {
+      "summary": "Vuelve a poner todos los miembros de un personaje y olvida sus heridas.",
+      "use": [
+        "Un muñeco que se levanta entero después de caer.",
+        "Un respawn o una resurrección."
+      ],
+      "tips": [
+        "> Los pedazos ya cortados quedan hasta que se acaba su tiempo."
+      ],
+      "related": [
+        "destruction.limb.sever@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.limb.is-severed@1": {
+      "summary": "Verdadero cuando un personaje perdió un miembro (o cualquiera).",
+      "use": [
+        "Un enemigo sin piernas que se arrastra en vez de caminar.",
+        "Una puerta que solo abre un personaje con los dos brazos."
+      ],
+      "related": [
+        "destruction.limb.sever@1"
+      ]
+    },
+    "destruction.object.damage@1": {
+      "summary": "Le quita vida a un Strand Destructible, como un golpe; en 0 se rompe.",
+      "use": [
+        "Una roca que se desgasta cada vez que algo choca contra ella."
+      ],
+      "tips": [
+        "> Los golpes de Strand Shooter y Strand Melee ya dañan a los destructibles: esto es para todo lo demás."
+      ],
+      "related": [
+        "destruction.object.break@1",
+        "destruction.event.on-break@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.object.break@1": {
+      "summary": "Rompe un Strand Destructible en pedazos ya, tenga la vida que tenga. Uno explosivo explota.",
+      "use": [
+        "Una pared que cae en una cinemática.",
+        "Una trampa que hace volar un barril."
+      ],
+      "related": [
+        "destruction.object.rebuild@1",
+        "destruction.event.on-break@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.object.rebuild@1": {
+      "summary": "Deja entero un Strand Destructible roto, donde empezó y con toda la vida.",
+      "use": [
+        "Cajas que vuelven cuando se reinicia el nivel."
+      ],
+      "tips": [
+        "> *Respawn* en la sección Health lo hace solo después de unos segundos."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    },
+    "destruction.object.is-broken@1": {
+      "summary": "Verdadero mientras un Strand Destructible está en pedazos.",
+      "use": [
+        "Un puente que no se puede cruzar con las tablas rotas."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    },
+    "destruction.event.on-sever@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando pierde un miembro.",
+      "use": [
+        "Un grito y una salpicadura.",
+        "Puntos por cada miembro en un modo de puntaje."
+      ],
+      "tips": [
+        "> Args: `limb` y `lethal`. *Other* es quien lo cortó."
+      ],
+      "related": [
+        "destruction.limb.sever@1"
+      ]
+    },
+    "destruction.event.on-break@1": {
+      "summary": "Se dispara en los Events del propio Strand Destructible cuando se rompe en pedazos.",
+      "use": [
+        "Un ruido de rotura.",
+        "Botín que cae de una caja rota."
+      ],
+      "tips": [
+        "> *Other* es lo que lo rompió."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "destruction",
+      "title": "Destrucción: miembros y objetos rotos",
+      "icon": "bone",
+      "group": "concepts",
+      "order": 56,
+      "summary": "Strand Dismember corta miembros de los personajes y Strand Destructible rompe objetos en pedazos.",
+      "body": [
+        "## Miembros",
+        "Agregá **Strand Dismember** a un personaje con modelo humanoide. Los golpes hieren el miembro donde pegan; cuando recibió su *Limb Health* se sale: la malla se divide por los pesos de los huesos, el miembro sale volando con física, articulado como un ragdoll (un brazo se dobla en el codo), y los dos cortes llevan tapa y sangre. Perder un miembro letal mata. [[destruction.limb.sever@1|Sever a limb]] y [[destruction.limb.mend@1|Mend limbs]] lo hacen desde Events.",
+        "## Objetos rotos",
+        "Agregá **Strand Destructible** a un objeto con malla. Cuando se le acaba la vida, recibe un impacto fuerte o corre [[destruction.object.break@1|Break]], se rompe en pedazos cerrados cortados de su propia malla, o en un prefab roto. Lo que está quieto (paredes, columnas) puede **Crumble**: cada golpe arranca los pedazos donde pega y lo que queda colgando se cae. Con *Explosion* explota, lastima y empuja todo lo cercano y hace explotar a otros explosivos. *Respawn* lo trae de vuelta.",
+        "## Armas y espadas",
+        "Con Strand Shooter y Strand Melee instalados, sus golpes llegan solos: las balas hieren el miembro donde pegan, las explosiones los miembros cercanos y una hoja el miembro por donde pasa. Una hoja que rompe un objeto lo parte en dos siguiendo el tajo."
+      ],
+      "related": [
+        "destruction.limb.sever@1",
+        "destruction.object.break@1",
+        "topic:ragdoll",
+        "demo:destruction"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-destruction",
+      "title": "Miembros y cosas que se rompen",
+      "icon": "bone",
+      "order": 25,
+      "summary": "Muñecos que pierden miembros y objetos que se rompen en pedazos cortados de su propia malla.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:destruction",
+          "action": "open-demo:destruction"
+        },
+        {
+          "text": "Dale Play y probala: cortá a los muñecos con la espada (botón izquierdo) o tomá un arma con **1-3**, y rompé cajas y barriles. **Esc** libera el cursor para hacer click en el Editor. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Dummy 1**. Cuando cae se levanta entero: [[node:destruction.limb.mend@1]] le devuelve los miembros que perdió.",
+          "check": "selection:node:destruction.limb.mend@1",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Los miembros y los objetos rompibles no necesitan Events: son los componentes **Dismember** y **Destructible**. Para reaccionar, usá [[node:destruction.event.on-sever@1]] y [[node:destruction.event.on-break@1]]. Leé [[topic:destruction]].",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

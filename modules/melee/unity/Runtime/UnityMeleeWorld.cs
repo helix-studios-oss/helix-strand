@@ -73,13 +73,32 @@ namespace Strand.Modules.Melee
             return true;
         }
 
-        /// <summary>The object a collider belongs to for damage: the nearest Strand Stats, else its Rigidbody; null for the rest (floors, walls).</summary>
+        /// <summary>
+        /// More things attacks can reach, asked in order for colliders without Strand Stats: return the object that takes the
+        /// hit, or null. Other modules add to it (Strand Destruction: static destructible objects).
+        /// </summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        public static readonly List<Func<Collider, GameObject?>> Targets = new List<Func<Collider, GameObject?>>();
+
+        /// <summary>The object a collider belongs to for damage, when it has the attacker's hit tag (if any).</summary>
+        static GameObject? Owner(Collider c, string tag)
+        {
+            var owner = Owner(c);
+            return owner != null && (string.IsNullOrEmpty(tag) || owner.CompareTag(tag)) ? owner : null;
+        }
+
+        /// <summary>The object a collider belongs to for damage: the nearest Strand Stats, else its Rigidbody, else one of <see cref="Targets"/>; null for the rest (floors, walls).</summary>
         static GameObject? Owner(Collider c)
         {
             var stats = c.GetComponentInParent<StrandStats>();
             if (stats != null) return stats.gameObject;
             var body = c.attachedRigidbody;
-            return body != null && !body.isKinematic ? body.gameObject : null;
+            if (body != null && !body.isKinematic) return body.gameObject;
+            foreach (var target in Targets)
+                if (target(c) is GameObject owner && owner != null) return owner;
+            return null;
         }
 
         static Vector3 ClosestPoint(Collider c, Vector3 to)
@@ -93,14 +112,16 @@ namespace Strand.Modules.Melee
             found.Clear();
             seen.Clear();
             var self = GameObjectOf(attacker);
-            var mask = MeleeOf(attacker)?.HitLayers ?? (LayerMask)Physics.DefaultRaycastLayers;
+            var melee = MeleeOf(attacker);
+            var mask = melee?.HitLayers ?? (LayerMask)Physics.DefaultRaycastLayers;
+            string tag = melee?.HitTag ?? "";
             var c = V(center);
             int n = Physics.OverlapSphereNonAlloc(c, (float)radius + 0.5f, overlaps, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var col = overlaps[i];
                 if (self != null && col.transform.IsChildOf(self.transform)) continue;
-                var owner = Owner(col);
+                var owner = Owner(col, tag);
                 if (owner == null || owner == self) continue;
                 var point = ClosestPoint(col, c);
                 if (seen.TryGetValue(owner, out int index))
@@ -119,7 +140,8 @@ namespace Strand.Modules.Melee
         {
             var m = MeleeOf(fighter);
             if (m == null || !m.PlayerControlled) { input = MeleeInput.None; return false; }
-            input = new MeleeInput(Held(m.AttackInput), Held(m.BlockInput), Held(m.DrawInput), Held(m.SwitchInput));
+            input = new MeleeInput(Held(m.AttackInput), Held(m.BlockInput), Held(m.DrawInput), Held(m.SwitchInput),
+                Held(m.HeavyInput), Held(m.TargetInput), Held(m.NextTargetInput));
             return true;
         }
 
@@ -139,5 +161,57 @@ namespace Strand.Modules.Melee
         public void ShowWeapon(object fighter, int weapon, bool inHand) => MeleeOf(fighter)?.ShowWeapon(weapon, inHand);
 
         public void ShowSlow(object fighter, double scale) => MeleeOf(fighter)?.ShowSlow((float)scale);
+
+        // Where each fighter's blade was at its last sweep.
+        readonly Dictionary<GameObject, (Vector3 From, Vector3 To)> lastBlade = new Dictionary<GameObject, (Vector3, Vector3)>();
+
+        public bool TrySweep(object attacker, bool first, List<MeleeTarget> into)
+        {
+            var self = GameObjectOf(attacker);
+            var melee = MeleeOf(attacker);
+            if (self == null || melee == null || !melee.TryGetBlade(out var from, out var to, out float radius)) return false;
+            var (pf, pt) = !first && lastBlade.TryGetValue(self, out var last) ? last : (from, to);
+            lastBlade[self] = (from, to);
+            // The blade's path since the last tick, in steps no wider than the blade.
+            float moved = Mathf.Max(Vector3.Distance(pf, from), Vector3.Distance(pt, to));
+            int steps = Mathf.Clamp(Mathf.CeilToInt(moved / Mathf.Max(0.02f, radius)), 1, 24);
+            seen.Clear();
+            int start = into.Count;
+            string tag = melee.HitTag;
+            for (int s = 0; s <= steps; s++)
+            {
+                if (s == 0 && !first) continue;
+                float k = s / (float)steps;
+                var a = Vector3.Lerp(pf, from, k);
+                var b = Vector3.Lerp(pt, to, k);
+                int n = Physics.OverlapCapsuleNonAlloc(a, b, radius, overlaps, melee.HitLayers, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var col = overlaps[i];
+                    if (col.transform.IsChildOf(self.transform)) continue;
+                    var owner = Owner(col, tag);
+                    if (owner == null || owner == self || seen.ContainsKey(owner)) continue;
+                    seen[owner] = into.Count;
+                    into.Add(new MeleeTarget(owner, P(ClosestPoint(col, (a + b) * 0.5f))));
+                }
+            }
+            return true;
+        }
+
+        /// <summary>A sweep's path, for gizmos and tests: where the blade of a fighter was at its last sweep.</summary>
+        public bool TryGetLastBlade(GameObject fighter, out Vector3 from, out Vector3 to)
+        {
+            if (lastBlade.TryGetValue(fighter, out var b)) { from = b.From; to = b.To; return true; }
+            from = to = Vector3.zero;
+            return false;
+        }
+
+        public void ShowHurt(object obj, string side, bool heavy) => MeleeOf(obj)?.ShowHurt(side, heavy);
+
+        public void ShowExecution(object attacker, object target, double seconds)
+        {
+            var go = GameObjectOf(target);
+            if (go != null) StrandMelee.ShowExecuted(go);
+        }
     }
 }

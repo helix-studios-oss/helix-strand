@@ -15,6 +15,9 @@ namespace Strand.Modules.Behavior
         [SerializeField, Tooltip("The state the agent enters on the first frame. Empty: no state until an Event changes it.")]
         string startState = "";
 
+        [SerializeField, Tooltip("How often its \"While in state\" Events run, in seconds. 0: every frame. -1: only when told to (Think now).")]
+        float thinkEvery = 0f;
+
         [Header("Sight")]
         [SerializeField, Min(0f), Tooltip("How far the agent sees, in meters.")]
         float sightRange = 15f;
@@ -37,6 +40,17 @@ namespace Strand.Modules.Behavior
         GUIStyle? labelStyle;
 
         public string StartState { get => startState; set => startState = value ?? ""; }
+
+        /// <summary>Seconds between thinks: 0 every frame, -1 only when told to.</summary>
+        public float ThinkEvery
+        {
+            get => thinkEvery;
+            set
+            {
+                thinkEvery = value;
+                if (Agent is { } agent) agent.ThinkEvery = value;
+            }
+        }
         public float SightRange { get => sightRange; set => sightRange = Mathf.Max(0f, value); }
         public float FieldOfView { get => fieldOfView; set => fieldOfView = Mathf.Clamp(value, 1f, 360f); }
         public float EyeHeight { get => eyeHeight; set => eyeHeight = value; }
@@ -71,9 +85,15 @@ namespace Strand.Modules.Behavior
 
         void OnEnable()
         {
-            if (!Application.isPlaying || string.IsNullOrEmpty(startState)) return;
+            if (!Application.isPlaying) return;
             var agent = BehaviorService.Of(StrandRunner.EnsureHost()).Agent(gameObject);
-            if (agent.State.Length == 0) agent.StartState = startState;
+            agent.ThinkEvery = thinkEvery;
+            if (agent.State.Length == 0 && !string.IsNullOrEmpty(startState)) agent.StartState = startState;
+        }
+
+        void OnValidate()
+        {
+            if (Application.isPlaying && Agent is { } agent) agent.ThinkEvery = thinkEvery;
         }
 
         void OnGUI()
@@ -82,6 +102,7 @@ namespace Strand.Modules.Behavior
             string state = State;
             var cam = Camera.main;
             if (state.Length == 0 || cam == null) return;
+            if (Agent is { } a && a.PlanStep >= 0 && a.PlanStep < a.Plan.Count) state += " | " + a.Plan[a.PlanStep];
             var screen = cam.WorldToScreenPoint(transform.position + Vector3.up * (eyeHeight + 0.8f));
             if (screen.z <= 0) return;
             labelStyle ??= new GUIStyle(GUI.skin.box) { fontSize = 13, alignment = TextAnchor.MiddleCenter };

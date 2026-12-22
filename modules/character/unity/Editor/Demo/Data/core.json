@@ -1,0 +1,1190 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Coins",
+        "Status"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-status",
+        "name": "Status",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "nearest",
+                    "value": {
+                      "signal": "unity.find.nearest@1",
+                      "params": {
+                        "list": {
+                          "signal": "unity.find.children@1",
+                          "params": {
+                            "target": {
+                              "object": "#1"
+                            }
+                          }
+                        },
+                        "to": {
+                          "object": "#0"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.logic.has-value@1",
+                        "params": {
+                          "value": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "local",
+                              "name": "nearest"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.ui.set-text@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "text": {
+                            "signal": "core.text.concat@1",
+                            "params": {
+                              "parts": [
+                                "Coins: ",
+                                {
+                                  "signal": "core.list.count@1",
+                                  "params": {
+                                    "list": {
+                                      "signal": "core.variables.get@1",
+                                      "params": {
+                                        "scope": "local",
+                                        "name": "collected"
+                                      }
+                                    }
+                                  }
+                                },
+                                " of 8   |   nearest: ",
+                                {
+                                  "signal": "core.text.of@1",
+                                  "params": {
+                                    "value": {
+                                      "signal": "core.variables.get@1",
+                                      "params": {
+                                        "scope": "local",
+                                        "name": "nearest"
+                                      }
+                                    }
+                                  }
+                                },
+                                ", ",
+                                {
+                                  "signal": "core.text.number@1",
+                                  "params": {
+                                    "value": {
+                                      "signal": "unity.math.distance@1",
+                                      "params": {
+                                        "a": {
+                                          "object": "#0"
+                                        },
+                                        "b": {
+                                          "signal": "core.variables.get@1",
+                                          "params": {
+                                            "scope": "local",
+                                            "name": "nearest"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "decimals": 1
+                                  }
+                                },
+                                " m"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.ui.set-text@1",
+                        "params": {
+                          "target": {
+                            "object": "#2"
+                          },
+                          "text": {
+                            "signal": "core.text.concat@1",
+                            "params": {
+                              "parts": [
+                                "Coins: ",
+                                {
+                                  "signal": "core.list.count@1",
+                                  "params": {
+                                    "list": {
+                                      "signal": "core.variables.get@1",
+                                      "params": {
+                                        "scope": "local",
+                                        "name": "collected"
+                                      }
+                                    }
+                                  }
+                                },
+                                " of 8   |   all picked up!"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Coins"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-collect",
+        "name": "Pick up the nearest coin",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "pick",
+              "value": {
+                "signal": "unity.find.nearest@1",
+                "params": {
+                  "list": {
+                    "signal": "unity.find.children@1",
+                    "params": {
+                      "target": {
+                        "object": "#1"
+                      }
+                    }
+                  },
+                  "to": {
+                    "object": "#0"
+                  },
+                  "within": 2.5
+                }
+              }
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.has-value@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "pick"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.list.add@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "collected",
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "pick"
+                      }
+                    },
+                    "unique": true
+                  }
+                },
+                {
+                  "type": "unity.gameobject.set-active@1",
+                  "params": {
+                    "target": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "pick"
+                      }
+                    },
+                    "active": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Crates"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-blast",
+        "name": "Blast the crates",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/b|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "hit",
+              "value": {
+                "signal": "unity.physics.overlap@1",
+                "params": {
+                  "at": {
+                    "object": "#0"
+                  },
+                  "shape": "sphere",
+                  "size": [
+                    4,
+                    4,
+                    4
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "core.list.keep-where@1",
+            "params": {
+              "scope": "local",
+              "name": "hit",
+              "as": "thing",
+              "conditions": [
+                {
+                  "type": "core.compare.equals@1",
+                  "params": {
+                    "a": {
+                      "signal": "unity.gameobject.parent@1",
+                      "params": {
+                        "target": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "thing"
+                          }
+                        }
+                      }
+                    },
+                    "b": {
+                      "object": "#1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.for-each@1",
+            "params": {
+              "list": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "scope": "local",
+                  "name": "hit"
+                }
+              },
+              "as": "crate",
+              "body": [
+                {
+                  "type": "unity.renderer.set-color@1",
+                  "params": {
+                    "target": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "crate"
+                      }
+                    },
+                    "color": {
+                      "signal": "core.color.hsv@1",
+                      "params": {
+                        "hue": {
+                          "signal": "unity.random.number@1",
+                          "params": {
+                            "min": 0,
+                            "max": 360
+                          }
+                        },
+                        "saturation": 0.55,
+                        "value": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "unity.physics.explode@1",
+            "params": {
+              "at": {
+                "object": "#0"
+              },
+              "offset": [
+                0,
+                0.2,
+                0
+              ],
+              "radius": 5,
+              "force": 10,
+              "lift": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "@Prefabs/Ball.prefab",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-throw",
+        "name": "Throw a ball",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/g|<Gamepad>/rightTrigger"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.gameobject.spawn@1",
+            "params": {
+              "prefab": {
+                "asset": "#0"
+              },
+              "at": {
+                "object": "#1"
+              },
+              "offset": [
+                0,
+                1.3,
+                0
+              ],
+              "reuse": true,
+              "scope": "local",
+              "save-as": "ball"
+            }
+          },
+          {
+            "type": "unity.transform.set-position@1",
+            "params": {
+              "target": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "scope": "local",
+                  "name": "ball"
+                }
+              },
+              "position": {
+                "signal": "unity.math.point-near@1",
+                "params": {
+                  "target": {
+                    "object": "#1"
+                  },
+                  "offset": [
+                    0,
+                    1.3,
+                    0.8
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.physics.set-velocity@1",
+            "params": {
+              "target": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "scope": "local",
+                  "name": "ball"
+                }
+              },
+              "velocity": {
+                "signal": "unity.math.add-vectors@1",
+                "params": {
+                  "a": {
+                    "signal": "unity.math.scale-vector@1",
+                    "params": {
+                      "vector": {
+                        "signal": "unity.transform.direction@1",
+                        "params": {
+                          "target": {
+                            "object": "#1"
+                          },
+                          "axis": "forward"
+                        }
+                      },
+                      "by": 8
+                    }
+                  },
+                  "b": [
+                    0,
+                    3,
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "@Prefabs/Ball.prefab",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-spawn",
+        "name": "Console: spawn",
+        "triggers": [
+          {
+            "type": "core.event.on-command@1",
+            "params": {
+              "command": "spawn"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.repeat@1",
+            "params": {
+              "count": {
+                "signal": "core.math.clamp@1",
+                "params": {
+                  "value": {
+                    "signal": "core.args.param@1",
+                    "params": {
+                      "name": "arg1"
+                    }
+                  },
+                  "min": 1,
+                  "max": 30
+                }
+              },
+              "body": [
+                {
+                  "type": "unity.gameobject.spawn@1",
+                  "params": {
+                    "prefab": {
+                      "asset": "#0"
+                    },
+                    "at": {
+                      "object": "#1"
+                    },
+                    "offset": [
+                      0,
+                      1.3,
+                      0
+                    ],
+                    "reuse": true,
+                    "scope": "local",
+                    "save-as": "ball"
+                  }
+                },
+                {
+                  "type": "unity.physics.set-velocity@1",
+                  "params": {
+                    "target": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "ball"
+                      }
+                    },
+                    "velocity": {
+                      "signal": "unity.math.add-vectors@1",
+                      "params": {
+                        "a": {
+                          "signal": "unity.math.scale-vector@1",
+                          "params": {
+                            "vector": {
+                              "signal": "unity.transform.direction@1",
+                              "params": {
+                                "target": {
+                                  "object": "#1"
+                                },
+                                "axis": "forward"
+                              }
+                            },
+                            "by": {
+                              "signal": "unity.random.number@1",
+                              "params": {
+                                "min": 4,
+                                "max": 9
+                              }
+                            }
+                          }
+                        },
+                        "b": {
+                          "signal": "unity.math.vector@1",
+                          "params": {
+                            "x": {
+                              "signal": "unity.random.number@1",
+                              "params": {
+                                "min": -2,
+                                "max": 2
+                              }
+                            },
+                            "y": 4,
+                            "z": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.08
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-hat-key",
+        "name": "Hat key",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/h|<Gamepad>/dpad/up"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "hat"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hat",
+                    "value": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "local",
+                    "name": "hat",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "@Prefabs/Hat.prefab"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-hat",
+        "name": "Wear the hat",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "scope": "local",
+              "name": "hat"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "hat"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.prop.attach@1",
+                  "params": {
+                    "character": {
+                      "object": "#0"
+                    },
+                    "prefab": {
+                      "asset": "#1"
+                    },
+                    "bone": "head",
+                    "offset": [
+                      0,
+                      0.2,
+                      0
+                    ],
+                    "rotation": [
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "character.prop.remove@1",
+                  "params": {
+                    "character": {
+                      "object": "#0"
+                    },
+                    "prefab": {
+                      "asset": "#1"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-speed",
+        "name": "Game speed",
+        "triggers": [
+          {
+            "type": "core.variables.on-change@1",
+            "params": {
+              "scope": "local",
+              "name": "game speed"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.app.time-scale@1",
+            "params": {
+              "scale": {
+                "signal": "core.variables.get@1",
+                "params": {
+                  "scope": "local",
+                  "name": "game speed"
+                }
+              },
+              "seconds": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Dummies"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-lock",
+        "name": "Lock on",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/tab|<Gamepad>/rightShoulder"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "character.target.has@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.target.clear@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "character.target.set@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "target": {
+                      "signal": "unity.find.nearest@1",
+                      "params": {
+                        "list": {
+                          "signal": "unity.find.children@1",
+                          "params": {
+                            "target": {
+                              "object": "#0"
+                            }
+                          }
+                        },
+                        "to": {
+                          "object": "self"
+                        },
+                        "within": 14
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Target Label"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-target-label",
+        "name": "Show the target",
+        "triggers": [
+          {
+            "type": "character.event.on-target-change@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.has-value@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "target"
+                      }
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Target: ",
+                          {
+                            "signal": "core.text.of@1",
+                            "params": {
+                              "value": {
+                                "signal": "core.args.param@1",
+                                "params": {
+                                  "name": "target"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "unity.ui.set-text@1",
+                  "params": {
+                    "target": {
+                      "object": "#0"
+                    },
+                    "text": {
+                      "signal": "core.text.concat@1",
+                      "params": {
+                        "parts": [
+                          "Target: none"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Player",
+        "Target Ring"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-ring",
+        "name": "Target ring",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "character.target.has@1",
+                        "params": {
+                          "character": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.transform.set-position@1",
+                        "params": {
+                          "target": {
+                            "object": "#1"
+                          },
+                          "position": {
+                            "signal": "unity.math.add-vectors@1",
+                            "params": {
+                              "a": {
+                                "signal": "unity.transform.position@1",
+                                "params": {
+                                  "target": {
+                                    "signal": "character.target.current@1",
+                                    "params": {
+                                      "character": {
+                                        "object": "#0"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "b": [
+                                0,
+                                0.05,
+                                0
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.transform.set-position@1",
+                        "params": {
+                          "target": {
+                            "object": "#1"
+                          },
+                          "position": [
+                            0,
+                            -20,
+                            0
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummies",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-dummies-face",
+        "name": "Face the player",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "conditions": [],
+              "body": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "character.target.has@1",
+                        "params": {
+                          "character": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "unity.transform.look-at@1",
+                        "params": {
+                          "target": {
+                            "signal": "character.target.current@1",
+                            "params": {
+                              "character": {
+                                "object": "#0"
+                              }
+                            }
+                          },
+                          "at": {
+                            "object": "#0"
+                          },
+                          "flat": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-frames@1",
+                  "params": {
+                    "frames": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Ball",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "core-ball",
+        "name": "Reused ball",
+        "triggers": [
+          {
+            "type": "unity.lifecycle.on-enable@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.renderer.set-color@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "color": {
+                "signal": "core.color.hsv@1",
+                "params": {
+                  "hue": {
+                    "signal": "unity.random.number@1",
+                    "params": {
+                      "min": 0,
+                      "max": 360
+                    }
+                  },
+                  "saturation": 0.6,
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "unity.gameobject.destroy@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "delay": 3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

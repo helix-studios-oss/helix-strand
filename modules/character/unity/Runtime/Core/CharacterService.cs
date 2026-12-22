@@ -220,15 +220,19 @@ namespace Strand.Modules.Character
         }
 
         /// <summary>
-        /// The player let go of an action's button. Engines call it for every release; only Module actions that
-        /// <see cref="ActionSpec.Hold"/> care (a block lowers the guard).
+        /// The player let go of an action's button. Engines call it for every release; only actions that
+        /// <see cref="ActionSpec.Hold"/> care (a block lowers the guard, a held crouch stands up).
         /// </summary>
         public void Release(object obj, string id)
         {
             if (!states.TryGetValue(obj, out var state)) return;
             var spec = state.Find(id);
-            if (spec == null || spec.Kind != ActionKind.Module || !spec.Hold) return;
-            HandlerOf(spec.Handler)?.Release(state, spec);
+            if (spec == null || !spec.Hold) return;
+            if (spec.Kind == ActionKind.Stance)
+            {
+                if (state.Stance == spec.Stance) state.SetStance(Stance.Standing, World);
+            }
+            else if (spec.Kind == ActionKind.Module) HandlerOf(spec.Handler)?.Release(state, spec);
         }
 
         /// <summary>Registers the handler of another module's actions (Kind Module, Handler = <paramref name="name"/>).</summary>
@@ -330,6 +334,27 @@ namespace Strand.Modules.Character
                         break;
                 }
             }
+        }
+
+        /// <summary>Sets what a character targets (null: nothing) and fires its When the target changes Triggers.</summary>
+        public void SetTarget(CharacterState state, object? target)
+        {
+            if (Equals(state.Target, target)) return;
+            var previous = state.Target;
+            state.Target = target;
+            FireOwn(state, CharacterIds.OnTargetChange, null, new Dictionary<string, Value>
+            {
+                ["target"] = host.ObjectValue(target),
+                ["previous"] = host.ObjectValue(previous),
+            });
+        }
+
+        /// <summary>The character's target while it still exists, or null.</summary>
+        public object? TargetOf(CharacterState state)
+        {
+            var t = state.Target;
+            if (t != null && host.ObjectAlive != null && !host.ObjectAlive(t)) state.Target = t = null;
+            return t;
         }
 
         /// <summary>A Trigger's text filter: empty (or not a literal) matches everything.</summary>

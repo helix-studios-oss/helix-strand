@@ -226,13 +226,14 @@
         "A healing aura: +3 health every second while inside."
       ],
       "tips": [
-        "> Adding it again renews it with the new values and time; it does not stack.",
+        "> Adding it again while it is on renews its time and, up to Max stacks, adds a stack. Give it a kind (positive, negative) so Remove effects can clear it.",
         "> The change per second is not damage: defense does not lower it."
       ],
       "related": [
         "stats.effect.remove@1",
         "stats.effect.has@1",
-        "stats.effect.on-start@1"
+        "stats.effect.on-start@1",
+        "stats.effect.clear@1"
       ]
     },
     "stats.effect.remove@1": {
@@ -335,6 +336,145 @@
       "related": [
         "stats.effect.on-start@1"
       ]
+    },
+    "stats.formula.value@1": {
+      "summary": "Works out a formula from stats.",
+      "use": [
+        "Damage: (self.attack + roll(1, 6)) * 2 - target.defense.",
+        "A price: 100 - charisma * 3.",
+        "A reward: level * 25 + roll(2, 10)."
+      ],
+      "tips": [
+        "> Names read the object in self; target.name reads the one in target. Write max_health for the stat max-health.",
+        "> Dice: 2d6 or roll(2, 6). Also min, max, round, floor, ceil, abs, sqrt, clamp, random and chance(percent)."
+      ],
+      "related": [
+        "stats.formula.check@1",
+        "stats.damage.deal@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.formula.check@1": {
+      "summary": "True when a formula with a comparison holds.",
+      "use": [
+        "A skill check: roll(1, 20) + strength / 2 >= 15.",
+        "A dodge: chance(agility * 2).",
+        "Only when stronger: self.level > target.level."
+      ],
+      "tips": [
+        "> Without a comparison it is true when the result is not 0."
+      ],
+      "related": [
+        "stats.formula.value@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.level.add-xp@1": {
+      "summary": "Gives experience to an object with a progression table.",
+      "use": [
+        "+40 experience for breaking a dummy.",
+        "A quest reward of 150."
+      ],
+      "tips": [
+        "> Give its Strand Stats (or its class) a Progression Table: the level stat goes up by itself and When it levels up fires.",
+        "> Finishes with ok = false when it gained no level."
+      ],
+      "related": [
+        "stats.level.on-level-up@1",
+        "stats.level.progress@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.level.xp-to-next@1": {
+      "summary": "Experience still needed for the next level.",
+      "use": [
+        "Show \"60 XP to next\" in the HUD."
+      ],
+      "tips": [
+        "> 0 at the highest level."
+      ],
+      "related": [
+        "stats.level.progress@1",
+        "stats.level.add-xp@1"
+      ]
+    },
+    "stats.level.progress@1": {
+      "summary": "How far into the current level, from 0 to 100.",
+      "use": [
+        "Fill an experience bar."
+      ],
+      "tips": [
+        "> A Strand Attribute Bar with no attribute shows it by itself."
+      ],
+      "related": [
+        "stats.level.xp-to-next@1"
+      ]
+    },
+    "stats.level.on-level-up@1": {
+      "summary": "Fires when experience takes an object to a higher level.",
+      "use": [
+        "Say \"Level up!\" and heal.",
+        "Unlock a skill at level 5."
+      ],
+      "tips": [
+        "> Args: level (the new one) and previous. Stats whose formulas read level change by themselves."
+      ],
+      "related": [
+        "stats.level.add-xp@1",
+        "topic:formulas-and-levels"
+      ]
+    },
+    "stats.effect.clear@1": {
+      "summary": "Ends every effect of one kind at once.",
+      "use": [
+        "A fountain that cleanses poison and curses (negative).",
+        "A dispel that removes buffs (positive)."
+      ],
+      "tips": [
+        "> Give effects a kind in Add effect. Finishes with ok = false when there were none."
+      ],
+      "related": [
+        "stats.effect.add@1",
+        "stats.effect.remove@1"
+      ]
+    },
+    "stats.effect.stacks@1": {
+      "summary": "How many stacks of an effect an object has.",
+      "use": [
+        "Say \"Poisoned x3\"."
+      ],
+      "tips": [
+        "> 0 without the effect."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.remaining@1": {
+      "summary": "Seconds until an effect ends.",
+      "use": [
+        "Warn when a buff is about to end."
+      ],
+      "tips": [
+        "> -1 for an effect that lasts until removed."
+      ],
+      "related": [
+        "stats.effect.add@1"
+      ]
+    },
+    "stats.effect.on-tick@1": {
+      "summary": "Fires every second while an effect lasts.",
+      "use": [
+        "Poison that also drains stamina.",
+        "Burning that spreads to whoever is near."
+      ],
+      "tips": [
+        "> Args: effect and stacks."
+      ],
+      "related": [
+        "stats.effect.add@1",
+        "stats.effect.on-start@1"
+      ]
     }
   },
   "topics": [
@@ -357,7 +497,74 @@
       "related": [
         "stats.damage.deal@1",
         "stats.attribute.on-empty@1",
-        "stats.stat.add-modifier@1"
+        "stats.stat.add-modifier@1",
+        "demo:stats",
+        "demo:arena-trial"
+      ]
+    },
+    {
+      "id": "formulas-and-levels",
+      "title": "Formulas, levels and classes",
+      "icon": "square-function",
+      "group": "concepts",
+      "order": 50,
+      "summary": "Work stats out from each other, level up with experience, share a class, and show it all on screen.",
+      "related": [
+        "stats.formula.value@1",
+        "stats.level.add-xp@1",
+        "stats.effect.add@1",
+        "demo:stats"
+      ],
+      "body": [
+        "## Formulas",
+        "A stat can have a **formula** instead of a fixed value: max-health as base + strength * 5 + level * 10 follows strength and level by itself. [[stats.formula.value@1|Formula]] and [[stats.formula.check@1|Formula check]] work one out anywhere: damage, prices, chances, skill rolls (roll(1, 20) + strength / 2 >= 15).",
+        "## Levels",
+        "Give Strand Stats a **Progression Table** (Assets > Create > Strand > Stats): constant, linear, geometric or a list of steps, up to a highest level. [[stats.level.add-xp@1|Add experience]] raises the level stat and fires [[stats.level.on-level-up@1|When it levels up]].",
+        "## Classes and traits",
+        "A **Class** asset holds the stats, attributes and table many characters share (warrior, goblin). Each Strand Stats can replace an entry by giving one with the same name: a trait, such as Strong with strength 12.",
+        "## Effects",
+        "Effects are positive, negative or neutral, can stack (each stack adds its change again), can be hidden, and fire [[stats.effect.on-tick@1|every second]] while they last. [[stats.effect.clear@1|Remove effects]] cleanses one kind at once.",
+        "> On screen: Strand Stat Text, Attribute Bar, Attribute Units (hearts), Effect List and Damage Numbers, under Add Component > Strand > Stats UI."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-stats",
+      "title": "RPG stats",
+      "icon": "bar-chart-3",
+      "order": 20,
+      "summary": "Damage from a formula, experience and levels, and effects that stack and wear off.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:stats",
+          "action": "open-demo:stats"
+        },
+        {
+          "text": "Press Play and try it: hit the dummies with **F**, walk into the zones and push the boulder with **E**. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Straw Dummy**. *Hit* works out the damage with [[node:stats.formula.value@1]] (attack plus a die) and deals it with [[node:stats.damage.deal@1]]; *Broken* gives experience with [[node:stats.level.add-xp@1]].",
+          "check": "selection:node:stats.formula.value@1",
+          "action": "select:Straw Dummy"
+        },
+        {
+          "text": "Select **Poison Pool**. [[node:stats.effect.add@1]] adds a poison that stacks up to three times; how long it lasts and how often it ticks are set on the effect asset.",
+          "check": "selection:node:stats.effect.add@1",
+          "action": "select:Poison Pool"
+        },
+        {
+          "text": "Select **Player**. [[node:stats.level.on-level-up@1]] heals you on a new level, and [[node:stats.effect.on-tick@1]] makes the poison drain stamina too.",
+          "check": "selection:node:stats.level.on-level-up@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Read [[topic:health-and-damage]] and [[topic:formulas-and-levels]].",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -1,0 +1,25 @@
+{
+  "name": "com.helixstudios.strand.vfx",
+  "version": "0.1.0-preview.1",
+  "displayName": "Strand VFX",
+  "description": "Visual effects from the Inspector and from Events. Strand Death Effect: when a character or NPC dies, its body breaks into small translucent cubes that jump like a retro glitch, fall, bounce and go out like sparks. A Strand module by Helix Studios.",
+  "unity": "2022.3",
+  "license": "MIT OR Apache-2.0",
+  "author": {
+    "name": "Helix Studios",
+    "url": "https://zerohelix.site/#helix-studios"
+  },
+  "keywords": [
+    "strand",
+    "visual scripting",
+    "vfx",
+    "effects",
+    "death",
+    "glitch",
+    "dissolve"
+  ],
+  "dependencies": {
+    "com.helixstudios.strand": "0.7.0-preview.1",
+    "com.helixstudios.strand.stats": "0.1.0-preview.1"
+  }
+}

@@ -25,7 +25,7 @@ namespace Strand.Unity
         {
             var host = StrandRunner.EnsureHost();
             foreach (var v in variables)
-                if (!string.IsNullOrEmpty(v.name)) host.Variables.Set(VariableScope.Local, v.name, v.ToValue(), gameObject);
+                if (!string.IsNullOrEmpty(v.name)) host.Variables.Set(VariableScope.Local, v.name, v.ToValue(host), gameObject);
         }
 
         void OnDestroy() => StrandRunner.Host?.Variables.ForgetOwner(gameObject);

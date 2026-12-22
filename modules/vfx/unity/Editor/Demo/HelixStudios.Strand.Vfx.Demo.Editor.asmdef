@@ -1,0 +1,34 @@
+{
+    "name": "HelixStudios.Strand.Vfx.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Vfx.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Vfx",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Demo.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.3.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        }
+    ],
+    "noEngineReferences": false
+}

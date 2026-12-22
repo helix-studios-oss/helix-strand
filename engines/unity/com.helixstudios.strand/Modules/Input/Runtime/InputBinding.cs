@@ -30,6 +30,15 @@ namespace Strand.Modules.Input
 #endif
         public static readonly HashSet<string> Simulated = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Directions pushed by code, by control path, such as <c>&lt;Gamepad&gt;/leftStick</c>: a Touch Stick sets
+        /// one while it is dragged, and every binding with that path reads it. Cleared when Play mode starts.
+        /// </summary>
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        public static readonly Dictionary<string, Vector2> Virtual = new Dictionary<string, Vector2>(System.StringComparer.OrdinalIgnoreCase);
+
         /// <summary>True while the binding is held down.</summary>
         public static bool IsHeld(string binding)
         {
@@ -52,8 +61,10 @@ namespace Strand.Modules.Input
                 return false;
 #endif
             }
-            var control = Find(binding);
-            return control != null && control.IsPressed();
+            // Every device that has it: "<Gamepad>/buttonSouth" works on any of the connected gamepads.
+            foreach (var control in Find(binding))
+                if (control.IsPressed()) return true;
+            return false;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             return LegacyHeld(binding);
 #else
@@ -72,6 +83,7 @@ namespace Strand.Modules.Input
                 foreach (var part in binding.Split('|')) sum += Vector(part.Trim());
                 return Vector2.ClampMagnitude(sum, 1f);
             }
+            if (Virtual.Count > 0 && Virtual.TryGetValue(binding, out var pushed) && pushed.sqrMagnitude > 0f) return pushed;
             if (binding == "wasd") return Keys("w", "s", "a", "d");
             if (binding == "arrows") return Keys("upArrow", "downArrow", "leftArrow", "rightArrow");
 #if STRAND_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
@@ -84,10 +96,15 @@ namespace Strand.Modules.Input
                     ? action.ReadValue<Vector2>() : new Vector2(action.ReadValue<float>(), 0);
             }
 #endif
-            var control = Find(binding);
-            if (control is InputControl<Vector2> v2) return v2.ReadValue();
-            if (control is InputControl<float> f) return new Vector2(f.ReadValue(), 0);
-            return Vector2.zero;
+            // The device pushed the most, so a resting second gamepad doesn't cancel the one in use.
+            var best = Vector2.zero;
+            foreach (var control in Find(binding))
+            {
+                var value = control is InputControl<Vector2> v2 ? v2.ReadValue()
+                    : control is InputControl<float> f ? new Vector2(f.ReadValue(), 0) : Vector2.zero;
+                if (value.sqrMagnitude > best.sqrMagnitude) best = value;
+            }
+            return best;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (binding.Contains("leftStick")) return new Vector2(UnityEngine.Input.GetAxis("Horizontal"), UnityEngine.Input.GetAxis("Vertical"));
             return new Vector2(LegacyHeld(binding) ? 1 : 0, 0);
@@ -121,15 +138,29 @@ namespace Strand.Modules.Input
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static readonly Dictionary<string, InputControl?> Controls = new Dictionary<string, InputControl?>();
+        static readonly Dictionary<string, InputControl[]> Controls = new Dictionary<string, InputControl[]>();
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static int devices = -1;
 
-        static InputControl? Find(string path)
+        static InputControl[] Find(string path)
         {
-            if (Controls.TryGetValue(path, out var control) && control != null && control.device.added) return control;
-            try { control = InputSystem.FindControl(path); }
-            catch (System.Exception) { control = null; } // malformed path
-            Controls[path] = control;
-            return control;
+            // A device added or removed changes what a path finds.
+            if (devices != InputSystem.devices.Count)
+            {
+                Controls.Clear();
+                devices = InputSystem.devices.Count;
+            }
+            if (Controls.TryGetValue(path, out var found) && System.Array.TrueForAll(found, c => c.device.added)) return found;
+            try
+            {
+                using var list = InputSystem.FindControls(path);
+                found = list.ToArray();
+            }
+            catch (System.Exception) { found = System.Array.Empty<InputControl>(); } // malformed path
+            Controls[path] = found;
+            return found;
         }
 
 #if STRAND_INPUT_ACTIONS
@@ -177,7 +208,7 @@ namespace Strand.Modules.Input
             {
                 "space" => KeyCode.Space, "enter" => KeyCode.Return, "escape" => KeyCode.Escape, "tab" => KeyCode.Tab,
                 "backspace" => KeyCode.Backspace, "leftShift" => KeyCode.LeftShift, "rightShift" => KeyCode.RightShift,
-                "leftCtrl" => KeyCode.LeftControl, "rightCtrl" => KeyCode.RightControl, "leftAlt" => KeyCode.LeftAlt,
+                "leftCtrl" => KeyCode.LeftControl, "rightCtrl" => KeyCode.RightControl, "leftAlt" => KeyCode.LeftAlt, "capsLock" => KeyCode.CapsLock,
                 "upArrow" => KeyCode.UpArrow, "downArrow" => KeyCode.DownArrow, "leftArrow" => KeyCode.LeftArrow, "rightArrow" => KeyCode.RightArrow,
                 _ => KeyCode.None,
             };
@@ -195,7 +226,8 @@ namespace Strand.Modules.Input
             foreach (var (label, path) in new[]
             {
                 ("Space", "space"), ("Enter", "enter"), ("Escape", "escape"), ("Tab", "tab"), ("Left Shift", "leftShift"),
-                ("Left Ctrl", "leftCtrl"), ("Up Arrow", "upArrow"), ("Down Arrow", "downArrow"), ("Left Arrow", "leftArrow"), ("Right Arrow", "rightArrow"),
+                ("Left Ctrl", "leftCtrl"), ("Left Alt", "leftAlt"), ("Caps Lock", "capsLock"),
+                ("Up Arrow", "upArrow"), ("Down Arrow", "downArrow"), ("Left Arrow", "leftArrow"), ("Right Arrow", "rightArrow"),
             })
                 yield return new KeyValuePair<string, string>("Keyboard/" + label, "<Keyboard>/" + path);
             for (char c = 'a'; c <= 'z'; c++) yield return new KeyValuePair<string, string>("Keyboard/Letters/" + char.ToUpperInvariant(c), "<Keyboard>/" + c);
@@ -206,9 +238,12 @@ namespace Strand.Modules.Input
             yield return new KeyValuePair<string, string>("Mouse/Middle Button", "<Mouse>/middleButton");
             foreach (var (label, path) in new[]
             {
-                ("South (A / Cross)", "buttonSouth"), ("East (B / Circle)", "buttonEast"), ("West (X / Square)", "buttonWest"), ("North (Y / Triangle)", "buttonNorth"),
-                ("Left Shoulder", "leftShoulder"), ("Right Shoulder", "rightShoulder"), ("Left Trigger", "leftTrigger"), ("Right Trigger", "rightTrigger"),
-                ("Start", "start"), ("Select", "select"), ("Left Stick", "leftStick"), ("Right Stick", "rightStick"), ("D-Pad", "dpad"),
+                // By position: South is A on Xbox, Cross on PlayStation and B on Switch. No "/" in a label: it is a menu path.
+                ("South (A, Cross)", "buttonSouth"), ("East (B, Circle)", "buttonEast"), ("West (X, Square)", "buttonWest"), ("North (Y, Triangle)", "buttonNorth"),
+                ("Left Shoulder (LB, L1)", "leftShoulder"), ("Right Shoulder (RB, R1)", "rightShoulder"), ("Left Trigger (LT, L2)", "leftTrigger"), ("Right Trigger (RT, R2)", "rightTrigger"),
+                ("Left Stick Press (L3)", "leftStickPress"), ("Right Stick Press (R3)", "rightStickPress"),
+                ("Start (Menu, Options, +)", "start"), ("Select (View, Create, -)", "select"), ("Left Stick", "leftStick"), ("Right Stick", "rightStick"),
+                ("D-Pad", "dpad"), ("D-Pad Up", "dpad/up"), ("D-Pad Down", "dpad/down"), ("D-Pad Left", "dpad/left"), ("D-Pad Right", "dpad/right"),
             })
                 yield return new KeyValuePair<string, string>("Gamepad/" + label, "<Gamepad>/" + path);
             yield return new KeyValuePair<string, string>("Directions/WASD", "wasd");

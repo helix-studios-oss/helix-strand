@@ -1,0 +1,725 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-execute",
+        "name": "Execute: the target when it is open, else the nearest open foe",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonEast"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-until@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "melee.fighter.is-attacking@1",
+                  "params": {
+                    "fighter": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "melee.fighter.execute@1",
+            "params": {
+              "fighter": {
+                "object": "self"
+              },
+              "damage": 60,
+              "seconds": 1.3,
+              "hitAt": 0.75,
+              "distance": 1.1,
+              "needsOpening": true,
+              "wait": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-execute-said",
+        "name": "An execution starts",
+        "triggers": [
+          {
+            "type": "melee.event.on-execute@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Execution!",
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-stamina",
+        "name": "Thrust and Spin cost stamina (their Condition needs 25)",
+        "triggers": [
+          {
+            "type": "melee.event.on-attack@1",
+            "params": {
+              "attack": "Thrust"
+            }
+          },
+          {
+            "type": "melee.event.on-attack@1",
+            "params": {
+              "attack": "Spin"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "stats.attribute.change@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "stamina",
+              "amount": -25
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [
+        "Lock On Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-lock-on",
+        "name": "Lock on: a camera that frames you and your target",
+        "triggers": [
+          {
+            "type": "melee.event.on-target-change@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "melee.fighter.has-target@1",
+                  "params": {
+                    "fighter": {
+                      "object": "self"
+                    }
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.set-look-at@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "target": {
+                      "object": "target"
+                    }
+                  }
+                },
+                {
+                  "type": "camera.shot.change@1",
+                  "params": {
+                    "shot": {
+                      "object": "#0"
+                    },
+                    "blend": "ease-out",
+                    "duration": 0.35
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "melee.fighter.has-target@1",
+                  "params": {
+                    "fighter": {
+                      "object": "self"
+                    }
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "camera.shot.revert@1",
+                  "params": {
+                    "blend": "ease-in-out",
+                    "duration": 0.5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-parry",
+        "name": "Parried: a counter is ready",
+        "triggers": [
+          {
+            "type": "melee.event.on-parry@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Parry! Your next slash is a counter.",
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-fainted",
+        "name": "Fainted: back on your feet",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You fell. Back on your feet.",
+              "seconds": 2
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Shield Knight",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-knight-guard",
+        "name": "Keep the shield up, facing the player",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 0.5
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.is-blocking@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      },
+                      {
+                        "type": "melee.fighter.is-staggered@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      },
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "melee.fighter.block@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          },
+                          "seconds": 0
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Shield Knight",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-knight-break",
+        "name": "Its guard broke: open to an execution",
+        "triggers": [
+          {
+            "type": "melee.event.on-guard-break@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The knight's guard broke! Press F to execute it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Shield Knight",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-knight-down",
+        "name": "Defeated: it gets back up",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Shield Knight defeated. It gets back up.",
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Armored Brute",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-brute-fight",
+        "name": "Face the player and smash it when in reach",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "melee.fighter.in-reach@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          },
+                          "target": {
+                            "object": "#0"
+                          }
+                        }
+                      },
+                      {
+                        "type": "melee.fighter.is-staggered@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      },
+                      {
+                        "type": "melee.fighter.is-attacking@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      },
+                      {
+                        "type": "stats.damage.is-dead@1",
+                        "params": {
+                          "target": {
+                            "object": "self"
+                          }
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 0.4
+                        }
+                      },
+                      {
+                        "type": "melee.fighter.attack@1",
+                        "params": {
+                          "fighter": {
+                            "object": "self"
+                          },
+                          "attack": "Smash",
+                          "wait": true
+                        }
+                      },
+                      {
+                        "type": "core.control.wait-seconds@1",
+                        "params": {
+                          "seconds": 1.4
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 0.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Armored Brute",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-brute-poise",
+        "name": "Its poise broke: a long stagger, open to an execution",
+        "triggers": [
+          {
+            "type": "melee.event.on-poise-break@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "melee.fighter.stagger@1",
+            "params": {
+              "fighter": {
+                "object": "self"
+              },
+              "seconds": 2
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The brute's poise broke! Press F to execute it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Armored Brute",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-brute-down",
+        "name": "Defeated: it gets back up",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Armored Brute defeated. It gets back up.",
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy Left",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-dummy-left",
+        "name": "Broken: mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy Middle",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-dummy-middle",
+        "name": "Broken: mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Dummy Right",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-dummy-right",
+        "name": "Broken: mend",
+        "triggers": [
+          {
+            "type": "stats.attribute.on-empty@1",
+            "params": {
+              "attribute": "health"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1
+            }
+          },
+          {
+            "type": "stats.attribute.fill@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "attribute": "health"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "HUD",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "melee-start",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Break the knight's guard and the brute's poise, then execute them (F). Tab locks on.",
+              "seconds": 6
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

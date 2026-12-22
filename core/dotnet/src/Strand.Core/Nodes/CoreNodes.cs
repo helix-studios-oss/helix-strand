@@ -326,7 +326,9 @@ namespace Strand.Nodes
         {
             protected override Step Enter(InstructionContext ctx)
             {
-                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), ctx.Any("value"), ctx.Event.LocalScope);
+                // Object references are pinned, so the variable keeps naming the object it named now.
+                var value = ctx.Host.Pin(ctx.Event, ctx.Args, ctx.Any("value"));
+                ctx.Host.Variables.Set(Variables.ParseScope(ctx.Enum("scope")), ctx.Text("name"), value, ctx.Event.LocalScope);
                 return Step.Next;
             }
         }

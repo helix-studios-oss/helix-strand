@@ -102,6 +102,17 @@ namespace Strand.Modules.Character
         /// <summary>Meters between footsteps ("When it takes a step").</summary>
         public double StepLength = 1.6;
 
+        /// <summary>Meters between footsteps at run speed, blended from <see cref="StepLength"/> at walk speed. 0: Step Length always.</summary>
+        public double RunStepLength;
+
+        /// <summary>Meters between footsteps at this speed.</summary>
+        public double StepAt(double speed)
+        {
+            if (RunStepLength <= 0 || RunSpeed <= WalkSpeed) return StepLength;
+            double t = Math.Max(0, Math.Min(1, (speed - WalkSpeed) / (RunSpeed - WalkSpeed)));
+            return StepLength + (RunStepLength - StepLength) * t;
+        }
+
         public CharacterSettings Clone()
         {
             var copy = (CharacterSettings)MemberwiseClone();

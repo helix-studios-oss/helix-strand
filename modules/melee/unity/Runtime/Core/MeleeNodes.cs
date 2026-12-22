@@ -22,6 +22,9 @@ namespace Strand.Modules.Melee
         public const string Sheathe = "melee.fighter.sheathe@1";
         public const string SwitchWeapon = "melee.fighter.switch-weapon@1";
         public const string Slow = "melee.fighter.slow@1";
+        public const string ChargeAttack = "melee.fighter.charge-attack@1";
+        public const string SelectTarget = "melee.fighter.select-target@1";
+        public const string Execute = "melee.fighter.execute@1";
 
         public const string IsAttacking = "melee.fighter.is-attacking@1";
         public const string IsBlocking = "melee.fighter.is-blocking@1";
@@ -31,6 +34,13 @@ namespace Strand.Modules.Melee
         public const string IsDrawn = "melee.fighter.is-drawn@1";
         public const string CanCounter = "melee.fighter.can-counter@1";
         public const string Weapon = "melee.fighter.weapon@1";
+        public const string IsCharging = "melee.fighter.is-charging@1";
+        public const string ChargeProgress = "melee.fighter.charge-progress@1";
+        public const string HasTarget = "melee.fighter.has-target@1";
+        public const string IsTarget = "melee.fighter.is-target@1";
+        public const string Poise = "melee.fighter.poise@1";
+        public const string Guard = "melee.fighter.guard@1";
+        public const string IsOpen = "melee.fighter.is-open@1";
 
         public const string OnAttack = "melee.event.on-attack@1";
         public const string OnStrike = "melee.event.on-strike@1";
@@ -44,6 +54,13 @@ namespace Strand.Modules.Melee
         public const string OnEvade = "melee.event.on-evade@1";
         public const string OnPerfectDodge = "melee.event.on-perfect-dodge@1";
         public const string OnCounter = "melee.event.on-counter@1";
+        public const string OnAttackEnd = "melee.event.on-attack-end@1";
+        public const string OnCharge = "melee.event.on-charge@1";
+        public const string OnHurt = "melee.event.on-hurt@1";
+        public const string OnPoiseBreak = "melee.event.on-poise-break@1";
+        public const string OnGuardBreak = "melee.event.on-guard-break@1";
+        public const string OnTargetChange = "melee.event.on-target-change@1";
+        public const string OnExecute = "melee.event.on-execute@1";
 
         /// <summary>Inspector hint: an attack name of the fighter.</summary>
         public const string AttackHint = "melee-attack";
@@ -103,6 +120,28 @@ namespace Strand.Modules.Melee
                     Number("seconds", 1).WithDescription("For how long, in game time. 0: back to normal now."))
                 .WithDescription("Slows a fighter's time: its attacks, and its character's movement and animation. Perfect dodges do this to the attacker by themselves.")
                 .WithIcon("hourglass").WithSummary("Slow {fighter} to ×{scale} for {seconds} s"));
+            catalog.Add(NodeDescriptor.Instruction(MeleeIds.ChargeAttack, "Charged attack", () => new ChargeAttackStep(), Fighter(),
+                    String("input", "").WithDescription("Whose charged attack: empty is the attack button's, heavy the second button's (an attack's Input)."),
+                    Number("seconds", 0).WithLabel("Hold").WithDescription("How long to hold it. 0: until it is full. Less than its Charge: the tapped attack instead."),
+                    Bool("wait", true).WithLabel("Wait for it").WithDescription("Waits until the attack is over."))
+                .WithDescription("Holds an attack button for a fighter: it charges, then lets go. Held for the attack's Charge seconds, the charged attack goes; let go before, the tapped one. Finishes with ok = false when no charged attack fits (busy, staggered, its condition fails).")
+                .WithIcon("gauge").WithSummary("{fighter} charges[ its {input}] attack"));
+            catalog.Add(NodeDescriptor.Instruction(MeleeIds.SelectTarget, "Select target", () => SelectTargetStep.Shared, Fighter(),
+                    Enum("mode", "nearest", "nearest", "next", "previous", "direction", "object", "clear").WithDescription("nearest: the closest foe; next / previous: the one to its right / left; direction: the one most in front; object: Target; clear: none."),
+                    Object("target").WithDescription("For object: the one to lock on."))
+                .WithDescription("Locks a fighter on a foe (fighters and objects with stats within its target radius): it faces it as each attack starts, and lunges at it. A camera can frame it from When its target changes. Finishes with ok = false when there is none.")
+                .WithIcon("crosshair").WithSummary("{fighter} targets the {mode}"));
+            catalog.Add(NodeDescriptor.Instruction(MeleeIds.Execute, "Execute", () => new ExecuteStep(), Fighter(),
+                    Object("target").WithDescription("Who it executes or grabs. Empty: its target when open, else the nearest open foe close by."),
+                    Number("damage", 100).WithDescription("Damage when the blow lands. 0: a grab (no damage)."),
+                    Number("seconds", 1.4).WithDescription("How long both are held in it."),
+                    Number("hitAt", 0.8).WithLabel("Hit at").WithDescription("Seconds in when the damage lands."),
+                    Number("distance", 1.1).WithDescription("Meters in front of the fighter the target is put."),
+                    Number("throw", 0).WithDescription("How hard the target is thrown at the blow (a grab and throw). 0: not."),
+                    Bool("needsOpening", true).WithLabel("Needs an opening").WithDescription("Only when the target is open: staggered (a parry, a broken guard or poise), or not a fighter."),
+                    Bool("wait", true).WithLabel("Wait for it").WithDescription("Waits until it is over."))
+                .WithDescription("An execution or a grab: the fighter takes hold of a target in front of it, both play their parts (the Animator states Execute and Executed), the damage lands and the target can be thrown. Finishes with ok = false when it cannot now (busy, too far, no opening).")
+                .WithIcon("skull").WithSummary("{fighter} executes {target}"));
 
             // ---- state
             catalog.Add(NodeDescriptor.ForCondition(MeleeIds.IsAttacking, "Is attacking", c => State(c).Attacking, Fighter())
@@ -130,6 +169,28 @@ namespace Strand.Modules.Melee
             catalog.Add(NodeDescriptor.ForSignal(MeleeIds.Weapon, "Weapon", ParamType.String, c => Value.FromText(State(c).WeaponName), Fighter())
                 .WithDescription("The name of the weapon a fighter uses (out or away); empty for fighters without weapons.")
                 .WithIcon("sword").WithSummary("weapon of {fighter}"));
+            catalog.Add(NodeDescriptor.ForCondition(MeleeIds.IsCharging, "Is charging", c => State(c).Charging, Fighter())
+                .WithDescription("True while a fighter holds an attack button for a charged attack.")
+                .WithIcon("gauge").WithSummary("{fighter} is charging"));
+            catalog.Add(NodeDescriptor.ForSignal(MeleeIds.ChargeProgress, "Charge", ParamType.Number, c => Value.FromNumber(State(c).ChargeProgress), Fighter())
+                .WithDescription("How full a fighter's charge is, 0 to 1; 0 when not charging.")
+                .WithIcon("gauge").WithSummary("charge of {fighter}"));
+            catalog.Add(NodeDescriptor.ForCondition(MeleeIds.HasTarget, "Has target", c => State(c).Target != null, Fighter())
+                .WithDescription("True while a fighter is locked on a foe.")
+                .WithIcon("crosshair").WithSummary("{fighter} has a target"));
+            catalog.Add(NodeDescriptor.ForCondition(MeleeIds.IsTarget, "Is its target", c => Equals(State(c).Target, c.ResolveObject("target")), Fighter(),
+                    Object("target").WithDescription("The object to check."))
+                .WithDescription("True when a fighter is locked on this object.")
+                .WithIcon("crosshair").WithSummary("{target} is the target of {fighter}"));
+            catalog.Add(NodeDescriptor.ForSignal(MeleeIds.Poise, "Poise", ParamType.Number, c => Value.FromNumber(State(c).Poise), Fighter())
+                .WithDescription("A fighter's poise left: hits wear it down and it is staggered only when it breaks. 0 for fighters without poise.")
+                .WithIcon("shield").WithSummary("poise of {fighter}"));
+            catalog.Add(NodeDescriptor.ForSignal(MeleeIds.Guard, "Guard", ParamType.Number, c => Value.FromNumber(State(c).Guard), Fighter())
+                .WithDescription("A fighter's guard left: blocked hits wear it down and at 0 it breaks. 0 for fighters whose guard never breaks.")
+                .WithIcon("shield").WithSummary("guard of {fighter}"));
+            catalog.Add(NodeDescriptor.ForCondition(MeleeIds.IsOpen, "Is open", c => Service(c).IsOpen(c.RequireObject("target")), Object("target").WithDescription("The fighter (or object) to check."))
+                .WithDescription("True when an object is open to an execution: a staggered fighter (parried, its guard or poise broken), or something with stats that is not a fighter.")
+                .WithIcon("skull").WithSummary("{target} is open"));
 
             // ---- triggers
             catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnAttack, "When it attacks", AttackFilter())
@@ -168,6 +229,27 @@ namespace Strand.Modules.Melee
             catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnCounter, "When it counters", AttackFilter())
                 .WithDescription("Fires on a fighter's own Events when it starts a counter (the first attack after a parry or a perfect dodge): more damage, cannot be blocked. Target is who it parried or dodged. Args: attack.")
                 .WithIcon("swords").WithSummary("When it counters[ with {attack}]"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnAttackEnd, "When its attack ends", AttackFilter())
+                .WithDescription("Fires on a fighter's own Events when an attack is over: its recovery ended, the next attack followed it, or a block, a dodge or a stagger cut it short. Args: attack, interrupted.")
+                .WithIcon("circle-check").WithSummary("When its attack ends[ ({attack})]"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnCharge, "When it starts charging", AttackFilter())
+                .WithDescription("Fires on a fighter's own Events when it starts holding a button for a charged attack. Args: attack (the charged one), seconds (how long it takes).")
+                .WithIcon("gauge").WithSummary("When it charges[ {attack}]"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnHurt, "When it is hit")
+                .WithDescription("Fires on the Events of anything a melee attack hits for damage (not blocked). Target is the attacker. Args: side (front, back, left, right), heavy, damage, attack, staggered. Pick the hit reaction from the side here.")
+                .WithIcon("heart-crack").WithSummary("When it is hit"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnPoiseBreak, "When its poise breaks")
+                .WithDescription("Fires on a fighter's own Events when hits wear its poise down to 0 and it is staggered. Target is the attacker. Args: attack.")
+                .WithIcon("shield").WithSummary("When its poise breaks"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnGuardBreak, "When its guard breaks")
+                .WithDescription("Fires on a fighter's own Events when blocked hits wear its guard down to 0: it is staggered and cannot block for its shield's cooldown. Target is the attacker. Args: seconds.")
+                .WithIcon("shield-off").WithSummary("When its guard breaks"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnTargetChange, "When its target changes")
+                .WithDescription("Fires on a fighter's own Events when it locks on a foe or lets go. Target is the new target (none when it let go). Args: locked. Point a lock-on camera here.")
+                .WithIcon("crosshair").WithSummary("When its target changes"));
+            catalog.Add(NodeDescriptor.Trigger(MeleeIds.OnExecute, "When it executes")
+                .WithDescription("Fires on a fighter's own Events when an execution or a grab starts. Target is who it holds. Args: damage, seconds.")
+                .WithIcon("skull").WithSummary("When it executes"));
             return catalog;
         }
 
@@ -332,6 +414,73 @@ namespace Strand.Modules.Melee
             if (fighter.Phase == MeleePhase.Sheathe || fighter.Phase == MeleePhase.Draw) return Step.Running;
             return fighter.Drawn ? Step.Next : Step.Fail;
         }
+    }
+
+    sealed class ChargeAttackStep : Instruction
+    {
+        FighterState? fighter;
+        double hold;
+        double end;
+        bool released, wait;
+        int number;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            fighter = MeleeNodes.State(ctx);
+            if (!MeleeNodes.Service(ctx).Charge(fighter.Object, ctx.Text("input"))) return Step.Fail;
+            hold = ctx.Number("seconds");
+            end = ctx.Host.Time + Math.Max(0, hold);
+            released = false;
+            wait = ctx.Bool("wait");
+            return Tick(ctx);
+        }
+
+        protected override Step Tick(InstructionContext ctx)
+        {
+            if (fighter == null) return Step.Fail;
+            if (!released)
+            {
+                if (!fighter.Charging) return Step.Fail;   // staggered or cut
+                if (hold > 0 ? ctx.Host.Time + 1e-9 < end : fighter.ChargeProgress < 1) return Step.Running;
+                released = true;
+                number = MeleeNodes.Service(ctx).ReleaseCharge(fighter.Object);
+                if (number == 0) return Step.Fail;
+                if (!wait) return Step.Next;
+            }
+            if (fighter.Swings == number && fighter.Attacking) return Step.Running;
+            return Step.Next;
+        }
+    }
+
+    sealed class SelectTargetStep : Instruction
+    {
+        public static readonly SelectTargetStep Shared = new SelectTargetStep();
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            var mode = ctx.Enum("mode");
+            var picked = MeleeNodes.Service(ctx).SelectTarget(MeleeNodes.State(ctx).Object, mode, mode == "object" ? ctx.ResolveObject("target") : null);
+            return picked != null || mode == "clear" ? Step.Next : Step.Fail;
+        }
+    }
+
+    sealed class ExecuteStep : Instruction
+    {
+        FighterState? fighter;
+
+        protected override Step Enter(InstructionContext ctx)
+        {
+            fighter = MeleeNodes.State(ctx);
+            var target = ctx.ResolveObject("target");
+            if (target == null || Equals(target, fighter.Object)) target = MeleeNodes.Service(ctx).Opening(fighter.Object);
+            if (target == null) return Step.Fail;
+            if (!MeleeNodes.Service(ctx).Execute(fighter.Object, target, ctx.Number("damage"), ctx.Number("seconds"), ctx.Number("hitAt"),
+                    ctx.Number("distance"), ctx.Number("throw"), ctx.Bool("needsOpening"))) return Step.Fail;
+            return ctx.Bool("wait") ? Tick(ctx) : Step.Next;
+        }
+
+        protected override Step Tick(InstructionContext ctx) =>
+            fighter != null && fighter.Phase == MeleePhase.Execute ? Step.Running : Step.Next;
     }
 
     sealed class SlowStep : Instruction

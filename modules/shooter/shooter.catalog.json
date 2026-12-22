@@ -268,6 +268,187 @@
       "icon": "circle-off",
       "summary": "When it is empty",
       "params": []
+    },
+    {
+      "id": "shooter.gun.set-sight@1",
+      "kind": "instruction",
+      "title": "Switch sight",
+      "description": "Makes a gun aim with another of its sights: a scope, down the sights, an arc for grenades. Finishes with ok = false when the gun has no such sight.",
+      "icon": "scan",
+      "summary": "{gun} switches sight[ to {sight}]",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "sight",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The name of one of the gun's Sights. Empty: the next one, as the sight button does."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.hold-trigger@1",
+      "kind": "instruction",
+      "title": "Hold the trigger",
+      "description": "Holds a gun's trigger down until another one lets it go, as a player would: an automatic gun keeps shooting, a stream keeps pouring, barrels spin up, and a Toggle gun (a flashlight) switches on. For turrets and enemies.",
+      "icon": "mouse-pointer-2",
+      "summary": "Trigger of {gun} held: {on}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "on",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Held down, or let go.",
+          "label": "Held"
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.lean@1",
+      "kind": "instruction",
+      "title": "Lean",
+      "description": "Makes the holder of a gun lean out round cover, or stand up straight again. The player's lean buttons set it for their own gun.",
+      "icon": "move-horizontal",
+      "summary": "{gun} leans {amount}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "-1 out to the left, 1 out to the right, 0 upright."
+        }
+      ]
+    },
+    {
+      "id": "shooter.wind.set@1",
+      "kind": "instruction",
+      "title": "Set wind",
+      "description": "Changes the wind, which pushes flying bullets (grenades, arrows) by each gun's Wind Influence. Hitscan bullets fly straight.",
+      "icon": "wind",
+      "summary": "Wind {strength} toward {direction}",
+      "params": [
+        {
+          "name": "direction",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            1,
+            0,
+            0
+          ],
+          "description": "Where the wind blows to."
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "required": false,
+          "default": 3,
+          "description": "How hard it pushes flying bullets, in m/s². 0: still air."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.is-aiming@1",
+      "kind": "condition",
+      "title": "Is aiming",
+      "description": "True while the player holds a gun's aim button.",
+      "icon": "crosshair",
+      "summary": "{gun} is aiming",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.is-jammed@1",
+      "kind": "condition",
+      "title": "Is jammed",
+      "description": "True while a gun is jammed: its trigger only clicks until a reload clears it.",
+      "icon": "triangle-alert",
+      "summary": "{gun} is jammed",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.gun.sight@1",
+      "kind": "signal",
+      "title": "Sight",
+      "description": "The name of the sight a gun aims with now. Empty for a gun without Sights.",
+      "icon": "scan",
+      "summary": "sight of {gun}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The gun (an object with a Strand Gun). Self by default."
+        }
+      ]
+    },
+    {
+      "id": "shooter.wind.speed@1",
+      "kind": "signal",
+      "title": "Wind strength",
+      "description": "How hard the wind blows now, in m/s².",
+      "icon": "wind",
+      "summary": "wind strength",
+      "returns": "number",
+      "params": []
+    },
+    {
+      "id": "shooter.event.on-sight@1",
+      "kind": "trigger",
+      "title": "When it changes sight",
+      "description": "Fires on a gun's own Events when it goes to another of its sights. Args: sight (its name).",
+      "icon": "scan",
+      "summary": "When it changes sight",
+      "params": []
+    },
+    {
+      "id": "shooter.event.on-jam@1",
+      "kind": "trigger",
+      "title": "When it jams",
+      "description": "Fires on a gun's own Events when a shot jams it (its Jam Chance).",
+      "icon": "triangle-alert",
+      "summary": "When it jams",
+      "params": []
     }
   ]
 }

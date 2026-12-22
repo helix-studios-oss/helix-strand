@@ -23,7 +23,7 @@ namespace Strand.Unity
         internal void ApplyTo(Host host)
         {
             foreach (var v in variables)
-                if (!string.IsNullOrEmpty(v.name)) host.Variables.Set(VariableScope.Global, v.name, v.ToValue());
+                if (!string.IsNullOrEmpty(v.name)) host.Variables.Set(VariableScope.Global, v.name, v.ToValue(host));
         }
 
         /// <summary>The current value of a global variable while playing.</summary>

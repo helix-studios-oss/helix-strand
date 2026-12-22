@@ -683,6 +683,1062 @@
       "params": []
     },
     {
+      "id": "core.control.for-each@1",
+      "kind": "instruction",
+      "title": "For each",
+      "description": "Runs 'body' once for every item of a list, with the item in a local variable. Break and Continue work as in other loops.",
+      "icon": "repeat",
+      "summary": "For each {as} in {list}",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "default": "item",
+          "description": "The local variable that holds the current item in 'body'.",
+          "hint": "variable-name"
+        },
+        {
+          "name": "body",
+          "type": "instructions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.list.count@1",
+      "kind": "signal",
+      "title": "Count",
+      "description": "How many items a list has.",
+      "icon": "hash",
+      "summary": "Count of {list}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.list.item@1",
+      "kind": "signal",
+      "title": "Item",
+      "description": "The item at a position of a list, or nothing when the list is shorter.",
+      "icon": "list-ordered",
+      "summary": "Item {index} of {list}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "index",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "description": "0 is the first item; -1 the last, -2 the one before."
+        }
+      ]
+    },
+    {
+      "id": "core.list.random@1",
+      "kind": "signal",
+      "title": "Random item",
+      "description": "One item of a list, picked at random (nothing when it is empty).",
+      "icon": "dices",
+      "summary": "Random item of {list}",
+      "returns": "any",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.list.index-of@1",
+      "kind": "signal",
+      "title": "Position in list",
+      "description": "Where a value first appears in a list (0 is the first), or -1 when it is not there.",
+      "icon": "search",
+      "summary": "Position of {value} in {list}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "core.list.shuffled@1",
+      "kind": "signal",
+      "title": "Shuffled list",
+      "description": "The same items in a random order.",
+      "icon": "shuffle",
+      "summary": "{list} shuffled",
+      "returns": "values",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.list.sorted@1",
+      "kind": "signal",
+      "title": "Sorted list",
+      "description": "The items in order: numbers by value, text alphabetically.",
+      "icon": "arrow-up-down",
+      "summary": "{list} sorted[ {order}]",
+      "returns": "values",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "required": false,
+          "default": "ascending",
+          "values": [
+            "ascending",
+            "descending"
+          ],
+          "optionLabels": {
+            "ascending": "lowest first",
+            "descending": "highest first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "core.list.join@1",
+      "kind": "signal",
+      "title": "List as text",
+      "description": "The items written one after the other with a separator between them. Objects are written by name.",
+      "icon": "text",
+      "summary": "{list} as text",
+      "returns": "string",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": ", "
+        }
+      ]
+    },
+    {
+      "id": "core.list.contains@1",
+      "kind": "condition",
+      "title": "List contains",
+      "description": "True when a value is in a list.",
+      "icon": "list-checks",
+      "summary": "{list} contains {value}",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "core.list.is-empty@1",
+      "kind": "condition",
+      "title": "List is empty",
+      "description": "True when a list has no items.",
+      "icon": "square",
+      "summary": "{list} is empty",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.list.add@1",
+      "kind": "instruction",
+      "title": "Add to list",
+      "description": "Adds a value to a list variable, making the list when there is none.",
+      "icon": "plus",
+      "summary": "Add {value} to {name}[ ({scope})][ {at}][, unique: {unique}]",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "at",
+          "type": "enum",
+          "required": false,
+          "default": "end",
+          "values": [
+            "end",
+            "start"
+          ],
+          "optionLabels": {
+            "end": "at the end",
+            "start": "at the start"
+          }
+        },
+        {
+          "name": "unique",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Do not add it when it is already in the list (ok = false)."
+        }
+      ]
+    },
+    {
+      "id": "core.list.remove@1",
+      "kind": "instruction",
+      "title": "Remove from list",
+      "description": "Removes a value from a list variable. Finishes with ok = false when it was not there.",
+      "icon": "minus",
+      "summary": "Remove {value} from {name}[ ({scope})][, all: {all}]",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "all",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Remove every copy, not only the first."
+        }
+      ]
+    },
+    {
+      "id": "core.list.remove-at@1",
+      "kind": "instruction",
+      "title": "Remove item at",
+      "description": "Removes the item at a position of a list variable (0 is the first, -1 the last). Finishes with ok = false when there is none.",
+      "icon": "x",
+      "summary": "Remove item {index} of {name}[ ({scope})]",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        },
+        {
+          "name": "index",
+          "type": "integer",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.list.clear@1",
+      "kind": "instruction",
+      "title": "Clear list",
+      "description": "Empties a list variable.",
+      "icon": "trash-2",
+      "summary": "Clear {name}[ ({scope})]",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        }
+      ]
+    },
+    {
+      "id": "core.list.keep-where@1",
+      "kind": "instruction",
+      "title": "Keep where",
+      "description": "Keeps only the items of a list variable for which the Conditions pass, such as the enemies that are still alive.",
+      "icon": "list-checks",
+      "summary": "Keep in {name}[ ({scope})] each {as} where {conditions}",
+      "params": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "global",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "hint": "variable-name"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "default": "item",
+          "description": "The local variable that holds each item while the Conditions are checked.",
+          "hint": "variable-name"
+        },
+        {
+          "name": "conditions",
+          "type": "conditions",
+          "required": false,
+          "default": []
+        }
+      ]
+    },
+    {
+      "id": "core.math.divide@1",
+      "kind": "signal",
+      "title": "Divide",
+      "description": "a divided by b (0 when b is 0).",
+      "icon": "square-function",
+      "summary": "{a} ÷ {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "core.math.remainder@1",
+      "kind": "signal",
+      "title": "Remainder",
+      "description": "What is left after dividing a by b, never negative for a positive b: wraps a value around, such as an index or an angle.",
+      "icon": "percent",
+      "summary": "{a} mod {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "core.math.power@1",
+      "kind": "signal",
+      "title": "Power",
+      "description": "a raised to the power b.",
+      "icon": "square-function",
+      "summary": "{a} ^ {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 2
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "core.math.function@1",
+      "kind": "signal",
+      "title": "Math function",
+      "description": "Rounds, takes the absolute value, the square root, the sign, or a sine, cosine or tangent (in degrees) of a number.",
+      "icon": "square-function",
+      "summary": "{function} of {value}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "function",
+          "type": "enum",
+          "required": false,
+          "default": "round",
+          "values": [
+            "round",
+            "floor",
+            "ceil",
+            "abs",
+            "sqrt",
+            "sign",
+            "sin",
+            "cos",
+            "tan",
+            "atan"
+          ]
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.math.min@1",
+      "kind": "signal",
+      "title": "Smaller",
+      "description": "The smaller of two numbers.",
+      "icon": "arrow-down",
+      "summary": "Smaller of {a} and {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.math.max@1",
+      "kind": "signal",
+      "title": "Larger",
+      "description": "The larger of two numbers.",
+      "icon": "arrow-up",
+      "summary": "Larger of {a} and {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "core.math.clamp@1",
+      "kind": "signal",
+      "title": "Clamp",
+      "description": "A number kept between a minimum and a maximum.",
+      "icon": "scale",
+      "summary": "{value} between {min} and {max}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "core.math.blend@1",
+      "kind": "signal",
+      "title": "Blend numbers",
+      "description": "A number between a and b (a lerp).",
+      "icon": "blend",
+      "summary": "{a} to {b} at {t}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "t",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "0 gives a, 1 gives b, 0.5 halfway."
+        }
+      ]
+    },
+    {
+      "id": "core.math.remap@1",
+      "kind": "signal",
+      "title": "Remap",
+      "description": "Moves a number from one range to another, such as health 0-200 to a bar of 0-1.",
+      "icon": "scaling",
+      "summary": "{value} from {from-min}–{from-max} to {to-min}–{to-max}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "from-min",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "from-max",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "to-min",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "to-max",
+          "type": "number",
+          "required": false,
+          "default": 100
+        },
+        {
+          "name": "clamp",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Keep the result between to-min and to-max."
+        }
+      ]
+    },
+    {
+      "id": "core.text.length@1",
+      "kind": "signal",
+      "title": "Text length",
+      "description": "How many characters a text has.",
+      "icon": "type",
+      "summary": "Length of {text}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "core.text.case@1",
+      "kind": "signal",
+      "title": "Change case",
+      "description": "The text in capitals, in small letters, or With Each Word Capitalized.",
+      "icon": "type",
+      "summary": "{text} in {case} case",
+      "returns": "string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "case",
+          "type": "enum",
+          "required": false,
+          "default": "upper",
+          "values": [
+            "upper",
+            "lower",
+            "title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.text.replace@1",
+      "kind": "signal",
+      "title": "Replace text",
+      "description": "The text with every 'find' changed to 'with'.",
+      "icon": "text-cursor-input",
+      "summary": "{text} with {find} → {with}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "find",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "with",
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "core.text.part@1",
+      "kind": "signal",
+      "title": "Part of text",
+      "description": "A piece of a text, from a character position (0 is the first).",
+      "icon": "text-cursor-input",
+      "summary": "{length} characters of {text} from {start}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "length",
+          "type": "integer",
+          "required": false,
+          "default": -1,
+          "description": "-1 takes the rest of the text."
+        }
+      ]
+    },
+    {
+      "id": "core.text.number@1",
+      "kind": "signal",
+      "title": "Number as text",
+      "description": "A number written with a fixed number of decimals, such as 3.50 or 007.",
+      "icon": "hash",
+      "summary": "{value} as text[ with {decimals} decimals][, {digits} digits]",
+      "returns": "string",
+      "params": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "decimals",
+          "type": "integer",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "digits",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "description": "At least this many digits before the point, with zeros in front: 3 writes 7 as 007."
+        }
+      ]
+    },
+    {
+      "id": "core.text.time@1",
+      "kind": "signal",
+      "title": "Time as text",
+      "description": "Seconds written as a clock, for timers and records: 75 is 1:15.",
+      "icon": "timer",
+      "summary": "{seconds} s as {format}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "format",
+          "type": "enum",
+          "required": false,
+          "default": "m:ss",
+          "values": [
+            "m:ss",
+            "h:mm:ss",
+            "m:ss.cc",
+            "s.c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core.text.to-number@1",
+      "kind": "signal",
+      "title": "Text as number",
+      "description": "Reads a number from a text, such as what the player typed.",
+      "icon": "hash",
+      "summary": "{text} as a number",
+      "returns": "number",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "otherwise",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "The number when the text is not one."
+        }
+      ]
+    },
+    {
+      "id": "core.text.of@1",
+      "kind": "signal",
+      "title": "As text",
+      "description": "Any value written as text; an object by its name.",
+      "icon": "text",
+      "summary": "{value} as text",
+      "returns": "string",
+      "params": [
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "core.text.split@1",
+      "kind": "signal",
+      "title": "Split text",
+      "description": "A text cut into a list of texts at each separator, with the spaces around them trimmed.",
+      "icon": "split",
+      "summary": "{text} split at {separator}",
+      "returns": "values",
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": ","
+        }
+      ]
+    },
+    {
+      "id": "core.compare.equals@1",
+      "kind": "condition",
+      "title": "Are equal",
+      "description": "True when two values are the same: numbers, texts, vectors, lists or objects.",
+      "icon": "scale",
+      "summary": "{a} = {b}",
+      "params": [
+        {
+          "name": "a",
+          "type": "any",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "b",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "core.logic.has-value@1",
+      "kind": "condition",
+      "title": "Has a value",
+      "description": "True when a value is set: not nothing, and for an object, one that still exists.",
+      "icon": "circle-check",
+      "summary": "{value} has a value",
+      "params": [
+        {
+          "name": "value",
+          "type": "any",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "core.color.rgb@1",
+      "kind": "signal",
+      "title": "Color from RGB",
+      "description": "A color from its red, green, blue and alpha, each from 0 to 1.",
+      "icon": "palette",
+      "summary": "Color {r}, {g}, {b}[, alpha {a}]",
+      "returns": "color",
+      "params": [
+        {
+          "name": "r",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "g",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "b",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "core.color.hsv@1",
+      "kind": "signal",
+      "title": "Color from hue",
+      "description": "A color from its hue, saturation and brightness: handy for rainbows and heat colors.",
+      "icon": "palette",
+      "summary": "Color of hue {hue}[, saturation {saturation}][, value {value}]",
+      "returns": "color",
+      "params": [
+        {
+          "name": "hue",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "0 to 360: red, yellow 60, green 120, cyan 180, blue 240, magenta 300."
+        },
+        {
+          "name": "saturation",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "a",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "core.color.mix@1",
+      "kind": "signal",
+      "title": "Mix colors",
+      "description": "A color between two colors, such as a health bar going from green to red.",
+      "icon": "blend",
+      "summary": "Mix {a} and {b} at {t}",
+      "returns": "color",
+      "params": [
+        {
+          "name": "a",
+          "type": "color",
+          "required": false,
+          "default": "#FFFFFF"
+        },
+        {
+          "name": "b",
+          "type": "color",
+          "required": false,
+          "default": "#000000"
+        },
+        {
+          "name": "t",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "0 gives a, 1 gives b."
+        }
+      ]
+    },
+    {
+      "id": "core.color.alpha@1",
+      "kind": "signal",
+      "title": "Color with alpha",
+      "description": "The same color with another opacity (0 invisible, 1 solid).",
+      "icon": "palette",
+      "summary": "{color} with alpha {alpha}",
+      "returns": "color",
+      "params": [
+        {
+          "name": "color",
+          "type": "color",
+          "required": false,
+          "default": "#FFFFFF"
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "default": 0.5
+        }
+      ]
+    },
+    {
       "id": "unity.input.on-key-down@1",
       "kind": "trigger",
       "title": "On key down",
@@ -1035,7 +2091,7 @@
       "id": "unity.gameobject.destroy@1",
       "kind": "instruction",
       "title": "Destroy",
-      "description": "Destroys an object, after an optional delay in seconds.",
+      "description": "Destroys an object, after an optional delay in seconds. A copy made by Spawn with Reuse is turned off and kept for the next Spawn instead.",
       "icon": "trash-2",
       "summary": "Destroy {target}[ after {delay} s]",
       "params": [
@@ -1059,7 +2115,7 @@
       "title": "Spawn",
       "description": "Creates a copy of a prefab at an object's position, plus an offset.",
       "icon": "copy-plus",
-      "summary": "Spawn {prefab} at {at}[ + {offset}]",
+      "summary": "Spawn {prefab} at {at}[ + {offset}][, reuse: {reuse}][ as {save-as}]",
       "params": [
         {
           "name": "prefab",
@@ -1083,6 +2139,31 @@
             0,
             0
           ]
+        },
+        {
+          "name": "reuse",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Take a copy that was destroyed (or prepared) instead of making a new one: many bullets, coins or effects without hitches."
+        },
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "local",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "save-as",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "A variable that keeps the new copy, to move, change or destroy it later.",
+          "hint": "variable-name"
         }
       ]
     },
@@ -1353,6 +2434,2860 @@
           "type": "number",
           "required": false,
           "default": 0
+        }
+      ]
+    },
+    {
+      "id": "unity.lifecycle.on-enable@1",
+      "kind": "trigger",
+      "title": "When enabled",
+      "description": "Fires every time this object is turned on, the first time too. Pooled objects use it to start over when they are reused.",
+      "icon": "power",
+      "summary": "When this object is enabled",
+      "params": []
+    },
+    {
+      "id": "unity.lifecycle.on-visible@1",
+      "kind": "trigger",
+      "title": "When seen by a camera",
+      "description": "Fires when a camera starts to show this object's Renderer (the Scene view counts in the Editor).",
+      "icon": "eye",
+      "summary": "When a camera starts to see this object",
+      "params": []
+    },
+    {
+      "id": "unity.lifecycle.on-invisible@1",
+      "kind": "trigger",
+      "title": "When no camera sees it",
+      "description": "Fires when no camera shows this object's Renderer any more: pause far away effects or despawn what fell off screen.",
+      "icon": "eye-off",
+      "summary": "When no camera sees this object",
+      "params": []
+    },
+    {
+      "id": "unity.app.on-focus@1",
+      "kind": "trigger",
+      "title": "When the game gains or loses focus",
+      "description": "Fires when the player switches to another window or app and back: open the pause menu when it loses focus.",
+      "icon": "monitor-play",
+      "summary": "When the game {focus}",
+      "params": [
+        {
+          "name": "focus",
+          "type": "enum",
+          "required": false,
+          "default": "lost",
+          "values": [
+            "lost",
+            "gained"
+          ],
+          "optionLabels": {
+            "lost": "loses focus",
+            "gained": "gains focus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.on-collision-exit@1",
+      "kind": "trigger",
+      "title": "On collision end",
+      "description": "Fires when this object's collider stops touching another one. The other object becomes the run's Target.",
+      "icon": "boxes",
+      "summary": "When a collision ends[ with tag {tag}]",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "tag"
+        }
+      ]
+    },
+    {
+      "id": "unity.find.tagged@1",
+      "kind": "signal",
+      "title": "Objects with tag",
+      "description": "Every active object with a tag, as a list.",
+      "icon": "tag",
+      "summary": "Objects with tag {tag}",
+      "returns": "values",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "Enemy",
+          "hint": "tag"
+        }
+      ]
+    },
+    {
+      "id": "unity.find.with-component@1",
+      "kind": "signal",
+      "title": "Objects with component",
+      "description": "Every active object that has a kind of component, as a list: all the characters, all the lights.",
+      "icon": "blocks",
+      "summary": "Objects with {component}",
+      "returns": "values",
+      "params": [
+        {
+          "name": "component",
+          "type": "string",
+          "required": false,
+          "default": "Character",
+          "description": "The component's name, such as Character, Agent, Light or Rigidbody (Strand's own are found without the word Strand)."
+        }
+      ]
+    },
+    {
+      "id": "unity.find.children@1",
+      "kind": "signal",
+      "title": "Children of",
+      "description": "The active objects inside an object, as a list: the markers of a route, the slots of a shelf.",
+      "icon": "layers",
+      "summary": "Children of {target}[, all levels: {all}]",
+      "returns": "values",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "all",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Also their children, and so on."
+        }
+      ]
+    },
+    {
+      "id": "unity.find.nearest@1",
+      "kind": "signal",
+      "title": "Nearest",
+      "description": "The object of a list that is nearest to another, or nothing when the list has none.",
+      "icon": "locate-fixed",
+      "summary": "Nearest of {list} to {to}[ within {within} m]",
+      "returns": "object",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "within",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Only closer than this (0: any distance)."
+        }
+      ]
+    },
+    {
+      "id": "unity.find.by-distance@1",
+      "kind": "signal",
+      "title": "Sorted by distance",
+      "description": "The objects of a list in order of distance to another object.",
+      "icon": "arrow-up-down",
+      "summary": "{list} by distance to {to}[, {order}]",
+      "returns": "values",
+      "params": [
+        {
+          "name": "list",
+          "type": "values",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "required": false,
+          "default": "nearest",
+          "values": [
+            "nearest",
+            "farthest"
+          ],
+          "optionLabels": {
+            "nearest": "nearest first",
+            "farthest": "farthest first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unity.gameobject.parent@1",
+      "kind": "signal",
+      "title": "Parent of",
+      "description": "The object that holds this one, or nothing at the top of the scene.",
+      "icon": "arrow-up-from-line",
+      "summary": "Parent of {target}",
+      "returns": "object",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "unity.math.distance@1",
+      "kind": "signal",
+      "title": "Distance",
+      "description": "Meters between two objects.",
+      "icon": "ruler",
+      "summary": "Distance from {a} to {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "b",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "unity.math.point-distance@1",
+      "kind": "signal",
+      "title": "Distance between points",
+      "description": "Meters between two positions.",
+      "icon": "ruler",
+      "summary": "Distance from {a} to {b}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "a",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "b",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.math.direction@1",
+      "kind": "signal",
+      "title": "Direction",
+      "description": "The direction from one object to another, 1 m long.",
+      "icon": "move-right",
+      "summary": "Direction from {from} to {to}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "flat",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Ignore height: the direction along the ground."
+        }
+      ]
+    },
+    {
+      "id": "unity.math.angle@1",
+      "kind": "signal",
+      "title": "Angle to",
+      "description": "Degrees between where an object faces and another object, along the ground: 0 straight ahead, 90 to its right, -90 to its left, 180 behind.",
+      "icon": "compass",
+      "summary": "Angle from {from} to {to}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "to",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "unity.math.point-near@1",
+      "kind": "signal",
+      "title": "Point near",
+      "description": "A position next to an object, in its own directions: (0, 0, 2) is 2 m in front of it.",
+      "icon": "map-pin",
+      "summary": "{offset} from {target}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.math.vector-part@1",
+      "kind": "signal",
+      "title": "Part of vector",
+      "description": "One number of a vector (x, y or z), or its length.",
+      "icon": "move-3d",
+      "summary": "{part} of {vector}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "vector",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "required": false,
+          "default": "x",
+          "values": [
+            "x",
+            "y",
+            "z",
+            "length"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.math.add-vectors@1",
+      "kind": "signal",
+      "title": "Add vectors",
+      "description": "The sum of two vectors: a position moved by an offset.",
+      "icon": "plus",
+      "summary": "{a} + {b}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "a",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "b",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.math.scale-vector@1",
+      "kind": "signal",
+      "title": "Scale vector",
+      "description": "A vector multiplied by a number: a direction made longer or shorter.",
+      "icon": "scaling",
+      "summary": "{vector} × {by}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "vector",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "by",
+          "type": "number",
+          "required": false,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "unity.transform.direction@1",
+      "kind": "signal",
+      "title": "Facing direction",
+      "description": "Where an object faces (or its right or up), 1 m long.",
+      "icon": "move-right",
+      "summary": "{axis} of {target}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "axis",
+          "type": "enum",
+          "required": false,
+          "default": "forward",
+          "values": [
+            "forward",
+            "right",
+            "up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.transform.set-position@1",
+      "kind": "instruction",
+      "title": "Set position",
+      "description": "Puts an object at a position at once (a teleport). For characters prefer the Character module's Teleport.",
+      "icon": "map-pin",
+      "summary": "Put {target} at {position}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.transform.look-at@1",
+      "kind": "instruction",
+      "title": "Look at",
+      "description": "Turns an object at once to face another.",
+      "icon": "scan-eye",
+      "summary": "Turn {target} to face {at}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "flat",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Only turn around the vertical axis."
+        }
+      ]
+    },
+    {
+      "id": "unity.transform.set-parent@1",
+      "kind": "instruction",
+      "title": "Set parent",
+      "description": "Puts an object inside another, so it moves with it: a torch in a hand, a box on a platform.",
+      "icon": "layers",
+      "summary": "Put {target} inside {parent}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "parent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Leave empty to move it to the top of the scene."
+        },
+        {
+          "name": "keep-place",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "Stay where it is in the world; otherwise it jumps to the parent's position."
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.add-force@1",
+      "kind": "instruction",
+      "title": "Push",
+      "description": "Pushes an object that has a Rigidbody or a Rigidbody 2D. 2D bodies use x and y.",
+      "icon": "move-right",
+      "summary": "Push {target} by {force}[ as {mode}][ ({space} space)]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "force",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "push",
+          "values": [
+            "push",
+            "velocity",
+            "force"
+          ],
+          "optionLabels": {
+            "push": "a push (mass counts)",
+            "velocity": "a speed change (mass ignored)",
+            "force": "a force for this frame"
+          }
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "world",
+          "values": [
+            "world",
+            "self"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.set-velocity@1",
+      "kind": "instruction",
+      "title": "Set velocity",
+      "description": "Sets the speed and direction of a Rigidbody or Rigidbody 2D: (0, 0, 0) stops it.",
+      "icon": "gauge",
+      "summary": "Set velocity of {target} to {velocity}",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "velocity",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.explode@1",
+      "kind": "instruction",
+      "title": "Explosion",
+      "description": "Pushes every Rigidbody and Rigidbody 2D in a radius away from a point, harder the closer it is.",
+      "icon": "zap",
+      "summary": "Explosion at {at}[ + {offset}], {radius} m, force {force}",
+      "params": [
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": 5
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 10
+        },
+        {
+          "name": "lift",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "Extra push upward, so things fly."
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.overlap@1",
+      "kind": "signal",
+      "title": "Objects in area",
+      "description": "Every object whose collider is inside an area, nearest first: who is in the blast, which crates are on the plate.",
+      "icon": "scan",
+      "summary": "Objects in {shape} {size} at {at}[ with tag {tag}]",
+      "returns": "values",
+      "params": [
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "shape",
+          "type": "enum",
+          "required": false,
+          "default": "sphere",
+          "values": [
+            "sphere",
+            "box",
+            "circle-2d",
+            "box-2d"
+          ]
+        },
+        {
+          "name": "size",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            3,
+            3,
+            3
+          ],
+          "description": "A sphere or circle uses x as its radius; a box uses the whole size."
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only objects with this tag (empty: any).",
+          "hint": "tag"
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.ray-hits@1",
+      "kind": "condition",
+      "title": "Ray hits",
+      "description": "True when a straight line from an object hits something within a distance (the object's own colliders are skipped). With a tag, the first thing hit must have it: a line of sight.",
+      "icon": "crosshair",
+      "summary": "Ray from {from} toward {direction} hits[ {tag}] within {distance} m",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Where the ray starts, from the object, in its own directions: (0, 1, 0) is 1 m up."
+        },
+        {
+          "name": "direction",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ],
+          "description": "In the object's own directions: (0, 0, 1) is straight ahead."
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 10
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "tag"
+        },
+        {
+          "name": "2d",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Use 2D colliders."
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.ray-object@1",
+      "kind": "signal",
+      "title": "Object hit by ray",
+      "description": "What a straight line from an object hits first, or nothing.",
+      "icon": "crosshair",
+      "summary": "What a ray from {from} toward {direction} hits",
+      "returns": "object",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Where the ray starts, from the object, in its own directions: (0, 1, 0) is 1 m up."
+        },
+        {
+          "name": "direction",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ],
+          "description": "In the object's own directions: (0, 0, 1) is straight ahead."
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 10
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "tag"
+        },
+        {
+          "name": "2d",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Use 2D colliders."
+        }
+      ]
+    },
+    {
+      "id": "unity.physics.ray-point@1",
+      "kind": "signal",
+      "title": "Point hit by ray",
+      "description": "Where a straight line from an object hits, or its far end when it hits nothing: for lasers and aim points.",
+      "icon": "crosshair",
+      "summary": "Where a ray from {from} toward {direction} hits",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Where the ray starts, from the object, in its own directions: (0, 1, 0) is 1 m up."
+        },
+        {
+          "name": "direction",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            1
+          ],
+          "description": "In the object's own directions: (0, 0, 1) is straight ahead."
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 10
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "hint": "tag"
+        },
+        {
+          "name": "2d",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Use 2D colliders."
+        }
+      ]
+    },
+    {
+      "id": "unity.app.platform@1",
+      "kind": "condition",
+      "title": "Platform is",
+      "description": "True when the game runs on a platform: show touch controls on mobile, other texts on consoles.",
+      "icon": "monitor-play",
+      "summary": "Running on {platform}",
+      "params": [
+        {
+          "name": "platform",
+          "type": "enum",
+          "required": false,
+          "default": "mobile",
+          "values": [
+            "editor",
+            "windows",
+            "mac",
+            "linux",
+            "android",
+            "ios",
+            "web",
+            "console",
+            "mobile",
+            "desktop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unity.app.quit@1",
+      "kind": "instruction",
+      "title": "Quit game",
+      "description": "Closes the game (in the Editor it stops Play mode).",
+      "icon": "power",
+      "summary": "Quit the game",
+      "params": []
+    },
+    {
+      "id": "unity.app.time-scale@1",
+      "kind": "instruction",
+      "title": "Set time scale",
+      "description": "Slows down, speeds up or pauses game time: slow motion, pause menus. Waits that use real time keep going.",
+      "icon": "timer",
+      "summary": "Set time scale to {scale}[ over {seconds} s]",
+      "params": [
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "1 normal, 0.5 slow motion, 0 paused."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Ease to it over this many real seconds."
+        }
+      ]
+    },
+    {
+      "id": "unity.app.cursor@1",
+      "kind": "instruction",
+      "title": "Set cursor",
+      "description": "Shows or hides the mouse cursor and locks it: free it for menus, lock it for aiming.",
+      "icon": "mouse-pointer-click",
+      "summary": "Cursor visible: {visible}[, {lock}]",
+      "params": [
+        {
+          "name": "visible",
+          "type": "bool",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "lock",
+          "type": "enum",
+          "required": false,
+          "default": "none",
+          "values": [
+            "none",
+            "locked",
+            "confined"
+          ],
+          "optionLabels": {
+            "locked": "locked in the middle",
+            "confined": "kept in the window"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unity.pool.prepare@1",
+      "kind": "instruction",
+      "title": "Prepare copies",
+      "description": "Makes copies of a prefab ahead of time, off, so Spawn with Reuse gets them without a hitch: bullets, coins, effects.",
+      "icon": "boxes",
+      "summary": "Prepare {count} copies of {prefab}",
+      "params": [
+        {
+          "name": "prefab",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "prefab"
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "required": false,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "audio.sound.play@1",
+      "kind": "instruction",
+      "title": "Play sound",
+      "description": "Plays a clip once on a channel: sound effects, ambient, voice or UI.",
+      "icon": "volume-2",
+      "summary": "Play {clip}[ on {channel}][ {space}][ at {volume}× volume][ {mode}]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "sfx",
+          "values": [
+            "sfx",
+            "ambient",
+            "voice",
+            "ui"
+          ],
+          "optionLabels": {
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "pitch",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "2d",
+          "values": [
+            "2d",
+            "3d"
+          ],
+          "description": "3D plays at the position of the 'at' object, so it gets quieter with distance.",
+          "optionLabels": {
+            "2d": "in 2D",
+            "3d": "in 3D"
+          }
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "description": "Wait: the next Instruction starts when the sound ends.",
+          "optionLabels": {
+            "continue": "without waiting",
+            "wait": "and wait"
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio.music.play@1",
+      "kind": "instruction",
+      "title": "Play music",
+      "description": "Plays a music track, crossfading from the current one. Playing the track that is already on does nothing.",
+      "icon": "music",
+      "summary": "Play music {clip}[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "loop",
+          "type": "bool",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "audio.music.stop@1",
+      "kind": "instruction",
+      "title": "Stop music",
+      "description": "Fades out and stops the music.",
+      "icon": "volume-x",
+      "summary": "Stop music[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.channel.set-volume@1",
+      "kind": "instruction",
+      "title": "Set volume",
+      "description": "Sets the volume (0 to 1) of a channel or of everything (master). Handy for options menus.",
+      "icon": "sliders-horizontal",
+      "summary": "Set {channel} volume to {volume}",
+      "params": [
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "master",
+          "values": [
+            "master",
+            "sfx",
+            "ambient",
+            "voice",
+            "music",
+            "ui"
+          ],
+          "optionLabels": {
+            "master": "Master",
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "music": "Music",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.channel.stop@1",
+      "kind": "instruction",
+      "title": "Stop sounds",
+      "description": "Stops every sound playing on a channel.",
+      "icon": "square",
+      "summary": "Stop {channel} sounds[ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "all",
+          "values": [
+            "all",
+            "sfx",
+            "ambient",
+            "voice",
+            "music",
+            "ui"
+          ],
+          "optionLabels": {
+            "all": "All",
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "music": "Music",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "audio.ambient.play@1",
+      "kind": "instruction",
+      "title": "Play ambient",
+      "description": "Plays a looping ambient sound that fades in: wind, rain, a river, a crowd. Several can play at once; playing one that is already on does nothing.",
+      "icon": "wind",
+      "summary": "Play ambient {clip}[ {space}][ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "space",
+          "type": "enum",
+          "required": false,
+          "default": "2d",
+          "values": [
+            "2d",
+            "3d"
+          ],
+          "description": "Around an object: heard near the 'at' object, silent at 'range' meters.",
+          "optionLabels": {
+            "2d": "everywhere",
+            "3d": "around an object"
+          }
+        },
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "range",
+          "type": "number",
+          "required": false,
+          "default": 15
+        }
+      ]
+    },
+    {
+      "id": "audio.ambient.stop@1",
+      "kind": "instruction",
+      "title": "Stop ambient",
+      "description": "Fades out an ambient sound, or all of them.",
+      "icon": "wind",
+      "summary": "Stop ambient[ {clip}][ with a {fade} s fade]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "Leave empty to stop every ambient sound.",
+          "hint": "audio"
+        },
+        {
+          "name": "fade",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.voice.play@1",
+      "kind": "instruction",
+      "title": "Play voice",
+      "description": "Plays a voice line on the Voice channel: barks, lines of dialogue, a narrator.",
+      "icon": "audio-lines",
+      "summary": "{speaker} says {clip}[ {mode}]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        },
+        {
+          "name": "speaker",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Who says it. A speaker says one line at a time: a new line stops the old one."
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 1
+        },
+        {
+          "name": "3d",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Heard from the speaker's position, quieter far away."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "continue",
+          "values": [
+            "continue",
+            "wait"
+          ],
+          "optionLabels": {
+            "continue": "without waiting",
+            "wait": "and wait"
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio.channel.fade@1",
+      "kind": "instruction",
+      "title": "Fade volume",
+      "description": "Changes a channel's volume smoothly: lower the music while someone talks, then bring it back.",
+      "icon": "sliders-horizontal",
+      "summary": "Fade {channel} volume to {volume} in {seconds} s",
+      "params": [
+        {
+          "name": "channel",
+          "type": "enum",
+          "required": false,
+          "default": "music",
+          "values": [
+            "master",
+            "sfx",
+            "ambient",
+            "voice",
+            "music",
+            "ui"
+          ],
+          "optionLabels": {
+            "master": "Master",
+            "sfx": "SFX",
+            "ambient": "Ambient",
+            "voice": "Voice",
+            "music": "Music",
+            "ui": "UI"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "required": false,
+          "default": 0.3
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.mixer.snapshot@1",
+      "kind": "instruction",
+      "title": "Mixer snapshot",
+      "description": "Blends an Audio Mixer to one of its snapshots: muffled sound underwater, an echo in a cave. Send channels to the mixer with an Audio Mixer Routing component.",
+      "icon": "blend",
+      "summary": "Blend the mixer to {snapshot} in {seconds} s",
+      "params": [
+        {
+          "name": "snapshot",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio-snapshot"
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "audio.music.is-playing@1",
+      "kind": "condition",
+      "title": "Music is playing",
+      "description": "True while music plays. Choose a clip to check for that track.",
+      "icon": "music-2",
+      "summary": "Music is playing[ {clip}]",
+      "params": [
+        {
+          "name": "clip",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "audio"
+        }
+      ]
+    },
+    {
+      "id": "character.prop.attach@1",
+      "kind": "instruction",
+      "title": "Attach prop",
+      "description": "Puts a copy of a prefab on a bone of a humanoid character, so it moves with it: a sword in the hand, a hat, a backpack. Non-humanoid characters get it on their body.",
+      "icon": "hand-grab",
+      "summary": "Attach {prefab} to {bone} of {character}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "prefab",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "hint": "prefab"
+        },
+        {
+          "name": "bone",
+          "type": "enum",
+          "required": false,
+          "default": "right-hand",
+          "values": [
+            "right-hand",
+            "left-hand",
+            "head",
+            "chest",
+            "spine",
+            "hips",
+            "right-foot",
+            "left-foot",
+            "root"
+          ],
+          "optionLabels": {
+            "right-hand": "right hand",
+            "left-hand": "left hand",
+            "right-foot": "right foot",
+            "left-foot": "left foot",
+            "root": "whole body"
+          }
+        },
+        {
+          "name": "offset",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Meters from the bone, in its own directions."
+        },
+        {
+          "name": "rotation",
+          "type": "vector3",
+          "required": false,
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "description": "Degrees, turned from the bone."
+        },
+        {
+          "name": "scope",
+          "type": "enum",
+          "required": false,
+          "default": "local",
+          "values": [
+            "global",
+            "local"
+          ]
+        },
+        {
+          "name": "save-as",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "A variable that keeps the prop, to change it later.",
+          "hint": "variable-name"
+        }
+      ]
+    },
+    {
+      "id": "character.prop.remove@1",
+      "kind": "instruction",
+      "title": "Remove prop",
+      "description": "Removes the props made from a prefab (or all of them) from a character.",
+      "icon": "hand",
+      "summary": "Remove[ {prefab}] props of {character}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "prefab",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "Leave empty to remove every prop.",
+          "hint": "prefab"
+        }
+      ]
+    },
+    {
+      "id": "character.clothes.wear@1",
+      "kind": "instruction",
+      "title": "Wear",
+      "description": "Dresses a character in clothes that bend with its body: armor, a jacket, a helmet made for the same rig. Wearing the same prefab twice does nothing.",
+      "icon": "person-standing",
+      "summary": "{character} wears {prefab}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "prefab",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "Clothes: a prefab with a Skinned Mesh Renderer rigged to a skeleton with the same bone names.",
+          "hint": "prefab"
+        }
+      ]
+    },
+    {
+      "id": "character.clothes.take-off@1",
+      "kind": "instruction",
+      "title": "Take off",
+      "description": "Takes clothes put on with Wear off a character.",
+      "icon": "person-standing",
+      "summary": "{character} takes off[ {prefab}]",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character. Self by default."
+        },
+        {
+          "name": "prefab",
+          "type": "asset",
+          "required": false,
+          "default": null,
+          "description": "Leave empty to take off all the clothes put on with Wear.",
+          "hint": "prefab"
+        }
+      ]
+    },
+    {
+      "id": "destruction.limb.sever@1",
+      "kind": "instruction",
+      "title": "Sever a limb",
+      "description": "Cuts a limb off a character with a Strand Dismember (an arm takes its forearm along): it flies off as a piece with its own physics, and the stump is capped. Losing a lethal limb empties its health. Finishes with ok = false when the limb is already off.",
+      "icon": "bone",
+      "summary": "sever {character}'s {limb}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        },
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "head",
+          "values": [
+            "random",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "random": "A random one still on",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 6,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The limb flies away from this object. Empty: outward from the body.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.limb.mend@1",
+      "kind": "instruction",
+      "title": "Mend limbs",
+      "description": "Puts every limb of a character back on and forgets their wounds (a respawn, a revive). The pieces already cut off stay where they are until they fade.",
+      "icon": "heart-pulse",
+      "summary": "mend {character}'s limbs",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.limb.is-severed@1",
+      "kind": "condition",
+      "title": "Limb is severed",
+      "description": "True when a character has lost that limb (or any limb).",
+      "icon": "bone",
+      "summary": "{character}'s {limb} is severed",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        },
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "any": "Any limb",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.damage@1",
+      "kind": "instruction",
+      "title": "Damage an object",
+      "description": "Takes health off a Strand Destructible, as a hit does; at 0 it breaks into pieces. Finishes with ok = false when it is not destructible or already broken.",
+      "icon": "brick-wall",
+      "summary": "damage {object} by {amount}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Health it takes off. At 0 the object breaks.",
+          "label": "Amount"
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "It breaks away from this object. Empty: from its middle.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.break@1",
+      "kind": "instruction",
+      "title": "Break",
+      "description": "Breaks a Strand Destructible into pieces now, whatever its health (a trap, a cutscene). An explosive one blows up. Finishes with ok = false when it is already broken.",
+      "icon": "brick-wall",
+      "summary": "break {object}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The pieces fly away from this object. Empty: from its middle.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.rebuild@1",
+      "kind": "instruction",
+      "title": "Rebuild",
+      "description": "Makes a broken Strand Destructible whole again where it started, with full health. Finishes with ok = false when it is not broken.",
+      "icon": "refresh-cw",
+      "summary": "rebuild {object}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.is-broken@1",
+      "kind": "condition",
+      "title": "Is broken",
+      "description": "True while a Strand Destructible lies in pieces.",
+      "icon": "brick-wall",
+      "summary": "{object} is broken",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.event.on-sever@1",
+      "kind": "trigger",
+      "title": "When a limb is severed",
+      "description": "Fires on a character's own Events when it loses a limb (by a hit or Sever a limb). Args: limb, lethal (true when losing it kills). Other: who cut it.",
+      "icon": "bone",
+      "summary": "When[ its {limb}] is severed",
+      "params": [
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "any": "Any limb",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "destruction.event.on-break@1",
+      "kind": "trigger",
+      "title": "When it breaks",
+      "description": "Fires on a Strand Destructible's own Events when it breaks into pieces. Other: what broke it.",
+      "icon": "brick-wall",
+      "summary": "When it breaks",
+      "params": []
+    },
+    {
+      "id": "input.button.on-press@1",
+      "kind": "trigger",
+      "title": "On press",
+      "description": "Fires when a key or button goes down.",
+      "icon": "arrow-down-to-line",
+      "summary": "On press {binding}",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.button.on-release@1",
+      "kind": "trigger",
+      "title": "On release",
+      "description": "Fires when a key or button goes up.",
+      "icon": "arrow-up-from-line",
+      "summary": "On release {binding}",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.button.is-held@1",
+      "kind": "condition",
+      "title": "Is held",
+      "description": "True while a key or button is held down.",
+      "icon": "keyboard",
+      "summary": "{binding} is held",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "<Keyboard>/space",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.axis.vector@1",
+      "kind": "signal",
+      "title": "Direction",
+      "description": "A direction from WASD, arrow keys, a stick or a Vector2 action, each axis from -1 to 1.",
+      "icon": "gamepad-2",
+      "summary": "Direction from {binding}",
+      "returns": "vector2",
+      "params": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "wasd",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
+          "hint": "input"
+        }
+      ]
+    },
+    {
+      "id": "input.move.with-input@1",
+      "kind": "instruction",
+      "title": "Move with input",
+      "description": "Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor. An object with a Character Controller stops at walls.",
+      "icon": "gamepad-2",
+      "summary": "Move {target} with {binding} at {speed}[ on {plane}][, stay on screen: {onScreen}]",
+      "params": [
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": "wasd|arrows|<Gamepad>/leftStick",
+          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
+          "hint": "input"
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "default": 6,
+          "description": "Units per second at full tilt."
+        },
+        {
+          "name": "plane",
+          "type": "enum",
+          "required": false,
+          "default": "xy",
+          "values": [
+            "xy",
+            "xz"
+          ],
+          "description": "XY moves right and up, for 2D games. XZ moves right and forward, for 3D games on the ground.",
+          "optionLabels": {
+            "xy": "XY (2D, top-down shooters)",
+            "xz": "XZ (3D ground)"
+          }
+        },
+        {
+          "name": "onScreen",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "Keep the object inside the main camera's view.",
+          "label": "Stay on screen"
+        },
+        {
+          "name": "margin",
+          "type": "number",
+          "required": false,
+          "default": 0.5,
+          "description": "Distance from the screen edges, in units, when Stay on screen is on."
+        }
+      ]
+    },
+    {
+      "id": "input.pointer.position@1",
+      "kind": "signal",
+      "title": "Pointer position",
+      "description": "The mouse or touch position in screen pixels.",
+      "icon": "mouse-pointer-click",
+      "summary": "Pointer position",
+      "returns": "vector2",
+      "params": []
+    },
+    {
+      "id": "inventory.equip.put-on@1",
+      "kind": "instruction",
+      "title": "Put on",
+      "description": "Puts an item on in its Equip Slot (its model shows on the body), taking off what was there. ok = false when the character has no such slot or its bag lacks the item.",
+      "icon": "shield-check",
+      "summary": "{character} puts on {item}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with a Strand Equipment.",
+          "label": "Character"
+        }
+      ]
+    },
+    {
+      "id": "inventory.equip.take-off@1",
+      "kind": "instruction",
+      "title": "Take off",
+      "description": "Takes off what a slot wears; the item stays in the bag. ok = false when nothing was worn there.",
+      "icon": "shield-off",
+      "summary": "{character} takes off {what}",
+      "params": [
+        {
+          "name": "what",
+          "type": "string",
+          "required": true,
+          "description": "A slot's name (head, hip) or the worn item's id."
+        },
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with a Strand Equipment.",
+          "label": "Character"
+        }
+      ]
+    },
+    {
+      "id": "inventory.equip.is-worn@1",
+      "kind": "condition",
+      "title": "Is wearing",
+      "description": "True while the character wears the item in one of its Strand Equipment slots.",
+      "icon": "shield-check",
+      "summary": "{character} wears {item}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": true,
+          "description": "The item's id.",
+          "hint": "item"
+        },
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with a Strand Equipment.",
+          "label": "Character"
+        }
+      ]
+    },
+    {
+      "id": "inventory.equip.worn@1",
+      "kind": "signal",
+      "title": "Worn in slot",
+      "description": "The id of the item a slot wears, or an empty text.",
+      "icon": "shield",
+      "summary": "item worn on {slot} of {character}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "slot",
+          "type": "string",
+          "required": true,
+          "description": "The slot's name: head, hip, back."
+        },
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with a Strand Equipment.",
+          "label": "Character"
+        }
+      ]
+    },
+    {
+      "id": "inventory.equip.on-change@1",
+      "kind": "trigger",
+      "title": "When equipment changes",
+      "description": "Fires when a character puts an item on or takes it off (also when the item leaves its bag). Target is the character; Args: item, name, slot, worn (true when put on).",
+      "icon": "shield",
+      "summary": "When {item} is {change} by {character}",
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "The item's id, or a kind of items. Empty means any.",
+          "hint": "item"
+        },
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object with a Strand Equipment.",
+          "label": "Character"
+        },
+        {
+          "name": "change",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "on",
+            "off"
+          ],
+          "optionLabels": {
+            "any": "on or off",
+            "on": "put on",
+            "off": "taken off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.set@1",
+      "kind": "instruction",
+      "title": "Set awareness",
+      "description": "Sets what a guard knows about a target, as if it just sensed it where it is now. Stage Triggers fire when the stage changes.",
+      "icon": "gauge",
+      "summary": "Set awareness of {agent} about {target} to {value}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "0 to 1: 0.2 suspicious, 0.6 alert, 1 aware."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.add@1",
+      "kind": "instruction",
+      "title": "Add awareness",
+      "description": "Raises (or lowers) what a guard knows about a target, as if it just sensed it where it is now.",
+      "icon": "trending-up",
+      "summary": "Add {amount} to awareness of {agent} about {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 0.25,
+          "description": "Added to its awareness (0 to 1). Negative lowers it."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.forget@1",
+      "kind": "instruction",
+      "title": "Forget target",
+      "description": "Clears what a guard knows about a target: awareness 0 and no last known position.",
+      "icon": "rotate-ccw",
+      "summary": "{agent} forgets {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.share@1",
+      "kind": "instruction",
+      "title": "Alert others",
+      "description": "Shares what a guard knows with the guards near it: each takes its awareness of every target (when higher than its own) and where it last was. Their stage Triggers fire. Finishes with ok = false when nobody was near.",
+      "icon": "users",
+      "summary": "{agent} alerts guards within {radius} m",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": 15,
+          "description": "Guards within this distance hear it, in meters. Walls do not matter: it is a shout or a radio."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 1,
+          "description": "How much of its awareness they take: 1 all of it, 0.5 half.",
+          "label": "Share"
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.is@1",
+      "kind": "condition",
+      "title": "Awareness is at least",
+      "description": "True when a guard's awareness of a target has reached a stage: suspicious (0.2), alert (0.6) or aware (1).",
+      "icon": "gauge",
+      "summary": "{agent} is at least {stage} about {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        },
+        {
+          "name": "stage",
+          "type": "enum",
+          "required": false,
+          "default": "alert",
+          "values": [
+            "suspicious",
+            "alert",
+            "aware"
+          ],
+          "description": "Suspicious from 0.2, alert from 0.6, aware at 1."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.value@1",
+      "kind": "signal",
+      "title": "Awareness",
+      "description": "How much a guard knows about a target, 0 to 1.",
+      "icon": "gauge",
+      "summary": "awareness of {agent} about {target}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.stage@1",
+      "kind": "signal",
+      "title": "Awareness stage",
+      "description": "none, suspicious, alert or aware.",
+      "icon": "tag",
+      "summary": "stage of {agent} about {target}",
+      "returns": "string",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.last-known@1",
+      "kind": "signal",
+      "title": "Last known position",
+      "description": "Where the guard last sensed the target: saw it, felt it, heard it or smelled its trail. Its own position if never. Move there to search.",
+      "icon": "map-pin",
+      "summary": "where {agent} last sensed {target}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.awareness.on-change@1",
+      "kind": "trigger",
+      "title": "When awareness changes",
+      "description": "Fires on a guard's own Events when its awareness of a target reaches a new stage, going up or down. Target is that target. Args: stage, previous, awareness.",
+      "icon": "activity",
+      "summary": "When awareness[ becomes {stage}]",
+      "params": [
+        {
+          "name": "stage",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "none",
+            "suspicious",
+            "alert",
+            "aware"
+          ],
+          "description": "Suspicious from 0.2, alert from 0.6, aware at 1.",
+          "optionLabels": {
+            "any": "any stage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "perception.sense.sees@1",
+      "kind": "condition",
+      "title": "Sees",
+      "description": "True when the guard's sight caught the target on the last frame (in its view, lit enough, not behind a wall). Unlike Behavior's Can see, light, cover and camouflage count.",
+      "icon": "eye",
+      "summary": "{agent} sees {target}",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.sense.set@1",
+      "kind": "instruction",
+      "title": "Turn a sense on or off",
+      "description": "Blinds, deafens or numbs a guard (a flashbang, earplugs, sleep), or gives the sense back.",
+      "icon": "toggle-right",
+      "summary": "Turn {sense} of {agent}[ on: {on}]",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "sense",
+          "type": "enum",
+          "required": false,
+          "default": "sight",
+          "values": [
+            "sight",
+            "hearing",
+            "smell",
+            "feel"
+          ]
+        },
+        {
+          "name": "on",
+          "type": "bool",
+          "required": false,
+          "default": false,
+          "description": "On gives the sense back (if its Strand Perception has it)."
+        }
+      ]
+    },
+    {
+      "id": "perception.noise.make@1",
+      "kind": "instruction",
+      "title": "Make a noise",
+      "description": "Makes a noise for the Perception module. Guards that hear it remember where (Last heard position) and fire \"When it hears\"; a noise made by a target they watch raises their awareness up to alert. Finishes with ok = false when nobody heard it.",
+      "icon": "megaphone",
+      "summary": "Make a “{tag}” noise at {at}[ heard up to {radius} m]",
+      "params": [
+        {
+          "name": "at",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "Where the noise comes from. It is the Target of the runs it starts, and when guards watch it (the player's footsteps, a shot) their awareness of it rises."
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "How far it is heard, in meters: less through walls and over din, more by keen ears."
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "noise",
+          "description": "A name for the sound, such as shot, stone or alarm. \"When it hears\" can filter by it."
+        }
+      ]
+    },
+    {
+      "id": "perception.sense.last-heard@1",
+      "kind": "signal",
+      "title": "Last heard position",
+      "description": "Where the guard last heard a noise. Its own position if it never heard one.",
+      "icon": "audio-lines",
+      "summary": "where {agent} last heard a noise",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "perception.sense.on-hear@1",
+      "kind": "trigger",
+      "title": "When it hears",
+      "description": "Fires on a guard's own Events when it hears a noise. Footsteps of the targets it watches are noises too (tag footsteps). Target is the object that made it. Args: tag, position, loudness (0 to 1), distance.",
+      "icon": "ear",
+      "summary": "When it hears[ “{tag}”]",
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Only noises with this tag (footsteps, shot…). Empty means any noise."
+        }
+      ]
+    },
+    {
+      "id": "perception.scent.follow@1",
+      "kind": "signal",
+      "title": "Scent to follow",
+      "description": "The freshest point of the target's scent trail within the guard's smell range. Moving there again and again follows the trail to the target. Its last known position (or its own) when it smells nothing.",
+      "icon": "wind",
+      "summary": "scent of {target} for {agent}",
+      "returns": "vector3",
+      "params": [
+        {
+          "name": "agent",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The guard. Self by default."
+        },
+        {
+          "name": "target",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "What it senses, such as the player."
+        }
+      ]
+    },
+    {
+      "id": "perception.light.at@1",
+      "kind": "signal",
+      "title": "Light on",
+      "description": "How lit an object is, 0 (pitch dark) to 1: the ambient light plus every light that reaches it.",
+      "icon": "lightbulb",
+      "summary": "light on {object}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "perception.light.is-lit@1",
+      "kind": "condition",
+      "title": "Is in light",
+      "description": "True when an object stands in light at least this bright. Hide in the shadows when it is false.",
+      "icon": "lightbulb",
+      "summary": "{object} is in light[ of at least {light}]",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "light",
+          "type": "number",
+          "required": false,
+          "default": 0.4,
+          "description": "0 to 1.",
+          "label": "At least"
+        }
+      ]
+    },
+    {
+      "id": "perception.light.set-ambient@1",
+      "kind": "instruction",
+      "title": "Set ambient light",
+      "description": "Sets the light everywhere, added to the lights' own: lower it at night.",
+      "icon": "lightbulb",
+      "summary": "Set ambient light to {light}",
+      "params": [
+        {
+          "name": "light",
+          "type": "number",
+          "required": false,
+          "default": 0.25,
+          "description": "0 pitch dark (only lights show you), 1 broad daylight."
+        }
+      ]
+    },
+    {
+      "id": "perception.din.at@1",
+      "kind": "signal",
+      "title": "Din at",
+      "description": "How loud the place is, 0 to 1: noises are heard that much less far there.",
+      "icon": "volume-2",
+      "summary": "din at {object}",
+      "returns": "number",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "perception.din.set-ambient@1",
+      "kind": "instruction",
+      "title": "Set background din",
+      "description": "Sets the din everywhere (rain, an alarm): noises are heard less far. Loud places add their own with Strand Din.",
+      "icon": "volume-2",
+      "summary": "Set background din to {din}",
+      "params": [
+        {
+          "name": "din",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "0 silent, 0.5 a storm (noises carry half as far), 1 nothing is heard."
+        }
+      ]
+    },
+    {
+      "id": "perception.evidence.tamper@1",
+      "kind": "instruction",
+      "title": "Tamper with evidence",
+      "description": "Marks an object as tampered with (a door left open, a stolen painting, a knocked-out guard): guards that see it notice it. Finishes with ok = false when it already was.",
+      "icon": "triangle-alert",
+      "summary": "Tamper with {evidence}",
+      "params": [
+        {
+          "name": "evidence",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "perception.evidence.restore@1",
+      "kind": "instruction",
+      "title": "Restore evidence",
+      "description": "Puts the object back as it was: nobody notices it any more. Tampering with it again is noticed again. Finishes with ok = false when it was not tampered with.",
+      "icon": "archive-restore",
+      "summary": "Restore {evidence}",
+      "params": [
+        {
+          "name": "evidence",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "perception.evidence.is-tampered@1",
+      "kind": "condition",
+      "title": "Evidence is tampered",
+      "description": "True while the object is tampered with.",
+      "icon": "triangle-alert",
+      "summary": "{evidence} is tampered with",
+      "params": [
+        {
+          "name": "evidence",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "perception.evidence.on-notice@1",
+      "kind": "trigger",
+      "title": "When it notices evidence",
+      "description": "Fires on a guard's own Events when it sees a tampered object for the first time (again after each new tamper). Target is the object. Args: position.",
+      "icon": "scan-eye",
+      "summary": "When it notices evidence",
+      "params": []
+    },
+    {
+      "id": "save.game.save@1",
+      "kind": "instruction",
+      "title": "Save game",
+      "description": "Writes global variables and every Save State object of the open scenes to a slot.",
+      "icon": "save",
+      "summary": "Save the game[ to slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        },
+        {
+          "name": "globals",
+          "type": "bool",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "save.game.load@1",
+      "kind": "instruction",
+      "title": "Load game",
+      "description": "Restores a slot into the open scenes. Finishes with ok = false when the slot is empty, so an Else can handle it.",
+      "icon": "folder-open",
+      "summary": "Load the game[ from slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.delete@1",
+      "kind": "instruction",
+      "title": "Delete save",
+      "description": "Deletes the save file of a slot.",
+      "icon": "trash-2",
+      "summary": "Delete the save[ in slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.exists@1",
+      "kind": "condition",
+      "title": "Save exists",
+      "description": "True when the slot has a save file. Use it to show or hide a Continue button.",
+      "icon": "database",
+      "summary": "A save exists[ in slot {slot}]",
+      "params": [
+        {
+          "name": "slot",
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Save slot number, for several save files."
+        }
+      ]
+    },
+    {
+      "id": "save.game.on-load@1",
+      "kind": "trigger",
+      "title": "On game loaded",
+      "description": "Fires after a Load game Instruction restores a save, so Events can refresh what they show.",
+      "icon": "archive-restore",
+      "summary": "After the game loads",
+      "params": []
+    },
+    {
+      "id": "shooter.gun.set-aim@1",
+      "kind": "instruction",
+      "title": "Set gun aim",
+      "description": "Changes how player guns aim: when a level turns to a top-down or a side view, its guns aim at the cursor instead of the middle of the screen.",
+      "icon": "crosshair",
+      "summary": "Guns of {gun} aim by {mode}",
+      "params": [
+        {
+          "name": "gun",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "A gun, or what carries guns (a player with a Loadout): every Strand Gun on it and under it. Self by default."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": "camera",
+          "values": [
+            "camera",
+            "mouse",
+            "side",
+            "muzzle"
+          ],
+          "description": "camera: where the camera looks (third and first person). mouse: at the cursor on the ground, or along the right stick (top-down). side: at the cursor across a side view. muzzle: where the muzzle points."
         }
       ]
     },
@@ -2254,457 +6189,80 @@
       ]
     },
     {
-      "id": "audio.sound.play@1",
+      "id": "vfx.death.play@1",
       "kind": "instruction",
-      "title": "Play sound",
-      "description": "Plays a clip once on a channel: sound effects, ambient, voice or UI.",
-      "icon": "volume-2",
-      "summary": "Play {clip}[ on {channel}][ {space}][ at {volume}× volume][ {mode}]",
+      "title": "Play death effect",
+      "description": "Plays a character's Strand Death Effect now, made from its body as it is posed at this moment, and hides the body. For deaths that Events decide (a cutscene, a trap, the end of a death animation) and for characters without Strand Stats. Finishes with ok = false when it has no Strand Death Effect or its body is already hidden.",
+      "icon": "sparkles",
+      "summary": "play {character}'s death effect",
       "params": [
         {
-          "name": "clip",
-          "type": "asset",
-          "required": false,
-          "default": null,
-          "hint": "audio"
-        },
-        {
-          "name": "channel",
-          "type": "enum",
-          "required": false,
-          "default": "sfx",
-          "values": [
-            "sfx",
-            "ambient",
-            "voice",
-            "ui"
-          ],
-          "optionLabels": {
-            "sfx": "SFX",
-            "ambient": "Ambient",
-            "voice": "Voice",
-            "ui": "UI"
-          }
-        },
-        {
-          "name": "volume",
-          "type": "number",
-          "required": false,
-          "default": 1
-        },
-        {
-          "name": "pitch",
-          "type": "number",
-          "required": false,
-          "default": 1
-        },
-        {
-          "name": "space",
-          "type": "enum",
-          "required": false,
-          "default": "2d",
-          "values": [
-            "2d",
-            "3d"
-          ],
-          "description": "3D plays at the position of the 'at' object, so it gets quieter with distance.",
-          "optionLabels": {
-            "2d": "in 2D",
-            "3d": "in 3D"
-          }
-        },
-        {
-          "name": "at",
+          "name": "character",
           "type": "object",
           "required": false,
-          "default": null
-        },
-        {
-          "name": "mode",
-          "type": "enum",
-          "required": false,
-          "default": "continue",
-          "values": [
-            "continue",
-            "wait"
-          ],
-          "description": "Wait: the next Instruction starts when the sound ends.",
-          "optionLabels": {
-            "continue": "without waiting",
-            "wait": "and wait"
-          }
-        }
-      ]
-    },
-    {
-      "id": "audio.music.play@1",
-      "kind": "instruction",
-      "title": "Play music",
-      "description": "Plays a music track, crossfading from the current one. Playing the track that is already on does nothing.",
-      "icon": "music",
-      "summary": "Play music {clip}[ with a {fade} s fade]",
-      "params": [
-        {
-          "name": "clip",
-          "type": "asset",
-          "required": false,
           "default": null,
-          "hint": "audio"
+          "description": "The character, with a Strand Death Effect. Self by default."
         },
         {
-          "name": "fade",
-          "type": "number",
-          "required": false,
-          "default": 1
-        },
-        {
-          "name": "volume",
-          "type": "number",
-          "required": false,
-          "default": 1
-        },
-        {
-          "name": "loop",
+          "name": "wait",
           "type": "bool",
           "required": false,
-          "default": true
+          "default": true,
+          "description": "On: goes on when the effect has ended. Off: goes on at once.",
+          "label": "Wait until it ends"
         }
       ]
     },
     {
-      "id": "audio.music.stop@1",
+      "id": "vfx.death.restore@1",
       "kind": "instruction",
-      "title": "Stop music",
-      "description": "Fades out and stops the music.",
-      "icon": "volume-x",
-      "summary": "Stop music[ with a {fade} s fade]",
+      "title": "Restore body",
+      "description": "Brings back the body a Strand Death Effect hid: stops the effect if it is still playing, shows the body, turns its colliders on again and reactivates the object if the effect deactivated it. For respawns and revives. Finishes with ok = false when it has no Strand Death Effect.",
+      "icon": "rotate-ccw",
+      "summary": "restore {character}'s body",
       "params": [
         {
-          "name": "fade",
-          "type": "number",
-          "required": false,
-          "default": 1
-        }
-      ]
-    },
-    {
-      "id": "audio.channel.set-volume@1",
-      "kind": "instruction",
-      "title": "Set volume",
-      "description": "Sets the volume (0 to 1) of a channel or of everything (master). Handy for options menus.",
-      "icon": "sliders-horizontal",
-      "summary": "Set {channel} volume to {volume}",
-      "params": [
-        {
-          "name": "channel",
-          "type": "enum",
-          "required": false,
-          "default": "master",
-          "values": [
-            "master",
-            "sfx",
-            "ambient",
-            "voice",
-            "music",
-            "ui"
-          ],
-          "optionLabels": {
-            "master": "Master",
-            "sfx": "SFX",
-            "ambient": "Ambient",
-            "voice": "Voice",
-            "music": "Music",
-            "ui": "UI"
-          }
-        },
-        {
-          "name": "volume",
-          "type": "number",
-          "required": false,
-          "default": 1
-        }
-      ]
-    },
-    {
-      "id": "audio.channel.stop@1",
-      "kind": "instruction",
-      "title": "Stop sounds",
-      "description": "Stops every sound playing on a channel.",
-      "icon": "square",
-      "summary": "Stop {channel} sounds[ with a {fade} s fade]",
-      "params": [
-        {
-          "name": "channel",
-          "type": "enum",
-          "required": false,
-          "default": "all",
-          "values": [
-            "all",
-            "sfx",
-            "ambient",
-            "voice",
-            "music",
-            "ui"
-          ],
-          "optionLabels": {
-            "all": "All",
-            "sfx": "SFX",
-            "ambient": "Ambient",
-            "voice": "Voice",
-            "music": "Music",
-            "ui": "UI"
-          }
-        },
-        {
-          "name": "fade",
-          "type": "number",
-          "required": false,
-          "default": 0
-        }
-      ]
-    },
-    {
-      "id": "audio.music.is-playing@1",
-      "kind": "condition",
-      "title": "Music is playing",
-      "description": "True while music plays. Choose a clip to check for that track.",
-      "icon": "music-2",
-      "summary": "Music is playing[ {clip}]",
-      "params": [
-        {
-          "name": "clip",
-          "type": "asset",
-          "required": false,
-          "default": null,
-          "hint": "audio"
-        }
-      ]
-    },
-    {
-      "id": "input.button.on-press@1",
-      "kind": "trigger",
-      "title": "On press",
-      "description": "Fires when a key or button goes down.",
-      "icon": "arrow-down-to-line",
-      "summary": "On press {binding}",
-      "params": [
-        {
-          "name": "binding",
-          "type": "string",
-          "required": false,
-          "default": "<Keyboard>/space",
-          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
-          "hint": "input"
-        }
-      ]
-    },
-    {
-      "id": "input.button.on-release@1",
-      "kind": "trigger",
-      "title": "On release",
-      "description": "Fires when a key or button goes up.",
-      "icon": "arrow-up-from-line",
-      "summary": "On release {binding}",
-      "params": [
-        {
-          "name": "binding",
-          "type": "string",
-          "required": false,
-          "default": "<Keyboard>/space",
-          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
-          "hint": "input"
-        }
-      ]
-    },
-    {
-      "id": "input.button.is-held@1",
-      "kind": "condition",
-      "title": "Is held",
-      "description": "True while a key or button is held down.",
-      "icon": "keyboard",
-      "summary": "{binding} is held",
-      "params": [
-        {
-          "name": "binding",
-          "type": "string",
-          "required": false,
-          "default": "<Keyboard>/space",
-          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
-          "hint": "input"
-        }
-      ]
-    },
-    {
-      "id": "input.axis.vector@1",
-      "kind": "signal",
-      "title": "Direction",
-      "description": "A direction from WASD, arrow keys, a stick or a Vector2 action, each axis from -1 to 1.",
-      "icon": "gamepad-2",
-      "summary": "Direction from {binding}",
-      "returns": "vector2",
-      "params": [
-        {
-          "name": "binding",
-          "type": "string",
-          "required": false,
-          "default": "wasd",
-          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
-          "hint": "input"
-        }
-      ]
-    },
-    {
-      "id": "input.move.with-input@1",
-      "kind": "instruction",
-      "title": "Move with input",
-      "description": "Moves an object with a direction input every frame, until the run ends: the player's ship, a top-down character, a cursor. An object with a Character Controller stops at walls.",
-      "icon": "gamepad-2",
-      "summary": "Move {target} with {binding} at {speed}[ on {plane}][, stay on screen: {onScreen}]",
-      "params": [
-        {
-          "name": "target",
+          "name": "character",
           "type": "object",
           "required": false,
-          "default": null
-        },
-        {
-          "name": "binding",
-          "type": "string",
-          "required": false,
-          "default": "wasd|arrows|<Gamepad>/leftStick",
-          "description": "A key, button or action: <Keyboard>/space, <Mouse>/leftButton, <Gamepad>/buttonSouth or action:Player/Jump.",
-          "hint": "input"
-        },
-        {
-          "name": "speed",
-          "type": "number",
-          "required": false,
-          "default": 6,
-          "description": "Units per second at full tilt."
-        },
-        {
-          "name": "plane",
-          "type": "enum",
-          "required": false,
-          "default": "xy",
-          "values": [
-            "xy",
-            "xz"
-          ],
-          "description": "XY moves right and up, for 2D games. XZ moves right and forward, for 3D games on the ground.",
-          "optionLabels": {
-            "xy": "XY (2D, top-down shooters)",
-            "xz": "XZ (3D ground)"
-          }
-        },
-        {
-          "name": "onScreen",
-          "type": "bool",
-          "required": false,
-          "default": false,
-          "description": "Keep the object inside the main camera's view.",
-          "label": "Stay on screen"
-        },
-        {
-          "name": "margin",
-          "type": "number",
-          "required": false,
-          "default": 0.5,
-          "description": "Distance from the screen edges, in units, when Stay on screen is on."
+          "default": null,
+          "description": "The character, with a Strand Death Effect. Self by default."
         }
       ]
     },
     {
-      "id": "input.pointer.position@1",
-      "kind": "signal",
-      "title": "Pointer position",
-      "description": "The mouse or touch position in screen pixels.",
-      "icon": "mouse-pointer-click",
-      "summary": "Pointer position",
-      "returns": "vector2",
+      "id": "vfx.death.is-playing@1",
+      "kind": "condition",
+      "title": "Death effect is playing",
+      "description": "True while a character's Strand Death Effect plays.",
+      "icon": "sparkles",
+      "summary": "{character}'s death effect is playing",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Death Effect. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "vfx.death.on-start@1",
+      "kind": "trigger",
+      "title": "When its death effect starts",
+      "description": "Fires on a character's own Events when its Strand Death Effect starts (after the delay of its When section): the moment for a sound.",
+      "icon": "sparkles",
+      "summary": "When its death effect starts",
       "params": []
     },
     {
-      "id": "save.game.save@1",
-      "kind": "instruction",
-      "title": "Save game",
-      "description": "Writes global variables and every Save State object of the open scenes to a slot.",
-      "icon": "save",
-      "summary": "Save the game[ to slot {slot}]",
-      "params": [
-        {
-          "name": "slot",
-          "type": "integer",
-          "required": false,
-          "default": 1,
-          "description": "Save slot number, for several save files."
-        },
-        {
-          "name": "globals",
-          "type": "bool",
-          "required": false,
-          "default": true
-        }
-      ]
-    },
-    {
-      "id": "save.game.load@1",
-      "kind": "instruction",
-      "title": "Load game",
-      "description": "Restores a slot into the open scenes. Finishes with ok = false when the slot is empty, so an Else can handle it.",
-      "icon": "folder-open",
-      "summary": "Load the game[ from slot {slot}]",
-      "params": [
-        {
-          "name": "slot",
-          "type": "integer",
-          "required": false,
-          "default": 1,
-          "description": "Save slot number, for several save files."
-        }
-      ]
-    },
-    {
-      "id": "save.game.delete@1",
-      "kind": "instruction",
-      "title": "Delete save",
-      "description": "Deletes the save file of a slot.",
-      "icon": "trash-2",
-      "summary": "Delete the save[ in slot {slot}]",
-      "params": [
-        {
-          "name": "slot",
-          "type": "integer",
-          "required": false,
-          "default": 1,
-          "description": "Save slot number, for several save files."
-        }
-      ]
-    },
-    {
-      "id": "save.game.exists@1",
-      "kind": "condition",
-      "title": "Save exists",
-      "description": "True when the slot has a save file. Use it to show or hide a Continue button.",
-      "icon": "database",
-      "summary": "A save exists[ in slot {slot}]",
-      "params": [
-        {
-          "name": "slot",
-          "type": "integer",
-          "required": false,
-          "default": 1,
-          "description": "Save slot number, for several save files."
-        }
-      ]
-    },
-    {
-      "id": "save.game.on-load@1",
+      "id": "vfx.death.on-end@1",
       "kind": "trigger",
-      "title": "On game loaded",
-      "description": "Fires after a Load game Instruction restores a save, so Events can refresh what they show.",
-      "icon": "archive-restore",
-      "summary": "After the game loads",
+      "title": "When its death effect ends",
+      "description": "Fires on a character's own Events when the last piece of its Strand Death Effect is gone, before the object is deactivated or destroyed: drop loot, count the kill, start a respawn.",
+      "icon": "sparkles",
+      "summary": "When its death effect ends",
       "params": []
     }
   ]

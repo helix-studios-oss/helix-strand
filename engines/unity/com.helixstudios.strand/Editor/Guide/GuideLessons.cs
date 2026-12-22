@@ -12,13 +12,25 @@ namespace Strand.Unity.Editing
     /// <remarks>
     /// Checks: <c>selection:gameobject</c>, <c>selection:component:StrandEvent</c>,
     /// <c>selection:node:&lt;id&gt;</c>, <c>scene:node:&lt;id&gt;</c>, <c>asset:globals</c>,
-    /// <c>globals:var:&lt;name&gt;</c>, <c>playing</c>, <c>window:modules</c>, <c>window:guide</c>, <c>manual</c>.
+    /// <c>globals:var:&lt;name&gt;</c>, <c>playing</c>, <c>window:modules</c>, <c>window:guide</c>, <c>demo:&lt;id&gt;</c> (that demo's
+    /// scene is open), <c>manual</c>. Lessons with order 10 or more are demo tours, listed apart from the first lessons.
     /// Actions: <c>create-object</c>, <c>add-strand-event</c>, <c>create-globals</c>, <c>open-modules</c>,
-    /// <c>play</c>, <c>stop</c>, <c>open-demo:&lt;id&gt;</c>, <c>open:&lt;page&gt;</c>.
+    /// <c>play</c>, <c>stop</c>, <c>open-demo:&lt;id&gt;</c>, <c>select:&lt;object&gt;</c>, <c>open:&lt;page&gt;</c>.
     /// </remarks>
     internal static class GuideLessons
     {
         static string Key(GuideLesson lesson, int step) => "Strand.Guide.Done." + lesson.Id + "." + step;
+
+        public static bool IsTour(GuideLesson lesson) => lesson.Order >= 10;
+
+        /// <summary>The lesson that walks through a demo: the one with a step that opens it.</summary>
+        public static GuideLesson? TourOf(GuideBook book, string demoId)
+        {
+            foreach (var lesson in book.Lessons.Values)
+                foreach (var step in lesson.Steps)
+                    if (step.Action == "open-demo:" + demoId) return lesson;
+            return null;
+        }
 
         /// <summary>Steps happen in order: a step counts once it is done and every step before it is done too.</summary>
         public static bool IsDone(GuideLesson lesson, int step) => step < Progress(lesson);
@@ -54,6 +66,11 @@ namespace Strand.Unity.Editing
             if (check == "playing") return EditorApplication.isPlaying;
             if (check == "window:modules") return EditorWindow.HasOpenInstances<ModulesWindow>();
             if (check == "asset:globals") return AssetDatabase.FindAssets("t:" + nameof(StrandGlobalVariables)).Length > 0;
+            if (check.StartsWith("demo:", StringComparison.Ordinal))
+            {
+                var demo = StrandDemos.Find(check.Substring("demo:".Length));
+                return demo != null && UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == demo.ScenePath;
+            }
             if (check.StartsWith("selection:component:", StringComparison.Ordinal))
             {
                 var go = Selection.activeGameObject;
@@ -111,6 +128,7 @@ namespace Strand.Unity.Editing
                 case "stop": return es ? "Stop" : "Stop";
             }
             if (action.StartsWith("open-demo:", StringComparison.Ordinal)) return es ? "Abrir la demo" : "Open the demo";
+            if (action.StartsWith("select:", StringComparison.Ordinal)) return (es ? "Seleccionar " : "Select ") + action.Substring("select:".Length);
             return es ? "Hacerlo" : "Do it";
         }
 
@@ -157,6 +175,14 @@ namespace Strand.Unity.Editing
                 if (demo != null) StrandDemos.Open(demo);
             }
             else if (action.StartsWith("open:", StringComparison.Ordinal)) open(action.Substring("open:".Length));
+            else if (action.StartsWith("select:", StringComparison.Ordinal))
+            {
+                // By name, or by path for a child: "Coins/Coin 1".
+                var go = GameObject.Find(action.Substring("select:".Length));
+                if (go == null) return;
+                Selection.activeGameObject = go;
+                EditorGUIUtility.PingObject(go);
+            }
         }
     }
 }

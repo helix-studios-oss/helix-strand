@@ -148,7 +148,10 @@ public class InventoryTests
         var bag = Inv.BagOf("Hero");
         Inv.Add(bag, Inv.RequireItem("potion"), 7);
         Inv.Add(bag, Inv.RequireItem("sword"), 1);
-        string json = InventoryService.Write(bag).ToString();
+        var saved = InventoryService.Write(bag);
+        string json = saved["items"]!.ToString();
+        Assert.NotNull(saved["wealth"]);
+        Assert.NotNull(saved["hotbar"]);
         Assert.Equal("""[{"item":"potion","amount":5},{"item":"potion","amount":2},{"item":"sword","amount":1}]""", json);
 
         world.On("Hero", InventoryIds.OnAdded, """{"item":""}""", LogNode("added"));
@@ -165,6 +168,7 @@ public class InventoryTests
     sealed class FakeView : IInventoryView
     {
         public readonly List<string> Calls = new();
+        public void OpenWith(Bag bag, Bag? other, WindowMode mode, string title) => Open(bag, title);
         public void Open(Bag bag, string title) => Calls.Add("open " + title);
         public void Close() => Calls.Add("close");
     }

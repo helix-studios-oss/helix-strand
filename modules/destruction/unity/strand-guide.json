@@ -1,0 +1,173 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "destruction.limb.sever@1": {
+      "summary": "Cuts a limb off a character with a Strand Dismember: it flies off with physics and both cuts get a cap and blood.",
+      "use": [
+        "A guillotine trap that takes the head.",
+        "A finishing move that cuts a random limb off."
+      ],
+      "tips": [
+        "> An arm takes its forearm along, a leg its shin. Losing a lethal limb (the Limbs section) empties the character's health.",
+        "> *Random* picks one of the limbs still on. Finishes with ok = false when that limb is already off."
+      ],
+      "related": [
+        "destruction.limb.mend@1",
+        "destruction.event.on-sever@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.limb.mend@1": {
+      "summary": "Puts every limb of a character back on and forgets their wounds.",
+      "use": [
+        "A dummy that stands up whole again after falling.",
+        "A respawn or a revive."
+      ],
+      "tips": [
+        "> The pieces already cut off stay until their lifetime runs out."
+      ],
+      "related": [
+        "destruction.limb.sever@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.limb.is-severed@1": {
+      "summary": "True when a character has lost a limb (or any limb).",
+      "use": [
+        "An enemy without legs that crawls instead of walking.",
+        "A door that only opens for a character with both arms."
+      ],
+      "related": [
+        "destruction.limb.sever@1"
+      ]
+    },
+    "destruction.object.damage@1": {
+      "summary": "Takes health off a Strand Destructible, as a hit does; at 0 it breaks.",
+      "use": [
+        "A boulder that wears down each time something rolls into it."
+      ],
+      "tips": [
+        "> Hits from Strand Shooter and Strand Melee already damage destructibles: this is for anything else."
+      ],
+      "related": [
+        "destruction.object.break@1",
+        "destruction.event.on-break@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.object.break@1": {
+      "summary": "Breaks a Strand Destructible into pieces now, whatever its health. An explosive one blows up.",
+      "use": [
+        "A wall that falls in a cutscene.",
+        "A trap that blows up a barrel."
+      ],
+      "related": [
+        "destruction.object.rebuild@1",
+        "destruction.event.on-break@1",
+        "topic:destruction"
+      ]
+    },
+    "destruction.object.rebuild@1": {
+      "summary": "Makes a broken Strand Destructible whole again where it started, with full health.",
+      "use": [
+        "Crates that come back when the level restarts."
+      ],
+      "tips": [
+        "> *Respawn* in the Health section does it by itself after some seconds."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    },
+    "destruction.object.is-broken@1": {
+      "summary": "True while a Strand Destructible lies in pieces.",
+      "use": [
+        "A bridge that can't be crossed once its planks are broken."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    },
+    "destruction.event.on-sever@1": {
+      "summary": "Fires on a character's own Events when it loses a limb.",
+      "use": [
+        "A scream and a splash.",
+        "Points for each limb in a score attack."
+      ],
+      "tips": [
+        "> Args: `limb` and `lethal`. *Other* is who cut it."
+      ],
+      "related": [
+        "destruction.limb.sever@1"
+      ]
+    },
+    "destruction.event.on-break@1": {
+      "summary": "Fires on a Strand Destructible's own Events when it breaks into pieces.",
+      "use": [
+        "A crash sound.",
+        "Loot that drops out of a broken crate."
+      ],
+      "tips": [
+        "> *Other* is what broke it."
+      ],
+      "related": [
+        "destruction.object.break@1"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "destruction",
+      "title": "Destruction: limbs and broken objects",
+      "icon": "bone",
+      "group": "concepts",
+      "order": 56,
+      "summary": "Strand Dismember cuts limbs off characters and Strand Destructible breaks objects into pieces.",
+      "body": [
+        "## Limbs",
+        "Add **Strand Dismember** to a character with a humanoid model. Hits wound the limb they land on; once it has taken its *Limb Health* it comes off: the skinned mesh is split by its bone weights, the limb flies away with physics, jointed like a ragdoll (an arm bends at the elbow), and both cuts get a cap and blood. Losing a lethal limb kills. [[destruction.limb.sever@1|Sever a limb]] and [[destruction.limb.mend@1|Mend limbs]] do it from Events.",
+        "## Broken objects",
+        "Add **Strand Destructible** to an object with a mesh. When its health runs out, a hard impact hits it or [[destruction.object.break@1|Break]] runs, it breaks into closed pieces cut from its own mesh, or into a broken prefab. Things that stand still (walls, pillars) can **Crumble**: every hit knocks off the pieces where it lands and what is left hanging falls. With *Explosion* on it blows up, hurting and pushing everything near and setting other explosives off. *Respawn* brings it back.",
+        "## Guns and swords",
+        "With Strand Shooter and Strand Melee installed, their hits reach both by themselves: bullets wound the limb they hit, blasts the limbs near them, and a blade the limb it goes through. A blade that breaks an object cuts it in two along the swing."
+      ],
+      "related": [
+        "destruction.limb.sever@1",
+        "destruction.object.break@1",
+        "topic:ragdoll",
+        "demo:destruction"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-destruction",
+      "title": "Limbs and things that break",
+      "icon": "bone",
+      "order": 25,
+      "summary": "Dummies that lose their limbs and objects that break into pieces cut from their own mesh.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:destruction",
+          "action": "open-demo:destruction"
+        },
+        {
+          "text": "Press Play and try it: cut the dummies with the sword (left mouse) or take a gun with **1-3**, and break the crates and barrels. **Esc** frees the cursor to click in the Editor. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Dummy 1**. When it falls it stands up whole again: [[node:destruction.limb.mend@1]] puts back the limbs it lost.",
+          "check": "selection:node:destruction.limb.mend@1",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Limbs and breakable objects need no Events: they are the **Dismember** and **Destructible** components. To react, use [[node:destruction.event.on-sever@1]] and [[node:destruction.event.on-break@1]]. Read [[topic:destruction]].",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

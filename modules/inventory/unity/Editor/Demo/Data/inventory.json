@@ -1,0 +1,1732 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "I opens the backpack. Walk to the stalls and press E. 1-5 use the hotbar.",
+              "seconds": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-drink",
+        "name": "Drinking a potion",
+        "triggers": [
+          {
+            "type": "inventory.item.on-used@1",
+            "params": {
+              "item": "health-potion",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Healed! Potions wait ",
+                    {
+                      "signal": "inventory.cooldown.left@1",
+                      "params": {
+                        "item": "health-potion",
+                        "bag": {
+                          "object": "self"
+                        }
+                      }
+                    },
+                    " s before the next one."
+                  ]
+                }
+              },
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-eat",
+        "name": "Eating anything that is food",
+        "triggers": [
+          {
+            "type": "inventory.item.on-used@1",
+            "params": {
+              "item": "food",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "You eat the ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    ". Crunchy."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-grow",
+        "name": "The backpack upgrade adds a row",
+        "triggers": [
+          {
+            "type": "inventory.item.on-used@1",
+            "params": {
+              "item": "backpack-upgrade",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.bag.expand@1",
+            "params": {
+              "bag": {
+                "object": "self"
+              },
+              "amount": 1,
+              "what": "rows"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Your backpack grew a row of cells.",
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-wear",
+        "name": "Putting something on",
+        "triggers": [
+          {
+            "type": "inventory.equip.on-change@1",
+            "params": {
+              "item": "",
+              "character": {
+                "object": "self"
+              },
+              "change": "on"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Wearing the ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    " on your ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "slot"
+                      }
+                    },
+                    "."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-crafted",
+        "name": "Something was crafted",
+        "triggers": [
+          {
+            "type": "inventory.craft.on-craft@1",
+            "params": {
+              "recipe": "",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Crafted: ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    "."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-dismantled",
+        "name": "Something was dismantled",
+        "triggers": [
+          {
+            "type": "inventory.craft.on-dismantle@1",
+            "params": {
+              "item": "",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "The ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    " came apart: its materials and gems are in your backpack."
+                  ]
+                }
+              },
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-socket",
+        "name": "A gem goes in a socket",
+        "triggers": [
+          {
+            "type": "inventory.socket.on-attach@1",
+            "params": {
+              "item": "weapon",
+              "bag": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "The ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    " now deals ",
+                    {
+                      "signal": "inventory.copy.value@1",
+                      "params": {
+                        "item": {
+                          "signal": "core.args.param@1",
+                          "params": {
+                            "name": "item"
+                          }
+                        },
+                        "bag": {
+                          "object": "self"
+                        },
+                        "property": "damage"
+                      }
+                    },
+                    " damage."
+                  ]
+                }
+              },
+              "seconds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mara",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-mara-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Mara's stall. Press E to trade.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mara",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-mara-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mara",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-mara-open",
+        "name": "Trade with Mara",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "inventory.ui.open-shop@1",
+                  "params": {
+                    "shop": {
+                      "object": "self"
+                    },
+                    "client": {
+                      "object": "#0"
+                    },
+                    "title": "Mara's Stall",
+                    "mode": "continue"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mara",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-mara-sold",
+        "name": "Mara sells something",
+        "triggers": [
+          {
+            "type": "inventory.shop.on-buy@1",
+            "params": {
+              "item": "",
+              "shop": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Mara: \"Enjoy the ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    "!\""
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mara",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-mara-bought",
+        "name": "Mara buys something",
+        "triggers": [
+          {
+            "type": "inventory.shop.on-sell@1",
+            "params": {
+              "item": "",
+              "shop": {
+                "object": "self"
+              }
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Mara: \"A fine ",
+                    {
+                      "signal": "core.args.param@1",
+                      "params": {
+                        "name": "name"
+                      }
+                    },
+                    ". Pleasure doing business.\""
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Old Chest",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-chest-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "An old chest. Press E to open it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Old Chest",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-chest-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Old Chest",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-chest-open",
+        "name": "Open the chest",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "inventory.ui.open-transfer@1",
+                  "params": {
+                    "bag": {
+                      "object": "#0"
+                    },
+                    "other": {
+                      "object": "self"
+                    },
+                    "title": "Old Chest",
+                    "mode": "continue"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Anvil",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-anvil-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The anvil. Press E to forge.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Anvil",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-anvil-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Anvil",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-anvil-open",
+        "name": "Forge at the anvil",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "inventory.ui.open-crafting@1",
+                  "params": {
+                    "bag": {
+                      "object": "#0"
+                    },
+                    "station": "anvil",
+                    "title": "Anvil",
+                    "mode": "continue"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Alchemy Table",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-alchemy-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "The alchemy table. Press E to brew.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Alchemy Table",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-alchemy-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Alchemy Table",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-alchemy-open",
+        "name": "Brew at the alchemy table",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "inventory.ui.open-crafting@1",
+                  "params": {
+                    "bag": {
+                      "object": "#0"
+                    },
+                    "station": "alchemy",
+                    "title": "Alchemy Table",
+                    "mode": "continue"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Training Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-dummy-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "A training dummy. Wear a sword and press F to hit it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Training Dummy",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-dummy-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Training Dummy",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-dummy-hit",
+        "name": "Hit the dummy with the worn sword",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.text@1",
+                        "params": {
+                          "a": {
+                            "signal": "inventory.equip.worn@1",
+                            "params": {
+                              "slot": "hip",
+                              "character": {
+                                "object": "#0"
+                              }
+                            }
+                          },
+                          "op": "ne",
+                          "b": ""
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "inventory.copy.set-value@1",
+                        "params": {
+                          "item": {
+                            "signal": "inventory.equip.worn@1",
+                            "params": {
+                              "slot": "hip",
+                              "character": {
+                                "object": "#0"
+                              }
+                            }
+                          },
+                          "bag": {
+                            "object": "#0"
+                          },
+                          "property": "durability",
+                          "value": -10,
+                          "mode": "add"
+                        }
+                      },
+                      {
+                        "type": "core.control.if@1",
+                        "params": {
+                          "conditions": [
+                            {
+                              "type": "core.compare.number@1",
+                              "params": {
+                                "a": {
+                                  "signal": "inventory.copy.value@1",
+                                  "params": {
+                                    "item": {
+                                      "signal": "inventory.equip.worn@1",
+                                      "params": {
+                                        "slot": "hip",
+                                        "character": {
+                                          "object": "#0"
+                                        }
+                                      }
+                                    },
+                                    "bag": {
+                                      "object": "#0"
+                                    },
+                                    "property": "durability"
+                                  }
+                                },
+                                "op": "le",
+                                "b": 0
+                              }
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "unity.ui.show-message@1",
+                              "params": {
+                                "text": "Crack! The blade broke.",
+                                "seconds": 3
+                              }
+                            },
+                            {
+                              "type": "inventory.craft.dismantle@1",
+                              "params": {
+                                "item": {
+                                  "signal": "inventory.equip.worn@1",
+                                  "params": {
+                                    "slot": "hip",
+                                    "character": {
+                                      "object": "#0"
+                                    }
+                                  }
+                                },
+                                "amount": 1,
+                                "bag": {
+                                  "object": "#0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "core.control.else@1",
+                        "params": {
+                          "then": [
+                            {
+                              "type": "unity.ui.show-message@1",
+                              "params": {
+                                "text": {
+                                  "signal": "core.text.concat@1",
+                                  "params": {
+                                    "parts": [
+                                      "Whack! Durability ",
+                                      {
+                                        "signal": "inventory.copy.value@1",
+                                        "params": {
+                                          "item": {
+                                            "signal": "inventory.equip.worn@1",
+                                            "params": {
+                                              "slot": "hip",
+                                              "character": {
+                                                "object": "#0"
+                                              }
+                                            }
+                                          },
+                                          "bag": {
+                                            "object": "#0"
+                                          },
+                                          "property": "durability"
+                                        }
+                                      },
+                                      "."
+                                    ]
+                                  }
+                                },
+                                "seconds": 1.5
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "Put on a sword first: click it in the backpack.",
+                          "seconds": 2.5
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Whetstone",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-whetstone-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "A whetstone. Press E to mend the sword you wear.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Whetstone",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-whetstone-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Whetstone",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-whetstone-open",
+        "name": "Mend the worn sword",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "core.compare.text@1",
+                        "params": {
+                          "a": {
+                            "signal": "inventory.equip.worn@1",
+                            "params": {
+                              "slot": "hip",
+                              "character": {
+                                "object": "#0"
+                              }
+                            }
+                          },
+                          "op": "ne",
+                          "b": ""
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "inventory.copy.set-value@1",
+                        "params": {
+                          "item": {
+                            "signal": "inventory.equip.worn@1",
+                            "params": {
+                              "slot": "hip",
+                              "character": {
+                                "object": "#0"
+                              }
+                            }
+                          },
+                          "bag": {
+                            "object": "#0"
+                          },
+                          "property": "durability",
+                          "value": {
+                            "signal": "inventory.item.property@1",
+                            "params": {
+                              "item": {
+                                "signal": "inventory.equip.worn@1",
+                                "params": {
+                                  "slot": "hip",
+                                  "character": {
+                                    "object": "#0"
+                                  }
+                                }
+                              },
+                              "property": "max-durability"
+                            }
+                          },
+                          "mode": "set"
+                        }
+                      },
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "Good as new.",
+                          "seconds": 2
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "You wear no sword.",
+                          "seconds": 2
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin Pouch 1",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-pouch-1",
+        "name": "Pick up the pouch",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.wealth.change@1",
+            "params": {
+              "bag": {
+                "object": "#0"
+              },
+              "amount": 35,
+              "currency": "",
+              "mode": "add"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "A pouch! You now carry ",
+                    {
+                      "signal": "inventory.wealth.text@1",
+                      "params": {
+                        "bag": {
+                          "object": "#0"
+                        },
+                        "currency": ""
+                      }
+                    },
+                    "."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin Pouch 2",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-pouch-2",
+        "name": "Pick up the pouch",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.wealth.change@1",
+            "params": {
+              "bag": {
+                "object": "#0"
+              },
+              "amount": 35,
+              "currency": "",
+              "mode": "add"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "A pouch! You now carry ",
+                    {
+                      "signal": "inventory.wealth.text@1",
+                      "params": {
+                        "bag": {
+                          "object": "#0"
+                        },
+                        "currency": ""
+                      }
+                    },
+                    "."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Coin Pouch 3",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-pouch-3",
+        "name": "Pick up the pouch",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "inventory.wealth.change@1",
+            "params": {
+              "bag": {
+                "object": "#0"
+              },
+              "amount": 35,
+              "currency": "",
+              "mode": "add"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "A pouch! You now carry ",
+                    {
+                      "signal": "inventory.wealth.text@1",
+                      "params": {
+                        "bag": {
+                          "object": "#0"
+                        },
+                        "currency": ""
+                      }
+                    },
+                    "."
+                  ]
+                }
+              },
+              "seconds": 2.5
+            }
+          },
+          {
+            "type": "unity.gameobject.set-active@1",
+            "params": {
+              "target": {
+                "object": "self"
+              },
+              "active": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Bread Crate",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-crate-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Free bread. Press E to take two.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Bread Crate",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-crate-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Bread Crate",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "inv-crate-open",
+        "name": "Take bread if it fits",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "inventory.ui.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "inventory.bag.can-add@1",
+                        "params": {
+                          "item": "bread",
+                          "amount": 2,
+                          "bag": {
+                            "object": "#0"
+                          }
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "inventory.item.add@1",
+                        "params": {
+                          "item": "bread",
+                          "amount": 2,
+                          "bag": {
+                            "object": "#0"
+                          }
+                        }
+                      },
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "Two loaves for the road.",
+                          "seconds": 2
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.else@1",
+                  "params": {
+                    "then": [
+                      {
+                        "type": "unity.ui.show-message@1",
+                        "params": {
+                          "text": "No room in your backpack. Sort it (the Sort button) or sell something.",
+                          "seconds": 3
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

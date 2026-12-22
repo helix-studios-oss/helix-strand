@@ -31,6 +31,11 @@ public static class Porting
             var result = new JsonObject();
             foreach (var (key, value) in parameters)
             {
+                if (rule?["unsupported"] is JsonArray unsupported && unsupported.Any(p => p!.GetValue<string>() == key))
+                {
+                    checks.Add($"Review '{key}' on {rule["id"]}: this option is unavailable in {to}.");
+                    continue;
+                }
                 string newKey = names?[key]?.GetValue<string>() ?? key;
                 result[newKey] = PortValue(value);
             }

@@ -1,0 +1,19 @@
+{
+    "name": "HelixStudios.Strand.Vfx",
+    "rootNamespace": "Strand.Modules.Vfx",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

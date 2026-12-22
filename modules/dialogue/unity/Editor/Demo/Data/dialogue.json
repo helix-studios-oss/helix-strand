@@ -1,0 +1,1447 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-hold",
+        "name": "Stand still while a conversation is open",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "self"
+              },
+              "on": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-release",
+        "name": "Walk again when it ends",
+        "triggers": [
+          {
+            "type": "dialogue.conversation.on-end@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "character.control.set-player@1",
+            "params": {
+              "character": {
+                "object": "self"
+              },
+              "on": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-welcome",
+        "name": "Welcome",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Walk up to Mira, Rook or the sign and press E to talk. H shows what was said.",
+              "seconds": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mira",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-mira-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                },
+                {
+                  "type": "dialogue.tag.visited@1",
+                  "params": {
+                    "tag": "met-mira"
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "Hello? Over here!",
+                    "seconds": 2.5,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                },
+                {
+                  "type": "dialogue.tag.visited@1",
+                  "params": {
+                    "tag": "met-mira"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "Back again? Press E.",
+                    "seconds": 2.5,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mira",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-mira-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Mira",
+      "references": [
+        "Player",
+        "Gate Shot"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-mira-talk",
+        "name": "Talk to Mira",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "core.variables.set@1",
+                  "params": {
+                    "scope": "global",
+                    "name": "mira_visits",
+                    "value": {
+                      "signal": "core.math.add@1",
+                      "params": {
+                        "a": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "global",
+                            "name": "mira_visits"
+                          }
+                        },
+                        "b": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "dialogue.tag.visited@1",
+                        "params": {
+                          "tag": "met-mira"
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Oh! A visitor. Hello there, I am **Mira**, keeper of this little archive.",
+                          "expression": "surprised",
+                          "gesture": "Wave",
+                          "tag": "met-mira"
+                        }
+                      },
+                      {
+                        "type": "dialogue.line.narrate@1",
+                        "params": {
+                          "text": "*She pushes her glasses up her nose and smiles.*"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "dialogue.tag.visited@1",
+                        "params": {
+                          "tag": "met-mira"
+                        }
+                      },
+                      {
+                        "type": "core.compare.number@1",
+                        "params": {
+                          "a": {
+                            "signal": "core.variables.get@1",
+                            "params": {
+                              "scope": "global",
+                              "name": "mira_visits"
+                            }
+                          },
+                          "op": "gt",
+                          "b": 1
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Welcome back! That makes **{mira_visits}** visits.",
+                          "expression": "happy",
+                          "gesture": "Nod"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.while@1",
+                  "params": {
+                    "body": [
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Who are you?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "I keep every story ever told on this platform. Lines, choices, even the ones *nobody* picked.",
+                                      "expression": "happy"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Press **H** at any time and I will show you what we said so far.",
+                                      "expression": "thinking"
+                                    }
+                                  }
+                                ],
+                                "repeat": "once",
+                                "tag": "asked-who"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Any news?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.random@1",
+                                    "params": {
+                                      "lines": [
+                                        {
+                                          "type": "dialogue.line.say@1",
+                                          "params": {
+                                            "speaker": {
+                                              "object": "self"
+                                            },
+                                            "text": "Rook lost his password again. He wrote it on his shield, backwards.",
+                                            "expression": "happy"
+                                          }
+                                        },
+                                        {
+                                          "type": "dialogue.line.say@1",
+                                          "params": {
+                                            "speaker": {
+                                              "object": "self"
+                                            },
+                                            "text": "Pip and Tess have been arguing about the fountain since breakfast.",
+                                            "expression": "thinking"
+                                          }
+                                        },
+                                        {
+                                          "type": "dialogue.line.say@1",
+                                          "params": {
+                                            "speaker": {
+                                              "object": "self"
+                                            },
+                                            "text": "A traveler asked for a book with no words. I gave him a mirror.",
+                                            "expression": "happy"
+                                          }
+                                        },
+                                        {
+                                          "type": "dialogue.line.say@1",
+                                          "params": {
+                                            "speaker": {
+                                              "object": "self"
+                                            },
+                                            "text": "The gate has been shut for a week. Rook enjoys it a little too much.",
+                                            "expression": "worried"
+                                          }
+                                        }
+                                      ],
+                                      "order": "no-repeat"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "How do I get past the gate?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Rook asks for a word. Let me show you where.",
+                                      "gesture": "Point",
+                                      "until": "gesture",
+                                      "shot": {
+                                        "object": "#1"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "The word is <color=#F59E0B>**Starfall**</color>. Don't tell him I told you.",
+                                      "expression": "thinking",
+                                      "tag": "know-password"
+                                    }
+                                  }
+                                ],
+                                "repeat": "once"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Show me the dialogue styles.",
+                                "then": [
+                                  {
+                                    "type": "dialogue.conversation.set-style@1",
+                                    "params": {
+                                      "style": "chat"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "This is **chat**: every line stacks up like a message.",
+                                      "expression": "happy"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.conversation.set-style@1",
+                                    "params": {
+                                      "style": "pixel"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "This is **pixel**: a hard, retro box.",
+                                      "expression": "happy"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.conversation.set-style@1",
+                                    "params": {
+                                      "style": "neon"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "And **neon**, glowing in my own color.",
+                                      "expression": "surprised"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.conversation.set-style@1",
+                                    "params": {
+                                      "style": "classic"
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Back to **classic**. The pads by the south edge switch styles for good.",
+                                      "expression": "happy"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "What is behind the gate?",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "You got past Rook? Then you have earned it: the *real* archive. Every save file anyone ever wrote.",
+                                      "expression": "surprised"
+                                    }
+                                  }
+                                ],
+                                "when": [
+                                  {
+                                    "type": "dialogue.tag.visited@1",
+                                    "params": {
+                                      "tag": "rook-pass"
+                                    }
+                                  }
+                                ],
+                                "tag": "asked-gate"
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Goodbye.",
+                                "then": [
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "#0"
+                                      },
+                                      "text": "See you, Mira."
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Come back soon. I will remember what you asked.",
+                                      "expression": "happy",
+                                      "gesture": "Nod"
+                                    }
+                                  },
+                                  {
+                                    "type": "core.control.break@1"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "unavailable": "show"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rook",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-rook-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                },
+                {
+                  "type": "dialogue.tag.visited@1",
+                  "params": {
+                    "tag": "rook-pass"
+                  },
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.bubble.say@1",
+                  "params": {
+                    "speaker": {
+                      "object": "self"
+                    },
+                    "text": "Halt. Nobody passes.",
+                    "seconds": 2,
+                    "wait": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rook",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-rook-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Rook",
+      "references": [
+        "Player",
+        "Gate Bar"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-rook-talk",
+        "name": "Talk to Rook",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "character.action.face@1",
+                  "params": {
+                    "character": {
+                      "object": "self"
+                    },
+                    "to": {
+                      "object": "#0"
+                    },
+                    "wait": false
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "dialogue.tag.visited@1",
+                        "params": {
+                          "tag": "rook-pass"
+                        }
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "You know the word. Go on, friend.",
+                          "gesture": "Nod"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "core.control.if@1",
+                  "params": {
+                    "conditions": [
+                      {
+                        "type": "dialogue.tag.visited@1",
+                        "params": {
+                          "tag": "rook-pass"
+                        },
+                        "negate": true
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Halt!",
+                          "seconds": 1.2
+                        }
+                      },
+                      {
+                        "type": "dialogue.line.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Only friends of the archive pass. The password. Quick, you have **6 seconds**."
+                        }
+                      },
+                      {
+                        "type": "core.variables.set@1",
+                        "params": {
+                          "scope": "local",
+                          "name": "answered",
+                          "value": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.choice.menu@1",
+                        "params": {
+                          "options": [
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Moonlight",
+                                "then": [
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "answered",
+                                      "value": true
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Wrong. Off you go."
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Starfall",
+                                "then": [
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "answered",
+                                      "value": true
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "...Correct. Welcome, friend.",
+                                      "gesture": "Nod",
+                                      "tag": "rook-pass"
+                                    }
+                                  },
+                                  {
+                                    "type": "unity.transform.move-by@1",
+                                    "params": {
+                                      "target": {
+                                        "object": "#1"
+                                      },
+                                      "offset": [
+                                        0,
+                                        -1.3,
+                                        0
+                                      ],
+                                      "duration": 1.2
+                                    }
+                                  }
+                                ],
+                                "when": [
+                                  {
+                                    "type": "dialogue.tag.visited@1",
+                                    "params": {
+                                      "tag": "know-password"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Sunrise",
+                                "then": [
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "answered",
+                                      "value": true
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "Wrong. Off you go."
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "dialogue.choice.option@1",
+                              "params": {
+                                "text": "Um... please?",
+                                "then": [
+                                  {
+                                    "type": "core.variables.set@1",
+                                    "params": {
+                                      "scope": "local",
+                                      "name": "answered",
+                                      "value": true
+                                    }
+                                  },
+                                  {
+                                    "type": "dialogue.line.say@1",
+                                    "params": {
+                                      "speaker": {
+                                        "object": "self"
+                                      },
+                                      "text": "No."
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "seconds": 6,
+                          "timeout": "none",
+                          "unavailable": "show",
+                          "shuffle": true
+                        }
+                      },
+                      {
+                        "type": "core.control.if@1",
+                        "params": {
+                          "conditions": [
+                            {
+                              "type": "core.logic.is-true@1",
+                              "params": {
+                                "value": {
+                                  "signal": "core.variables.get@1",
+                                  "params": {
+                                    "scope": "local",
+                                    "name": "answered"
+                                  }
+                                }
+                              },
+                              "negate": true
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "dialogue.line.say@1",
+                              "params": {
+                                "speaker": {
+                                  "object": "self"
+                                },
+                                "text": "Too slow. Come back when you know it."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Archive Sign",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-sign-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Archive Sign",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-sign-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Archive Sign",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-sign-talk",
+        "name": "Read the sign",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/e|<Gamepad>/buttonWest"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "core.logic.is-true@1",
+                  "params": {
+                    "value": {
+                      "signal": "core.variables.get@1",
+                      "params": {
+                        "scope": "local",
+                        "name": "in_reach"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "dialogue.conversation.is-open@1",
+                  "negate": true
+                }
+              ],
+              "then": [
+                {
+                  "type": "dialogue.line.narrate@1",
+                  "params": {
+                    "text": "*Carved letters read:* **THE ARCHIVE**."
+                  }
+                },
+                {
+                  "type": "dialogue.line.narrate@1",
+                  "params": {
+                    "text": "*Below, someone scratched:* ask Mira about the gate. Visits so far: {mira_visits}."
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Tess"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pip-tess",
+        "name": "Pip and Tess chat, in bubbles",
+        "triggers": [
+          {
+            "type": "core.lifecycle.on-start@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.wait-seconds@1",
+            "params": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "core.control.while@1",
+            "params": {
+              "body": [
+                {
+                  "type": "dialogue.line.random@1",
+                  "params": {
+                    "lines": [
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "The fountain is clearly blue.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "I counted the bricks. Twice.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Did you hear Rook sing?",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "self"
+                          },
+                          "text": "Mira lent me a book. It bit me.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      }
+                    ],
+                    "order": "no-repeat"
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 3.2
+                  }
+                },
+                {
+                  "type": "dialogue.line.random@1",
+                  "params": {
+                    "lines": [
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "#0"
+                          },
+                          "text": "It is *teal*, Pip.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "#0"
+                          },
+                          "text": "And how many were there?",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "#0"
+                          },
+                          "text": "Nobody hears Rook sing.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      },
+                      {
+                        "type": "dialogue.bubble.say@1",
+                        "params": {
+                          "speaker": {
+                            "object": "#0"
+                          },
+                          "text": "Books do that here.",
+                          "seconds": 3,
+                          "wait": false
+                        }
+                      }
+                    ],
+                    "order": "no-repeat"
+                  }
+                },
+                {
+                  "type": "core.control.wait-seconds@1",
+                  "params": {
+                    "seconds": 3.2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pip-near",
+        "name": "The player comes near",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": true
+            }
+          },
+          {
+            "type": "dialogue.bubble.say@1",
+            "params": {
+              "speaker": {
+                "object": "self"
+              },
+              "text": "Hi! You should talk to Mira.",
+              "seconds": 2.5,
+              "wait": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pip",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pip-far",
+        "name": "The player walks away",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-exit@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.variables.set@1",
+            "params": {
+              "scope": "local",
+              "name": "in_reach",
+              "value": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Classic Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pad-classic",
+        "name": "Use the classic style",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "dialogue.conversation.set-style@1",
+            "params": {
+              "style": "classic"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Dialogue style: Classic. Talk to someone to see it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Chat Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pad-chat",
+        "name": "Use the chat style",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "dialogue.conversation.set-style@1",
+            "params": {
+              "style": "chat"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Dialogue style: Chat. Talk to someone to see it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Pixel Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pad-pixel",
+        "name": "Use the pixel style",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "dialogue.conversation.set-style@1",
+            "params": {
+              "style": "pixel"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Dialogue style: Pixel. Talk to someone to see it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Neon Pad",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "dialogue-pad-neon",
+        "name": "Use the neon style",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "dialogue.conversation.set-style@1",
+            "params": {
+              "style": "neon"
+            }
+          },
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Dialogue style: Neon. Talk to someone to see it.",
+              "seconds": 2.5
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

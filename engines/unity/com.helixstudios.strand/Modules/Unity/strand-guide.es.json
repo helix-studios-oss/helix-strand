@@ -489,7 +489,8 @@
       "related": [
         "unity.gameobject.destroy@1",
         "unity.random.number@1",
-        "topic:recipe-spawner"
+        "topic:recipe-spawner",
+        "demo:core"
       ],
       "examples": [
         {
@@ -1047,6 +1048,646 @@
       "related": [
         "tween.transform.rotate-by@1"
       ]
+    },
+    "unity.lifecycle.on-enable@1": {
+      "summary": "Se dispara cada vez que se prende este objeto, también la primera.",
+      "use": [
+        "Reiniciar una bala o moneda del pool cuando se vuelve a usar.",
+        "Sonar algo cuando se abre un panel."
+      ],
+      "tips": [
+        "> On start corre una sola vez por objeto; este vuelve a correr cada vez que se prende."
+      ],
+      "related": [
+        "core.lifecycle.on-start@1",
+        "unity.gameobject.spawn@1",
+        "unity.pool.prepare@1"
+      ]
+    },
+    "unity.lifecycle.on-visible@1": {
+      "summary": "Se dispara cuando una cámara empieza a mostrar el Renderer de este objeto.",
+      "use": [
+        "Despertar a un enemigo cuando entra en pantalla."
+      ],
+      "tips": [
+        "> Necesita un Renderer en el mismo objeto. En el Editor la vista Scene cuenta como cámara."
+      ],
+      "related": [
+        "unity.lifecycle.on-invisible@1"
+      ]
+    },
+    "unity.lifecycle.on-invisible@1": {
+      "summary": "Se dispara cuando ninguna cámara muestra más el Renderer de este objeto.",
+      "use": [
+        "Quitar balas que salieron de la pantalla; pausar efectos que nadie ve."
+      ],
+      "tips": [],
+      "related": [
+        "unity.lifecycle.on-visible@1",
+        "unity.gameobject.destroy@1"
+      ]
+    },
+    "unity.app.on-focus@1": {
+      "summary": "Se dispara cuando el jugador cambia a otra ventana o app (pierde el foco) o vuelve.",
+      "use": [
+        "Abrir el menú de pausa cuando el juego pierde el foco."
+      ],
+      "tips": [],
+      "related": [
+        "unity.app.time-scale@1"
+      ]
+    },
+    "unity.physics.on-collision-exit@1": {
+      "summary": "Se dispara cuando el collider de este objeto deja de tocar a otro. El otro objeto pasa a ser el Target.",
+      "use": [
+        "Una placa de presión que sube cuando sacan la caja.",
+        "Cortar el sonido de rodar cuando la pelota deja el piso."
+      ],
+      "tips": [],
+      "related": [
+        "unity.physics.on-collision-enter@1",
+        "unity.physics.on-trigger-exit@1",
+        "topic:physics"
+      ]
+    },
+    "unity.find.tagged@1": {
+      "summary": "Todos los objetos activos con un tag, como lista.",
+      "use": [
+        "Todos los enemigos, todas las monedas, todos los puntos de aparición."
+      ],
+      "tips": [
+        "> Los objetos inactivos no se encuentran. La lista se arma al leerla: guardala en una variable para quedarte con los mismos objetos."
+      ],
+      "related": [
+        "unity.find.with-component@1",
+        "unity.find.nearest@1",
+        "core.control.for-each@1",
+        "topic:lists"
+      ],
+      "examples": [
+        {
+          "title": "Ir a la moneda más cercana",
+          "context": "Guarda la moneda (tag Coin) más cercana en una variable local y gira para mirarla.",
+          "event": {
+            "name": "Go to the nearest coin",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.variables.set@1",
+                "params": {
+                  "scope": "local",
+                  "name": "goal",
+                  "value": {
+                    "signal": "unity.find.nearest@1",
+                    "params": {
+                      "list": {
+                        "signal": "unity.find.tagged@1",
+                        "params": {
+                          "tag": "Coin"
+                        }
+                      },
+                      "to": {
+                        "object": "self"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "core.control.if@1",
+                "params": {
+                  "conditions": [
+                    {
+                      "type": "core.logic.has-value@1",
+                      "params": {
+                        "value": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "goal"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "unity.transform.look-at@1",
+                      "params": {
+                        "target": {
+                          "object": "self"
+                        },
+                        "at": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "goal"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.find.with-component@1": {
+      "summary": "Todos los objetos activos con un tipo de componente, como lista.",
+      "use": [
+        "Todos los personajes, todas las luces, todos los Rigidbody."
+      ],
+      "tips": [
+        "> Escribí el nombre del componente: Character encuentra Strand Character, Light encuentra la Light de Unity."
+      ],
+      "related": [
+        "unity.find.tagged@1",
+        "topic:lists"
+      ]
+    },
+    "unity.find.children@1": {
+      "summary": "Los objetos que hay dentro de un objeto, como lista.",
+      "use": [
+        "Los puntos de una ruta guardados bajo un padre; los lugares de un estante."
+      ],
+      "tips": [
+        "> *all levels* también lista a sus hijos, y así."
+      ],
+      "related": [
+        "unity.gameobject.parent@1",
+        "core.control.for-each@1",
+        "topic:lists"
+      ]
+    },
+    "unity.find.nearest@1": {
+      "summary": "El objeto de una lista que está más cerca de otro, o nada.",
+      "use": [
+        "El enemigo más cercano para fijar, el botiquín más cercano, la salida más cercana."
+      ],
+      "tips": [
+        "> *within* ignora lo que esté más lejos. Revisá el resultado con [[core.logic.has-value@1|Has a value]]."
+      ],
+      "related": [
+        "unity.find.by-distance@1",
+        "unity.find.tagged@1",
+        "topic:lists",
+        "demo:core"
+      ]
+    },
+    "unity.find.by-distance@1": {
+      "summary": "Los objetos de una lista ordenados por distancia a otro objeto.",
+      "use": [
+        "Visitar primero las cajas más cercanas; elegir los 3 puntos más lejanos para aparecer."
+      ],
+      "tips": [],
+      "related": [
+        "unity.find.nearest@1",
+        "core.list.sorted@1",
+        "topic:lists"
+      ]
+    },
+    "unity.gameobject.parent@1": {
+      "summary": "El objeto que contiene a este, o nada si está arriba de todo en la escena.",
+      "use": [
+        "Un golpe en un brazo: mandarle el daño al personaje padre."
+      ],
+      "tips": [],
+      "related": [
+        "unity.find.children@1",
+        "unity.transform.set-parent@1"
+      ]
+    },
+    "unity.math.distance@1": {
+      "summary": "Metros entre dos objetos.",
+      "use": [
+        "¿El jugador está lo bastante cerca para hablar? ¿A qué distancia está el enemigo?"
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.point-distance@1",
+        "unity.find.nearest@1"
+      ]
+    },
+    "unity.math.point-distance@1": {
+      "summary": "Metros entre dos posiciones.",
+      "use": [
+        "A qué distancia quedó un impacto de rayo de donde salió."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.distance@1",
+        "unity.physics.ray-point@1"
+      ]
+    },
+    "unity.math.direction@1": {
+      "summary": "La dirección de un objeto a otro, de 1 m de largo.",
+      "use": [
+        "Empujar al jugador lejos de una explosión: fuerza = dirección × 10."
+      ],
+      "tips": [
+        "> *flat* ignora la altura, para direcciones sobre el piso."
+      ],
+      "related": [
+        "unity.math.scale-vector@1",
+        "unity.physics.add-force@1"
+      ]
+    },
+    "unity.math.angle@1": {
+      "summary": "Grados desde donde mira un objeto hasta otro objeto: 0 adelante, 90 a la derecha, -90 a la izquierda, 180 atrás.",
+      "use": [
+        "Un ataque por la espalda: el atacante está detrás (ángulo mayor a 120 o menor a -120).",
+        "De qué lado está el objetivo."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.direction@1",
+        "unity.transform.look-at@1"
+      ]
+    },
+    "unity.math.point-near@1": {
+      "summary": "Una posición al lado de un objeto, en sus propias direcciones: (0, 0, 2) es 2 m adelante.",
+      "use": [
+        "Dónde aparece un objeto que se tira, justo delante del jugador."
+      ],
+      "tips": [],
+      "related": [
+        "unity.transform.set-position@1",
+        "unity.gameobject.spawn@1"
+      ]
+    },
+    "unity.math.vector-part@1": {
+      "summary": "Un número de un vector (x, y o z), o su largo.",
+      "use": [
+        "La altura de una posición (y); qué tan rápido se mueve algo (largo de su velocidad)."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.vector@1"
+      ]
+    },
+    "unity.math.add-vectors@1": {
+      "summary": "La suma de dos vectores.",
+      "use": [
+        "Una posición movida: la posición del jugador + (0, 2, 0)."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.scale-vector@1",
+        "unity.math.vector@1"
+      ]
+    },
+    "unity.math.scale-vector@1": {
+      "summary": "Un vector multiplicado por un número.",
+      "use": [
+        "Una dirección convertida en fuerza: dirección × 15."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.direction@1",
+        "unity.math.add-vectors@1"
+      ]
+    },
+    "unity.transform.direction@1": {
+      "summary": "Hacia dónde mira un objeto (o su derecha o arriba), de 1 m de largo.",
+      "use": [
+        "Lanzar un proyectil derecho hacia adelante del jugador."
+      ],
+      "tips": [],
+      "related": [
+        "unity.math.scale-vector@1",
+        "unity.physics.add-force@1"
+      ]
+    },
+    "unity.transform.set-position@1": {
+      "summary": "Pone un objeto en una posición de una vez.",
+      "use": [
+        "Teletransportar un objeto, poner una marca donde pegó un rayo."
+      ],
+      "tips": [
+        "> Para personajes conviene Teleport del módulo Character: también reinicia su movimiento."
+      ],
+      "related": [
+        "unity.math.point-near@1",
+        "unity.transform.look-at@1"
+      ]
+    },
+    "unity.transform.look-at@1": {
+      "summary": "Gira un objeto de una vez para que mire a otro.",
+      "use": [
+        "Una torreta apunta al jugador; un NPC te mira cuando hablás."
+      ],
+      "tips": [
+        "> *flat* gira solo sobre el eje vertical, así no se inclina."
+      ],
+      "related": [
+        "unity.math.angle@1"
+      ]
+    },
+    "unity.transform.set-parent@1": {
+      "summary": "Pone un objeto dentro de otro, así se mueve con él; el padre vacío lo saca.",
+      "use": [
+        "Una caja sobre una plataforma que se mueve; una antorcha en la mano."
+      ],
+      "tips": [
+        "> Para objetos en los huesos de un personaje usá [[character.prop.attach@1|Attach prop]]."
+      ],
+      "related": [
+        "unity.gameobject.parent@1",
+        "unity.find.children@1"
+      ]
+    },
+    "unity.physics.add-force@1": {
+      "summary": "Empuja un objeto que tiene un Rigidbody o Rigidbody 2D.",
+      "use": [
+        "Patear una pelota, disparar una bala, voltear una caja."
+      ],
+      "tips": [
+        "> *a push* tiene en cuenta la masa (lo pesado se mueve menos); *a speed change* la ignora; *a force* es para cada cuadro, como el viento.",
+        "> El espacio *self* lee la fuerza en las direcciones del objeto: (0, 0, 10) es hacia adelante."
+      ],
+      "related": [
+        "unity.physics.set-velocity@1",
+        "unity.physics.explode@1",
+        "topic:physics"
+      ],
+      "examples": [
+        {
+          "title": "Disparar con un pool",
+          "context": "En el jugador: cada clic hace aparecer una bala (#0), reusando las viejas, y la manda hacia adelante a 30 m/s.",
+          "event": {
+            "name": "Shoot",
+            "triggers": [
+              {
+                "type": "input.button.on-press@1",
+                "params": {
+                  "binding": "<Mouse>/leftButton"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "unity.gameobject.spawn@1",
+                "params": {
+                  "prefab": {
+                    "asset": "#0"
+                  },
+                  "at": {
+                    "object": "self"
+                  },
+                  "offset": [
+                    0,
+                    1,
+                    1
+                  ],
+                  "reuse": true,
+                  "scope": "local",
+                  "save-as": "bullet"
+                }
+              },
+              {
+                "type": "unity.physics.add-force@1",
+                "params": {
+                  "target": {
+                    "signal": "core.variables.get@1",
+                    "params": {
+                      "scope": "local",
+                      "name": "bullet"
+                    }
+                  },
+                  "force": [
+                    0,
+                    0,
+                    30
+                  ],
+                  "mode": "velocity",
+                  "space": "world"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.physics.set-velocity@1": {
+      "summary": "Fija la velocidad y la dirección de un Rigidbody o Rigidbody 2D.",
+      "use": [
+        "Frenar una caja que se desliza: (0, 0, 0). Un trampolín: (0, 12, 0)."
+      ],
+      "tips": [],
+      "related": [
+        "unity.physics.add-force@1",
+        "topic:physics"
+      ]
+    },
+    "unity.physics.explode@1": {
+      "summary": "Empuja todos los Rigidbody de un radio lejos de un punto, más fuerte cuanto más cerca.",
+      "use": [
+        "Barriles, granadas, un pisotón que desparrama cajas."
+      ],
+      "tips": [
+        "> *lift* suma un empuje hacia arriba para que las cosas vuelen. Funciona también con cuerpos 2D."
+      ],
+      "related": [
+        "unity.physics.overlap@1",
+        "unity.physics.add-force@1",
+        "topic:physics",
+        "demo:core"
+      ],
+      "examples": [
+        {
+          "title": "Explosión de barril",
+          "context": "En un barril: \"explode\" lastima a cada Enemy a menos de 4 m, empuja todo lo cercano y saca el barril.",
+          "event": {
+            "name": "Barrel blast",
+            "triggers": [
+              {
+                "type": "core.event.on-command@1",
+                "params": {
+                  "command": "explode"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.for-each@1",
+                "params": {
+                  "list": {
+                    "signal": "unity.physics.overlap@1",
+                    "params": {
+                      "at": {
+                        "object": "self"
+                      },
+                      "shape": "sphere",
+                      "size": [
+                        4,
+                        4,
+                        4
+                      ],
+                      "tag": "Enemy"
+                    }
+                  },
+                  "as": "hit",
+                  "body": [
+                    {
+                      "type": "unity.event.send-command@1",
+                      "params": {
+                        "target": {
+                          "signal": "core.variables.get@1",
+                          "params": {
+                            "scope": "local",
+                            "name": "hit"
+                          }
+                        },
+                        "command": "hurt"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "unity.physics.explode@1",
+                "params": {
+                  "at": {
+                    "object": "self"
+                  },
+                  "radius": 6,
+                  "force": 12,
+                  "lift": 1
+                }
+              },
+              {
+                "type": "unity.gameobject.destroy@1",
+                "params": {
+                  "target": {
+                    "object": "self"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unity.physics.overlap@1": {
+      "summary": "Todos los objetos con collider dentro de un área, el más cercano primero.",
+      "use": [
+        "Quién está en la explosión; qué cajas están sobre la placa; los enemigos alrededor del jugador."
+      ],
+      "tips": [
+        "> Una esfera o círculo usa la x de *size* como radio; una caja el tamaño entero. Los triggers también cuentan. Un golpe en una parte del cuerpo da el objeto de su Rigidbody."
+      ],
+      "related": [
+        "unity.physics.explode@1",
+        "core.control.for-each@1",
+        "topic:physics",
+        "topic:lists",
+        "demo:core"
+      ]
+    },
+    "unity.physics.ray-hits@1": {
+      "summary": "Verdadero cuando una línea recta desde un objeto pega en algo dentro de una distancia.",
+      "use": [
+        "Línea de visión: lo primero que hay adelante es el Player.",
+        "¿Hay una pared adelante? ¿Hay piso abajo?"
+      ],
+      "tips": [
+        "> Las direcciones son las del objeto: (0, 0, 1) adelante, (0, -1, 0) abajo. Sus propios colliders se saltean; los triggers se ignoran."
+      ],
+      "related": [
+        "unity.physics.ray-object@1",
+        "unity.physics.ray-point@1",
+        "topic:physics"
+      ]
+    },
+    "unity.physics.ray-object@1": {
+      "summary": "Lo primero que toca una línea recta desde un objeto, o nada.",
+      "use": [
+        "Interactuar con lo que mira el jugador; un láser que lastima lo que toca."
+      ],
+      "tips": [],
+      "related": [
+        "unity.physics.ray-hits@1",
+        "unity.physics.ray-point@1",
+        "topic:physics"
+      ]
+    },
+    "unity.physics.ray-point@1": {
+      "summary": "Dónde pega una línea recta desde un objeto, o su punta lejana si no pega en nada.",
+      "use": [
+        "Dónde termina un rayo láser; dónde poner una marca."
+      ],
+      "tips": [],
+      "related": [
+        "unity.physics.ray-object@1",
+        "unity.transform.set-position@1",
+        "topic:physics"
+      ]
+    },
+    "unity.app.platform@1": {
+      "summary": "Verdadero cuando el juego corre en una plataforma: móvil, escritorio, web, consola, el Editor…",
+      "use": [
+        "Mostrar controles táctiles solo en móvil; ocultar el botón Quit en la web."
+      ],
+      "tips": [],
+      "related": [
+        "unity.app.quit@1"
+      ]
+    },
+    "unity.app.quit@1": {
+      "summary": "Cierra el juego. En el Editor corta el modo Play.",
+      "use": [
+        "El botón Quit del menú principal."
+      ],
+      "tips": [
+        "> En la web y en algunas consolas un juego no puede cerrarse solo: ocultá el botón ahí con Platform is."
+      ],
+      "related": [
+        "unity.app.platform@1",
+        "unity.scene.load@1"
+      ]
+    },
+    "unity.app.time-scale@1": {
+      "summary": "Hace más lento, más rápido o pausa el tiempo del juego: 1 normal, 0,5 cámara lenta, 0 pausa.",
+      "use": [
+        "Cámara lenta en una esquiva perfecta; pausa detrás de un menú."
+      ],
+      "tips": [
+        "> *seconds* llega a la nueva escala de a poco, en tiempo real. Las esperas con el reloj real siguen corriendo en pausa, así un menú puede animarse."
+      ],
+      "related": [
+        "unity.app.on-focus@1",
+        "topic:waiting"
+      ]
+    },
+    "unity.app.cursor@1": {
+      "summary": "Muestra u oculta el cursor del mouse y lo traba en el medio o dentro de la ventana.",
+      "use": [
+        "Liberar el cursor al abrir un menú; trabarlo de nuevo para apuntar."
+      ],
+      "tips": [],
+      "related": [
+        "unity.app.time-scale@1"
+      ]
+    },
+    "unity.pool.prepare@1": {
+      "summary": "Hace copias de un prefab de antemano, apagadas, para Spawn con Reuse.",
+      "use": [
+        "Balas, monedas, efectos de golpe: sin tirones la primera vez que aparecen muchas."
+      ],
+      "tips": [
+        "> Spawn con *reuse* toma una copia libre; Destroy apaga una copia reusada y la devuelve. Las copias empiezan de nuevo en sus Triggers When enabled, no en On start."
+      ],
+      "related": [
+        "unity.gameobject.spawn@1",
+        "unity.gameobject.destroy@1",
+        "unity.lifecycle.on-enable@1"
+      ]
     }
   },
   "topics": [
@@ -1067,7 +1708,8 @@
       "related": [
         "node:unity.physics.on-trigger-enter@1",
         "node:unity.physics.on-collision-enter@1",
-        "topic:self-and-target"
+        "topic:self-and-target",
+        "demo:core"
       ]
     }
   ]

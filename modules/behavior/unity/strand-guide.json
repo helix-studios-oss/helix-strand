@@ -684,6 +684,722 @@
       "related": [
         "behavior.decide.best@1"
       ]
+    },
+    "behavior.move.face-position@1": {
+      "summary": "Stops an agent and turns it to face a point, then goes on.",
+      "use": [
+        "Look toward a noise (Last heard position) or where the target was last seen, before going to check."
+      ],
+      "related": [
+        "behavior.move.face@1",
+        "perception.awareness.last-known@1"
+      ]
+    },
+    "behavior.tree.sequence@1": {
+      "summary": "Runs the Instructions inside it one after the other and stops at the first one that fails.",
+      "use": [
+        "Steps that only make sense together: walk to the well, then fill the bucket, then water the plants.",
+        "A branch of a tree inside Try in order: if one step fails, the next option is tried."
+      ],
+      "tips": [
+        "> Unlike a plain list, which goes on after a failed step, it finishes with ok = false right away. *Random order* shuffles the steps each time."
+      ],
+      "related": [
+        "behavior.decide.first@1",
+        "behavior.tree.parallel@1",
+        "topic:behavior-trees",
+        "demo:behavior"
+      ]
+    },
+    "behavior.tree.random@1": {
+      "summary": "Tries the Instructions inside it in a random order until one works.",
+      "use": [
+        "Idle variety: wander, rest or look around, a different one each time."
+      ],
+      "tips": [
+        "> Like [[behavior.decide.first@1|Try in order]], shuffled every time it starts."
+      ],
+      "related": [
+        "behavior.decide.first@1",
+        "behavior.tree.sequence@1",
+        "topic:behavior-trees"
+      ]
+    },
+    "behavior.tree.parallel@1": {
+      "summary": "Starts every Instruction inside it at once; each goes on by itself.",
+      "use": [
+        "Walk to the door while a lamp blinks.",
+        "Chase until a timer runs out (until: the first one finishes)."
+      ],
+      "tips": [
+        "> *all* waits for every one and works when all worked. *first* finishes with the first one to end, with its result, and stops the others.",
+        "> Each Instruction runs as a branch of the run: it shows highlighted in the editor and stops when the run stops (a state change, for example)."
+      ],
+      "related": [
+        "behavior.tree.time-limit@1",
+        "behavior.tree.only-while@1",
+        "topic:behavior-trees",
+        "demo:behavior"
+      ],
+      "examples": [
+        {
+          "title": "A blinking parcel",
+          "context": "On a courier: walks to the shelf (#0) while the parcel's lamp (#1) blinks; the blinking stops when it arrives.",
+          "event": {
+            "name": "Carry with a blinking lamp",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.tree.parallel@1",
+                "params": {
+                  "until": "first",
+                  "branches": [
+                    {
+                      "type": "behavior.move.to@1",
+                      "params": {
+                        "target": {
+                          "object": "#0"
+                        },
+                        "speed": 2
+                      }
+                    },
+                    {
+                      "type": "behavior.tree.repeat-until@1",
+                      "params": {
+                        "until": "failure",
+                        "steps": [
+                          {
+                            "type": "unity.gameobject.set-active@1",
+                            "params": {
+                              "target": {
+                                "object": "#1"
+                              },
+                              "active": false
+                            }
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.25
+                            }
+                          },
+                          {
+                            "type": "unity.gameobject.set-active@1",
+                            "params": {
+                              "target": {
+                                "object": "#1"
+                              },
+                              "active": true
+                            }
+                          },
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 0.25
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.tree.invert@1": {
+      "summary": "Runs the Instructions inside it and finishes with the opposite result.",
+      "use": [
+        "\"If you can't reach it, do something else\" inside Try in order."
+      ],
+      "tips": [
+        "> Empty, it always fails: a quick way to end a branch with ok = false."
+      ],
+      "related": [
+        "behavior.tree.force@1",
+        "topic:behavior-trees"
+      ]
+    },
+    "behavior.tree.force@1": {
+      "summary": "Runs the Instructions inside it and always finishes with the same result.",
+      "use": [
+        "An optional step in Do in order: try to pick up a coin on the way, and go on whether or not there was one."
+      ],
+      "related": [
+        "behavior.tree.invert@1",
+        "behavior.tree.sequence@1",
+        "topic:behavior-trees"
+      ]
+    },
+    "behavior.tree.repeat-until@1": {
+      "summary": "Runs the Instructions inside it again and again, one round per tick, until they fail or until they work.",
+      "use": [
+        "Keep facing the player until something else takes over.",
+        "Try to open a lock up to 3 times."
+      ],
+      "tips": [
+        "> *At most* gives up after that many rounds and finishes with ok = false. 0 repeats forever: wrap it in Only while or Do at the same time to stop it."
+      ],
+      "related": [
+        "core.control.while@1",
+        "behavior.tree.only-while@1",
+        "topic:behavior-trees"
+      ]
+    },
+    "behavior.tree.cooldown@1": {
+      "summary": "Runs the Instructions inside it only if they last finished long enough ago.",
+      "use": [
+        "A special attack at most every 8 seconds.",
+        "A courier that delivers now and then and wanders in between."
+      ],
+      "tips": [
+        "> While it is cooling down it fails at once, so Try in order goes on to the next option. Each agent has its own cooldown."
+      ],
+      "related": [
+        "behavior.decide.first@1",
+        "topic:behavior-trees",
+        "demo:behavior"
+      ],
+      "examples": [
+        {
+          "title": "A small behavior tree",
+          "context": "On a courier: greets the player (#0) while near, goes to the crate (#1) at most every 10 s, otherwise wanders.",
+          "event": {
+            "name": "Work",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "behavior.decide.first@1",
+                      "params": {
+                        "options": [
+                          {
+                            "type": "behavior.tree.only-while@1",
+                            "params": {
+                              "while": [
+                                {
+                                  "type": "behavior.sense.is-near@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#0"
+                                    },
+                                    "distance": 3
+                                  }
+                                }
+                              ],
+                              "steps": [
+                                {
+                                  "type": "behavior.tree.repeat-until@1",
+                                  "params": {
+                                    "until": "failure",
+                                    "steps": [
+                                      {
+                                        "type": "behavior.move.face@1",
+                                        "params": {
+                                          "target": {
+                                            "object": "#0"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.tree.cooldown@1",
+                            "params": {
+                              "seconds": 10,
+                              "steps": [
+                                {
+                                  "type": "behavior.move.to@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "core.control.wait-seconds@1",
+                                  "params": {
+                                    "seconds": 1
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.move.wander@1",
+                            "params": {
+                              "radius": 3,
+                              "seconds": 3
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.tree.time-limit@1": {
+      "summary": "Stops the Instructions inside it when they take too long.",
+      "use": [
+        "Give up a chase after 10 seconds.",
+        "A delivery that must not hang forever if the path is blocked."
+      ],
+      "tips": [
+        "> Finishes with ok = false when the time runs out, so an Else after it can react."
+      ],
+      "related": [
+        "behavior.tree.only-while@1",
+        "behavior.tree.parallel@1",
+        "topic:behavior-trees"
+      ]
+    },
+    "behavior.tree.only-while@1": {
+      "summary": "Runs the Instructions inside it while its Conditions stay true and stops them the moment one turns false.",
+      "use": [
+        "Chase only while you can see the player.",
+        "Chop the tree unless someone stands by it."
+      ],
+      "tips": [
+        "> The Conditions are checked when it starts and on every tick. This is how a tree reacts in the middle of a long action (GC2's and other tools' \"abort\" decorators)."
+      ],
+      "related": [
+        "behavior.tree.time-limit@1",
+        "core.control.while@1",
+        "topic:behavior-trees",
+        "demo:behavior"
+      ]
+    },
+    "behavior.plan.make@1": {
+      "summary": "Lets the agent find its own chain of actions to reach a goal, and does it.",
+      "use": [
+        "A villager who keeps a fire lit: get the axe, chop wood, light the fire, or pick sticks if the tree is taken.",
+        "Enemies that work out how to reach you: take the key, open the door, climb the ladder."
+      ],
+      "tips": [
+        "> It takes the [[behavior.plan.goal@1|Goal]] with the highest weight that is possible and not reached, then the cheapest chain of [[behavior.plan.action@1|Actions]] from what the agent believes now. When an action works, what it gives becomes a belief.",
+        "> It plans again (up to 3 times) when an action fails or the next one no longer fits. Put it in a loop to keep pursuing goals; it finishes with ok = false when no goal has a plan.",
+        "> The agent's Inspector shows the goal and the plan while playing, with the action running now."
+      ],
+      "related": [
+        "behavior.plan.goal@1",
+        "behavior.plan.action@1",
+        "behavior.belief.set@1",
+        "topic:goal-planning",
+        "demo:behavior"
+      ],
+      "examples": [
+        {
+          "title": "Keep the fire lit",
+          "context": "On a builder, with the axe rack (#0), the tree (#1), a bush (#2) and the campfire (#3). Beliefs start false.",
+          "event": {
+            "name": "Keep warm",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "behavior.plan.make@1",
+                      "params": {
+                        "goals": [
+                          {
+                            "type": "behavior.plan.goal@1",
+                            "params": {
+                              "name": "keep warm",
+                              "weight": 1,
+                              "wants": "fire-lit"
+                            }
+                          }
+                        ],
+                        "actions": [
+                          {
+                            "type": "behavior.plan.action@1",
+                            "params": {
+                              "name": "get axe",
+                              "cost": 1,
+                              "needs": "",
+                              "gives": "has-axe",
+                              "then": [
+                                {
+                                  "type": "behavior.move.to@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#0"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.plan.action@1",
+                            "params": {
+                              "name": "chop wood",
+                              "cost": 2,
+                              "needs": "has-axe",
+                              "gives": "has-wood",
+                              "then": [
+                                {
+                                  "type": "behavior.move.to@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#1"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "core.control.wait-seconds@1",
+                                  "params": {
+                                    "seconds": 2
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.plan.action@1",
+                            "params": {
+                              "name": "pick sticks",
+                              "cost": 5,
+                              "needs": "",
+                              "gives": "has-wood",
+                              "then": [
+                                {
+                                  "type": "behavior.move.to@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#2"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "core.control.wait-seconds@1",
+                                  "params": {
+                                    "seconds": 2
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "behavior.plan.action@1",
+                            "params": {
+                              "name": "light fire",
+                              "cost": 1,
+                              "needs": "has-wood",
+                              "gives": "fire-lit, !has-wood",
+                              "then": [
+                                {
+                                  "type": "behavior.move.to@1",
+                                  "params": {
+                                    "target": {
+                                      "object": "#3"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.else@1",
+                      "params": {
+                        "then": [
+                          {
+                            "type": "core.control.wait-seconds@1",
+                            "params": {
+                              "seconds": 1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.plan.goal@1": {
+      "summary": "One goal of Plan and act: the beliefs it wants, and how much.",
+      "use": [
+        "\"fed\" weighted by hunger, \"safe\" weighted by danger."
+      ],
+      "tips": [
+        "> *Wants* lists beliefs separated by commas; a ! asks for one to be false: \"has-food, !hungry\". *Weight* can be a Signal."
+      ],
+      "related": [
+        "behavior.plan.make@1",
+        "behavior.plan.current-goal@1",
+        "topic:goal-planning"
+      ]
+    },
+    "behavior.plan.action@1": {
+      "summary": "One action of Plan and act: its cost, what it needs, what it gives, and what the agent does.",
+      "use": [
+        "\"chop wood\": needs has-axe, gives has-wood, cost 2."
+      ],
+      "tips": [
+        "> *Possible when* is checked when planning and again just before it runs: a Condition there (\"nobody at the tree\") makes the plan go another way.",
+        "> It works when its last Instruction works; then its *gives* become beliefs."
+      ],
+      "related": [
+        "behavior.plan.make@1",
+        "behavior.plan.current@1",
+        "topic:goal-planning"
+      ]
+    },
+    "behavior.plan.current-goal@1": {
+      "summary": "The goal the agent's Plan and act is working on.",
+      "use": [
+        "A thought bubble or a debug label."
+      ],
+      "related": [
+        "behavior.plan.current@1",
+        "behavior.plan.make@1"
+      ]
+    },
+    "behavior.plan.current@1": {
+      "summary": "The agent's current plan: its actions in order, joined by \" > \".",
+      "use": [
+        "Showing what an agent intends to do."
+      ],
+      "related": [
+        "behavior.plan.current-goal@1",
+        "behavior.plan.make@1"
+      ]
+    },
+    "behavior.belief.is@1": {
+      "summary": "True when the agent believes something: its local variable of that name is true.",
+      "use": [
+        "Waiting until the fire is lit before starting a timer."
+      ],
+      "tips": [
+        "> Beliefs are the agent's local variables (true/false, or numbers other than 0), so the Blackboard in its Inspector shows them and any Event can set them."
+      ],
+      "related": [
+        "behavior.belief.set@1",
+        "topic:goal-planning"
+      ]
+    },
+    "behavior.belief.set@1": {
+      "summary": "Sets one of the agent's beliefs, which goals and actions read.",
+      "use": [
+        "Senses telling the planner what changed: \"sees-enemy\", \"door-open\".",
+        "A fire that burns out after a while."
+      ],
+      "related": [
+        "behavior.belief.is@1",
+        "behavior.plan.make@1",
+        "topic:goal-planning"
+      ],
+      "examples": [
+        {
+          "title": "The fire burns out",
+          "context": "On the builder: 15 seconds after the fire is lit, it believes it is out again, so the next plan relights it.",
+          "event": {
+            "name": "The fire burns out",
+            "triggers": [
+              {
+                "type": "core.lifecycle.on-start@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "core.control.wait-until@1",
+                      "params": {
+                        "conditions": [
+                          {
+                            "type": "behavior.belief.is@1",
+                            "params": {
+                              "belief": "fire-lit"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "core.control.wait-seconds@1",
+                      "params": {
+                        "seconds": 15
+                      }
+                    },
+                    {
+                      "type": "behavior.belief.set@1",
+                      "params": {
+                        "belief": "fire-lit",
+                        "value": false
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.agent.think@1": {
+      "summary": "Makes the agent think on the next tick, even if its Think every says it is not time yet.",
+      "use": [
+        "Agents that think only when told: after a noise, a hit or a new order."
+      ],
+      "tips": [
+        "> *Think every* on **Strand Agent** sets how often its \"While in state\" Events run: 0 every frame, 0.5 twice a second, -1 only with Think now. Fewer thinks cost less with many agents."
+      ],
+      "related": [
+        "behavior.state.while-in@1",
+        "topic:agent-thinking"
+      ]
+    },
+    "behavior.agent.on-run@1": {
+      "summary": "Starts a sub-behavior: a piece of behavior kept in its own Event, run by Run behavior.",
+      "use": [
+        "A \"look around\" routine shared by the search and the alarm states.",
+        "Keeping a big agent tidy: combat, work and idle on child objects."
+      ],
+      "tips": [
+        "> Its Event can live on the agent or on a child object of it: Events on a child without its own **Strand Agent** act for the agent above them."
+      ],
+      "related": [
+        "behavior.agent.run@1",
+        "topic:agent-thinking"
+      ],
+      "examples": [
+        {
+          "title": "Look around",
+          "context": "On a child object \"Look Around\" of a guard: the guard wanders a little twice.",
+          "event": {
+            "name": "Look around",
+            "triggers": [
+              {
+                "type": "behavior.agent.on-run@1",
+                "params": {
+                  "behavior": "look around"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.wander@1",
+                "params": {
+                  "radius": 1.5,
+                  "seconds": 1.2
+                }
+              },
+              {
+                "type": "core.control.wait-seconds@1",
+                "params": {
+                  "seconds": 0.6
+                }
+              },
+              {
+                "type": "behavior.move.wander@1",
+                "params": {
+                  "radius": 1.5,
+                  "seconds": 1.2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "behavior.agent.run@1": {
+      "summary": "Runs a sub-behavior and waits for it, finishing with its result.",
+      "use": [
+        "Reusing a routine from several states, like a function call."
+      ],
+      "tips": [
+        "> It fails when no \"When told to run\" of the agent has that name. Stopping it (a state change) stops the sub-behavior too. *Wait for it* off starts it and goes on at once."
+      ],
+      "related": [
+        "behavior.agent.on-run@1",
+        "topic:agent-thinking",
+        "demo:behavior"
+      ],
+      "examples": [
+        {
+          "title": "Search, then look around",
+          "context": "On a guard: goes where it last saw the player (#0), runs the \"look around\" sub-behavior, then patrols.",
+          "event": {
+            "name": "Search",
+            "triggers": [
+              {
+                "type": "behavior.state.on-enter@1",
+                "params": {
+                  "state": "search"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "behavior.sense.last-seen@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "behavior.agent.run@1",
+                "params": {
+                  "behavior": "look around"
+                }
+              },
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "patrol"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "topics": [
@@ -706,7 +1422,8 @@
       "related": [
         "behavior.state.set@1",
         "behavior.state.on-enter@1",
-        "demo:night-watch"
+        "demo:night-watch",
+        "demo:behavior"
       ]
     },
     {
@@ -748,7 +1465,163 @@
       "related": [
         "behavior.decide.best@1",
         "behavior.decide.first@1",
-        "demo:night-watch"
+        "demo:night-watch",
+        "topic:behavior-trees",
+        "topic:goal-planning",
+        "demo:behavior"
+      ]
+    },
+    {
+      "id": "behavior-trees",
+      "title": "Behavior trees",
+      "icon": "split",
+      "group": "concepts",
+      "order": 46,
+      "summary": "Sequences, fallbacks, parallel branches and decorators, built from Instruction lists.",
+      "body": [
+        "## Composites",
+        "A tree is Instructions inside Instructions. [[behavior.tree.sequence@1|Do in order]] stops at the first step that fails (a Sequence). [[behavior.decide.first@1|Try in order]] stops at the first that works (a Selector), and [[behavior.tree.random@1|Try in random order]] does it shuffled. [[behavior.tree.parallel@1|Do at the same time]] runs every branch at once.",
+        "## Decorators",
+        "Wrap a branch to change it: [[behavior.tree.invert@1|Invert]] and [[behavior.tree.force@1|Finish with]] change its result, [[behavior.tree.repeat-until@1|Repeat until]] loops it, [[behavior.tree.cooldown@1|Cooldown]] limits how often it runs, [[behavior.tree.time-limit@1|Time limit]] and [[behavior.tree.only-while@1|Only while]] stop it.",
+        "## Running it",
+        "Put the root in a loop on start (or in a \"While in state\" Event) so the tree is walked again when it ends. While playing, the Event editor highlights the cards that run, branches included, and the agent's Inspector lists the chain of nodes each run is in.",
+        "> Only while is how a tree reacts in the middle of a long action: \"wander, but stop the moment the player comes near\"."
+      ],
+      "related": [
+        "behavior.tree.sequence@1",
+        "behavior.tree.parallel@1",
+        "behavior.tree.only-while@1",
+        "topic:agent-decisions",
+        "demo:behavior"
+      ]
+    },
+    {
+      "id": "goal-planning",
+      "title": "Goals and plans",
+      "icon": "route",
+      "group": "concepts",
+      "order": 47,
+      "summary": "Plan and act finds the chain of actions that reaches a goal from what the agent believes (GOAP).",
+      "body": [
+        "## Beliefs",
+        "Beliefs are true/false facts the agent holds: has-axe, fire-lit, sees-enemy. They are its local variables, set by actions that work, by [[behavior.belief.set@1|Set belief]] and by any Event.",
+        "## Goals and actions",
+        "A [[behavior.plan.goal@1|Goal]] lists the beliefs it wants and a weight. An [[behavior.plan.action@1|Action]] lists what it needs, what it gives and its cost, and holds what the agent does. You never chain them by hand: [[behavior.plan.make@1|Plan and act]] searches for the cheapest chain that leads from now to the goal.",
+        "## When the world changes",
+        "Before each action it checks the action still fits; when it doesn't, or an action fails, it plans again. Add a Condition to an action's *Possible when* and the agent finds another way when it is false.",
+        "> Planning suits agents with many ways to reach a few goals. For a handful of choices, scores ([[behavior.decide.best@1|Do the best option]]) are simpler."
+      ],
+      "related": [
+        "behavior.plan.make@1",
+        "behavior.plan.action@1",
+        "behavior.belief.set@1",
+        "topic:agent-decisions",
+        "demo:behavior"
+      ]
+    },
+    {
+      "id": "agent-thinking",
+      "title": "Thinking, sub-behaviors and debugging",
+      "icon": "workflow",
+      "group": "concepts",
+      "order": 48,
+      "summary": "How often agents think, behaviors split into reusable pieces, and what the Inspector shows while playing.",
+      "body": [
+        "## Think every",
+        "**Strand Agent**'s *Think every* sets how often its \"While in state\" Events run: 0 every frame, 0.5 twice a second, -1 only when told with [[behavior.agent.think@1|Think now]].",
+        "## Sub-behaviors",
+        "Keep a routine in its own Event with [[behavior.agent.on-run@1|When told to run]] and call it with [[behavior.agent.run@1|Run behavior]], which waits for it and takes its result. The Event can sit on a child object: Events on a child without its own agent act for the agent above.",
+        "## Seeing what it thinks",
+        "Select an agent while playing: its Inspector shows its state, last decision, goal and plan, the chain of nodes each of its runs is in (branches indented), and its Blackboard, the local variables with their values. Turn on *Show State* to see the state, and the plan's current action, above its head."
+      ],
+      "related": [
+        "behavior.agent.run@1",
+        "behavior.agent.think@1",
+        "behavior.state.while-in@1",
+        "demo:behavior"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-behavior",
+      "title": "Four ways to decide",
+      "icon": "bot",
+      "order": 17,
+      "summary": "A state machine, a behavior tree, a utility AI and a goal planner, side by side.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:behavior",
+          "action": "open-demo:behavior"
+        },
+        {
+          "text": "Press Play and try it: walk near each agent and watch it react. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select the red **Guard**. Each state is an Event with [[node:behavior.state.on-enter@1]], and [[node:behavior.state.set@1]] moves between them. The Inspector shows the state it is in.",
+          "check": "selection:node:behavior.state.on-enter@1",
+          "action": "select:Guard"
+        },
+        {
+          "text": "Select the blue **Courier**. *Work* is a behavior tree: [[node:behavior.tree.sequence@1]], [[node:behavior.tree.parallel@1]] and [[node:behavior.tree.cooldown@1]]. The Inspector marks the node that is running.",
+          "check": "selection:node:behavior.tree.parallel@1",
+          "action": "select:Courier"
+        },
+        {
+          "text": "Select the green **Villager**. [[node:behavior.decide.best@1]] scores each [[node:behavior.decide.option@1]] from its hunger and energy and does the best one.",
+          "check": "selection:node:behavior.decide.best@1",
+          "action": "select:Villager"
+        },
+        {
+          "text": "Select the yellow **Builder**. [[node:behavior.plan.make@1]] chains actions ([[node:behavior.plan.action@1]]) to reach its goal ([[node:behavior.plan.goal@1]]): keep the fire lit.",
+          "check": "selection:node:behavior.plan.make@1",
+          "action": "select:Builder"
+        },
+        {
+          "text": "Read [[topic:agent-states]], [[topic:behavior-trees]], [[topic:agent-decisions]] and [[topic:goal-planning]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-night-watch",
+      "title": "The Night Watch",
+      "icon": "bot",
+      "order": 18,
+      "summary": "A small stealth game: a guard with states, sight and hearing, and hens that flee from you.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:night-watch",
+          "action": "open-demo:night-watch"
+        },
+        {
+          "text": "Press Play and try it: steal the idol and get out. **Q** whistles to lure the guard. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Guard**. *Spot the player* runs on [[node:behavior.sense.on-see@1]], *Hear a noise* on [[node:behavior.sense.on-hear@1]], and each state (*Patrol*, *Chase*, *Search*) on [[node:behavior.state.on-enter@1]].",
+          "check": "selection:node:behavior.sense.on-see@1",
+          "action": "select:Guard"
+        },
+        {
+          "text": "Select **Player**. *Whistle* makes a noise the guard can hear with [[node:behavior.sense.make-noise@1]].",
+          "check": "selection:node:behavior.sense.make-noise@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Select **Hen 1**. It picks between wandering and fleeing with [[node:behavior.decide.best@1]], and its clucks are noises the guard hears too.",
+          "check": "selection:node:behavior.move.flee@1",
+          "action": "select:Hen 1"
+        },
+        {
+          "text": "Read [[topic:senses-and-moving]] and [[topic:agent-states]]. The [[demo:perception]] demo adds light, cover and suspicion.",
+          "check": "manual"
+        }
       ]
     }
   ]

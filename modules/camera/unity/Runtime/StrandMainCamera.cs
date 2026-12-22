@@ -104,6 +104,16 @@ namespace Strand.Modules.Camera
         /// </summary>
         public static bool CursorFreed => current != null && current.lockCursor && !current.cursorLocked;
 
+        /// <summary>
+        /// Another module needs the cursor on screen for now (the Shooter module's guns that aim at it, in a top-down or a side
+        /// view): while on, Lock Cursor waits. Set every frame by who needs it.
+        /// </summary>
+        public static bool CursorNeeded { get => cursorNeeded; set => cursorNeeded = value; }
+#if UNITY_6000_7_OR_NEWER
+        [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
+        static bool cursorNeeded;
+
         bool wantLocked = true, cursorLocked, releaseWasHeld, lockWasHeld;
 
         void OnEnable()
@@ -132,7 +142,7 @@ namespace Strand.Modules.Camera
             }
             releaseWasHeld = release;
             lockWasHeld = click;
-            bool on = lockCursor && wantLocked && Application.isFocused;
+            bool on = lockCursor && wantLocked && !cursorNeeded && Application.isFocused;
             if (on != cursorLocked || (on && Cursor.lockState != CursorLockMode.Locked)) SetCursor(on);
         }
 

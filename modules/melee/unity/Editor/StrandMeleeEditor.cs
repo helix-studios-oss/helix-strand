@@ -25,6 +25,9 @@ namespace Strand.Modules.Melee.Editing
             ("ComboWindow", "Combo Window", "Seconds after an attack ends in which the next press still continues the combo."),
             ("DamageMultiplier", "Damage Multiplier", "Multiplies the damage of every attack (upgrades, power-ups)."),
             ("Kind", "Damage Kind", "The kind of damage it deals (When it is damaged can filter by it)."),
+            ("InputBuffer", "Input Buffer", "Seconds before the current attack can go on in which a press queues the next. 0: any press during an attack."),
+            ("TargetRadius", "Target Radius", "Meters within which it picks targets (Select target, the target button)."),
+            ("FaceTarget", "Face Target", "It turns toward its target (or the nearest foe in reach) when an attack starts."),
         };
 
 #if UNITY_6000_7_OR_NEWER
@@ -45,6 +48,15 @@ namespace Strand.Modules.Melee.Editing
             ("CounterWindow", "Counter Window", "Seconds after a parry or a perfect dodge in which the next attack is a counter."),
             ("CounterMultiplier", "Counter Multiplier", "A counter's damage is multiplied by this; it cannot be blocked."),
             ("CounterStagger", "Counter Stagger", "A counter staggers at least this many seconds."),
+            ("Poise", "Poise", "Hits wear it down (each attack's Poise Damage) and it is staggered only when it breaks: heavy armor. 0: every hit staggers."),
+            ("PoiseRecovery", "Poise Recovery", "Poise it gets back each second, after Poise Delay seconds without being hit."),
+            ("PoiseDelay", "Poise Delay", "Seconds without being hit before its poise comes back."),
+            ("Guard", "Guard", "Blocked hits wear it down (each attack's Guard Damage) and at 0 it breaks: the fighter is staggered. 0: it never breaks (a shield's own Guard wins)."),
+            ("GuardRecovery", "Guard Recovery", "Guard it gets back each second, after Guard Delay seconds without blocking a hit."),
+            ("GuardDelay", "Guard Delay", "Seconds without blocking a hit before its guard comes back."),
+            ("GuardBreakStagger", "Guard Break Stagger", "Seconds a fighter whose guard breaks is staggered."),
+            ("HeavyForce", "Heavy Force", "A hit pushing at least this hard is heavy: it plays the Hit Heavy reaction."),
+            ("Shields", "Shields", "Shields (or a weapon's guard) it blocks with: the highest Priority one that fits the weapon in hand replaces the numbers above."),
         };
 
         public override void OnInspectorGUI()
@@ -54,6 +66,9 @@ namespace Strand.Modules.Melee.Editing
             EditorGUILayout.Space(2);
             var settings = serializedObject.FindProperty("settings");
             CoreSection("Attacks", "swords", settings, AttackFields);
+            EditorGUI.indentLevel++;
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skills"), new GUIContent("Skills", "Skill assets (Create > Strand > Melee > Skill) added after the Attacks."), true);
+            EditorGUI.indentLevel--;
             CoreSection("Defense", "shield", settings, DefenseFields);
             StrandInspector.Section(serializedObject.FindProperty("weapons"));
             if (StrandInspector.SectionHeader("Player", StrandIcons.Get("gamepad-2"), serializedObject.FindProperty("playerControlled")))
@@ -66,6 +81,9 @@ namespace Strand.Modules.Melee.Editing
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("blockInput"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("drawInput"));
                     EditorGUILayout.PropertyField(serializedObject.FindProperty("switchInput"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("heavyInput"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("targetInput"));
+                    EditorGUILayout.PropertyField(serializedObject.FindProperty("nextTargetInput"));
                 }
                 EditorGUILayout.LabelField("Parry, Counter, Draw and Switch Weapon also come as actions for Character Action Sets (Defense and Weapon sets).", StrandInspector.Muted);
                 EditorGUI.indentLevel--;
@@ -75,9 +93,11 @@ namespace Strand.Modules.Melee.Editing
             {
                 EditorGUI.indentLevel++;
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("hitLayers"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("hitTag"));
                 EditorGUI.indentLevel--;
                 EditorGUILayout.Space(2);
             }
+            StrandInspector.Section(serializedObject.FindProperty("feedback"));
             StrandInspector.Section(serializedObject.FindProperty("animations"));
             if (StrandInspector.SectionHeader("Simple Visuals", StrandIcons.Get("wand"), serializedObject.FindProperty("weapon")))
             {
@@ -87,6 +107,7 @@ namespace Strand.Modules.Melee.Editing
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("swingAngle"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("shield"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("shieldRaise"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("targetMarker"));
                 EditorGUI.indentLevel--;
                 EditorGUILayout.Space(2);
             }
@@ -148,6 +169,8 @@ namespace Strand.Modules.Melee.Editing
                 MeleePhase.Stagger => "Staggered",
                 MeleePhase.Draw => $"Drawing the {state.WeaponName}",
                 MeleePhase.Sheathe => $"Putting the {state.WeaponName} away",
+                MeleePhase.Charge => $"Charging {state.ChargingAttack?.Name} ({state.ChargeProgress:P0})",
+                MeleePhase.Execute => $"Executing {(state.Executing is Object o ? o.name : "")}",
                 _ => "Ready",
             };
             string text = what + (state.Attacking ? $" (combo {state.Combo}{(state.Counter ? ", counter" : "")})" : "") +
@@ -156,6 +179,9 @@ namespace Strand.Modules.Melee.Editing
                           (state.CurrentWeapon != null ? $"\n{state.WeaponName} {(state.Drawn ? "out" : "away")}" : "") +
                           (state.CounterReady ? ", counter ready" : "") +
                           (state.Slowed ? $", slowed ×{state.TimeScale:0.##}" : "") +
+                          (state.Target is Object t ? $"\nTarget: {t.name}" : "") +
+                          (state.Settings.Poise > 0 ? $"\nPoise {state.Poise:0}/{state.Settings.Poise:0}" : "") +
+                          (state.MaxGuard > 0 ? $"\nGuard {state.Guard:0}/{state.MaxGuard:0}{(state.Shield != null ? $" ({state.Shield.Name})" : "")}" : "") +
                           $"\n{state.Swings} attacks";
             EditorGUILayout.HelpBox(text, MessageType.Info);
             var service = MeleeService.Of(host);
@@ -165,6 +191,7 @@ namespace Strand.Modules.Melee.Editing
                 if (GUILayout.Button("Attack")) service.Attack(go);
                 if (GUILayout.Button("Parry")) service.Parry(go);
                 if (GUILayout.Button(state.Blocking ? "Lower Guard" : "Block")) { if (state.Blocking) service.StopBlocking(go); else service.Block(go); }
+                if (GUILayout.Button(state.Target == null ? "Target" : "Next Target")) service.SelectTarget(go, state.Target == null ? "nearest" : "next");
             }
             if (state.Settings.Weapons.Count > 0)
                 using (new EditorGUILayout.HorizontalScope())

@@ -27,14 +27,25 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   makes it miss and slows the attacker), counters that go through any guard, unblockable attacks.
 - **Action Sets**: Block, Parry, Counter, Attack, Draw Weapon, Put Away and Switch Weapon are
   Character action types, so a Defense or Weapon set can be shared between characters.
-- **Animation**: Animator states named after the attacks, Counter, Hit React, Parry, Block Hit, Draw
-  and Sheathe, and a Blocking bool.
-- Instructions: Attack, Block, Stop blocking, Parry, Cancel attack, Stagger, Draw weapon, Put weapon
-  away, Switch weapon, Slow fighter, Set melee power. Conditions and Signals: Is attacking, Is
-  blocking, Is staggered, Is weapon out, Can counter, In reach, Combo step, Weapon.
-- Triggers on the fighter's own Events: When it attacks, When it strikes, When its attack hits,
-  When it blocks, When it parries, When it is staggered, When it draws, puts away or switches
-  weapons, When it evades, When it dodges perfectly, When it counters.
+- **Animation**: Animator states named after the attacks, Counter, Hit React, Draw and Sheathe, and a
+  Blocking bool.
+- Instructions: Attack, Charged attack, Block, Stop blocking, Parry, Cancel attack, Stagger, Select
+  target, Execute, Draw weapon, Put weapon away, Switch weapon, Slow fighter, Set melee power.
+  Conditions and Signals: Is attacking, Is charging, Charge, Is blocking, Is staggered, Is weapon out,
+  Can counter, In reach, Has target, Is its target, Is open, Poise, Guard, Combo step, Weapon.
+- Triggers on the fighter's own Events: When it attacks, When it starts charging, When it strikes,
+  When its attack hits, When its attack ends, When it is hit, When it blocks, When it parries, When
+  it is staggered, When its poise breaks, When its guard breaks, When its target changes, When it
+  executes, When it draws, puts away or switches weapons, When it evades, When it dodges perfectly,
+  When it counters.
+- **Combos and charges**: combo trees with a second (heavy) button, conditions on stats, an input
+  buffer, charged attacks, and **Melee Skill** assets to share an attack.
+- **Feel**: cancel windows, lunges, hit pause, swept blades, side and heavy hit reactions, a weapon
+  trail, and sounds and effects for swings, hits, blocks and parries.
+- **Shields, guard and poise**: blocks wear a guard down until it breaks; hits wear poise down until
+  the fighter is staggered.
+- **Lock-on and executions**: Tab locks on a foe (attacks face it and lunge at it), and F executes a
+  staggered one.
 - Hits hurt through **Strand Stats** (kind `melee`), so health, defense and When it is damaged work
   the same for guns and melee.
 
@@ -45,8 +56,12 @@ through an arena gate: goblins and a brute that chase and swing, and a crossbow 
 a sword and shield and a spark wand. It needs the Character, Shooter and Behavior modules too (the
 menu appears once they are installed).
 
-Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topic
-*Melee combat*.
+**Tools > Strand > Demos > Modules > Melee** is a smaller scene for this module alone (with Character
+and Camera): break a shield knight's guard and an armored brute's poise, then execute them; combos,
+a charged slash, a spin and a lock-on camera.
+
+Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topics
+*Melee combat* and *Combos, charges, targets and executions*.
 
 ## Spec
 

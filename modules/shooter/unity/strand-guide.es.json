@@ -248,6 +248,168 @@
       "related": [
         "shooter.gun.add-ammo@1"
       ]
+    },
+    "shooter.gun.set-sight@1": {
+      "summary": "Hace que un arma apunte con otra de sus miras.",
+      "use": [
+        "Una mira telescópica que se junta en un nivel y se monta en el rifle.",
+        "Un tutorial que muestra cada mira por turno."
+      ],
+      "tips": [
+        "> Con *Sight* vacío pasa a la siguiente, como el botón de mira (T, o arriba en la cruceta). Termina con ok = false si el arma no tiene una mira con ese nombre.",
+        "> Cada mira tiene su zoom, su dispersión y su aspecto: *Down Sight* lleva el arma al ojo, *Scope* esconde el arma detrás de una mira telescópica, *Laser* dibuja un rayo y *Trajectory* dibuja el arco que va a hacer una granada."
+      ],
+      "related": [
+        "shooter.gun.sight@1",
+        "shooter.event.on-sight@1",
+        "topic:sights-and-scopes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.hold-trigger@1": {
+      "summary": "Mantiene apretado el gatillo de un arma, o lo suelta.",
+      "use": [
+        "La ametralladora rotativa de una torreta que gira y no para de disparar.",
+        "Un lanzallamas enemigo que echa fuego mientras el jugador está cerca.",
+        "Una linterna que prende un guardia."
+      ],
+      "tips": [
+        "> A diferencia de [[shooter.gun.fire@1|Fire]], el gatillo queda apretado hasta que otro Hold the trigger lo suelta: las automáticas siguen disparando, los chorros siguen saliendo, los cañones giran y un arma Toggle se prende.",
+        "> **Strand Turret** aprieta el gatillo de su arma sola mientras apunta a su objetivo."
+      ],
+      "related": [
+        "shooter.gun.fire@1",
+        "topic:special-guns",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.lean@1": {
+      "summary": "Hace que quien lleva un arma se asome desde una cobertura, o se enderece.",
+      "use": [
+        "Enemigos que se asoman detrás de una columna para disparar.",
+        "Asomar al jugador solo cuando llega al borde de una cobertura."
+      ],
+      "tips": [
+        "> -1 se asoma a la izquierda, 1 a la derecha, 0 se endereza. El jugador se asoma con Q y E (izquierda y derecha en la cruceta).",
+        "> La cámara se corre y se inclina con el asomarse, y el torso se dobla según el *Lean Angle* de **Character Aim**."
+      ],
+      "related": [
+        "topic:sights-and-scopes",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.wind.set@1": {
+      "summary": "Cambia el viento que empuja las balas que vuelan.",
+      "use": [
+        "Un nivel con tormenta donde las granadas se desvían.",
+        "Un desafío de francotirador con un viento que cambia cada tanto."
+      ],
+      "tips": [
+        "> Solo lo sienten las balas que vuelan (*Projectile Speed* mayor que 0), cada una según el *Wind Influence* de su arma. Las balas instantáneas van derecho.",
+        "> Con fuerza 0 el aire queda quieto. El HUD del arma muestra hacia dónde sopla y qué tan fuerte."
+      ],
+      "related": [
+        "shooter.wind.speed@1",
+        "topic:surfaces-and-wind",
+        "demo:shooter-module"
+      ]
+    },
+    "shooter.gun.is-aiming@1": {
+      "summary": "Verdadero mientras el jugador mantiene el botón de apuntar de un arma.",
+      "use": [
+        "Hacer más lento al jugador mientras apunta.",
+        "Mostrar un consejo solo mientras apunta."
+      ],
+      "related": [
+        "shooter.gun.sight@1",
+        "topic:sights-and-scopes"
+      ]
+    },
+    "shooter.gun.is-jammed@1": {
+      "summary": "Verdadero mientras un arma está trabada.",
+      "use": [
+        "Un aviso de \"Apretá R para destrabar\".",
+        "Enemigos que se cubren mientras su arma está trabada."
+      ],
+      "tips": [
+        "> Un arma se traba según su *Jam Chance*; el gatillo solo hace clic hasta que una recarga la destraba."
+      ],
+      "related": [
+        "shooter.event.on-jam@1",
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.gun.sight@1": {
+      "summary": "El nombre de la mira con la que apunta un arma ahora.",
+      "use": [
+        "El nombre de la mira en un HUD propio.",
+        "Revisar que la mira telescópica esté puesta antes de un tiro largo."
+      ],
+      "tips": [
+        "> Vacío para un arma sin Sights."
+      ],
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.event.on-sight@1"
+      ]
+    },
+    "shooter.wind.speed@1": {
+      "summary": "Qué tan fuerte sopla el viento ahora, en m/s².",
+      "use": [
+        "Un medidor de viento en el HUD.",
+        "Banderas que flamean más fuerte con el viento."
+      ],
+      "related": [
+        "shooter.wind.set@1",
+        "topic:surfaces-and-wind"
+      ]
+    },
+    "shooter.event.on-sight@1": {
+      "summary": "Se dispara en los Events de la propia arma cuando pasa a otra de sus miras.",
+      "use": [
+        "Un clic cuando se pone la mira telescópica.",
+        "Un aviso que dice qué hace la mira nueva."
+      ],
+      "tips": [
+        "> Args: `sight`, el nombre de la mira nueva."
+      ],
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.gun.sight@1"
+      ]
+    },
+    "shooter.event.on-jam@1": {
+      "summary": "Se dispara en los Events de la propia arma cuando un disparo la traba.",
+      "use": [
+        "Un sonido de traba y un texto \"¡Trabada!\".",
+        "Un enemigo que grita y corre a cubrirse."
+      ],
+      "tips": [
+        "> [[shooter.gun.reload@1|Reload]] o el botón de recarga la destraban."
+      ],
+      "related": [
+        "shooter.gun.is-jammed@1",
+        "shooter.gun.reload@1"
+      ]
+    },
+    "shooter.gun.set-aim@1": {
+      "summary": "Cambia cómo apuntan las armas del jugador: a donde mira la cámara, al cursor, a lo ancho de una vista de costado o por el cañón.",
+      "use": [
+        "Un nivel que pasa a vista de arriba: las armas apuntan al cursor.",
+        "Un tramo de vista lateral: las armas apuntan al cursor a lo ancho de la vista.",
+        "De vuelta a tercera persona: las armas apuntan a donde mira la cámara."
+      ],
+      "tips": [
+        "> *Gun* puede ser el jugador: cambia todas las armas que lleva.",
+        "> Con *mouse* o *side* el cursor queda libre y el personaje mira hacia él; con un joystick apunta el stick derecho.",
+        "> Cambiá el plano de cámara al mismo tiempo con [[camera.shot.change@1|Change shot]] para que la vista acompañe."
+      ],
+      "related": [
+        "camera.shot.change@1",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module"
+      ]
     }
   },
   "topics": [
@@ -272,7 +434,183 @@
         "shooter.gun.aim-at@1",
         "shooter.event.on-hit@1",
         "topic:health-and-damage",
-        "demo:arena-trial"
+        "demo:arena-trial",
+        "topic:sights-and-scopes",
+        "topic:special-guns",
+        "topic:surfaces-and-wind",
+        "topic:turrets-and-aim-modes",
+        "demo:shooter-module",
+        "demo:range"
+      ]
+    },
+    {
+      "id": "sights-and-scopes",
+      "title": "Miras, mira telescópica y asomarse",
+      "icon": "scan",
+      "group": "concepts",
+      "order": 51,
+      "summary": "Dale a un arma varias formas de apuntar: por las miras, con mira telescópica, con láser o con el arco de una granada. Asomate desde una cobertura.",
+      "related": [
+        "shooter.gun.set-sight@1",
+        "shooter.gun.lean@1",
+        "shooter.gun.is-aiming@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Miras",
+        "La lista *Sights* de un arma tiene las formas en que puede apuntar. El botón de mira (T, o arriba en la cruceta) pasa a la siguiente, y [[shooter.gun.set-sight@1|Switch sight]] también. Cada mira tiene su *Zoom* (el campo de visión al apuntar), su *Distance* (cuánto se acerca la cámara) y su *Spread*.",
+        "- *Down Sight*: en primera persona el personaje lleva el arma al ojo. Poné en el arma un hijo llamado **Sight** donde va el ojo; sin él, calcula un poco por encima de la línea del cañón.",
+        "- *Scope*: la vista se cierra y el arma se esconde detrás de una mira telescópica con retícula. Apagale el *Crosshair*.",
+        "- *Laser*: un rayo desde el cañón hasta lo que apunta.",
+        "- *Trajectory*: el arco que va a hacer una granada, con un anillo donde cae. El viento lo dobla.",
+        "## Asomarse",
+        "Q y E (izquierda y derecha en la cruceta) asoman al jugador desde una cobertura: la cámara se corre y se inclina, y el torso se dobla según el *Lean Angle* de **Character Aim**. Los enemigos se asoman con [[shooter.gun.lean@1|Lean]].",
+        "> [[shooter.gun.is-aiming@1|Is aiming]] y [[shooter.gun.sight@1|Sight]] les dicen a los Events cómo apunta el jugador ahora; [[shooter.event.on-sight@1|When it changes sight]] se dispara en cada cambio."
+      ]
+    },
+    {
+      "id": "special-guns",
+      "title": "Lanzallamas, rotativas y cohetes",
+      "icon": "flame",
+      "group": "concepts",
+      "order": 52,
+      "summary": "Chorros, cañones que giran, armas que se prenden y apagan, balas que atraviesan, que persiguen y con espoleta: todo son ajustes de Strand Gun.",
+      "related": [
+        "shooter.gun.hold-trigger@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Chorros",
+        "*Stream* echa un chorro en vez de disparar balas sueltas: lastima todo lo que hay en un cono de *Spread* grados hasta *Range*, *Fire Rate* veces por segundo. Se ve con el *Stream Object* del arma, que aparece mientras sale el chorro, o con una llama incluida.",
+        "## Cañones que giran y armas que se prenden",
+        "*Spin Up* es cuántos segundos giran los cañones antes del primer disparo (una ametralladora rotativa); la parte que gira va en *Spinner*. *Toggle* prende y apaga el arma con cada apretada: una linterna es un chorro Toggle con *Damage* 0 y una luz como *Stream Object*.",
+        "## Balas que vuelan",
+        "Con *Projectile Speed* mayor que 0 las balas vuelan: *Projectile Gravity* las hace caer, *Projectile Drag* las frena y *Wind Influence* deja que el viento las empuje. *Homing* las dobla hacia lo que apunta el arma (grados por segundo), *Fuse* las hace explotar después de esos segundos y *Blast Radius* lastima todo alrededor de donde revientan.",
+        "## Balas que atraviesan",
+        "*Pierce* deja que una bala siga a través de esa cantidad de cuerpos: un francotirador con Pierce 2 le pega a tres blancos en fila.",
+        "> Los enemigos y las torretas mantienen el gatillo de estas armas con [[shooter.gun.hold-trigger@1|Hold the trigger]]."
+      ]
+    },
+    {
+      "id": "surfaces-and-wind",
+      "title": "Superficies y viento",
+      "icon": "wind",
+      "group": "concepts",
+      "order": 53,
+      "summary": "Impactos que se ven y suenan como lo que golpean; viento que empuja las balas que vuelan.",
+      "related": [
+        "shooter.wind.set@1",
+        "shooter.event.on-hit@1",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Superficies",
+        "Hacé un asset **Surface Type** (Create > Strand > Surface Type) por material, con sus sonidos y efectos de impacto, y agregá **Strand Surface** con ese tipo a los objetos hechos de él. Las balas que les pegan usan esos en vez de los impactos propios del arma.",
+        "> [[shooter.event.on-hit@1|When a shot hits]] recibe el nombre de la superficie en su arg `surface`.",
+        "## Viento",
+        "[[shooter.wind.set@1|Set wind]] fija hacia dónde sopla el viento y qué tan fuerte. Solo lo sienten las balas que vuelan, cada una según el *Wind Influence* de su arma. El HUD del arma muestra una flecha y la fuerza mientras hay viento, y [[shooter.wind.speed@1|Wind strength]] la lee."
+      ]
+    },
+    {
+      "id": "turrets-and-aim-modes",
+      "title": "Torretas y apuntar desde arriba o de costado",
+      "icon": "crosshair",
+      "group": "concepts",
+      "order": 54,
+      "summary": "Una torreta que encuentra, sigue y le dispara al jugador; armas que apuntan al cursor en vistas de arriba y de costado.",
+      "related": [
+        "shooter.gun.set-aim@1",
+        "shooter.gun.hold-trigger@1",
+        "topic:guns-and-shooting",
+        "demo:shooter-module"
+      ],
+      "body": [
+        "## Torretas",
+        "Agregá **Strand Turret** encima de un arma con *Player Controlled* apagado. Su parte *Yaw* gira de costado y su parte *Pitch* se inclina (o una sola parte hace las dos cosas). Busca el objeto más cercano con la etiqueta *Target Tag* dentro de *Range*, gira a *Turn Speed* y dispara cuando queda dentro de *Fire Angle*; con *Needs Sight* prendido, las paredes y coberturas esconden al jugador. Sin nada a qué disparar, barre de un lado a otro.",
+        "> Dale a la torreta un **Strand Stats** con vida: se apaga cuando muere.",
+        "## Vistas de arriba y de costado",
+        "El *Aim* de un arma elige a dónde van los disparos: *Camera* (tercera y primera persona), *Mouse* (al cursor sobre el piso, o con el stick derecho), *Side* (al cursor a lo ancho de una vista de costado) y *Muzzle*. Con *Mouse* o *Side* el cursor queda libre y el personaje gira para mirarlo.",
+        "Cambialo desde Events con [[shooter.gun.set-aim@1|Set gun aim]] cuando un nivel cambia de cámara: la demo Shooter pasa a un plano de arriba con *mouse* en su patio oeste, y a un plano de costado con *side* en su galería sur."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-shooter-module",
+      "title": "Ocho armas",
+      "icon": "crosshair",
+      "order": 23,
+      "summary": "Miras, balas que atraviesan, granadas con viento, un lanzallamas, un cohete teledirigido, coberturas y modos de apuntar.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:shooter-module",
+          "action": "open-demo:shooter-module"
+        },
+        {
+          "text": "Dale Play y probala: disparás con el botón izquierdo, apuntás con el derecho, **1-8** cambian de arma y **Q / E** te asoman. **Esc** libera el cursor para hacer click en el Editor. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Wind Pad**. Al pisarlo pone viento con [[node:shooter.wind.set@1]]: mirá cómo se curva la granada.",
+          "check": "selection:node:shooter.wind.set@1",
+          "action": "select:Wind Pad"
+        },
+        {
+          "text": "Seleccioná **Yard Zone**. Al entrar pasa a una toma cenital con [[node:camera.shot.change@1]] y apunta con el mouse con [[node:shooter.gun.set-aim@1]].",
+          "check": "selection:node:shooter.gun.set-aim@1",
+          "action": "select:Yard Zone"
+        },
+        {
+          "text": "Seleccioná **Ammo Crate**. [[node:shooter.gun.add-ammo@1]] recarga el arma que tenés en la mano.",
+          "check": "selection:node:shooter.gun.add-ammo@1",
+          "action": "select:Ammo Crate"
+        },
+        {
+          "text": "Cada arma es un asset con su mira, sus balas y sus sonidos. Leé [[topic:guns-and-shooting]], [[topic:sights-and-scopes]] y [[topic:special-guns]].",
+          "check": "manual"
+        }
+      ]
+    },
+    {
+      "id": "tour-range",
+      "title": "El campo de tiro",
+      "icon": "crosshair",
+      "order": 24,
+      "summary": "Armas sostenidas con IK, retroceso, recargas a mano y muñecos que caen en su ragdoll.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:range",
+          "action": "open-demo:range"
+        },
+        {
+          "text": "Dale Play y probala: dispará a los muñecos y a las placas. **1-4** cambian de arma, **V** pasa a primera persona y **X** cambia de hombro. **Esc** libera el cursor para hacer click en el Editor. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Dummy 1**. Cuando se queda sin vida, [[node:stats.attribute.on-empty@1]] lo suelta en [[node:character.action.ragdoll@1]], espera y lo levanta con la vida llena ([[node:stats.attribute.fill@1]]).",
+          "check": "selection:node:stats.attribute.on-empty@1",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Seleccioná **Runner**. Un blanco que se mueve: [[node:character.action.walk-to@1]] de ida y vuelta en un ciclo.",
+          "check": "selection:node:character.action.walk-to@1",
+          "action": "select:Runner"
+        },
+        {
+          "text": "Seleccioná **Main Camera**. **V** y **X** cambian la toma con [[node:camera.shot.change@1]] y [[node:camera.shot.switch-shoulder@1]].",
+          "check": "selection:node:camera.shot.switch-shoulder@1",
+          "action": "select:Main Camera"
+        },
+        {
+          "text": "Leé [[topic:guns-and-shooting]] y [[topic:camera-shots]].",
+          "check": "manual"
+        }
       ]
     }
   ]

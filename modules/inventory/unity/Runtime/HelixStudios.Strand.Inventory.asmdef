@@ -6,7 +6,8 @@
         "HelixStudios.Strand.Inventory.Core",
         "HelixStudios.Strand.Unity",
         "UnityEngine.UI",
-        "HelixStudios.Strand.Save"
+        "HelixStudios.Strand.Save",
+        "HelixStudios.Strand.Input"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

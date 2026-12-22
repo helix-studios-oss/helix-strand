@@ -83,6 +83,9 @@ namespace Strand.Modules.Character
         [Tooltip("A press it cannot do yet (in the air, still dodging) is remembered this many seconds.")]
         [Min(0f)] public float buffer = 0.15f;
 
+        [Tooltip("With nothing held it steps back instead of forward. Either way it keeps its facing.")]
+        public bool backWithoutInput = true;
+
         public ActionInvulnerability invulnerable = new ActionInvulnerability();
 
         public ActionDodge()
@@ -99,7 +102,7 @@ namespace Strand.Modules.Character
             spec.Duration = duration;
             spec.Cooldown = cooldown;
             spec.Buffer = buffer;
-            spec.BackWithoutInput = true;
+            spec.BackWithoutInput = backWithoutInput;
             spec.InvulnerableFrom = invulnerable.from;
             spec.InvulnerableTo = invulnerable.to;
         }
@@ -216,13 +219,16 @@ namespace Strand.Modules.Character
 
     [Serializable]
     [StrandType("Stance", Icon = "person-standing", Order = 4,
-        Description = "Crouches or lies prone until pressed again (a toggle), without holding the crouch input. Prone is low and slow; jump gets up to a crouch.")]
+        Description = "Crouches or lies prone until pressed again (a toggle), or while the button is held. Prone is low and slow; jump gets up to a crouch.")]
     public sealed class ActionStance : CharacterActionType
     {
         public Stance stance = Stance.Prone;
 
         [Tooltip("Pressing again in that stance stands up.")]
         public bool toggle = true;
+
+        [Tooltip("Only while the button is held: letting go stands up. Off: it stays until pressed again (Toggle) or told to stand.")]
+        public bool hold = false;
 
         public ActionStance()
         {
@@ -235,7 +241,8 @@ namespace Strand.Modules.Character
         protected override void Fill(ActionSpec spec, StrandCharacter? character)
         {
             spec.Stance = stance;
-            spec.Toggle = toggle;
+            spec.Toggle = toggle && !hold;
+            spec.Hold = hold;
             spec.NeedsGround = stance == Stance.Prone;
             spec.Buffer = 0;
         }

@@ -80,12 +80,12 @@
                 "check": {
                   "type": "string",
                   "description": "Polled by the editor; the step ticks itself when it passes. 'manual' shows a Done button.",
-                  "pattern": "^(manual|playing|asset:globals|window:modules|selection:gameobject|selection:component:[A-Za-z]+|selection:node:.+|scene:node:.+|globals:var:.+)$"
+                  "pattern": "^(manual|playing|demo:[a-z0-9-]+|asset:globals|window:modules|selection:gameobject|selection:component:[A-Za-z]+|selection:node:.+|scene:node:.+|globals:var:.+)$"
                 },
                 "action": {
                   "type": "string",
                   "description": "A button that does the step for the user.",
-                  "pattern": "^(create-object|add-strand-event|create-globals|open-modules|play|stop|open-demo:[a-z0-9-]+|open:.+)$"
+                  "pattern": "^(create-object|add-strand-event|create-globals|open-modules|play|stop|open-demo:[a-z0-9-]+|select:.+|open:.+)$"
                 },
                 "actionLabel": { "type": "string" }
               },

@@ -1,0 +1,65 @@
+{
+    "name": "HelixStudios.Strand.Destruction.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Destruction.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Destruction.Core",
+        "HelixStudios.Strand.Destruction",
+        "HelixStudios.Strand.Stats.Core",
+        "HelixStudios.Strand.Stats",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Demo.Editor",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Camera",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Shooter.Demo.Editor",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Melee"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "STRAND_CHARACTER",
+        "STRAND_CAMERA",
+        "STRAND_SHOOTER",
+        "STRAND_MELEE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
+        },
+        {
+            "name": "com.helixstudios.strand.camera",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CAMERA"
+        },
+        {
+            "name": "com.helixstudios.strand.shooter",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_SHOOTER"
+        },
+        {
+            "name": "com.helixstudios.strand.melee",
+            "expression": "0.2.0-preview.1",
+            "define": "STRAND_MELEE"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "STRAND_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

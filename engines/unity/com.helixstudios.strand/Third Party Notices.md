@@ -53,3 +53,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Kenney Input Prompts
+
+- Component: the button pictures in `Modules/Input/Prompts/Sprites` (a selection of the 128 px "Double" PNGs, trimmed to their edges)
+- Source: Input Prompts 1.5A by Kenney, https://kenney.nl/assets/input-prompts (downloaded 2026-12-14)
+- License: Creative Commons Zero (CC0 1.0), http://creativecommons.org/publicdomain/zero/1.0/ ; the original license file is `Modules/Input/Prompts/Sprites/Kenney License.txt`
+- Note: CC0 covers Kenney's copyright only. Xbox, PlayStation and Nintendo Switch are trademarks of their owners; the set leaves out their logos and controller pictures and keeps only the button symbols.

@@ -1,0 +1,611 @@
+{
+  "format": "strand.guide/0",
+  "language": "en",
+  "nodes": {
+    "perception.awareness.on-change@1": {
+      "summary": "Fires on a guard when its awareness of a target reaches a new stage: suspicious, alert, aware, or back to none.",
+      "use": [
+        "The heart of a stealth AI: suspicious stops and looks, alert goes to check, aware chases.",
+        "Showing a ? or ! over a guard, playing a sting, starting the alarm."
+      ],
+      "tips": [
+        "> It fires going down too: from aware to alert when the guard lost you for a few seconds (*Forget delay*), and to none when it gave up. Use that to search, then go back to patrol.",
+        "> Target is the target (the player). Args: stage, previous, awareness."
+      ],
+      "related": [
+        "perception.awareness.is@1",
+        "perception.awareness.last-known@1",
+        "behavior.state.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Chase when aware",
+          "context": "On a guard with Strand Perception and Strand Agent.",
+          "event": {
+            "name": "Spotted",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "aware"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              },
+              {
+                "type": "perception.awareness.share@1",
+                "params": {
+                  "radius": 14,
+                  "amount": 0.8
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Go and check",
+          "context": "On a guard. The player is reference #0.",
+          "event": {
+            "name": "Investigate",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "perception.awareness.last-known@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3,
+                  "stop": 0.6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.awareness.set@1": {
+      "summary": "Sets how much a guard knows about a target (0 to 1), as if it just sensed it where it is.",
+      "use": [
+        "An alarm that puts every guard on alert, a cutscene where you are caught, a disguise that resets them."
+      ],
+      "tips": [
+        "> 0.2 is suspicious, 0.6 alert, 1 aware. The guard's last known position becomes where the target is now."
+      ],
+      "related": [
+        "perception.awareness.add@1",
+        "perception.awareness.forget@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.add@1": {
+      "summary": "Raises (or lowers, with a negative amount) a guard's awareness of a target.",
+      "use": [
+        "A guard that finds a clue, a camera that reports a sighting, a bribe that calms them."
+      ],
+      "related": [
+        "perception.awareness.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.forget@1": {
+      "summary": "Clears what a guard knows about a target: awareness 0 and no last known position.",
+      "use": [
+        "After a checkpoint, a disguise, or a guard that was knocked out and woke up."
+      ],
+      "related": [
+        "perception.awareness.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.share@1": {
+      "summary": "Shares what a guard knows with the guards around it: they take its awareness and where it last saw the target.",
+      "use": [
+        "A shout when a guard spots you, a radio call, an alarm that tells the whole base."
+      ],
+      "tips": [
+        "> *Share* below 1 makes the others less sure: 0.8 of an aware guard makes them alert, so they come to check instead of knowing where you are."
+      ],
+      "related": [
+        "perception.awareness.on-change@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Chase when aware",
+          "context": "On a guard with Strand Perception and Strand Agent.",
+          "event": {
+            "name": "Spotted",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "aware"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              },
+              {
+                "type": "perception.awareness.share@1",
+                "params": {
+                  "radius": 14,
+                  "amount": 0.8
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.awareness.is@1": {
+      "summary": "True when a guard's awareness of a target has reached a stage.",
+      "use": [
+        "Only open the gate if no guard is alert; a guard that greets you unless it is suspicious."
+      ],
+      "related": [
+        "perception.awareness.value@1",
+        "perception.awareness.stage@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.value@1": {
+      "summary": "How much a guard knows about a target, from 0 to 1.",
+      "use": [
+        "Fill a bar, scale a music layer, compare with Compare number."
+      ],
+      "related": [
+        "perception.awareness.stage@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.stage@1": {
+      "summary": "The stage of a guard's awareness of a target: none, suspicious, alert or aware.",
+      "use": [
+        "Show it as text, or compare it with Compare text."
+      ],
+      "related": [
+        "perception.awareness.value@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.last-known@1": {
+      "summary": "Where the guard last sensed the target: saw, felt, heard or smelled it.",
+      "use": [
+        "Move there to investigate, turn toward it while suspicious."
+      ],
+      "tips": [
+        "> It is not where the target is now: hide and move, and the guard searches the wrong place."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.move.face-position@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Go and check",
+          "context": "On a guard. The player is reference #0.",
+          "event": {
+            "name": "Investigate",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "perception.awareness.last-known@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3,
+                  "stop": 0.6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.sense.sees@1": {
+      "summary": "True when the guard's sight caught the target on the last frame, with light, cover and camouflage counted.",
+      "use": [
+        "Shoot only at what it really sees; a guard that stops chasing when it loses sight."
+      ],
+      "tips": [
+        "> Behavior's *Can see* only checks range, angle and walls. This one also needs enough light and a visible target."
+      ],
+      "related": [
+        "behavior.sense.can-see@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.sense.set@1": {
+      "summary": "Turns one of a guard's senses off (blinded, deafened, asleep) or back on.",
+      "use": [
+        "A flashbang, a sleeping guard, a gas that dulls the hounds' smell."
+      ],
+      "related": [
+        "perception.sense.on-hear@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.noise.make@1": {
+      "summary": "Makes a noise that guards hear, less through walls and over din. A noise made by a target they watch raises their awareness, up to alert.",
+      "use": [
+        "Shots, explosions, a whistle to lure a guard, a stone that lands, a door that slams."
+      ],
+      "tips": [
+        "> Footsteps are automatic: targets with a Strand Character make them when they walk (4 m), run (8 m), sprint (12 m) or crouch (1.5 m), times their Strand Stealth loudness.",
+        "> Noises never make a guard aware: it has to see or touch you."
+      ],
+      "related": [
+        "perception.sense.on-hear@1",
+        "perception.sense.last-heard@1",
+        "perception.din.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Shots make noise",
+          "context": "On the player's gun (Shooter).",
+          "event": {
+            "name": "Loud shot",
+            "triggers": [
+              {
+                "type": "shooter.event.on-fire@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "perception.noise.make@1",
+                "params": {
+                  "radius": 25,
+                  "tag": "shot"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.sense.last-heard@1": {
+      "summary": "Where the guard last heard a noise.",
+      "use": [
+        "Go and check a noise that a target did not make (a stone you threw)."
+      ],
+      "related": [
+        "perception.noise.make@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.sense.on-hear@1": {
+      "summary": "Fires on a guard when it hears a noise; Target is what made it.",
+      "use": [
+        "Turn toward a sound, go and check a whistle, run to an explosion."
+      ],
+      "tips": [
+        "> Footsteps arrive with the tag footsteps. Filter by tag to react only to shots or whistles."
+      ],
+      "related": [
+        "perception.noise.make@1",
+        "perception.sense.last-heard@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.scent.follow@1": {
+      "summary": "The freshest point of a target's scent trail within the guard's smell range.",
+      "use": [
+        "Hounds, monsters that hunt by smell, a tracker that follows you after you hid."
+      ],
+      "tips": [
+        "> The target needs a Strand Stealth with Scent on, and the guard Smell on in its Strand Perception. Points fade after *Scent lasts* seconds."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Follow the trail",
+          "context": "On a hound with Smell on. The player is reference #0.",
+          "event": {
+            "name": "Track",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "behavior.move.to-position@1",
+                      "params": {
+                        "position": {
+                          "signal": "perception.scent.follow@1",
+                          "params": {
+                            "target": {
+                              "object": "#0"
+                            }
+                          }
+                        },
+                        "speed": 3,
+                        "stop": 0.4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.light.at@1": {
+      "summary": "How lit an object is, from 0 (pitch dark) to 1: ambient light plus every Light that reaches it.",
+      "use": [
+        "A light gem on the HUD, a stealth bonus in the dark."
+      ],
+      "tips": [
+        "> Lights count through their range and spot cone, and walls cast shadows. Add Strand Luminance to weigh one (0 ignores it)."
+      ],
+      "related": [
+        "perception.light.is-lit@1",
+        "perception.light.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.light.is-lit@1": {
+      "summary": "True when an object stands in light at least this bright.",
+      "use": [
+        "Only allow a takedown from the shadows."
+      ],
+      "related": [
+        "perception.light.at@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.light.set-ambient@1": {
+      "summary": "Sets the light everywhere, added to the lights' own: lower it at night.",
+      "use": [
+        "Day and night, a blackout when you cut the power."
+      ],
+      "related": [
+        "perception.light.at@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.din.at@1": {
+      "summary": "How loud a place is, from 0 to 1: noises are heard that much less far there.",
+      "use": [
+        "Show the player when it is safe to run."
+      ],
+      "related": [
+        "perception.din.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.din.set-ambient@1": {
+      "summary": "Sets the din everywhere: rain, an alarm, a party.",
+      "use": [
+        "A storm that hides your steps."
+      ],
+      "tips": [
+        "> Loud places (machines, waterfalls) add their own with a Strand Din component."
+      ],
+      "related": [
+        "perception.din.at@1",
+        "perception.noise.make@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.tamper@1": {
+      "summary": "Marks an object as tampered with: guards that see it notice it and fire When it notices evidence.",
+      "use": [
+        "A stolen painting, a door left open, a knocked-out guard, a broken lock."
+      ],
+      "tips": [
+        "> The object needs a Strand Evidence. Its state is saved with a Save State on it."
+      ],
+      "related": [
+        "perception.evidence.on-notice@1",
+        "perception.evidence.restore@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "A theft guards notice",
+          "context": "On the gem's trigger. The pedestal (with Strand Evidence) is reference #0.",
+          "event": {
+            "name": "Steal",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "perception.evidence.tamper@1",
+                "params": {
+                  "evidence": {
+                    "object": "#0"
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.evidence.restore@1": {
+      "summary": "Puts tampered evidence back as it was. Tampering with it again is noticed again.",
+      "use": [
+        "Close the door you opened, put the painting back."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.is-tampered@1": {
+      "summary": "True while an object is tampered with.",
+      "use": [
+        "A guard that closes doors left open."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.on-notice@1": {
+      "summary": "Fires on a guard when it sees tampered evidence for the first time; Target is the object.",
+      "use": [
+        "Raise the alarm, go and look at it, put it back."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "perception.awareness.share@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "stealth",
+      "title": "Stealth: awareness and senses",
+      "icon": "eye",
+      "group": "concepts",
+      "order": 44,
+      "summary": "Guards build up awareness of you from what they see, hear, smell and feel, in four stages your Events react to.",
+      "body": [
+        "## Awareness",
+        "Each guard (Strand Perception) has an awareness of each target it watches (the Player tag), from 0 to 1: **suspicious** from 0.2, **alert** from 0.6, **aware** at 1. [[perception.awareness.on-change@1|When awareness changes]] fires at every stage, up and down. A few seconds after it loses track (*Forget delay*), awareness fades.",
+        "## Sight",
+        "Two cones: the sharp middle (*Primary*) and the corners of the eye (*Peripheral*, a third as fast). Closer is faster. The target must be lit: every Light counts through its range, cone and walls, plus [[perception.light.set-ambient@1|the ambient light]]. Crouching halves your visibility, standing still lowers it, a Strand Camouflage bush hides you, a Strand Obstruction (glass, a hedge) lets part of the view through. Half as visible is four times slower to notice; barely visible is not seen.",
+        "## Hearing, smell and touch",
+        "[[perception.noise.make@1|Noises]] and footsteps carry less through walls and over din (Strand Din). They make a guard alert at most: only sight and touch make it aware. A Strand Stealth target can leave a scent trail that [[perception.scent.follow@1|Scent to follow]] leads along. Coming within *Feel radius* is felt even in the dark.",
+        "## Evidence and teamwork",
+        "[[perception.evidence.tamper@1|Tamper with evidence]] and guards that see it fire [[perception.evidence.on-notice@1|When it notices evidence]]. [[perception.awareness.share@1|Alert others]] passes a guard's awareness and last known position to the guards around it.",
+        "## With Behavior",
+        "Perception decides what a guard knows; Behavior decides what it does. Change state from the stage Triggers, and move to [[perception.awareness.last-known@1|Last known position]] to investigate. The Strand Awareness HUD shows rings and ?/! over guards."
+      ],
+      "related": [
+        "demo:perception"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-perception",
+      "title": "Stealth at night",
+      "icon": "eye",
+      "order": 19,
+      "summary": "Guards that grow suspicious, hear your steps, follow your scent, warn each other and notice a missing gem.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:perception",
+          "action": "open-demo:perception"
+        },
+        {
+          "text": "Press Play and try it: steal the gem. Crouch with **C** in the grass and the dark; run with **Shift** to hear how loud it is. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Guard West**. [[node:perception.awareness.on-change@1]] takes it from calm to wary to sure, and each level changes its state. [[node:perception.awareness.share@1]] tells the others.",
+          "check": "selection:node:perception.awareness.on-change@1",
+          "action": "select:Guard West"
+        },
+        {
+          "text": "Select **Tracker**. When it picks up your scent it follows it with [[node:perception.scent.follow@1]], step by step.",
+          "check": "selection:node:perception.scent.follow@1",
+          "action": "select:Tracker"
+        },
+        {
+          "text": "Select **Gem**. Taking it marks the pedestal with [[node:perception.evidence.tamper@1]]; a guard who walks by notices with [[node:perception.evidence.on-notice@1]] and raises the alarm.",
+          "check": "selection:node:perception.evidence.tamper@1",
+          "action": "select:Gem"
+        },
+        {
+          "text": "Read [[topic:stealth]]. Try it: whistle with **Q** behind the generator, where the noise drowns your steps.",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

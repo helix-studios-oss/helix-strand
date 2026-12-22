@@ -167,7 +167,7 @@ namespace Strand.Modules.Character
         /// <summary>Module: what it does it with (an attack's or a weapon's name). Empty: the handler's default.</summary>
         public string Argument = "";
 
-        /// <summary>Module: it lasts while the button is held (a block); letting go tells the handler.</summary>
+        /// <summary>Module or Stance: it lasts while the button is held (a block, a crouch); letting go ends it.</summary>
         public bool Hold;
 
         public bool IsTimed => Kind == ActionKind.Dodge || Kind == ActionKind.Roll || Kind == ActionKind.Slide || Kind == ActionKind.Gesture;
@@ -257,13 +257,17 @@ namespace Strand.Modules.Character
 
         public Stance Stance => Prone ? Stance.Prone : Crouching ? Stance.Crouched : Stance.Standing;
 
-        /// <summary>Hits should miss it now: inside the invulnerable window of the action it is doing.</summary>
+        /// <summary>Hits should miss it now: inside the invulnerable window of the action it is doing, or made invulnerable for a while.</summary>
         public bool Invulnerable =>
+            InvulnerableLeft > 0 ||
             Action is ActionRun run && run.Spec.InvulnerableTo > run.Spec.InvulnerableFrom &&
             run.Time >= run.Spec.InvulnerableFrom && run.Time < run.Spec.InvulnerableTo;
 
         /// <summary>Seconds it has stood still on the ground, doing nothing (resets when it moves or acts).</summary>
         public double IdleTime { get; private set; }
+
+        /// <summary>Something is in its hands (engines set it: a gun out). It isn't idle then: no idle gestures, and one playing stops.</summary>
+        public bool HandsFull { get; set; }
 
         /// <summary>Where it turns to instead of its rotation setting (Face Instruction); null: as usual.</summary>
         public Vec3? FaceGoal { get; set; }
@@ -437,6 +441,8 @@ namespace Strand.Modules.Character
             // The cooldown of a timed action counts from its end.
             if (run.Spec.Cooldown > 0) cooldowns[run.Id] = run.Spec.Cooldown;
             if (run.Spec.Kind == ActionKind.Slide && !Prone) CrouchToggled = !completed ? CrouchToggled : true;
+            // A dodge keeps its facing: what is left of its speed would turn it round (Face Velocity), so it ends planted.
+            if (run.Spec.Kind == ActionKind.Dodge) Velocity = Vec3.Up * Velocity.Y;
             events.Add(new CharacterEvent(CharacterEventKind.ActionEnded, action: run.Id, completed: completed));
         }
 
@@ -478,7 +484,7 @@ namespace Strand.Modules.Character
         {
             var run = Action;
             if (run == null) return input;
-            if (run.Spec.Kind == ActionKind.Gesture && (run.Idle || run.Spec.Interruptible) && (input.Move.Length > 0.1 || input.Jump))
+            if (run.Spec.Kind == ActionKind.Gesture && (run.Idle || run.Spec.Interruptible) && (input.Move.Length > 0.1 || input.Jump || (run.Idle && HandsFull)))
             {
                 StopAction(events, false);
                 return input;
@@ -490,6 +496,7 @@ namespace Strand.Modules.Character
         /// <summary>Advances the timers of actions: cooldowns, the buffered press, the running action and its moments, the idle rule.</summary>
         void TickActions(ICharacterWorld world, CharacterInput input, double dt, List<CharacterEvent> events)
         {
+            if (InvulnerableLeft > 0) InvulnerableLeft = Math.Max(0, InvulnerableLeft - dt);
             if (cooldowns.Count > 0)
             {
                 var keys = new List<string>(cooldowns.Keys);
@@ -533,7 +540,7 @@ namespace Strand.Modules.Character
             }
 
             // Standing still on the ground with nothing to do: the idle rule plays a gesture now and then.
-            bool still = Grounded && Action == null && Walk == null && input.Move.Length < 0.1 && HorizontalSpeed < 0.1 && !input.Jump;
+            bool still = Grounded && Action == null && Walk == null && !HandsFull && input.Move.Length < 0.1 && HorizontalSpeed < 0.1 && !input.Jump;
             IdleTime = still ? IdleTime + dt : 0;
             var rule = Settings.Idle;
             if (still && rule != null && rule.Gestures.Count > 0 && IdleTime >= Math.Max(0.1, rule.After))

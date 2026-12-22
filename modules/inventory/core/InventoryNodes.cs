@@ -6,7 +6,7 @@ using static Strand.Catalog.ParamDescriptor;
 namespace Strand.Modules.Inventory
 {
     /// <summary>Node ids of the inventory module (spec: modules/inventory/spec/inventory-v0.md).</summary>
-    public static class InventoryIds
+    public static partial class InventoryIds
     {
         public const string Add = "inventory.item.add@1";
         public const string Remove = "inventory.item.remove@1";
@@ -37,7 +37,7 @@ namespace Strand.Modules.Inventory
     }
 
     /// <summary>Adds the inventory nodes to a catalog. Engines call it from their node provider.</summary>
-    public static class InventoryNodes
+    public static partial class InventoryNodes
     {
         public static NodeCatalog AddTo(NodeCatalog catalog)
         {
@@ -99,9 +99,9 @@ namespace Strand.Modules.Inventory
                 .WithDescription("The display name of an item.")
                 .WithIcon("type").WithSummary("name of {item}"));
             catalog.Add(NodeDescriptor.ForSignal(InventoryIds.Property, "Item property", ParamType.Any,
-                    c => ItemOf(c).Properties.TryGetValue(c.Text("property"), out var v) ? v : Value.Null,
+                    c => Service(c).PropertyOf(ItemOf(c), c.Text("property")),
                     String("property", null).WithDescription("A property of the item asset, such as price or heal."), Item())
-                .WithDescription("A property of an item (a number or a text), or nothing when the item does not have it.")
+                .WithDescription("A property of an item (a number or a text), or of the item it is a kind of; nothing when neither has it.")
                 .WithIcon("tag").WithSummary("{property} of {item}"));
 
             // Triggers
@@ -114,6 +114,7 @@ namespace Strand.Modules.Inventory
             catalog.Add(NodeDescriptor.Trigger(InventoryIds.OnUsed, "When an item is used", TriggerItem(), Bag("bag"))
                 .WithDescription("Fires when an item is used, from an Instruction or the inventory window. Put what the item does here. Target is the bag's owner; Args: item (id), name.")
                 .WithIcon("hand").WithSummary("When {item} is used from {bag}"));
+            AddMore(catalog);
             return catalog;
         }
 
@@ -201,13 +202,33 @@ namespace Strand.Modules.Inventory
 
     sealed class OpenWindow : Instruction
     {
+        readonly WindowMode mode;
         Bag? bag;
+
+        public OpenWindow(WindowMode mode = WindowMode.Bag) { this.mode = mode; }
 
         protected override Step Enter(InstructionContext ctx)
         {
             var service = InventoryNodes.Service(ctx);
-            bag = InventoryNodes.BagOf(ctx, "bag");
-            service.Open(bag, ctx.Text("title"));
+            switch (mode)
+            {
+                case WindowMode.Transfer:
+                    bag = InventoryNodes.BagOf(ctx, "bag");
+                    service.OpenWith(bag, InventoryNodes.BagOf(ctx, "other"), mode, ctx.Text("title"));
+                    break;
+                case WindowMode.Shop:
+                    bag = InventoryNodes.BagOf(ctx, "client");
+                    service.OpenWith(bag, InventoryNodes.BagOf(ctx, "shop"), mode, ctx.Text("title"));
+                    break;
+                case WindowMode.Craft:
+                    bag = InventoryNodes.BagOf(ctx, "bag");
+                    service.OpenWith(bag, null, mode, ctx.Text("title"), ctx.Text("station"));
+                    break;
+                default:
+                    bag = InventoryNodes.BagOf(ctx, "bag");
+                    service.Open(bag, ctx.Text("title"));
+                    break;
+            }
             return ctx.Enum("mode") == "wait" ? Step.Running : Step.Next;
         }
 

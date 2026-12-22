@@ -1,0 +1,29 @@
+{
+    "name": "HelixStudios.Strand.Shooter.Camera",
+    "rootNamespace": "Strand.Modules.Shooter",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Shooter.Core",
+        "HelixStudios.Strand.Shooter",
+        "HelixStudios.Strand.Camera.Core",
+        "HelixStudios.Strand.Camera"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_CAMERA"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.camera",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CAMERA"
+        }
+    ],
+    "noEngineReferences": false
+}

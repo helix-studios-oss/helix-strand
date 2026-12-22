@@ -435,6 +435,50 @@
       ]
     },
     {
+      "id": "camera.effect.lean@1",
+      "kind": "instruction",
+      "title": "Lean camera",
+      "description": "Leans the view to one side and keeps it there until you lean it back to center: peeking round a corner, a drunk sway, a dramatic tilt.",
+      "icon": "arrow-up-from-dot",
+      "summary": "Lean the camera {to}[ in {seconds} s]",
+      "params": [
+        {
+          "name": "to",
+          "type": "enum",
+          "required": false,
+          "default": "right",
+          "values": [
+            "left",
+            "right",
+            "center"
+          ],
+          "optionLabels": {
+            "center": "back to center"
+          }
+        },
+        {
+          "name": "distance",
+          "type": "number",
+          "required": false,
+          "default": 0.35,
+          "description": "Meters the view moves to that side."
+        },
+        {
+          "name": "tilt",
+          "type": "number",
+          "required": false,
+          "default": 8,
+          "description": "Degrees the view rolls toward that side."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0.25
+        }
+      ]
+    },
+    {
       "id": "camera.brain.set-default-blend@1",
       "kind": "instruction",
       "title": "Set default blend",

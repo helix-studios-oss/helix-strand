@@ -50,8 +50,13 @@ namespace Strand.Modules.Stats.Editing
             var stats = go != null ? go.GetComponentInParent<StrandStats>() : null;
             if (stats != null)
             {
-                if (attributes) foreach (var a in stats.Attributes) { if (!string.IsNullOrEmpty(a.id)) names.Add(a.id); }
-                else foreach (var s in stats.Stats) { if (!string.IsNullOrEmpty(s.id)) names.Add(s.id); }
+                if (attributes) foreach (var a in stats.AllAttributes()) { if (!string.IsNullOrEmpty(a.id)) names.Add(a.id); }
+                else
+                {
+                    foreach (var s in stats.AllStats()) { if (!string.IsNullOrEmpty(s.id)) names.Add(s.id); }
+                    var table = stats.Progression != null ? stats.Progression : stats.Class != null ? stats.Class.Progression : null;
+                    if (table != null) { names.Add(table.LevelStat); names.Add(table.XpStat); }
+                }
             }
             return new List<string>(names);
         }

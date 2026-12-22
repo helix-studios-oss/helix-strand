@@ -27,6 +27,8 @@ namespace Strand.Modules.Quests
         QuestService? service;
         string selected = "";
         bool open;
+        int tab;
+        static readonly string[] Tabs = { "Active", "Done", "Failed", "All" };
 
         public bool IsOpen => open;
 
@@ -92,7 +94,7 @@ namespace Strand.Modules.Quests
 
 #if STRAND_UGUI
         Canvas? canvas;
-        RectTransform? list, details;
+        RectTransform? list, details, tabs;
 
         void Build()
         {
@@ -106,13 +108,20 @@ namespace Strand.Modules.Quests
             backdropButton.onClick.AddListener(CloseByPlayer);
 
             var window = StrandUI.Rect("Window", canvas.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 520));
-            StrandUI.Panel(window, StrandUI.Surface);
+            var solid = StrandUI.Surface;
+            solid.a = 1f; // in Linear color space even 95% lets the tracker and the world show through
+            StrandUI.Panel(window, solid);
             window.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
 
             StrandUI.Text(StrandUI.Rect("Title", window, new Vector2(0, 1), new Vector2(24, -18), new Vector2(600, 34)), "Quests", 24, StrandUI.TextColor, TextAnchor.MiddleLeft, bold: true);
             StrandUI.Button(StrandUI.Rect("Close", window, new Vector2(1, 1), new Vector2(-14, -14), new Vector2(38, 38)), "×", 24, StrandUI.Raised, CloseByPlayer);
 
-            list = StrandUI.Rect("List", window, new Vector2(0, 1), new Vector2(20, -66), new Vector2(260, 0));
+            tabs = StrandUI.Rect("Tabs", window, new Vector2(0, 1), new Vector2(20, -62), new Vector2(260, 30));
+            var tabRow = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tabRow.spacing = 4;
+            tabRow.childControlWidth = tabRow.childControlHeight = true;
+            tabRow.childForceExpandWidth = tabRow.childForceExpandHeight = true;
+            list = StrandUI.Rect("List", window, new Vector2(0, 1), new Vector2(20, -102), new Vector2(260, 0));
             StrandUI.Column(list, 6);
             var divider = StrandUI.Rect("Divider", window, new Vector2(0, 0.5f), new Vector2(296, -24), new Vector2(2, 420));
             StrandUI.Panel(divider, StrandUI.Raised, roundedCorners: false);
@@ -125,17 +134,27 @@ namespace Strand.Modules.Quests
             if (service == null || list == null || details == null) return;
             StrandUI.Clear(list);
             StrandUI.Clear(details);
+            StrandUI.Clear(tabs!);
+            if (!showFinished) tab = 0;
+            tabs!.gameObject.SetActive(showFinished);
+            for (int i = 0; i < Tabs.Length && showFinished; i++)
+            {
+                int index = i;
+                StrandUI.Button(Child("Tab " + Tabs[i], tabs), Tabs[i], 13, i == tab ? StrandUI.AccentDark : StrandUI.Raised, () => { tab = index; selected = ""; Redraw(); });
+            }
 
             QuestProgress? current = null;
             int shown = 0;
             foreach (var group in new[] { QuestState.Active, QuestState.Completed, QuestState.Failed, QuestState.Abandoned })
             {
-                if (group != QuestState.Active && !showFinished) continue;
+                if (tab == 0 && group != QuestState.Active) continue;
+                if (tab == 1 && group != QuestState.Completed) continue;
+                if (tab == 2 && group != QuestState.Failed) continue;
                 bool header = false;
                 foreach (var p in service.Started)
                 {
-                    if (p.State != group) continue;
-                    if (!header)
+                    if (p.State != group || p.Definition.Hidden) continue;
+                    if (tab == 3 && !header)
                     {
                         Label(list, GroupName(group), 13, StrandUI.Muted, bold: true);
                         header = true;
@@ -146,14 +165,16 @@ namespace Strand.Modules.Quests
                     var item = Child("Quest " + p.Definition.Id, list);
                     item.gameObject.AddComponent<LayoutElement>().preferredHeight = 36;
                     string mark = p.Tracked && p.State == QuestState.Active ? "  •" : "";
-                    StrandUI.Button(item, p.Definition.Title + mark, 16, isSelected ? StrandUI.AccentDark : StrandUI.Raised,
+                    var button = StrandUI.Button(item, p.Definition.Title + mark, 16, isSelected ? StrandUI.AccentDark : StrandUI.Raised,
                         () => { selected = quest.Definition.Id; Redraw(); }, TextAnchor.MiddleLeft);
+                    var buttonText = button.GetComponentInChildren<Text>();
+                    if (buttonText != null) buttonText.color = StrandQuestTracker.ColorOf(p.Definition.Color, buttonText.color);
                     shown++;
                 }
             }
             if (shown == 0)
             {
-                Label(list, "No quests yet.", 16, StrandUI.Muted);
+                Label(list, tab == 0 ? "No active quests." : tab == 3 ? "No quests yet." : "None yet.", 16, StrandUI.Muted);
                 return;
             }
             if (current == null)
@@ -167,19 +188,29 @@ namespace Strand.Modules.Quests
 
         void Details(QuestProgress p)
         {
-            Label(details!, p.Definition.Title, 22, StrandUI.TextColor, bold: true);
+            var title = Label(details!, p.Definition.Title, 22, StrandQuestTracker.ColorOf(p.Definition.Color, StrandUI.TextColor), bold: true);
+            if (p.Definition.Icon is Sprite icon) StrandQuestTracker.Icon(title.rectTransform, icon);
             Label(details!, GroupName(p.State), 14, StateColor(p.State), bold: true);
             if (!string.IsNullOrEmpty(p.Definition.Description))
                 Label(details!, p.Definition.Description, 16, StrandUI.Muted);
+            int secret = 0;
             foreach (var t in p.Tasks)
             {
-                if (t.State == TaskState.Inactive && p.Definition.Order == TaskOrder.InOrder && p.State == QuestState.Active) continue;
+                if (!StrandQuestTracker.Visible(p, t))
+                {
+                    if (t.Definition.Hidden && !t.IsDone) secret++;
+                    continue;
+                }
+                string parent = p.Definition.ParentOf(t.Definition);
+                var order = parent == "" ? p.Definition.Order : p.Definition.Task(parent)!.Order;
+                if (t.State == TaskState.Inactive && order == TaskOrder.InOrder && p.State == QuestState.Active) continue;
                 string text = t.Definition.Title;
                 if (t.Definition.Required > 1) text += $"  {t.Count}/{t.Definition.Required}";
                 if (t.Definition.Optional) text += "  (optional)";
                 if (!string.IsNullOrEmpty(t.Definition.Description)) text += $"\n<size=13><color=#{ColorUtility.ToHtmlStringRGB(StrandUI.Muted)}>{t.Definition.Description}</color></size>";
                 var row = Child("Task " + t.Definition.Id, details!);
                 var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.padding = new RectOffset(p.Definition.Depth(t.Definition) * 20, 0, 0, 0);
                 layout.spacing = 10;
                 layout.childControlWidth = layout.childControlHeight = true;
                 layout.childForceExpandWidth = layout.childForceExpandHeight = false;
@@ -188,18 +219,28 @@ namespace Strand.Modules.Quests
                 holderLayout.minWidth = holderLayout.preferredWidth = 16;
                 holderLayout.minHeight = holderLayout.preferredHeight = 20;
                 StrandUI.Panel(StrandUI.Rect("Box", holder, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16)),
-                    t.State == TaskState.Completed ? StrandUI.Good : t.State == TaskState.Failed ? StrandUI.Bad : StrandUI.Raised);
+                    t.State == TaskState.Completed ? StrandUI.Good : t.State == TaskState.Failed ? StrandUI.Bad : StrandQuestTracker.ColorOf(t.Definition.Color, StrandUI.Raised));
                 var label = StrandUI.Text(Child("Text", row), text, 17, t.State == TaskState.Active ? StrandUI.TextColor : StrandUI.Muted);
                 label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             }
+            if (secret > 0) Label(details!, secret == 1 ? "1 hidden task left to discover." : secret + " hidden tasks left to discover.", 14, StrandUI.Muted);
             if (p.State == QuestState.Active)
             {
-                var track = Child("Track", details!);
-                var trackLayout = track.gameObject.AddComponent<LayoutElement>();
-                trackLayout.preferredHeight = 36;
+                var buttons = Child("Track", details!);
+                buttons.gameObject.AddComponent<LayoutElement>().preferredHeight = 36;
+                var row = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+                row.spacing = 8;
+                row.childControlWidth = row.childControlHeight = true;
+                row.childForceExpandWidth = false;
+                row.childForceExpandHeight = true;
                 var quest = p.Definition;
+                var track = Child("Toggle", buttons);
+                track.gameObject.AddComponent<LayoutElement>().preferredWidth = 170;
                 StrandUI.Button(track, p.Tracked ? "Stop tracking" : "Track on screen", 15, StrandUI.Raised,
                     () => service!.Track(quest, !service.Progress(quest).Tracked));
+                var only = Child("Only", buttons);
+                only.gameObject.AddComponent<LayoutElement>().preferredWidth = 170;
+                StrandUI.Button(only, "Track only this", 15, StrandUI.Raised, () => service!.TrackOnly(quest));
             }
         }
 

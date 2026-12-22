@@ -1,0 +1,138 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "vfx.death.play@1": {
+      "summary": "Reproduce ahora el Strand Death Effect de un personaje, hecho con su cuerpo en la pose que tiene en ese momento, y oculta el cuerpo.",
+      "use": [
+        "Un jefe que recién se deshace cuando termina su escena de muerte.",
+        "Una trampa que borra a quien la pisa.",
+        "Un personaje sin Strand Stats al que matan tus propios Events."
+      ],
+      "tips": [
+        "> Con *When: Health Runs Out* el efecto ya arranca solo cuando la salud llega a 0: esto es para muertes que deciden los Events. Poné *When* en *Only From Events* para que no arranque dos veces.",
+        "> *Wait until it ends* frena la lista hasta que se va el último cubo. Termina con ok = false cuando el personaje no tiene Strand Death Effect o su cuerpo ya está oculto."
+      ],
+      "related": [
+        "vfx.death.restore@1",
+        "vfx.death.on-end@1",
+        "topic:death-effect"
+      ]
+    },
+    "vfx.death.restore@1": {
+      "summary": "Devuelve el cuerpo que ocultó un Strand Death Effect: lo muestra, vuelve a encender sus colliders y reactiva el objeto.",
+      "use": [
+        "Un respawn en un checkpoint.",
+        "Una resurrección hecha por un compañero."
+      ],
+      "tips": [
+        "> Con *Restore When Alive* activado (sección When) alcanza con llenarle la salud: el cuerpo vuelve solo.",
+        "> También corta un efecto que todavía se está reproduciendo."
+      ],
+      "related": [
+        "vfx.death.play@1",
+        "topic:death-effect"
+      ]
+    },
+    "vfx.death.is-playing@1": {
+      "summary": "Verdadero mientras se reproduce el Strand Death Effect de un personaje.",
+      "use": [
+        "Una puerta que espera a que el guardia desaparezca del todo."
+      ],
+      "related": [
+        "vfx.death.on-end@1"
+      ]
+    },
+    "vfx.death.on-start@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando arranca su Strand Death Effect.",
+      "use": [
+        "El sonido del glitch, sincronizado con la imagen.",
+        "Un temblor de cámara."
+      ],
+      "tips": [
+        "> Se dispara después del *Delay* de la sección When, cuando aparecen los cubos, no cuando se acaba la salud. Para ese momento usá *When an attribute runs out* (Stats)."
+      ],
+      "related": [
+        "vfx.death.on-end@1",
+        "topic:death-effect"
+      ]
+    },
+    "vfx.death.on-end@1": {
+      "summary": "Se dispara en los Events del propio personaje cuando desaparece el último pedazo de su Strand Death Effect.",
+      "use": [
+        "Botín que aparece donde estaba el enemigo.",
+        "Un respawn un momento después: esperar y llenarle la salud.",
+        "La baja contada para una misión."
+      ],
+      "tips": [
+        "> Se dispara antes de que *After* (sección Body) desactive o destruya el objeto, así sus Events todavía corren. Con *After: Nothing* siguen corriendo también después."
+      ],
+      "related": [
+        "vfx.death.on-start@1",
+        "vfx.death.restore@1",
+        "topic:death-effect"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "death-effect",
+      "title": "Efectos de muerte: cubos glitch",
+      "icon": "sparkles",
+      "group": "concepts",
+      "order": 57,
+      "summary": "Strand Death Effect deshace a un personaje que muere en cubos translúcidos que saltan como glitches, caen y se apagan como chispas.",
+      "body": [
+        "## Un solo componente",
+        "Agregá **Strand Death Effect** a un personaje o a un NPC. Si tiene **Strand Stats** no hace falta nada más: cuando su salud llega a 0 el cuerpo se corta en cubitos sobre una grilla, mantiene su forma un instante como una silueta rasgada, y estalla. Los cubos saltan a tirones como un glitch retro, caen, rebotan en el piso y se apagan de a uno con un último destello.",
+        "## Se ajusta en el Inspector",
+        "**Cubes**: tamaño, cantidad máxima, color y opacidad. **Burst**: con cuánta fuerza salen, y cuánto dura la silueta antes de soltarse. **Glitch**: de suave a todo a tirones. **Fall**: gravedad, rebote y las capas donde aterrizan. **Fade**: cuánto duran. Sin entrar a Play, **Preview** lo reproduce en la vista Scene sobre el cuerpo tal como está.",
+        "## Cuándo, y qué queda",
+        "**When** elige quién lo arranca: la salud que se acaba, o solo [[vfx.death.play@1|Play death effect]] desde Events. Un *Delay* le da tiempo a una animación de muerte o a un ragdoll: los cubos se hacen con la pose que tiene el cuerpo en ese momento, así que un cuerpo que cayó se deshace en el piso. **Body** oculta el cuerpo, apaga sus colliders y decide qué pasa después (*After*): nada (para respawns), desactivar o destruir.",
+        "## Events",
+        "[[vfx.death.on-start@1|When its death effect starts]] y [[vfx.death.on-end@1|When its death effect ends]] se disparan en los Events del propio personaje: un sonido, botín, un respawn. [[vfx.death.restore@1|Restore body]] devuelve el cuerpo; con *Restore When Alive* activado alcanza con llenarle la salud."
+      ],
+      "related": [
+        "vfx.death.play@1",
+        "vfx.death.on-end@1",
+        "topic:destruction",
+        "demo:vfx"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-vfx",
+      "title": "Una muerte con glitch",
+      "icon": "sparkles",
+      "order": 26,
+      "summary": "Muñecos que se deshacen en cubos translúcidos al morir, y vuelven a aparecer.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena por vos.",
+          "check": "demo:vfx",
+          "action": "open-demo:vfx"
+        },
+        {
+          "text": "Queda seleccionado **Dummy 1**. En su **Strand Death Effect** apretá **Preview**: el efecto se reproduce en la vista Scene sin entrar a Play. Cambiá *Glitch* o el *Size* del cubo y probá de nuevo.",
+          "check": "manual",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Dale Play y matá a los muñecos con **1**, **2** y **3** (**K**: los tres, **4**: vos). El Dummy 2 primero cae en ragdoll y se deshace en el piso. Dejalo en Play para el paso siguiente.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Dummy 1**. Ningún Event arranca su efecto: lo arranca la salud al acabarse. Su único Event lo trae de vuelta con [[node:vfx.death.on-end@1]], una espera y una curación completa.",
+          "check": "selection:node:vfx.death.on-end@1",
+          "action": "select:Dummy 1"
+        },
+        {
+          "text": "Para arrancar un efecto vos mismo usá [[node:vfx.death.play@1]]; para devolver un cuerpo, [[node:vfx.death.restore@1]]. Leé [[topic:death-effect]].",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

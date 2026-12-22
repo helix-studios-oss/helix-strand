@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a26fe7eb4c5cfb15ac3c705fc1c8935, type: 3}
+  m_Name: Healing Potion
+  m_EditorClassIdentifier: HelixStudios.Strand.Inventory::Strand.Modules.Inventory.StrandItem
+  id: potion
+  displayName: Healing Potion
+  description: Restores health. Click it in the backpack to drink it.
+  icon: {fileID: -2880734798192188640, guid: 831da3ff8b6573e4bbb6a94440118e90, type: 3}
+  maxStack: 10
+  consumeOnUse: 1
+  properties:
+  - name: heal
+    type: 0
+    number: 25
+    text: 
+    flag: 0
+    vector: {x: 0, y: 0, z: 0}

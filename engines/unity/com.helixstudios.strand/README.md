@@ -8,7 +8,9 @@ conformance suite.
 - **Start here:** Tools > Strand > Guide. It has lessons, every node with examples, concepts,
   recipes and a glossary, in English and Spanish. Every **?** in the Inspector opens its page.
 - **Demos:** Tools > Strand > Demos: Basics (door and key), Intermediate (Trivia Rush, a quiz)
-  and Advanced (Nebula Run, a vertical space shooter).
+  and Advanced (Nebula Run, a vertical space shooter). Each module package adds its own: games that
+  mix modules and one scene per module. Every demo has a guided tour in the Guide (*Demo tours*);
+  the list, with the same steps: [English](Documentation~/demos.md), [Español](Documentation~/demos.es.md).
 - **Quick Start:** Tools > Strand > Help > Quick Start ([English](Documentation~/tutorial.md), [Español](Documentation~/tutorial.es.md)).
 - **What to use and when, as Markdown:** Tools > Strand > Help ([English](Documentation~/guide.md), [Español](Documentation~/guide.es.md)).
 - **Add an Event:** Add Component > Strand > Strand Event, or GameObject > Strand > Strand Event.

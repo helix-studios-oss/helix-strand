@@ -1,0 +1,611 @@
+{
+  "format": "strand.guide/0",
+  "language": "es",
+  "nodes": {
+    "perception.awareness.on-change@1": {
+      "summary": "Se dispara en un guardia cuando su awareness de un objetivo llega a una etapa nueva: suspicious, alert, aware, o vuelve a none.",
+      "use": [
+        "El corazón de una IA de sigilo: suspicious se frena y mira, alert va a revisar, aware persigue.",
+        "Mostrar un ? o ! sobre un guardia, una música de tensión, la alarma."
+      ],
+      "tips": [
+        "> También se dispara bajando: de aware a alert cuando el guardia te perdió unos segundos (*Forget delay*), y a none cuando se rindió. Usalo para buscar y volver a patrullar.",
+        "> Target es el objetivo (el jugador). Args: stage, previous, awareness."
+      ],
+      "related": [
+        "perception.awareness.is@1",
+        "perception.awareness.last-known@1",
+        "behavior.state.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Perseguir al darse cuenta",
+          "context": "En un guardia con Strand Perception y Strand Agent.",
+          "event": {
+            "name": "Te vio",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "aware"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              },
+              {
+                "type": "perception.awareness.share@1",
+                "params": {
+                  "radius": 14,
+                  "amount": 0.8
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Ir a ver",
+          "context": "En un guardia. El jugador es la referencia #0.",
+          "event": {
+            "name": "Investigar",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "perception.awareness.last-known@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3,
+                  "stop": 0.6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.awareness.set@1": {
+      "summary": "Fija cuánto sabe un guardia de un objetivo (0 a 1), como si recién lo hubiera percibido donde está.",
+      "use": [
+        "Una alarma que pone en alerta a todos, una escena donde te atrapan, un disfraz que los calma."
+      ],
+      "tips": [
+        "> 0.2 es suspicious, 0.6 alert, 1 aware. La última posición conocida pasa a ser donde está el objetivo ahora."
+      ],
+      "related": [
+        "perception.awareness.add@1",
+        "perception.awareness.forget@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.add@1": {
+      "summary": "Sube (o baja, con un valor negativo) el awareness de un guardia sobre un objetivo.",
+      "use": [
+        "Un guardia que encuentra una pista, una cámara que avisa, un soborno que lo calma."
+      ],
+      "related": [
+        "perception.awareness.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.forget@1": {
+      "summary": "Borra lo que un guardia sabe de un objetivo: awareness 0 y sin última posición conocida.",
+      "use": [
+        "Después de un checkpoint, un disfraz, o un guardia que estaba desmayado y despertó."
+      ],
+      "related": [
+        "perception.awareness.set@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.share@1": {
+      "summary": "Comparte lo que sabe un guardia con los que están cerca: toman su awareness y dónde vio al objetivo por última vez.",
+      "use": [
+        "Un grito cuando un guardia te ve, una llamada por radio, una alarma que avisa a toda la base."
+      ],
+      "tips": [
+        "> Un *Share* menor a 1 los deja menos seguros: 0.8 de un guardia aware los pone en alert, así que vienen a revisar en vez de saber dónde estás."
+      ],
+      "related": [
+        "perception.awareness.on-change@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Perseguir al darse cuenta",
+          "context": "En un guardia con Strand Perception y Strand Agent.",
+          "event": {
+            "name": "Te vio",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "aware"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.state.set@1",
+                "params": {
+                  "state": "chase"
+                }
+              },
+              {
+                "type": "perception.awareness.share@1",
+                "params": {
+                  "radius": 14,
+                  "amount": 0.8
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.awareness.is@1": {
+      "summary": "Verdadero cuando el awareness de un guardia sobre un objetivo llegó a una etapa.",
+      "use": [
+        "Abrir la puerta solo si ningún guardia está alert; un guardia que te saluda salvo que sospeche."
+      ],
+      "related": [
+        "perception.awareness.value@1",
+        "perception.awareness.stage@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.value@1": {
+      "summary": "Cuánto sabe un guardia de un objetivo, de 0 a 1.",
+      "use": [
+        "Llenar una barra, subir una capa de música, comparar con Compare number."
+      ],
+      "related": [
+        "perception.awareness.stage@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.stage@1": {
+      "summary": "La etapa del awareness de un guardia sobre un objetivo: none, suspicious, alert o aware.",
+      "use": [
+        "Mostrarla como texto o compararla con Compare text."
+      ],
+      "related": [
+        "perception.awareness.value@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.awareness.last-known@1": {
+      "summary": "Dónde el guardia percibió al objetivo por última vez: lo vio, lo sintió, lo escuchó o lo olió.",
+      "use": [
+        "Ir hasta ahí a investigar, girar hacia ahí mientras sospecha."
+      ],
+      "tips": [
+        "> No es donde está el objetivo ahora: escondete y movete, y el guardia busca en el lugar equivocado."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "behavior.move.face-position@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Ir a ver",
+          "context": "En un guardia. El jugador es la referencia #0.",
+          "event": {
+            "name": "Investigar",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "behavior.move.to-position@1",
+                "params": {
+                  "position": {
+                    "signal": "perception.awareness.last-known@1",
+                    "params": {
+                      "target": {
+                        "object": "#0"
+                      }
+                    }
+                  },
+                  "speed": 3,
+                  "stop": 0.6
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.sense.sees@1": {
+      "summary": "Verdadero cuando la vista del guardia captó al objetivo en el último frame, contando la luz, la cobertura y el camuflaje.",
+      "use": [
+        "Disparar solo a lo que realmente ve; un guardia que deja de perseguir cuando te pierde de vista."
+      ],
+      "tips": [
+        "> El *Can see* de Behavior solo mira rango, ángulo y paredes. Este además necesita luz suficiente y un objetivo visible."
+      ],
+      "related": [
+        "behavior.sense.can-see@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.sense.set@1": {
+      "summary": "Apaga uno de los sentidos de un guardia (cegado, sordo, dormido) o lo vuelve a prender.",
+      "use": [
+        "Una granada cegadora, un guardia dormido, un gas que anula el olfato de los perros."
+      ],
+      "related": [
+        "perception.sense.on-hear@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.noise.make@1": {
+      "summary": "Hace un ruido que escuchan los guardias, menos a través de paredes y con bullicio. Un ruido hecho por un objetivo que vigilan sube su awareness, hasta alert.",
+      "use": [
+        "Disparos, explosiones, un silbido para atraer a un guardia, una piedra que cae, un portazo."
+      ],
+      "tips": [
+        "> Los pasos son automáticos: los objetivos con Strand Character los hacen al caminar (4 m), correr (8 m), esprintar (12 m) o agachados (1.5 m), por el loudness de su Strand Stealth.",
+        "> Los ruidos nunca dejan a un guardia aware: tiene que verte o tocarte."
+      ],
+      "related": [
+        "perception.sense.on-hear@1",
+        "perception.sense.last-heard@1",
+        "perception.din.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Los disparos hacen ruido",
+          "context": "En el arma del jugador (Shooter).",
+          "event": {
+            "name": "Disparo fuerte",
+            "triggers": [
+              {
+                "type": "shooter.event.on-fire@1"
+              }
+            ],
+            "instructions": [
+              {
+                "type": "perception.noise.make@1",
+                "params": {
+                  "radius": 25,
+                  "tag": "shot"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.sense.last-heard@1": {
+      "summary": "Dónde el guardia escuchó un ruido por última vez.",
+      "use": [
+        "Ir a revisar un ruido que no hizo un objetivo (una piedra que tiraste)."
+      ],
+      "related": [
+        "perception.noise.make@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.sense.on-hear@1": {
+      "summary": "Se dispara en un guardia cuando escucha un ruido; Target es lo que lo hizo.",
+      "use": [
+        "Girar hacia un sonido, ir a revisar un silbido, correr hacia una explosión."
+      ],
+      "tips": [
+        "> Los pasos llegan con el tag footsteps. Filtrá por tag para reaccionar solo a disparos o silbidos."
+      ],
+      "related": [
+        "perception.noise.make@1",
+        "perception.sense.last-heard@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.scent.follow@1": {
+      "summary": "El punto más fresco del rastro de olor de un objetivo dentro del alcance del olfato del guardia.",
+      "use": [
+        "Perros, monstruos que cazan por el olfato, un rastreador que te sigue aunque te escondas."
+      ],
+      "tips": [
+        "> El objetivo necesita un Strand Stealth con Scent activado, y el guardia Smell activado en su Strand Perception. Los puntos se borran después de *Scent lasts* segundos."
+      ],
+      "related": [
+        "behavior.move.to-position@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Seguir el rastro",
+          "context": "En un sabueso con Smell activado. El jugador es la referencia #0.",
+          "event": {
+            "name": "Rastrear",
+            "triggers": [
+              {
+                "type": "perception.awareness.on-change@1",
+                "params": {
+                  "stage": "alert"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "core.control.while@1",
+                "params": {
+                  "conditions": [],
+                  "body": [
+                    {
+                      "type": "behavior.move.to-position@1",
+                      "params": {
+                        "position": {
+                          "signal": "perception.scent.follow@1",
+                          "params": {
+                            "target": {
+                              "object": "#0"
+                            }
+                          }
+                        },
+                        "speed": 3,
+                        "stop": 0.4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.light.at@1": {
+      "summary": "Qué tan iluminado está un objeto, de 0 (oscuridad total) a 1: la luz ambiente más cada Light que lo alcanza.",
+      "use": [
+        "Un indicador de luz en el HUD, un bonus de sigilo en la oscuridad."
+      ],
+      "tips": [
+        "> Las luces cuentan por su rango y cono, y las paredes hacen sombra. Agregá Strand Luminance para pesar una (0 la ignora)."
+      ],
+      "related": [
+        "perception.light.is-lit@1",
+        "perception.light.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.light.is-lit@1": {
+      "summary": "Verdadero cuando un objeto está en una luz al menos así de fuerte.",
+      "use": [
+        "Permitir un derribo solo desde las sombras."
+      ],
+      "related": [
+        "perception.light.at@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.light.set-ambient@1": {
+      "summary": "Fija la luz en todos lados, sumada a la de las luces: bajala de noche.",
+      "use": [
+        "Día y noche, un apagón cuando cortás la luz."
+      ],
+      "related": [
+        "perception.light.at@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.din.at@1": {
+      "summary": "Qué tan ruidoso es un lugar, de 0 a 1: los ruidos se escuchan tanto menos ahí.",
+      "use": [
+        "Mostrarle al jugador cuándo es seguro correr."
+      ],
+      "related": [
+        "perception.din.set-ambient@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.din.set-ambient@1": {
+      "summary": "Fija el bullicio en todos lados: lluvia, una alarma, una fiesta.",
+      "use": [
+        "Una tormenta que tapa tus pasos."
+      ],
+      "tips": [
+        "> Los lugares ruidosos (máquinas, cascadas) suman el suyo con un componente Strand Din."
+      ],
+      "related": [
+        "perception.din.at@1",
+        "perception.noise.make@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.tamper@1": {
+      "summary": "Marca un objeto como alterado: los guardias que lo ven lo notan y disparan When it notices evidence.",
+      "use": [
+        "Un cuadro robado, una puerta abierta, un guardia desmayado, una cerradura rota."
+      ],
+      "tips": [
+        "> El objeto necesita un Strand Evidence. Su estado se guarda con un Save State."
+      ],
+      "related": [
+        "perception.evidence.on-notice@1",
+        "perception.evidence.restore@1",
+        "topic:stealth",
+        "demo:perception"
+      ],
+      "examples": [
+        {
+          "title": "Un robo que los guardias notan",
+          "context": "En el trigger de la gema. El pedestal (con Strand Evidence) es la referencia #0.",
+          "event": {
+            "name": "Robar",
+            "triggers": [
+              {
+                "type": "unity.physics.on-trigger-enter@1",
+                "params": {
+                  "tag": "Player"
+                }
+              }
+            ],
+            "instructions": [
+              {
+                "type": "perception.evidence.tamper@1",
+                "params": {
+                  "evidence": {
+                    "object": "#0"
+                  }
+                }
+              },
+              {
+                "type": "unity.gameobject.set-active@1",
+                "params": {
+                  "active": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "perception.evidence.restore@1": {
+      "summary": "Deja la evidencia como estaba. Si la volvés a alterar, se vuelve a notar.",
+      "use": [
+        "Cerrar la puerta que abriste, devolver el cuadro."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.is-tampered@1": {
+      "summary": "Verdadero mientras un objeto está alterado.",
+      "use": [
+        "Un guardia que cierra las puertas que quedaron abiertas."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    },
+    "perception.evidence.on-notice@1": {
+      "summary": "Se dispara en un guardia cuando ve una evidencia alterada por primera vez; Target es el objeto.",
+      "use": [
+        "Dar la alarma, ir a mirarla, dejarla como estaba."
+      ],
+      "related": [
+        "perception.evidence.tamper@1",
+        "perception.awareness.share@1",
+        "topic:stealth",
+        "demo:perception"
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "stealth",
+      "title": "Sigilo: awareness y sentidos",
+      "icon": "eye",
+      "group": "concepts",
+      "order": 44,
+      "summary": "Los guardias van notándote por lo que ven, oyen, huelen y sienten, en cuatro etapas a las que reaccionan tus Events.",
+      "body": [
+        "## Awareness",
+        "Cada guardia (Strand Perception) tiene un awareness de cada objetivo que vigila (el tag Player), de 0 a 1: **suspicious** desde 0.2, **alert** desde 0.6, **aware** en 1. [[perception.awareness.on-change@1|When awareness changes]] se dispara en cada etapa, al subir y al bajar. Unos segundos después de perderte (*Forget delay*), el awareness baja.",
+        "## Vista",
+        "Dos conos: el centro nítido (*Primary*) y el rabillo del ojo (*Peripheral*, a un tercio de velocidad). Más cerca es más rápido. El objetivo tiene que estar iluminado: cada Light cuenta por su rango, cono y paredes, más [[perception.light.set-ambient@1|la luz ambiente]]. Agacharte reduce tu visibilidad a la mitad, quedarte quieto la baja, un arbusto con Strand Camouflage te esconde, un Strand Obstruction (vidrio, un seto) deja pasar parte de la vista. La mitad de visible tarda cuatro veces más en notarse; apenas visible no se ve.",
+        "## Oído, olfato y tacto",
+        "Los [[perception.noise.make@1|ruidos]] y los pasos llegan menos a través de paredes y con bullicio (Strand Din). Dejan a un guardia en alert como mucho: solo la vista y el tacto lo dejan aware. Un objetivo con Strand Stealth puede dejar un rastro de olor que [[perception.scent.follow@1|Scent to follow]] sigue. Acercarse a menos del *Feel radius* se siente aun en la oscuridad.",
+        "## Evidencias y trabajo en equipo",
+        "[[perception.evidence.tamper@1|Tamper with evidence]] y los guardias que la ven disparan [[perception.evidence.on-notice@1|When it notices evidence]]. [[perception.awareness.share@1|Alert others]] le pasa el awareness y la última posición conocida a los guardias cercanos.",
+        "## Con Behavior",
+        "Perception decide qué sabe un guardia; Behavior decide qué hace. Cambiá de estado desde los Triggers de etapa y andá a [[perception.awareness.last-known@1|Last known position]] para investigar. El Strand Awareness HUD muestra anillos y ?/! sobre los guardias."
+      ],
+      "related": [
+        "demo:perception"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-perception",
+      "title": "Sigilo de noche",
+      "icon": "eye",
+      "order": 19,
+      "summary": "Guardias que sospechan, oyen tus pasos, siguen tu rastro, se avisan entre ellos y notan que falta la gema.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:perception",
+          "action": "open-demo:perception"
+        },
+        {
+          "text": "Dale Play y probala: robá la gema. Agachate con **C** en el pasto y la oscuridad; corré con **Shift** para ver cuánto ruido hace. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Guard West**. [[node:perception.awareness.on-change@1]] lo lleva de tranquilo a alerta a seguro, y cada nivel cambia su estado. [[node:perception.awareness.share@1]] avisa a los demás.",
+          "check": "selection:node:perception.awareness.on-change@1",
+          "action": "select:Guard West"
+        },
+        {
+          "text": "Seleccioná **Tracker**. Cuando encuentra tu rastro lo sigue con [[node:perception.scent.follow@1]], paso a paso.",
+          "check": "selection:node:perception.scent.follow@1",
+          "action": "select:Tracker"
+        },
+        {
+          "text": "Seleccioná **Gem**. Al llevártela marca el pedestal con [[node:perception.evidence.tamper@1]]; un guardia que pasa lo nota con [[node:perception.evidence.on-notice@1]] y da la alarma.",
+          "check": "selection:node:perception.evidence.tamper@1",
+          "action": "select:Gem"
+        },
+        {
+          "text": "Leé [[topic:stealth]]. Probá: silbá con **Q** detrás del generador, donde el ruido tapa tus pasos.",
+          "check": "manual"
+        }
+      ]
+    }
+  ]
+}

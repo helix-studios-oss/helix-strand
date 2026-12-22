@@ -4,7 +4,9 @@
     "references": [
         "HelixStudios.Strand.Core",
         "HelixStudios.Strand.Behavior.Core",
-        "HelixStudios.Strand.Unity"
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -18,6 +20,11 @@
             "name": "com.unity.modules.ai",
             "expression": "1.0.0",
             "define": "STRAND_AI"
+        },
+        {
+            "name": "com.helixstudios.strand.character",
+            "expression": "0.1.0-preview.1",
+            "define": "STRAND_CHARACTER"
         }
     ],
     "noEngineReferences": false

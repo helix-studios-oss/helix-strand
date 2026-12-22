@@ -3,7 +3,7 @@
   "language": "es",
   "nodes": {
     "dialogue.line.say@1": {
-      "summary": "Un personaje dice una línea en la caja de diálogo. La ejecución espera a que el jugador siga (Espacio, Enter o un click), o *Auto continue* segundos.",
+      "summary": "Un personaje dice una línea en la caja de diálogo. La ejecución espera a que el jugador siga (Espacio, Enter o un click), *Auto continue* segundos, o a que termine su voz o su gesto.",
       "use": [
         "Cada línea de una conversación, el saludo de un vendedor, un cartel que habla."
       ],
@@ -11,14 +11,19 @@
         "Una línea de nadie: Narrate."
       ],
       "tips": [
-        "> Quien habla es un objeto: su componente **Strand Speaker** da el nombre, el color y el retrato. *Show as* cambia el nombre en una línea (\"???\").",
+        "> Quien habla es un objeto: su **Strand Speaker** da el nombre, el color y el retrato (o su **Dialogue Actor**). *Show as* cambia el nombre en una línea (\"???\").",
+        "> *Expression* elige un retrato del actor (happy, worried…). *Gesture* reproduce un estado del Animator mientras habla; *Until* gesture espera a que termine.",
+        "> *Camera* muestra una toma durante la línea; vacío usa la toma propia del que habla. La toma de antes vuelve cuando termina la conversación.",
+        "> **negrita**, *cursiva*, <color=#F59E0B>color</color> y {variables} funcionan en el texto.",
         "> Habla un solo Event a la vez: las líneas de otros Events esperan a que termine la conversación."
       ],
       "related": [
         "dialogue.line.narrate@1",
         "dialogue.choice.menu@1",
+        "dialogue.line.random@1",
         "topic:conversations",
-        "demo:mushroom-gate"
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue"
       ],
       "examples": [
         {
@@ -56,26 +61,36 @@
       ]
     },
     "dialogue.line.narrate@1": {
-      "summary": "Una línea sin quién hable, en cursiva: el narrador, un pensamiento, un cartel.",
+      "summary": "Una línea sin nadie que hable: un narrador, un cartel, un pensamiento. Espera como Say.",
       "use": [
-        "\"La puerta está cerrada.\", \"Bram te da 5 monedas.\""
+        "Leer un cartel.",
+        "Describir lo que ve el jugador."
       ],
       "related": [
-        "dialogue.line.say@1"
+        "dialogue.line.say@1",
+        "demo:dialogue"
+      ],
+      "tips": [
+        "> Se muestra sin nombre ni retrato.",
+        "> Las {variables} funcionan: \"Visitas hasta ahora: {visits}.\""
       ]
     },
     "dialogue.choice.menu@1": {
-      "summary": "Le muestra opciones al jugador y corre la que elige. Adentro van nodos Option.",
+      "summary": "Deja que el jugador elija una de las Options de adentro, debajo de la última línea, y corre la elegida.",
       "use": [
-        "Respuestas en una conversación, tiendas (comprar, vender, irse), preguntas de sí o no."
+        "Un menú de conversación.",
+        "Una pregunta de sí o no.",
+        "Una respuesta con tiempo, bajo presión."
       ],
       "avoid": [
         "> La última línea queda en pantalla arriba de las opciones. Las teclas de números también eligen.",
         "> Para volver al menú después de una respuesta, poné la Choice dentro de un While o un Repeat, y hacé Break (o cambiá una variable) en la opción que sale."
       ],
       "tips": [
-        "dialogue.choice.option@1",
-        "core.control.while@1"
+        "> Ponela en un While (sin condiciones) para volver al menú, y salí con Break desde una opción \"Adiós\".",
+        "> *Timer* da segundos para elegir; *When time runs out* elige la primera, la última, una al azar o ninguna (ok = false).",
+        "> *Unavailable options* en show deja ver en gris lo que todavía está bloqueado.",
+        "> *Hide picked ones*, *Pick a lone option* y *Shuffle* dan forma al menú. Las opciones elegidas se recuerdan y se guardan."
       ],
       "examples": [
         {
@@ -148,18 +163,34 @@
             ]
           }
         }
+      ],
+      "related": [
+        "dialogue.choice.option@1",
+        "dialogue.tag.visited@1",
+        "topic:conversations",
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue"
       ]
     },
     "dialogue.choice.option@1": {
-      "summary": "Una respuesta de una Choice: su texto, cuándo aparece y qué pasa cuando se elige.",
+      "summary": "Una respuesta de una Choice: su texto, cuándo se puede elegir y qué hace.",
       "use": [
-        "Respuestas que piden algo (\"Dar el anillo\" solo si lo tenés), preguntas que se hacen una sola vez."
+        "\"¿Quién sos?\" una sola vez.",
+        "\"¿Qué hay detrás del portón?\" solo después de la contraseña."
       ],
       "avoid": [
         "> *Show when*: Conditions que tienen que cumplirse para mostrarla. *Repeat*: *only once* la esconde después de que el jugador la elige."
       ],
       "related": [
-        "dialogue.choice.menu@1"
+        "dialogue.choice.menu@1",
+        "dialogue.tag.visited@1",
+        "demo:dialogue"
+      ],
+      "tips": [
+        "> *Show when* lleva Conditions: Was visited, una misión, una variable.",
+        "> *only once* la oculta después de elegirla (se guarda).",
+        "> Su *Tag* queda visitado cuando se elige.",
+        "> Fuera de una Choice corre como un If."
       ]
     },
     "dialogue.conversation.end@1": {
@@ -198,6 +229,117 @@
       "related": [
         "dialogue.conversation.on-start@1"
       ]
+    },
+    "dialogue.line.random@1": {
+      "summary": "Corre una de las Instructions de adentro, elegida al azar.",
+      "use": [
+        "Saludos que no son siempre iguales.",
+        "Los gritos de un guardia.",
+        "Noticias que cambian en cada visita."
+      ],
+      "tips": [
+        "> *not the same twice in a row* es lo normal; *each once, then again* pasa por todas antes de repetir.",
+        "> Cualquier Instruction puede ser una línea: un Say, un Bubble, o un grupo de ellas."
+      ],
+      "related": [
+        "dialogue.line.say@1",
+        "dialogue.bubble.say@1",
+        "demo:dialogue"
+      ]
+    },
+    "dialogue.bubble.say@1": {
+      "summary": "Un globo de diálogo sobre la cabeza de un personaje. No abre una conversación ni frena al jugador.",
+      "use": [
+        "Vecinos que charlan cuando pasás.",
+        "Un guardia que grita \"¡Alto!\" cuando te acercás.",
+        "Una pista sobre una palanca."
+      ],
+      "tips": [
+        "> Sigue la cabeza (el *Bubble height* del Speaker, si no la parte de arriba de sus renderers) y se desvanece después de *Seconds*.",
+        "> *Wait for it* frena la ejecución hasta que el globo se va: un ida y vuelta entre dos personajes."
+      ],
+      "related": [
+        "dialogue.line.random@1",
+        "dialogue.line.say@1",
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue"
+      ]
+    },
+    "dialogue.tag.visit@1": {
+      "summary": "Marca un tag como visitado.",
+      "use": [
+        "Recordar que el jugador conoció a alguien.",
+        "Recordar que se contó un secreto."
+      ],
+      "tips": [
+        "> Las líneas y las opciones con *Tag* lo marcan solas.",
+        "> Los tags se guardan con el módulo Save."
+      ],
+      "related": [
+        "dialogue.tag.visited@1",
+        "dialogue.tag.forget@1"
+      ]
+    },
+    "dialogue.tag.forget@1": {
+      "summary": "Olvida un tag visitado, o todos.",
+      "use": [
+        "Reiniciar una conversación en un día nuevo.",
+        "Un botón de Nueva partida."
+      ],
+      "tips": [
+        "> Vacío olvida todos los tags y todas las opciones elegidas."
+      ],
+      "related": [
+        "dialogue.tag.visit@1",
+        "dialogue.tag.visited@1"
+      ]
+    },
+    "dialogue.tag.visited@1": {
+      "summary": "Verdadero cuando un tag fue visitado: se mostró o se eligió una línea u opción con ese tag, o corrió Mark visited.",
+      "use": [
+        "Decir \"Hola de nuevo\" en vez de \"Un gusto\".",
+        "Mostrar una opción solo después de que el jugador aprendió algo."
+      ],
+      "tips": [
+        "> Usalo en el *Show when* de una Option para desbloquear respuestas."
+      ],
+      "related": [
+        "dialogue.tag.visit@1",
+        "dialogue.choice.option@1",
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue"
+      ]
+    },
+    "dialogue.conversation.set-style@1": {
+      "summary": "Cambia cómo se ve la caja de diálogo: classic, chat, pixel o neon.",
+      "use": [
+        "Una caja retro para un recuerdo.",
+        "Un look de chat para mensajes en un teléfono.",
+        "Un menú de opciones donde el jugador elige."
+      ],
+      "tips": [
+        "> Dura hasta que se elige otro estilo, y se guarda con el módulo Save.",
+        "> La caja cambia en la próxima línea."
+      ],
+      "related": [
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue"
+      ]
+    },
+    "dialogue.line.on-line@1": {
+      "summary": "Se dispara en cada línea de una conversación.",
+      "use": [
+        "Girar al que escucha hacia el que habla.",
+        "Anotar las líneas en un diario de misiones.",
+        "Un sonido para un personaje."
+      ],
+      "tips": [
+        "> Target es el que habla (ninguno al narrar). Args: name, text y tag."
+      ],
+      "related": [
+        "dialogue.line.say@1",
+        "dialogue.conversation.on-start@1"
+      ]
     }
   },
   "topics": [
@@ -220,7 +362,81 @@
       "related": [
         "dialogue.line.say@1",
         "dialogue.choice.menu@1",
-        "demo:mushroom-gate"
+        "demo:mushroom-gate",
+        "topic:dialogue-actors-and-styles",
+        "demo:dialogue",
+        "demo:plaza"
+      ]
+    },
+    {
+      "id": "dialogue-actors-and-styles",
+      "title": "Actores, menús, globos y estilos",
+      "icon": "palette",
+      "group": "concepts",
+      "order": 43,
+      "summary": "Dialogue Actors con expresiones y voz de balbuceo, gestos y tomas de cámara por línea, menús que recuerdan, globos, los cuatro estilos de caja y el historial.",
+      "related": [
+        "dialogue.line.say@1",
+        "dialogue.choice.menu@1",
+        "dialogue.bubble.say@1",
+        "dialogue.conversation.set-style@1",
+        "topic:conversations",
+        "demo:dialogue"
+      ],
+      "body": [
+        "## Actores",
+        "Un **Dialogue Actor** (Assets > Create > Strand > Dialogue Actor) guarda un nombre, un color, un retrato, un retrato por expresión y una voz de balbuceo: clips cortos (o un tono simple) que suenan a medida que aparecen las letras. Ponelo en el **Strand Speaker** del personaje; el Speaker puede seguir cambiando el nombre, el color y el retrato.",
+        "## Gestos y cámaras",
+        "Un [[dialogue.line.say@1|Say]] puede reproducir un *Gesture* (un estado del Animator, en el *Gesture layer* del Speaker para que solo se mueva la parte de arriba) y mostrar una toma de *Camera*. La *Shot* propia del Speaker lo encuadra en cada una de sus líneas; la toma de antes de la conversación vuelve al final.",
+        "## Menús que recuerdan",
+        "Una [[dialogue.choice.menu@1|Choice]] dentro de un While es un menú que vuelve. Las [[dialogue.choice.option@1|Options]] pueden mostrarse una sola vez, quedar en gris hasta que *Show when* se cumpla, u ocultarse después de elegidas. Los tags de líneas y opciones son la memoria de la conversación: preguntalos con [[dialogue.tag.visited@1|Was visited]]. Los tags y las opciones elegidas se guardan.",
+        "## Variedad",
+        "[[dialogue.line.random@1|Random line]] elige una línea entre muchas, sin repetir la misma dos veces seguidas. {nombre} en un texto pone una variable: una local del objeto del Event, si no una global.",
+        "## Globos",
+        "[[dialogue.bubble.say@1|Bubble]] pone una línea corta sobre una cabeza sin frenar nada: gritos y charlas de fondo.",
+        "## Estilos e historial",
+        "[[dialogue.conversation.set-style@1|Dialogue style]] cambia la caja entre classic, chat (globos de mensajes), pixel y neon. El jugador abre el historial de la conversación con H (o el botón de arriba del gamepad).",
+        "> Probalo en Tools > Strand > Demos > Modules > Dialogue."
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tour-dialogue",
+      "title": "Conversaciones",
+      "icon": "messages-square",
+      "order": 27,
+      "summary": "Menús, opciones, líneas al azar, globos, narración y cuatro estilos de caja.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:dialogue",
+          "action": "open-demo:dialogue"
+        },
+        {
+          "text": "Dale Play y probala: acercate a Mira y apretá **E**. Elegí respuestas con los números; **H** muestra el historial. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Mira**. *Talk to Mira* dice líneas con [[node:dialogue.line.say@1]] y ofrece respuestas con [[node:dialogue.choice.menu@1]] y [[node:dialogue.choice.option@1]]; [[node:dialogue.tag.visited@1]] recuerda lo que ya preguntaste.",
+          "check": "selection:node:dialogue.choice.menu@1",
+          "action": "select:Mira"
+        },
+        {
+          "text": "Seleccioná **Pip**. Pip y Tess charlan en globos con [[node:dialogue.bubble.say@1]] mientras vos seguís caminando.",
+          "check": "selection:node:dialogue.bubble.say@1",
+          "action": "select:Pip"
+        },
+        {
+          "text": "Seleccioná **Player**. [[node:dialogue.conversation.on-start@1]] te frena y [[node:dialogue.conversation.on-end@1]] te deja caminar de nuevo.",
+          "check": "selection:node:dialogue.conversation.on-start@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:conversations]] y [[topic:dialogue-actors-and-styles]]. Probá: pisá una plataforma para cambiar el estilo de la caja.",
+          "check": "manual"
+        }
       ]
     }
   ]

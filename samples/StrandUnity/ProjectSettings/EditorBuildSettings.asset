@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/1 Basics.unity
+    guid: 8d6feabc4db17074a8318eaa2ee24324
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/2 Intermediate - Trivia Rush.unity
+    guid: 630fdeb44f96aac40b2113685cde8b1c
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/3 Advanced - Nebula Run.unity
+    guid: 17cd32eaf1af7e44487eb9a23df4ccca
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/4 Modules - The Mushroom Gate.unity
+    guid: eb8d13904ef8bea4e9c57c337fa8686f
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/5 Behavior - The Night Watch.unity
+    guid: 613cfbe0e368e6e40b31f705b7af47da
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/6 Character - Cloud Climb.unity
+    guid: e14cd28ecc9fa1b4fb5d41ab2d7f915f
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/7 Combat - Arena Trial.unity
+    guid: fdc5cc688f749374a89ee0de3cfe169b
+  - enabled: 1
+    path: Assets/Strand Demos/Scenes/8 Camera - Camera Tour.unity
+    guid: a7ab381bb4fb66d4491e7be458b7bdff
+  m_configObjects: {}

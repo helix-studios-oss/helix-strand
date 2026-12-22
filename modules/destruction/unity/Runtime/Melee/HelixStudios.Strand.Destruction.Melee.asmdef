@@ -1,0 +1,29 @@
+{
+    "name": "HelixStudios.Strand.Destruction.Melee",
+    "rootNamespace": "Strand.Modules.Destruction",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Destruction.Core",
+        "HelixStudios.Strand.Destruction",
+        "HelixStudios.Strand.Melee.Core",
+        "HelixStudios.Strand.Melee"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "STRAND_MELEE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.helixstudios.strand.melee",
+            "expression": "0.2.0-preview.1",
+            "define": "STRAND_MELEE"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -6,6 +6,7 @@ package of a test project, labelled `strand-borrowed`. None of it may enter this
     python3 tools/unity/check-borrowed.py            # the whole repository (CI)
     python3 tools/unity/check-borrowed.py <folder>   # one package folder (pack.py runs it)
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -39,6 +40,11 @@ def problems(folder=None):
                 pkg = ""
             if pkg.endswith(".borrowed") or (folder is not None and pkg.endswith(".devtools")):
                 bad.append(f"{rel}: package {pkg} is private and never ships")
+        # Only this approved demo model may be redistributed, never a replacement at the same path.
+        if rel.replace(os.sep, "/") == "samples/StrandUnity/Assets/CrashDummy/crush_dummy_UE4_skinned.fbx":
+            with open(path, "rb") as model:
+                if hashlib.sha256(model.read()).hexdigest() == "5dccea013cc71be462600c67f5a2d2d3d8971f0fba51b4358b6fec1e45852d33":
+                    continue
         if name.endswith(BINARY):
             bad.append(f"{rel}: animation or model files do not belong in Strand (borrowed assets stay in the test project)")
         if name.endswith(".meta"):
