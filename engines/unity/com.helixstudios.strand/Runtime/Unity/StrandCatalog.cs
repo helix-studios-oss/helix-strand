@@ -59,6 +59,8 @@ namespace Strand.Unity
         static NodeCatalog Build()
         {
             var catalog = NodeCatalog.CreateCore();
+            // The Unity preview exposes the data extension alongside the portable core.
+            global::Strand.Nodes.DataNodes.AddTo(catalog);
             UnityNodes.AddTo(catalog);
             var found = new List<IStrandHostSetup>();
             foreach (var provider in FindProviders())

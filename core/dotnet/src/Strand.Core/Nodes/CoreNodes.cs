@@ -96,7 +96,6 @@ namespace Strand.Nodes
             catalog.Add(NodeDescriptor.ForSignal("core.time.now@1", "Time", ParamType.Number, c => Value.FromNumber(c.Now(c.Enum("clock"))), Enum("clock", "game", Clocks)));
             catalog.Add(NodeDescriptor.ForSignal("core.time.frame@1", "Frame", ParamType.Number, c => Value.FromNumber(c.Host.Frame)));
             Present(catalog);
-            DataNodes.AddTo(catalog);
             return catalog;
         }
 
