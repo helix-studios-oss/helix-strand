@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0-preview.1] - Unreleased
+## [0.3.0-preview.1] - 2026-12-30
 
 Actions, set up in the Inspector and shared in Action Sets.
 

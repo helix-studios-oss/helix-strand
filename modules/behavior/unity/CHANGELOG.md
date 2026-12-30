@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0-preview.1] - Unreleased
+## [0.2.0-preview.1] - 2026-12-30
 
 - Removed: the The Night Watch game. The module demo stays.
 - Movement Instructions (Move to, Move to position, Patrol, Wander, Flee) walk agents that are Strand Characters

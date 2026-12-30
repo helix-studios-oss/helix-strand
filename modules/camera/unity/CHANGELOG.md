@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0-preview.1] - Unreleased
+## [0.3.0-preview.1] - 2026-12-30
 
 - Removed: the Camera Tour game. The module demo stays.
 - *Avoid Walls* looks past characters: somebody between the camera and the player is not a wall.

@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0-preview.1] - Unreleased
+## [0.1.0-preview.1] - 2026-12-30
 
 First version. Needs Strand 0.8 and Strand Character 0.3.
 

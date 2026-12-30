@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0-preview.1] - Unreleased
+## [0.2.0-preview.1] - 2026-12-30
 
 Combos, charges, shields, lock-on and executions.
 
@@ -29,8 +29,6 @@ Combos, charges, shields, lock-on and executions.
   breaks, When its guard breaks, When its target changes, When it executes.
 - Demo: **Tools > Strand > Demos > Modules > Melee** (needs Character and Camera): a shield knight to
   break, an armored brute with poise, dummies, a charged skill and a lock-on camera.
-
-## [0.2.0-preview.1] - Unreleased
 
 Weapons and defense. Needs Strand 0.8, Stats 0.1 and Character 0.3.
 

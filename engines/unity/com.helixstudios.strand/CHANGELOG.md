@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.0-preview.1] - Unreleased
+## [0.8.0-preview.1] - 2026-12-30
 
 ### Core
 - **Objects are values.** A Signal or a variable can hold a scene object (a door, the nearest enemy,

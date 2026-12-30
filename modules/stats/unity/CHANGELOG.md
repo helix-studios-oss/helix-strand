@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0-preview.1] - Unreleased
+## [0.2.0-preview.1] - 2026-12-30
 
 - Formulas: stats can have a formula; new nodes Formula and Formula check (dice, comparisons, self./target.).
 - Levels: Progression Table asset, Add experience, Experience to next level, Level progress, When it levels up.

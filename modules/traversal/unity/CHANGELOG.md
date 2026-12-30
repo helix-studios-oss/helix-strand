@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0-preview.1] - Unreleased
+## [0.2.0-preview.1] - 2026-12-30
 
 Parkour. Needs Strand 0.8 and Strand Character 0.3.
 
