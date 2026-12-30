@@ -211,7 +211,7 @@
       "id": "character.action.walk-to@1",
       "kind": "instruction",
       "title": "Walk to",
-      "description": "Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.",
+      "description": "Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds, its time runs out or the object disappears.",
       "icon": "footprints",
       "summary": "{character} walks to {to}[, running: {run}]",
       "params": [
@@ -243,6 +243,14 @@
           "required": false,
           "default": false,
           "description": "Runs instead of walking."
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "required": false,
+          "default": 0,
+          "description": "Gives up after this many seconds, with ok = false. 0: never.",
+          "label": "Time limit"
         }
       ]
     },

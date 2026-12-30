@@ -223,7 +223,8 @@
         "Enemies that chase, patrol and give up: use Behavior's Move to and its states."
       ],
       "tips": [
-        "> It works even while the player controls the character: the walk wins until it ends. Finishes as not done when it gets stuck for 2 seconds."
+        "> It works even while the player controls the character: the walk wins until it ends. Finishes as not done when it gets stuck for 2 seconds.",
+        "> *Time limit* gives up after that many seconds, with ok = false: an enemy walks up for a moment and then decides again. An Else right below runs when it did not arrive."
       ],
       "related": [
         "character.control.set-player@1",

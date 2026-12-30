@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- **Walk to** has a **Time limit** (`seconds`): it gives up after that many seconds, with ok = false. 0, the default, never
+  gives up.
+
 ## [0.3.0-preview.1] - 2026-12-30
 
 Actions, set up in the Inspector and shared in Action Sets.

@@ -318,6 +318,24 @@ public class CharacterTests
     }
 
     [Fact]
+    public void WalkToGivesUpWhenItsTimeRunsOut()
+    {
+        var hero = Hero(player: false);
+        World.Add("Door", new Vec3(0, 0, 50));
+        w.OnCommand("Hero", "go", Node(CharacterIds.WalkTo, "{\"to\":" + Obj("Door") + ",\"seconds\":1}") + "," + LogNode("gave up"));
+
+        w.Send("go");
+        Run(0.9);
+        Assert.Empty(w.Log);
+        Run(0.2);
+        Assert.Equal(new[] { "gave up" }, w.Log);
+        Run(1);
+        var stopped = hero.Position;
+        Run(1);
+        Assert.InRange(Vec3.FlatDistance(hero.Position, stopped), 0, 0.01);
+    }
+
+    [Fact]
     public void DashLaunchPushAndTeleport()
     {
         var hero = Hero();
