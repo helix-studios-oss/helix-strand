@@ -110,8 +110,9 @@ namespace Strand.Modules.Character
             catalog.Add(NodeDescriptor.Instruction(CharacterIds.WalkTo, "Walk to", () => new WalkToStep(), Character(),
                     Object("to").WithDescription("Where to walk. If it moves, the character follows it."),
                     Number("stop", 0.3).WithLabel("Stop distance").WithDescription("Arrives this close, in meters."),
-                    Bool("run").WithDescription("Runs instead of walking."))
-                .WithDescription("Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds or the object disappears.")
+                    Bool("run").WithDescription("Runs instead of walking."),
+                    Number("seconds", 0).WithLabel("Time limit").WithDescription("Gives up after this many seconds, with ok = false. 0: never."))
+                .WithDescription("Walks a character to an object and waits until it arrives, even if the player controls it (cutscenes). It goes in a straight line, or along the NavMesh when its driver uses one. Finishes with ok = false when it gets stuck for 2 seconds, its time runs out or the object disappears.")
                 .WithIcon("footprints").WithSummary("{character} walks to {to}[, running: {run}]"));
             catalog.Add(NodeDescriptor.Instruction(CharacterIds.Crouch, "Crouch", () => CrouchStep.Shared, Character(),
                     Bool("crouch", true).WithLabel("Crouch").WithDescription("On: crouches. Off: stands up again when there is room."))
@@ -365,11 +366,14 @@ namespace Strand.Modules.Character
         CharacterService? service;
         object? obj;
         WalkOrder? order;
+        double limit, start;
 
         protected override Step Enter(InstructionContext ctx)
         {
             service = CharacterNodes.Service(ctx);
             obj = ctx.RequireObject("character");
+            limit = ctx.Number("seconds");
+            start = ctx.Now("game");
             var to = ctx.RequireObject("to");
             var world = service.World;
             order = service.BeginWalk(obj, () => world.IsPresent(to) && world.TryGetPosition(to, out var p) ? p : (Vec3?)null,
@@ -379,6 +383,7 @@ namespace Strand.Modules.Character
 
         protected override Step Tick(InstructionContext ctx)
         {
+            if (order != null && !order.Ended && limit > 0 && ctx.Now("game") - start >= limit) service!.EndWalk(obj!, order);
             if (order == null || !order.Ended) return Step.Running;
             return order.Arrived ? Step.Next : Step.Fail;
         }

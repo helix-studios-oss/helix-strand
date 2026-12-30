@@ -223,7 +223,8 @@
         "Enemigos que persiguen, patrullan y se rinden: usá Move to de Behavior y sus estados."
       ],
       "tips": [
-        "> Funciona aunque el jugador controle al personaje: la caminata manda hasta que termina. Termina como no cumplido si se traba 2 segundos."
+        "> Funciona aunque el jugador controle al personaje: la caminata manda hasta que termina. Termina como no cumplido si se traba 2 segundos.",
+        "> *Time limit* abandona después de esos segundos, con ok = false: un enemigo se acerca un momento y vuelve a decidir. Un Else justo abajo corre cuando no llegó."
       ],
       "related": [
         "character.control.set-player@1",
