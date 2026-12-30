@@ -1,0 +1,216 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Game",
+      "references": [
+        "Light",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-light",
+        "name": "1 swings a limb",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/1|<Gamepad>/dpad/left"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "ragdoll.action.hit@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              },
+              "force": 90,
+              "from": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [
+        "Hard",
+        "Player"
+      ],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-hard",
+        "name": "2 knocks the body down",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/2|<Gamepad>/dpad/up"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "ragdoll.action.hit@1",
+            "params": {
+              "character": {
+                "object": "#0"
+              },
+              "force": 320,
+              "from": {
+                "object": "#1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Arm",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-arm",
+        "name": "3 leaves an arm limp, or gives it back",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/3|<Gamepad>/dpad/right"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "core.control.if@1",
+            "params": {
+              "conditions": [
+                {
+                  "type": "ragdoll.state.mode-is@1",
+                  "params": {
+                    "mode": "partial"
+                  }
+                }
+              ],
+              "then": [
+                {
+                  "type": "ragdoll.action.unlimp@1"
+                }
+              ]
+            }
+          },
+          {
+            "type": "core.control.else@1",
+            "params": {
+              "then": [
+                {
+                  "type": "ragdoll.action.limp@1",
+                  "params": {
+                    "part": "right-arm"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-fall",
+        "name": "F: you fall",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/f|<Gamepad>/buttonNorth"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "ragdoll.action.fall@1",
+            "params": {
+              "force": 120
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hard",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-up",
+        "name": "It says when it stands again",
+        "triggers": [
+          {
+            "type": "ragdoll.event.on-get-up@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Up again, all by itself",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-player-up",
+        "name": "You stand again",
+        "triggers": [
+          {
+            "type": "ragdoll.event.on-get-up@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "You are up",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Game",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "ragdoll-restart",
+        "name": "Restart",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/enter|<Gamepad>/start"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -73,15 +73,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: HelixStudios.Strand.Character::Strand.Modules.Character.StrandCharacter
   isPlayer: 1
   player:
-    rid: 962112938154917888
+    rid: 962112938524540928
   motion:
-    rid: 962112938154917889
+    rid: 962112938524540929
   driver:
-    rid: 962112938154917890
+    rid: 962112938524540930
   rotation:
-    rid: 962112938154917891
+    rid: 962112938524540931
   animationType:
-    rid: 962112938154917892
+    rid: 962112938524540932
   lookAt:
     enabled: 0
     mode: 0
@@ -173,7 +173,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 962112938154917888
+    - rid: 962112938524540928
       type: {class: PlayerDirectional, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
       data:
         move: wasd|arrows|<Gamepad>/leftStick
@@ -181,7 +181,7 @@ MonoBehaviour:
         jump: <Keyboard>/space|<Gamepad>/buttonSouth
         run: <Keyboard>/leftShift|<Gamepad>/leftStickPress
         crouch: <Keyboard>/c|<Keyboard>/leftCtrl|<Gamepad>/buttonEast
-    - rid: 962112938154917889
+    - rid: 962112938524540929
       type: {class: MotionController, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
       data:
         speeds:
@@ -301,7 +301,7 @@ MonoBehaviour:
             value: 0
             variable: 
             owner: {fileID: 0}
-    - rid: 962112938154917890
+    - rid: 962112938524540930
       type: {class: DriverCharacterController, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
       data:
         slopeLimit: 45
@@ -309,10 +309,10 @@ MonoBehaviour:
         rideMovingGround: 1
         pushForce: 1
         inPlace: 0
-    - rid: 962112938154917891
+    - rid: 962112938524540931
       type: {class: RotationMovement, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
       data: 
-    - rid: 962112938154917892
+    - rid: 962112938524540932
       type: {class: AnimationAnimator, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
       data:
         animator: {fileID: 5536625931843851570}

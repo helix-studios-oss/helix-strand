@@ -20,8 +20,8 @@ namespace Strand.Modules.Vfx.Demo
     static class DemoVfx
     {
         const string Id = "vfx";
-        const string Folder = DemoLayout.Root + "/Modules/VFX";
-        const string Scene = DemoLayout.Root + "/Modules/VFX.unity";
+        const string Folder = DemoLayout.Root + "/VFX";
+        const string Scene = Folder + "/VFX.unity";
         const string Data = "Packages/com.helixstudios.strand.vfx/Editor/Demo/Data/vfx.json";
         // The same bindings as the Events in Data/vfx.json.
         const string Kill1 = "<Keyboard>/1|<Gamepad>/dpad/left";
@@ -43,7 +43,6 @@ namespace Strand.Modules.Vfx.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "sparkles",
                 TitleEn = "Module: VFX",
                 TitleEs = "Módulo: VFX",
@@ -85,7 +84,7 @@ namespace Strand.Modules.Vfx.Demo
             new GameObject("Game");
 
             // ---- the player: it can die too
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var start = new Vector3(0, 0, -1.8f);
             var player = DemoCharacter.Character(b, "Player", start, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
@@ -113,36 +112,19 @@ namespace Strand.Modules.Vfx.Demo
             cubes.fade.life = 2.4f;
 
             // ---- the camera: behind the player and a little to its right, so the player hides none of the dummies
-            var mainCamera = Camera.main;
-            if (mainCamera != null)
-            {
-                mainCamera.clearFlags = CameraClearFlags.SolidColor;
-                mainCamera.backgroundColor = DemoCharacter.Background;
-                mainCamera.fieldOfView = 40;
-                mainCamera.nearClipPlane = 0.05f;
-                var follow = mainCamera.gameObject.AddComponent<StrandFollowCamera>();
-                follow.Target = player.transform;
-                follow.Distance = 5f;
-                follow.Pitch = 14;
-                follow.Yaw = -18;
-                var settings = new SerializedObject(follow);
-                settings.FindProperty("lookHeight").floatValue = 1.1f;
-                settings.ApplyModifiedPropertiesWithoutUndo();
-                var rotation = Quaternion.Euler(14, -18, 0);
-                mainCamera.transform.SetPositionAndRotation(start + Vector3.up * 1.1f + rotation * Vector3.back * 5f, rotation);
-            }
+            DemoCharacter.Follow(player, 5f, 14, -18);
 
             var walking = player.GetComponent<StrandCharacter>().Player as PlayerDirectional;
-            DemoCharacter.Help("VFX",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run (hold)"),
-                DemoCharacter.HelpRow.Of(Kill1, "kill dummy 1 (as it stands)"),
-                DemoCharacter.HelpRow.Of(Kill2, "kill dummy 2 (ragdoll first)"),
-                DemoCharacter.HelpRow.Of(Kill3, "kill dummy 3 (big cubes)"),
-                DemoCharacter.HelpRow.Of(KillAll, "kill the three"),
-                DemoCharacter.HelpRow.Of(KillPlayer, "kill yourself"),
-                DemoCharacter.HelpRow.Of(Orbit, "turn the camera"),
-                DemoCharacter.HelpRow.Of(Restart, "restart"));
+            DemoHelp.Show("VFX",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run (hold)"),
+                HelpRow.Of(Kill1, "kill dummy 1 (as it stands)"),
+                HelpRow.Of(Kill2, "kill dummy 2 (ragdoll first)"),
+                HelpRow.Of(Kill3, "kill dummy 3 (big cubes)"),
+                HelpRow.Of(KillAll, "kill the three"),
+                HelpRow.Of(KillPlayer, "kill yourself"),
+                HelpRow.Of(Orbit, "turn the camera"),
+                HelpRow.Of(Restart, "restart"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
             b.SaveScene(scene, Scene);
@@ -185,7 +167,7 @@ namespace Strand.Modules.Vfx.Demo
             go.tag = "Untagged";   // the demo character prefab is tagged Player
             go.GetComponent<StrandCharacter>().PlayerControlled = false;
             Settle(go);
-            if (prefab != null)
+            if (prefab != null && !DemoCast.Dress(go, "Enemy"))
                 foreach (var r in go.GetComponentsInChildren<Renderer>())
                 {
                     r.sharedMaterials = Enumerable.Repeat(color, r.sharedMaterials.Length).ToArray();

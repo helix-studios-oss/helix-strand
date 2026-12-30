@@ -20,8 +20,8 @@ namespace Strand.Modules.Camera.Demo
     static class DemoCamera
     {
         const string Id = "camera";
-        const string Folder = DemoLayout.Root + "/Modules/Camera";
-        const string Scene = DemoLayout.Root + "/Modules/Camera.unity";
+        const string Folder = DemoLayout.Root + "/Camera";
+        const string Scene = Folder + "/Camera.unity";
         const string Data = "Packages/com.helixstudios.strand.camera/Editor/Demo/Data/camera.json";
 
         static DemoCamera() => StrandDemos.Register(Info());
@@ -34,7 +34,6 @@ namespace Strand.Modules.Camera.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "video",
                 TitleEn = "Module: Camera",
                 TitleEs = "Módulo: Camera",
@@ -74,7 +73,7 @@ namespace Strand.Modules.Camera.Demo
             }
 
             // ---- the character, on the spot in the middle
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", Vector3.zero, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -82,7 +81,6 @@ namespace Strand.Modules.Camera.Demo
             DemoCharacter.Keep(character);
             var animator = player.GetComponentInChildren<Animator>();
             var hips = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
-            var head = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
 
             // The point the character looks at (L turns it on and off), lower and farther than in the Character demo, so
             // the lock-on sees it past the head. Fixed: a camera that follows a dragged ball makes it wander off.
@@ -116,32 +114,9 @@ namespace Strand.Modules.Camera.Demo
             third.Type.look.mouse = PlayerLook.MouseMode.Always;
 
             var first = Shot<ShotTypeFirstPerson>("First Person Shot", shots, Vector3.zero, 65);
-            // At the eyes, on the neck bone (the head shrinks away while this shot is shown, see below): the view
-            // moves with the body as it walks, and looking down shows the chest, the arms and the hands.
-            var neck = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Neck) : null;
-            if (head != null)
-            {
-                var eyes = new GameObject("First Person Eyes").transform;
-                eyes.position = head.position + player.transform.forward * EyesForward + Vector3.up * EyesUp;
-                eyes.SetParent(neck != null ? neck : head, true);
-                first.Type.firstPerson.target.Target = eyes;
-                first.Type.firstPerson.eyeHeight.Constant = 0;
-            }
-            first.Type.headBobbing.enabled = false;
-            // It looks where the character starts facing, not back at the third person camera behind its head.
-            first.Type.firstPerson.matchView = false;
+            Eyes(first.Shot, first.Type, player);
             first.Type.firstPerson.pitch = FirstPitch;
             first.Type.look.mouse = PlayerLook.MouseMode.Always;
-            // The body turns with the view, so WASD walks where you look, and the head shrinks away so the camera
-            // never sees its inside.
-            var body = AddProjectScript(player, "StrandDemoFirstPersonBody");
-            if (body != null)
-            {
-                var so = new SerializedObject(body);
-                so.FindProperty("shot").objectReferenceValue = first.Shot;
-                so.FindProperty("head").objectReferenceValue = head;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
 
             // High and from a corner, not straight down.
             var top = Shot<ShotTypeFixed>("Top Down Shot", shots, new Vector3(3.2f, 7.5f, 4.6f), 35);
@@ -210,7 +185,7 @@ namespace Strand.Modules.Camera.Demo
                 settings.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            DemoCharacter.Help(
+            DemoHelp.Show(
                 "<size=20><b>Camera</b></size>",
                 "",
                 "<b>1</b>  third person",
@@ -237,7 +212,37 @@ namespace Strand.Modules.Camera.Demo
         }
 
         /// <summary>
-        /// shortcut: the demo helper StrandDemoFirstPersonBody is a script in the project (Assets/Strand Third Person/Scripts),
+        /// A first person shot at the eyes, on the neck bone (the head shrinks away while the shot is shown): the view moves
+        /// with the body as it walks, and looking down shows the chest, the arms and the hands. The body turns with the view,
+        /// so WASD walks where you look.
+        /// </summary>
+        internal static void Eyes(StrandShotCamera shot, ShotTypeFirstPerson type, GameObject player)
+        {
+            var animator = player.GetComponentInChildren<Animator>();
+            bool human = animator != null && animator.isHuman;
+            var head = human ? animator!.GetBoneTransform(HumanBodyBones.Head) : null;
+            var neck = human ? animator!.GetBoneTransform(HumanBodyBones.Neck) : null;
+            if (head != null)
+            {
+                var eyes = new GameObject("First Person Eyes").transform;
+                eyes.position = head.position + player.transform.forward * EyesForward + Vector3.up * EyesUp;
+                eyes.SetParent(neck != null ? neck : head, true);
+                type.firstPerson.target.Target = eyes;
+                type.firstPerson.eyeHeight.Constant = 0;
+            }
+            type.headBobbing.enabled = false;
+            // It looks where the character faces, not back at the third person camera behind its head.
+            type.firstPerson.matchView = false;
+            var body = AddProjectScript(player, "StrandDemoFirstPersonBody");
+            if (body == null) return;
+            var so = new SerializedObject(body);
+            so.FindProperty("shot").objectReferenceValue = shot;
+            so.FindProperty("head").objectReferenceValue = head;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// shortcut: the demo helper StrandDemoFirstPersonBody is a script in the project (Assets/Strand Characters/Scripts),
         /// not the package; without it the body turns as it walks and the head stays in first person.
         /// </summary>
         static Component? AddProjectScript(GameObject go, string name)

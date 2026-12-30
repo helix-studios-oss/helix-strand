@@ -86,7 +86,7 @@ def main():
     print(f"{len(guides) - bad_guides} guide files valid, {bad_guides} invalid")
 
     # Demo data (strand.demo/0): every Event document of the Unity demo scenes.
-    demos = sorted(glob.glob(os.path.join(ROOT, "engines/unity/*/Editor/Demos/Data/*.json")) + glob.glob(os.path.join(ROOT, "modules/*/unity/Editor/Demo/Data/*.json")))
+    demos = sorted(glob.glob(os.path.join(ROOT, "engines/unity/*/Editor/Demos/Data/*.json")) + glob.glob(os.path.join(ROOT, "modules/*/unity/Editor/Demo/Data/*.json")) + glob.glob(os.path.join(ROOT, "tools/mcp/Strand.Mcp.Tests/Scenarios/*.json")))
     bad_demos = 0
     for path in demos:
         data = load(path)

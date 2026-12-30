@@ -102,8 +102,7 @@
       ],
       "related": [
         "inventory.item.move@1",
-        "inventory.bag.is-empty@1",
-        "demo:mushroom-gate"
+        "inventory.bag.is-empty@1"
       ]
     },
     "inventory.bag.clear@1": {
@@ -935,7 +934,6 @@
       "related": [
         "inventory.item.add@1",
         "inventory.ui.toggle@1",
-        "demo:mushroom-gate",
         "topic:item-kinds-and-copies",
         "topic:money-and-shops",
         "topic:crafting-and-equipment",
@@ -1019,6 +1017,12 @@
         "> Try it in Tools > Strand > Demos > Modules > Inventory."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "item", "term": "Item", "definition": "A kind of thing that can be carried: an asset with its name, icon, price and what it does when used.", "more": "topic:items-and-bags"},
+    {"id": "bag", "term": "Bag", "definition": "What holds items: the player's backpack, a chest, a shop. Any object can have one.", "aliases": ["inventory"], "more": "topic:items-and-bags"},
+    {"id": "crafting", "term": "Crafting", "definition": "Turning items into others with a recipe: what it takes, what it gives and where it is made.", "aliases": ["recipe"], "more": "topic:crafting-and-equipment"},
+    {"id": "equipment", "term": "Equipment", "definition": "Items worn in named slots, such as a hand or the head. They can change stats and show on the body.", "more": "topic:crafting-and-equipment"}
   ],
   "lessons": [
     {

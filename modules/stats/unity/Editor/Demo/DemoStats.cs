@@ -21,8 +21,8 @@ namespace Strand.Modules.Stats.Demo
     static class DemoStats
     {
         const string Id = "stats";
-        const string Folder = DemoLayout.Root + "/Modules/Stats";
-        const string Scene = DemoLayout.Root + "/Modules/Stats.unity";
+        const string Folder = DemoLayout.Root + "/Stats";
+        const string Scene = Folder + "/Stats.unity";
         const string Data = "Packages/com.helixstudios.strand.stats/Editor/Demo/Data/stats.json";
         // The same bindings as the Events in Data/stats.json.
         const string Attack = "<Keyboard>/f|<Gamepad>/buttonWest";
@@ -39,7 +39,6 @@ namespace Strand.Modules.Stats.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "bar-chart-3",
                 TitleEn = "Module: Stats",
                 TitleEs = "Módulo: Stats",
@@ -88,7 +87,7 @@ namespace Strand.Modules.Stats.Demo
             AssetDatabase.SaveAssets();
 
             // ---- the player: an adventurer with a trait (Strong: strength 12 instead of 10)
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", new Vector3(0, 0, -2.5f), new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -103,9 +102,9 @@ namespace Strand.Modules.Stats.Demo
             if (PrefabUtility.IsPartOfPrefabInstance(player)) PrefabUtility.RecordPrefabInstancePropertyModifications(player.transform);
 
             // ---- three training dummies: the same hit hurts each less as its defense goes up
-            Dummy(b, world, "Straw Dummy", new Vector3(-4.5f, 0, 4), new Color(0.9f, 0.78f, 0.4f), 60, 0, 40);
-            Dummy(b, world, "Wood Dummy", new Vector3(0, 0, 5), new Color(0.55f, 0.36f, 0.2f), 120, 25, 80);
-            Dummy(b, world, "Iron Dummy", new Vector3(4.5f, 0, 4), new Color(0.6f, 0.63f, 0.68f), 160, 60, 160);
+            Dummy(b, world, "Straw Dummy", new Vector3(-4.5f, 0, 4), new Color(0.9f, 0.78f, 0.4f), "Civilian", 60, 0, 40);
+            Dummy(b, world, "Wood Dummy", new Vector3(0, 0, 5), new Color(0.55f, 0.36f, 0.2f), "Companion", 120, 25, 80);
+            Dummy(b, world, "Iron Dummy", new Vector3(4.5f, 0, 4), new Color(0.6f, 0.63f, 0.68f), "Boss", 160, 60, 160);
 
             // ---- zones that add effects, and a fountain that cleanses
             Zone(b, world, "Poison Pool", new Vector3(-7.2f, 0, -3), new Color(0.45f, 0.9f, 0.25f), "Poison (stacks)");
@@ -123,7 +122,7 @@ namespace Strand.Modules.Stats.Demo
             DemoBuilder.Locals(boulder, DemoBuilder.Bool("in_reach"), DemoBuilder.Number("roll"), DemoBuilder.Number("bonus"), DemoBuilder.Number("total"));
             Label(boulder.transform.parent, "Boulder Label", new Vector3(0, 2.8f, 9.5f), "Strength roll: d20 + STR/2 vs 15", new Color(0.2f, 0.2f, 0.22f));
             var gold = b.Material("Stats Gold", new Color(1f, 0.8f, 0.25f), 0.6f);
-            var chest = b.Primitive(PrimitiveType.Cube, "Chest", new Vector3(0, 0.45f, 11.6f), new Vector3(1.2f, 0.9f, 0.8f), gold, world);
+            var chest = b.Primitive(PrimitiveType.Cube, "Old Chest", new Vector3(0, 0.45f, 11.6f), new Vector3(1.2f, 0.9f, 0.8f), gold, world);
             var chestZone = chest.AddComponent<BoxCollider>();
             chestZone.isTrigger = true;
             chestZone.size = new Vector3(2.4f, 2f, 2.6f);
@@ -133,13 +132,13 @@ namespace Strand.Modules.Stats.Demo
             Camera(player);
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Stats",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(Attack, "hit a dummy (stamina)"),
-                DemoCharacter.HelpRow.Of(Push, "push the boulder (roll)"),
-                DemoCharacter.HelpRow.Words("Zones", "poison, heal, might, curse"),
-                DemoCharacter.HelpRow.Words("Fountain", "cleanses bad effects"),
-                DemoCharacter.HelpRow.Words("Goal", "level up, open the chest"));
+            DemoHelp.Show("Stats",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(Attack, "hit a dummy (stamina)"),
+                HelpRow.Of(Push, "push the boulder (roll)"),
+                HelpRow.Words("Zones", "poison, heal, might, curse"),
+                HelpRow.Words("Fountain", "cleanses bad effects"),
+                HelpRow.Words("Goal", "level up, open the chest"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
             b.SaveScene(scene, Scene);
@@ -161,9 +160,8 @@ namespace Strand.Modules.Stats.Demo
             new StrandStats.StatEntry(id, value, formula) { look = new StrandStats.Look { name = name, acronym = acronym, color = color } };
 
         /// <summary>A dummy with health, defense and a world health bar, and a reach zone around it.</summary>
-        static void Dummy(DemoBuilder b, Transform parent, string name, Vector3 at, Color color, float health, float defense, float xp)
+        static void Dummy(DemoBuilder b, Transform parent, string name, Vector3 at, Color color, string role, float health, float defense, float xp)
         {
-            var material = b.Material("Stats " + name, color);
             var dummy = new GameObject(name);
             dummy.transform.SetParent(parent, false);
             dummy.transform.localPosition = at;
@@ -171,9 +169,13 @@ namespace Strand.Modules.Stats.Demo
             body.center = new Vector3(0, 1, 0);
             body.height = 2;
             body.radius = 0.4f;
-            b.Primitive(PrimitiveType.Cylinder, "Post", new Vector3(0, 0.55f, 0), new Vector3(0.18f, 0.55f, 0.18f), material, dummy.transform, keepCollider: false);
-            b.Primitive(PrimitiveType.Capsule, "Body", new Vector3(0, 1.3f, 0), new Vector3(0.7f, 0.55f, 0.7f), material, dummy.transform, keepCollider: false);
-            b.Primitive(PrimitiveType.Sphere, "Head", new Vector3(0, 2.05f, 0), Vector3.one * 0.45f, material, dummy.transform, keepCollider: false);
+            if (!DemoCast.Stand(dummy.transform, role, collider: false))
+            {
+                var material = b.Material("Stats " + name, color);
+                b.Primitive(PrimitiveType.Cylinder, "Post", new Vector3(0, 0.55f, 0), new Vector3(0.18f, 0.55f, 0.18f), material, dummy.transform, keepCollider: false);
+                b.Primitive(PrimitiveType.Capsule, "Body", new Vector3(0, 1.3f, 0), new Vector3(0.7f, 0.55f, 0.7f), material, dummy.transform, keepCollider: false);
+                b.Primitive(PrimitiveType.Sphere, "Head", new Vector3(0, 2.05f, 0), Vector3.one * 0.45f, material, dummy.transform, keepCollider: false);
+            }
             var stats = dummy.AddComponent<StrandStats>();
             stats.Stats.Clear();
             stats.Stats.Add(new StrandStats.StatEntry("max-health", health));

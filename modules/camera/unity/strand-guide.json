@@ -19,8 +19,7 @@
       "related": [
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
-        "topic:camera-shots",
-        "demo:camera-tour"
+        "topic:camera-shots"
       ],
       "examples": [
         {
@@ -438,8 +437,7 @@
       ],
       "related": [
         "camera.shot.revert@1",
-        "topic:camera-shots",
-        "demo:camera-tour"
+        "topic:camera-shots"
       ],
       "examples": [
         {
@@ -502,7 +500,6 @@
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-effects",
-        "demo:camera-tour",
         "demo:camera",
         "demo:range"
       ]
@@ -526,6 +523,11 @@
         "demo:camera"
       ]
     }
+  ],
+  "glossary": [
+    {"id": "shot", "term": "Shot", "definition": "One way of looking at the scene, set up on a **Shot Camera**: third person, fixed, lock-on… The Main Camera shows one at a time.", "aliases": ["shot camera"], "more": "topic:camera-shots"},
+    {"id": "blend", "term": "Blend", "definition": "The time the camera takes to go from one shot to the next. 0 is a cut.", "more": "topic:camera-shots"},
+    {"id": "lock-on", "term": "Lock-on", "definition": "Keeping the camera, and often the character, facing one enemy.", "aliases": ["target lock"], "more": "topic:camera-shots"}
   ],
   "lessons": [
     {
@@ -561,45 +563,7 @@
           "action": "select:Player"
         },
         {
-          "text": "Read [[topic:camera-shots]] and [[topic:camera-effects]]. Then walk the park in [[demo:camera-tour]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-camera-tour",
-      "title": "The camera park",
-      "icon": "video",
-      "order": 16,
-      "summary": "A station for each kind of shot. Most changes need no Events: zones do them.",
-      "steps": [
-        {
-          "text": "Open the demo. The first time, it builds the scene for you.",
-          "check": "demo:camera-tour",
-          "action": "open-demo:camera-tour"
-        },
-        {
-          "text": "Press Play and try it: walk through the stations. **Q** locks on, **F** aims, **X** switches shoulder and **V** goes first person. The panel on the left lists every key. Keep it playing for the next steps.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Select **Player**. *Lock on* points the shot at a target with [[node:camera.shot.set-look-at@1]]; *Aim* and *First person* use [[node:camera.shot.change@1]] and [[node:camera.shot.revert@1]].",
-          "check": "selection:node:camera.shot.set-look-at@1",
-          "action": "select:Player"
-        },
-        {
-          "text": "Select **Lever**. Opening the gate changes the shot with [[node:camera.shot.change@1]], zooms with [[node:camera.shot.zoom@1]] and shakes with [[node:camera.effect.shake@1]].",
-          "check": "selection:node:camera.shot.zoom@1",
-          "action": "select:Lever"
-        },
-        {
-          "text": "Select **Gate Dolly**. [[node:camera.event.on-animation-end@1]] waits for the animated shot to end, then gives the camera back.",
-          "check": "selection:node:camera.event.on-animation-end@1",
-          "action": "select:Gate Dolly"
-        },
-        {
-          "text": "The stations change shots with **Camera Zone** components, set up in the Inspector. Read [[topic:camera-shots]].",
+          "text": "Read [[topic:camera-shots]] and [[topic:camera-effects]].",
           "check": "manual"
         }
       ]

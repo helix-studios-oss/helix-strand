@@ -2,8 +2,9 @@
 
 ## [0.1.0-preview.1] - Unreleased
 
-First version. Needs Strand 0.7 and Strand Character 0.3.
+First version. Needs Strand 0.8 and Strand Character 0.3.
 
+- A demo and its guided tour.
 - **Strand Locomotion**, next to a Strand Character, set up in the Inspector in sections: **Gaits**
   (walk, run and sprint with top speeds forwards, sideways and backwards, standing, crouched and prone),
   **Rotation** (face where it goes or where the camera looks, with a toggle button), **Aiming** (a

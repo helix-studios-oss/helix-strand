@@ -1,9 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - Unreleased
 
 Combos, charges, shields, lock-on and executions.
 
+- Removed: the Arena Trial game. The module demo stays.
 - **Combo trees**: an attack names the attack it comes *After* ("" starts a combo, * follows any) and
   the *Input* it takes (heavy: the second button, E), so slash, slash, heavy can branch to another
   finisher. A *Condition* (a Stats formula such as stamina >= 25) has to hold. An *Input Buffer*
@@ -31,7 +32,7 @@ Combos, charges, shields, lock-on and executions.
 
 ## [0.2.0-preview.1] - Unreleased
 
-Weapons and defense. Needs Strand 0.7, Stats 0.1 and Character 0.3.
+Weapons and defense. Needs Strand 0.8, Stats 0.1 and Character 0.3.
 
 - **Weapons** section on Strand Melee: weapons with their own combo, draw and put-away times and the
   moments the weapon moves between holster and hand. An attack takes a put-away weapon out first;

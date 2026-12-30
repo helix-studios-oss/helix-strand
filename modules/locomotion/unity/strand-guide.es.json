@@ -14,7 +14,8 @@
       "related": [
         "locomotion.state.gait-is@1",
         "locomotion.event.on-gait-change@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ],
       "examples": [
         {
@@ -83,7 +84,8 @@
         "locomotion.action.next-overlay@1",
         "locomotion.state.overlay-is@1",
         "locomotion.event.on-overlay-change@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ],
       "examples": [
         {
@@ -197,7 +199,8 @@
       ],
       "related": [
         "locomotion.state.gait-is@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ]
     },
     "locomotion.event.on-aim@1": {
@@ -246,7 +249,52 @@
         "locomotion.action.set-gait@1",
         "locomotion.action.aim@1",
         "locomotion.action.set-overlay@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:locomotion"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "gait", "term": "Marcha", "definition": "A qué ritmo va el personaje: caminar, correr o correr a fondo. Cada una tiene su velocidad hacia adelante, de costado y hacia atrás.", "aliases": ["gait"], "more": "topic:locomotion"},
+    {"id": "overlay", "term": "Overlay", "definition": "Una pose puesta sobre la parte de arriba del cuerpo mientras las piernas siguen caminando: llevar un rifle, una caja, una antorcha.", "more": "topic:locomotion"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-locomotion",
+      "title": "Marchas y overlays",
+      "icon": "footprints",
+      "order": 28,
+      "summary": "Caminar, correr y correr a fondo, moverse de costado con la cámara, apuntar, y llevar un rifle o una pistola.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:locomotion",
+          "action": "open-demo:locomotion"
+        },
+        {
+          "text": "Dale Play y probala: **1** camina, **2** corre, **Shift** corre a fondo, **R** gira con la cámara y **Q** cambia lo que lleva. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Player**. **1** y **2** corren [[node:locomotion.action.set-gait@1]]; [[node:locomotion.event.on-gait-change@1]] le avisa al resto del juego.",
+          "check": "selection:node:locomotion.action.set-gait@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "En su **Strand Locomotion**, abrí *Gaits*. Cada marcha tiene una velocidad hacia adelante, de costado y hacia atrás: cambiá una mientras corre.",
+          "check": "manual",
+          "action": "select:Player"
+        },
+        {
+          "text": "Abrí *Overlays*. El rifle y la pistola son assets: un clip para la parte de arriba del cuerpo y el objeto en la mano, sobre las mismas piernas. Hacé doble click en uno para verlo.",
+          "check": "manual",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:locomotion]]. Probá: sumá un tercer overlay con un clip tuyo.",
+          "check": "manual"
+        }
       ]
     }
   ]

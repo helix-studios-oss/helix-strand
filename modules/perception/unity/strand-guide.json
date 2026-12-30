@@ -568,6 +568,11 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "awareness", "term": "Awareness", "definition": "How much a guard knows about a target, from 0 to 1: nothing, suspicious, alert, aware.", "aliases": ["stealth"], "more": "topic:stealth"},
+    {"id": "din", "term": "Din", "definition": "How loud a place is. Where there is more din, noises are heard less far.", "more": "topic:stealth"},
+    {"id": "evidence", "term": "Evidence", "definition": "Something a guard can notice out of place: an open door, a missing gem, a body.", "more": "topic:stealth"}
+  ],
   "lessons": [
     {
       "id": "tour-perception",

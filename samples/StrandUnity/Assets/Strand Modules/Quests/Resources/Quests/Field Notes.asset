@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b4e00a2fbe0a7651822462e8d91b0c, type: 3}
+  m_Name: Field Notes
+  m_EditorClassIdentifier: HelixStudios.Strand.Quests::Strand.Modules.Quests.StrandQuest
+  id: field-notes
+  title: Field Notes
+  description: Something lives on this platform besides slimes. Find out what.
+  tasks:
+  - id: creatures
+    title: Discover three creatures
+    description: Walk up to anything that looks alive.
+    required: 1
+    optional: 0
+    parent: 
+    subtasks: 0
+    hidden: 0
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  - id: frog
+    title: The pond frog
+    description: Green, damp, unimpressed.
+    required: 1
+    optional: 0
+    parent: creatures
+    subtasks: 0
+    hidden: 1
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  - id: owl
+    title: The night owl
+    description: Awake at the wrong time of day.
+    required: 1
+    optional: 0
+    parent: creatures
+    subtasks: 0
+    hidden: 1
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  - id: glowcap
+    title: The glowcap mushroom
+    description: It glows. That is all it does.
+    required: 1
+    optional: 0
+    parent: creatures
+    subtasks: 0
+    hidden: 1
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  order: 0
+  completesByItself: 1
+  hidden: 0
+  color: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}
+  icon: {fileID: 0}

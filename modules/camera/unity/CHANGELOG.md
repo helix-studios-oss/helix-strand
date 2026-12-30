@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0-preview.1] - Unreleased
 
+- Removed: the Camera Tour game. The module demo stays.
 - *Avoid Walls* looks past characters: somebody between the camera and the player is not a wall.
 - Lean node (`camera.effect.lean@1`): lean the view left, right or back to the middle, eased, with
   its own distance and tilt (peeking around a corner).

@@ -33,8 +33,8 @@ namespace Strand.Modules.Shooter.Demo
     public static class DemoRange
     {
         const string Id = "range";
-        const string Folder = DemoLayout.Root + "/Modules/Range";
-        const string Scene = DemoLayout.Root + "/Modules/Range.unity";
+        const string Folder = DemoLayout.Root + "/Range";
+        const string Scene = Folder + "/Range.unity";
         const string Data = "Packages/com.helixstudios.strand.shooter/Editor/Demo/Data/range.json";
         // The same bindings as the Events in Data/range.json.
         const string View = "<Keyboard>/v|<Gamepad>/rightStickPress";
@@ -42,7 +42,7 @@ namespace Strand.Modules.Shooter.Demo
         const string Restart = "<Keyboard>/enter|<Gamepad>/start";
         internal const string Backpack = "<Keyboard>/i|<Keyboard>/tab";
         // First person: the eyes, from the head bone.
-        const float EyesForward = 0.12f, EyesUp = 0.09f;
+        const float EyesForward = 0.14f, EyesUp = -0.01f;   // low: the mannequin's neck is long, and the guns would show too far down
 
         static DemoRange() => StrandDemos.Register(Info());
 
@@ -54,7 +54,6 @@ namespace Strand.Modules.Shooter.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "crosshair",
                 TitleEn = "Modules: Shooting Range",
                 TitleEs = "Módulos: Campo de tiro",
@@ -102,7 +101,7 @@ namespace Strand.Modules.Shooter.Demo
                 b.Primitive(PrimitiveType.Cube, "Line " + z + " m", new Vector3(0, 0.005f, 3 + z), new Vector3(23.9f, 0.01f, 0.08f), line, range, keepCollider: false);
 
             // ---- the player, with four guns as children (the Loadout takes one in its hands at a time)
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", Vector3.zero, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -209,28 +208,28 @@ namespace Strand.Modules.Shooter.Demo
 
             // The bindings come from the character and the guns, so the panel shows what really works.
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Shooting Range",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run (hold)"),
-                DemoCharacter.HelpRow.Of(walking?.jump ?? "", "jump"),
-                DemoCharacter.HelpRow.Of(walking?.crouch ?? "", "crouch"),
-                DemoCharacter.HelpRow.Of(pistol.FireInput, "fire"),
-                DemoCharacter.HelpRow.Of(pistol.AimInput, "aim (hold)"),
-                DemoCharacter.HelpRow.Of(pistol.ReloadInput, "reload"),
-                DemoCharacter.HelpRow.Words("1 - 4", "pick a gun"),
-                DemoCharacter.HelpRow.Of("<Mouse>/scroll|<Gamepad>/buttonNorth", "next gun"),
-                DemoCharacter.HelpRow.Of(View, "first / third person"),
-                DemoCharacter.HelpRow.Of(Shoulder, "switch shoulder"),
-                DemoCharacter.HelpRow.Words("Crate", "walk in: more ammo"),
+            DemoHelp.Show("Shooting Range",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run (hold)"),
+                HelpRow.Of(walking?.jump ?? "", "jump"),
+                HelpRow.Of(walking?.crouch ?? "", "crouch"),
+                HelpRow.Of(pistol.FireInput, "fire"),
+                HelpRow.Of(pistol.AimInput, "aim (hold)"),
+                HelpRow.Of(pistol.ReloadInput, "reload"),
+                HelpRow.Words("1 - 4", "pick a gun"),
+                HelpRow.Of("<Mouse>/scroll|<Gamepad>/buttonNorth", "next gun"),
+                HelpRow.Of(View, "first / third person"),
+                HelpRow.Of(Shoulder, "switch shoulder"),
+                HelpRow.Words("Crate", "walk in: more ammo"),
 #if STRAND_INVENTORY
-                DemoCharacter.HelpRow.Words("Boxes", "walk over: ammo to the backpack"),
-                DemoCharacter.HelpRow.Words("Supply crate", "walk over: random ammo"),
-                DemoCharacter.HelpRow.Of(Backpack, "backpack"),
+                HelpRow.Words("Boxes", "walk over: ammo to the backpack"),
+                HelpRow.Words("Supply crate", "walk over: random ammo"),
+                HelpRow.Of(Backpack, "backpack"),
 #endif
-                DemoCharacter.HelpRow.Words("R again", "in the green: quick reload"),
-                DemoCharacter.HelpRow.Words("Launcher", "hold fire to charge"),
-                DemoCharacter.HelpRow.Of(Restart, "restart"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/escape", "free the cursor"));
+                HelpRow.Words("R again", "in the green: quick reload"),
+                HelpRow.Words("Launcher", "hold fire to charge"),
+                HelpRow.Of(Restart, "restart"),
+                HelpRow.Of("<Keyboard>/escape", "free the cursor"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
 
@@ -477,7 +476,7 @@ namespace Strand.Modules.Shooter.Demo
 
 #if STRAND_INVENTORY
         /// <summary>
-        /// The item a gun's spare bullets are, made once in the demos' Resources (Strand finds items there) and shared by the
+        /// The item a gun's spare bullets are, made once in a Resources folder (Strand finds items there) and shared by the
         /// Range and the Character demo; the gun takes them from its holder's bag.
         /// </summary>
         internal static Inventory.StrandItem Ammo(DemoBuilder b, StrandGun gun, string name, float weight = -1f)
@@ -497,9 +496,15 @@ namespace Strand.Modules.Shooter.Demo
             return item;
         }
 
-        /// <summary>A folder in the demos' Resources (Strand finds items there), made once.</summary>
+        /// <summary>
+        /// A folder in a Resources folder (Strand finds items there): the project's own, wherever it keeps it, or one made
+        /// once in the demos' Resources.
+        /// </summary>
         static string Shared(DemoBuilder b, string name)
         {
+            var kept = AssetDatabase.FindAssets("\"" + name + "\" t:Folder", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath)
+                .FirstOrDefault(p => p.EndsWith("/Resources/" + name));
+            if (kept != null) return kept;
             var folder = Path.GetDirectoryName(b.Folder)!.Replace('\\', '/') + "/Resources/" + name;
             void Make(string path)
             {
@@ -711,7 +716,7 @@ namespace Strand.Modules.Shooter.Demo
                 PrefabUtility.RecordPrefabInstancePropertyModifications(go);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
             }
-            if (prefab != null)
+            if (prefab != null && !DemoCast.Dress(go, "Enemy"))
                 foreach (var r in go.GetComponentsInChildren<Renderer>())
                 {
                     r.sharedMaterials = Enumerable.Repeat(color, r.sharedMaterials.Length).ToArray();

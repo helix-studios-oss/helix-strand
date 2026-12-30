@@ -1703,7 +1703,7 @@
         "- **Choques** (cajas que caen, una pelota contra una pared): colliders normales y [[node:unity.physics.on-collision-enter@1]].",
         "- Uno de los dos objetos necesita un **Rigidbody** (puede ser *Is Kinematic* si lo movés vos).",
         "- El campo *tag* filtra quién cuenta: `Player` solo reacciona a objetos con ese tag. Vacío acepta cualquiera.",
-        "> ¿No hay un tag libre? Fijate el nombre del Target: [[node:core.compare.text@1]] con ƒ [[node:unity.gameobject.name@1]] de Target *contains* \"Laser\". La demo Avanzada lo hace así."
+        "> ¿No hay un tag libre? Fijate el nombre del Target: [[node:core.compare.text@1]] con ƒ [[node:unity.gameobject.name@1]] de Target *contains* \"Laser\"."
       ],
       "related": [
         "node:unity.physics.on-trigger-enter@1",

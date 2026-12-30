@@ -362,7 +362,6 @@
       "related": [
         "dialogue.line.say@1",
         "dialogue.choice.menu@1",
-        "demo:mushroom-gate",
         "topic:dialogue-actors-and-styles",
         "demo:dialogue",
         "demo:plaza"
@@ -399,6 +398,11 @@
         "> Try it in Tools > Strand > Demos > Modules > Dialogue."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "actor", "term": "Actor", "definition": "Who speaks: an asset with a name, a color, a voice and a portrait for each expression.", "aliases": ["speaker"], "more": "topic:dialogue-actors-and-styles"},
+    {"id": "choice", "term": "Choice", "definition": "The moment a conversation stops for the player to pick an answer. Each **Option** has its own Instructions.", "aliases": ["option"], "more": "topic:conversations"},
+    {"id": "bubble", "term": "Bubble", "definition": "A line shown over the head of who says it, without stopping the player.", "more": "topic:dialogue-actors-and-styles"}
   ],
   "lessons": [
     {

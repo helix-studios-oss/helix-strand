@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - Unreleased
+
+### Removed
+
+- The Mushroom Gate game. The module demo stays.
 
 ### Added
 

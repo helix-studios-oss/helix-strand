@@ -1,0 +1,129 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "mounts-on",
+        "name": "On the bike",
+        "triggers": [
+          {
+            "type": "mounts.event.on-mount@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Hold run to speed up",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "mounts-off",
+        "name": "Off the bike",
+        "triggers": [
+          {
+            "type": "mounts.event.on-dismount@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Walk away and whistle for it",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hover Bike",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "mounts-gait",
+        "name": "Say the gait when it changes",
+        "triggers": [
+          {
+            "type": "mounts.event.on-gait@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Gait: ",
+                    {
+                      "signal": "mounts.mount.gait@1"
+                    }
+                  ]
+                }
+              },
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Hover Bike",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "mounts-coming",
+        "name": "It heard the whistle",
+        "triggers": [
+          {
+            "type": "mounts.event.on-call@1",
+            "params": {
+              "state": "coming"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": "Here it comes",
+              "seconds": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Fall Zone",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "mounts-fall",
+        "name": "Off the edge: start again",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db33c8fdf63d06996d2523f2a6f56767, type: 3}
+  m_Name: Rifle
+  m_EditorClassIdentifier: HelixStudios.Strand.Locomotion::Strand.Modules.Locomotion.StrandOverlay
+  _displayName: Rifle
+  _note: 
+  _clip: {fileID: 7400000, guid: 035bfdccee5f29046a1988c313ab9e8f, type: 2}
+  _animated: 1
+  _armsInMeshSpace: 1
+  _weights:
+    Idle:
+      Head: 0
+      ArmLeft: 1
+      ArmRight: 1
+      HandLeft: 1
+      HandRight: 1
+      Spine: 0.5
+      Pelvis: 0
+      Legs: 0
+    Moving:
+      Head: 0
+      ArmLeft: 1
+      ArmRight: 1
+      HandLeft: 1
+      HandRight: 1
+      Spine: 0.5
+      Pelvis: 0
+      Legs: 0
+    Crouching:
+      Head: 0
+      ArmLeft: 1
+      ArmRight: 1
+      HandLeft: 1
+      HandRight: 1
+      Spine: 0.5
+      Pelvis: 0
+      Legs: 0
+  _pose:
+    RightHand:
+      Use: 0
+      Anchor: 0
+      Position: {x: 0, y: 0, z: 0}
+      Fingers: {x: 0, y: 0, z: 1}
+      Palm: {x: 0, y: -1, z: 0}
+      Elbow: {x: 0, y: -1, z: -0.3}
+      Curl: 40
+    LeftHand:
+      Use: 1
+      Anchor: 4
+      Position: {x: 0, y: -0.03, z: 0.2}
+      Fingers: {x: 0, y: 0, z: 1}
+      Palm: {x: 0, y: 1, z: 0}
+      Elbow: {x: 0, y: -1, z: -0.3}
+      Curl: 40
+    PropAnchor: 0
+    PropPosition: {x: 0.08, y: -0.03, z: 0}
+    PropRotation: {x: 0, y: 90, z: 90}
+    SpineLean: {x: 0, y: 0, z: 0}
+    HeadLean: {x: 0, y: 0, z: 0}
+  _hasAimed: 0
+  _aimed:
+    RightHand:
+      Use: 0
+      Anchor: 0
+      Position: {x: 0, y: 0, z: 0}
+      Fingers: {x: 0, y: 0, z: 1}
+      Palm: {x: 0, y: -1, z: 0}
+      Elbow: {x: 0, y: -1, z: -0.3}
+      Curl: 40
+    LeftHand:
+      Use: 0
+      Anchor: 0
+      Position: {x: 0, y: 0, z: 0}
+      Fingers: {x: 0, y: 0, z: 1}
+      Palm: {x: 0, y: -1, z: 0}
+      Elbow: {x: 0, y: -1, z: -0.3}
+      Curl: 40
+    PropAnchor: 0
+    PropPosition: {x: 0, y: 0, z: 0}
+    PropRotation: {x: 0, y: 0, z: 0}
+    SpineLean: {x: 0, y: 0, z: 0}
+    HeadLean: {x: 0, y: 0, z: 0}
+  _handsIdle: 1
+  _handsMoving: 1
+  _handsCrouching: 1
+  _prop: {fileID: 2561704998462664753, guid: 90cb194f9432dd84db0de2cd605707aa, type: 3}
+  _carry: 0
+  _propScale: 1
+  _noSprint: 1
+  _walkOnly: 0

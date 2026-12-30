@@ -14,12 +14,12 @@ Unity comes first; the other engines follow once the modules are in place.
 | **M4** ✅ | Signals, Variables (global, local, on change), Save, [debugger](../engines/unity/com.helixstudios.strand/CHANGELOG.md) with traces, breakpoints and stepping | Basic samples |
 | **M5** ✅ | [Godot adapter](../engines/godot/): runtime, Godot nodes, Tween/Audio/Input/Save, Inspector editor, MCP engine `godot` | Same documents run in Godot: the suite passes inside Godot and the Basics demo plays |
 | **M6** ✅ | [Strand Editor](../tools/editor/) (first web, now native Rust) + [Strand Stage](../engines/stage/) (scene files) + [MonoGame](../engines/monogame/) | Edit and run without Unity or Godot: the Basics scene is edited in the editor and plays in MonoGame with F5 |
-| **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demo in Unity: The Mushroom Gate |
+| **M7** ✅ | Modules: [Dialogue](../modules/dialogue/), [Quest](../modules/quest/), [Inventory](../modules/inventory/) | Demos in Unity |
 | **M8** ✅ | [LÖVE port](../engines/love/): [Lua core](../core/lua/) (LuaJIT, Lua 5.1 to 5.4), Strand Stage in Lua, LÖVE player | Passes the suite: 79/79 on every Lua, inside LÖVE too, and the Basics demo plays |
-| **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity: The Night Watch |
+| **M9** ✅ | Module: [Behavior](../modules/behavior/) | AI demo in Unity |
 | **M10** ✅ | Unreal port: [C++ core](../core/cpp/) and the [Unreal plugin](../engines/unreal/) (preview), MCP engine `unreal` | Passes the suite: 79/79 with GCC, Clang and MSVC |
-| **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity: Cloud Climb and Arena Trial |
+| **M11** ✅ | Open-source gameplay modules: [Character](../modules/character/), [Traversal](../modules/traversal/), [Stats](../modules/stats/), [Shooter](../modules/shooter/), [Melee](../modules/melee/) | Playable demos in Unity |
 
-After M11: the [Camera](../modules/camera/) module (Shot Cameras set up in the Inspector, blends, shake, kick and zoom) with the Camera Tour demo. Next: the same Inspector-first rework for Character, then the other modules.
+After M11: the [Camera](../modules/camera/) module (Shot Cameras set up in the Inspector, blends, shake, kick and zoom). Next: the same Inspector-first rework for Character, then the other modules.
 
 Future: a web adapter (TypeScript) for visual scripting in web apps.

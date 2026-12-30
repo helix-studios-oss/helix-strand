@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95e5e99d2458784ba2404faa2cb8ee8, type: 3}
+  m_Name: Charged Slash
+  m_EditorClassIdentifier: HelixStudios.Strand.Melee::Strand.Modules.Melee.StrandMeleeSkill
+  attack:
+    Name: Charged Slash
+    Damage: 40
+    Windup: 0.25
+    Active: 0.15
+    Recovery: 0.45
+    Reach: 2.2
+    Arc: 160
+    Force: 9
+    Stagger: 0.9
+    Unblockable: 0
+    Parryable: 1
+    Input: 
+    After: 
+    Charge: 0.6
+    Condition: 
+    State: Slash 3
+    Cancel: 4
+    Lunge: 1.2
+    HitPause: 0.12
+    PoiseDamage: 70
+    GuardDamage: 60
+    Sweep: 1
+    RootMotion: 0

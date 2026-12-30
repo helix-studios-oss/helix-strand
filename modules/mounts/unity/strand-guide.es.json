@@ -14,7 +14,8 @@
       "related": [
         "mounts.rider.get-off@1",
         "mounts.event.on-mount@1",
-        "topic:mounts"
+        "topic:mounts",
+        "demo:mounts"
       ],
       "examples": [
         {
@@ -70,7 +71,8 @@
       ],
       "related": [
         "mounts.event.on-call@1",
-        "mounts.mount.is@1"
+        "mounts.mount.is@1",
+        "demo:mounts"
       ]
     },
     "mounts.rider.is@1": {
@@ -189,7 +191,8 @@
       ],
       "related": [
         "mounts.event.on-dismount@1",
-        "mounts.rider.get-on@1"
+        "mounts.rider.get-on@1",
+        "demo:mounts"
       ]
     },
     "mounts.event.on-dismount@1": {
@@ -237,7 +240,8 @@
         "> Args: `gait`, `from`."
       ],
       "related": [
-        "mounts.mount.gait@1"
+        "mounts.mount.gait@1",
+        "demo:mounts"
       ]
     },
     "mounts.event.on-jump@1": {
@@ -297,7 +301,47 @@
       "related": [
         "mounts.rider.get-on@1",
         "mounts.rider.call@1",
-        "mounts.mount.is@1"
+        "mounts.mount.is@1",
+        "demo:mounts"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "mount", "term": "Montura", "definition": "Lo que un personaje monta: un caballo, una moto. Tiene sus propias velocidades, giros y saltos.", "aliases": ["mount"], "more": "topic:mounts"},
+    {"id": "rider", "term": "Jinete", "definition": "El personaje que va en una montura. Mientras anda, sus botones manejan la montura.", "aliases": ["rider"], "more": "topic:mounts"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-mounts",
+      "title": "Montar",
+      "icon": "bike",
+      "order": 29,
+      "summary": "Una moto para subirse, andar, saltar, bajarse y llamarla con un silbido.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:mounts",
+          "action": "open-demo:mounts"
+        },
+        {
+          "text": "Dale Play y probala: **E** sube y baja, **Shift** acelera, **Espacio** salta y **U** llama a la moto. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Hover Bike**. **Strand Mount** tiene sus marchas, cómo dobla y los puntos para las manos y los pies del jinete; [[node:mounts.event.on-gait@1]] se dispara cuando pasa de una marcha a otra.",
+          "check": "selection:node:mounts.event.on-gait@1",
+          "action": "select:Hover Bike"
+        },
+        {
+          "text": "Seleccioná **Player**. **Strand Rider** tiene las teclas; [[node:mounts.event.on-mount@1]] y [[node:mounts.event.on-dismount@1]] dicen cuándo está arriba o abajo.",
+          "check": "selection:node:mounts.event.on-mount@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Leé [[topic:mounts]]. Probá: en *Gaits* de la moto subí *Gallop Speed*, o poné tu propio modelo debajo.",
+          "check": "manual"
+        }
       ]
     }
   ]

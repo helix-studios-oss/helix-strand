@@ -52,7 +52,7 @@ Actions, set up in the Inspector and shared in Action Sets.
 
 ## [0.2.0-preview.1] - 2026-12-12
 
-Characters are now set up in the Inspector, in slots, like Game Creator. Needs Strand 0.7.
+Characters are now set up in the Inspector, in slots, like Game Creator. Needs Strand 0.8.
 
 - **Strand Character** has five slots, each a type picked from a searchable list with its own
   settings: **Player** (Directional, Tank, Point & Click, Follow Pointer), **Motion** (speeds, jump,

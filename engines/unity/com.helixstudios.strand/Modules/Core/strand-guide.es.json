@@ -3049,8 +3049,7 @@
         "term:self",
         "term:target",
         "node:unity.physics.on-trigger-enter@1",
-        "node:unity.event.send-command@1",
-        "demo:shooter"
+        "node:unity.event.send-command@1"
       ]
     },
     {
@@ -4329,7 +4328,7 @@
       "icon": "message-circle-question",
       "group": "recipes",
       "order": 10,
-      "summary": "Cómo pregunta la demo Intermedia: cada pregunta es un objeto que sabe su texto y su respuesta.",
+      "summary": "Cómo pregunta un quiz: cada pregunta es un objeto que sabe su texto y su respuesta.",
       "body": [
         "- Cada pregunta es hija de *Questions* con Local Variables `id` y `asked`.",
         "- El juego elige un número al azar en la global `pick` y manda `ask` a *Questions* con *children* activado. Solo contesta la pregunta cuyo `id` coincide.",
@@ -4404,7 +4403,6 @@
         }
       ],
       "related": [
-        "demo:quiz",
         "node:unity.event.send-command@1",
         "node:unity.random.number@1",
         "term:local"
@@ -4416,7 +4414,7 @@
       "icon": "rocket",
       "group": "recipes",
       "order": 11,
-      "summary": "Cómo dispara la demo Avanzada: las balas son prefabs que se mueven solas; los enemigos se fijan qué los golpeó.",
+      "summary": "Cómo dispara un juego de naves: las balas son prefabs que se mueven solas; los enemigos se fijan qué los golpeó.",
       "body": [
         "- La nave mantiene Espacio en un While: crea un láser, espera, repite.",
         "- El prefab del láser: [[node:unity.transform.keep-moving@1]] hacia arriba y [[node:unity.gameobject.destroy@1]] a los 2 s.",
@@ -4569,7 +4567,6 @@
         }
       ],
       "related": [
-        "demo:shooter",
         "node:unity.transform.keep-moving@1",
         "node:unity.physics.on-trigger-enter@1",
         "topic:physics"
@@ -4964,34 +4961,6 @@
       ]
     },
     {
-      "id": "explore-demos",
-      "title": "Leer un juego de verdad",
-      "icon": "gamepad-2",
-      "order": 4,
-      "summary": "Abrí la demo del quiz, jugá una ronda y después leé cómo está hecha.",
-      "steps": [
-        {
-          "text": "Abrí la demo Intermedia: un quiz hecho solo con Strand Events.",
-          "check": "demo:quiz",
-          "action": "open-demo:quiz"
-        },
-        {
-          "text": "Dale Play y contestá unas preguntas con el mouse.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Game** y leé sus Events: el ciclo de rondas arranca el timer con [[node:unity.event.send-command@1]] y espera con [[node:core.control.wait-until@1]] hasta que *answered* sea verdadero.",
-          "check": "selection:node:unity.event.send-command@1",
-          "action": "select:Game"
-        },
-        {
-          "text": "Leé la receta [[topic:recipe-quiz-question]] y agregá tu propia pregunta duplicando una de *Questions*. Las demás demos tienen su recorrido guiado en [[demos|Demos]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
       "id": "tour-basics",
       "title": "La puerta y la llave",
       "icon": "key-round",
@@ -5030,44 +4999,6 @@
         },
         {
           "text": "Leé la receta [[topic:recipe-door-key]], y después [[topic:variables]] y [[topic:save-games]]. Probá: cambiá el movimiento de la puerta para que se corra de costado.",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-shooter",
-      "title": "Nebula Run",
-      "icon": "rocket",
-      "order": 11,
-      "summary": "Un arcade completo: prefabs que llevan sus propios Events, oleadas de enemigos, un power-up y récord guardado.",
-      "steps": [
-        {
-          "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:shooter",
-          "action": "open-demo:shooter"
-        },
-        {
-          "text": "Dale Play y probala: movete con las flechas o **WASD** y mantené **Espacio** para disparar. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Ship**. *Fly* la mueve con [[node:input.move.with-input@1]]; *Fire* pregunta [[node:input.button.is-held@1]] y crea un láser con [[node:unity.gameobject.spawn@1]].",
-          "check": "selection:node:input.button.is-held@1",
-          "action": "select:Ship"
-        },
-        {
-          "text": "Seleccioná **Spawner**. *Waves* es un ciclo [[node:core.control.while@1]]: espera, tira [[node:unity.random.chance@1]] para elegir un enemigo y lo crea en un lugar al azar.",
-          "check": "selection:node:unity.random.chance@1",
-          "action": "select:Spawner"
-        },
-        {
-          "text": "Seleccioná **Game**. Responde comandos como *Game over* con [[node:core.event.on-command@1]], cuenta los niveles y guarda el récord con [[node:save.game.save@1]].",
-          "check": "selection:node:core.event.on-command@1",
-          "action": "select:Game"
-        },
-        {
-          "text": "Los láseres y los enemigos son prefabs en *Assets/Strand Demos/3 Advanced*: abrí uno para leer *Fly down* y *Get hit*. Después leé [[topic:recipe-shooter-bullets]] y [[topic:self-and-target]].",
           "check": "manual"
         }
       ]

@@ -34,6 +34,8 @@ public class CatalogSnapshotTests
         new object[] { "ragdoll" },
         new object[] { "freeflow" },
         new object[] { "mounts" },
+        new object[] { "destruction" },
+        new object[] { "perception" },
     };
 
     internal static NodeCatalog AddModule(string id, NodeCatalog catalog) => id switch
@@ -53,6 +55,8 @@ public class CatalogSnapshotTests
         "ragdoll" => Strand.Modules.Ragdoll.RagdollNodes.AddTo(catalog),
         "freeflow" => Strand.Modules.Freeflow.FreeflowNodes.AddTo(catalog),
         "mounts" => Strand.Modules.Mounts.MountsNodes.AddTo(catalog),
+        "destruction" => Strand.Modules.Destruction.DestructionNodes.AddTo(catalog),
+        "perception" => Strand.Modules.Perception.PerceptionNodes.AddTo(catalog),
         _ => throw new ArgumentException(id),
     };
 

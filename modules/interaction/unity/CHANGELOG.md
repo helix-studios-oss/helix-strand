@@ -2,7 +2,7 @@
 
 ## [0.1.0-preview.1] - Unreleased
 
-First version. Needs Strand 0.7 and Strand Character 0.3.
+First version. Needs Strand 0.8 and Strand Character 0.3.
 
 - **Strand Interactive**: pick its type in the Inspector (Use, Button, Switch, Wheel, Pick Up, Carry,
   Push, Seat, Cover; add your own by deriving from InteractiveType), then the **Use** (verb, range,

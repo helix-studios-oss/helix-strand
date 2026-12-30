@@ -434,7 +434,6 @@
       "related": [
         "quest.quest.start@1",
         "quest.quest.is@1",
-        "demo:mushroom-gate",
         "topic:quest-trees-and-markers",
         "demo:quests",
         "demo:plaza"
@@ -469,6 +468,11 @@
         "> Try it in Tools > Strand > Demos > Modules > Quests."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "quest", "term": "Quest", "definition": "A goal for the player, with a title and tasks: an asset that is started, completed or failed.", "more": "topic:quests-and-tasks"},
+    {"id": "task", "term": "Task", "definition": "A step of a quest. It can count (3 of 5) and have steps of its own.", "more": "topic:quests-and-tasks"},
+    {"id": "journal", "term": "Journal", "definition": "The screen that lists the quests: active, done and failed.", "more": "topic:quest-trees-and-markers"}
   ],
   "lessons": [
     {
@@ -505,44 +509,6 @@
         },
         {
           "text": "Quests and their tasks are assets. Read [[topic:quests-and-tasks]] and [[topic:quest-trees-and-markers]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-mushroom-gate",
-      "title": "The Mushroom Gate",
-      "icon": "scroll-text",
-      "order": 29,
-      "summary": "Dialogue, Quest and Inventory in a small village, with save and load.",
-      "steps": [
-        {
-          "text": "Open the demo. The first time, it builds the scene for you.",
-          "check": "demo:mushroom-gate",
-          "action": "open-demo:mushroom-gate"
-        },
-        {
-          "text": "Press Play and try it: talk to the guard with **E**, pick the mushrooms, loot the chest and open the gate. **F5** saves, **F9** loads. The panel on the left lists every key. Keep it playing for the next steps.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Select **Guard**. A [[node:dialogue.choice.menu@1]] starts the quest with [[node:quest.quest.start@1]]; when you bring the mushrooms, [[node:inventory.item.remove@1]] takes them.",
-          "check": "selection:node:quest.quest.start@1",
-          "action": "select:Guard"
-        },
-        {
-          "text": "Select **Mushroom 1**. Picking it adds an item with [[node:inventory.item.add@1]] and counts for the quest with [[node:quest.task.add-progress@1]].",
-          "check": "selection:node:inventory.item.add@1",
-          "action": "select:Mushroom 1"
-        },
-        {
-          "text": "Select **Gate**. It opens by itself when the quest is done: [[node:quest.quest.on-change@1]].",
-          "check": "selection:node:quest.quest.on-change@1",
-          "action": "select:Gate"
-        },
-        {
-          "text": "Read [[topic:save-games]]: one save keeps the quest, the backpack and the variables.",
           "check": "manual"
         }
       ]

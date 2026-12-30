@@ -140,6 +140,10 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "destructible", "term": "Destructible", "definition": "Un objeto con vida que se rompe en pedazos cuando se le acaba. Puede volver entero después de un rato.", "more": "topic:destruction"},
+    {"id": "sever", "term": "Cortar", "definition": "Sacarle un miembro a un personaje: cae como una pieza con su propia física.", "aliases": ["sever", "desmembrar"], "more": "topic:destruction"}
+  ],
   "lessons": [
     {
       "id": "tour-destruction",

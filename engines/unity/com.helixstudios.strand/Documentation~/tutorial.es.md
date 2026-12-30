@@ -22,14 +22,14 @@ con el Input Manager clásico o con los dos.
 
 1. **Window > Package Manager > + > Add package from git URL…** y pegá
    `https://github.com/helix-studios-oss/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
-   O **Install package from tarball…** con `com.helixstudios.strand-0.7.0-preview.1.tgz`, o
+   O **Install package from tarball…** con `com.helixstudios.strand-0.8.0-preview.1.tgz`, o
    **Install package from disk…** y el `package.json` de la carpeta.
 2. Cuando compila aparece el menú **Tools > Strand**.
 
 ## 2. Probar la demo
 
 1. **Tools > Strand > Demos > Basics: Door and Key** crea y abre
-   `Assets/Strand Demos/Scenes/1 Basics.unity`.
+   `Assets/Strand Modules/Basics/Basics.unity`.
 2. **Play** y probá:
    - **Espacio** sin llave: la puerta está cerrada (sonido y mensaje).
    - **K**: agarrás la llave. La lámpara pasa de rojo a verde **sola**, porque reacciona al cambio
@@ -53,7 +53,7 @@ con el Input Manager clásico o con los dos.
 | Door › Open the door | On press Espacio | *If* `hasKey`: abre, espera, cierra. *Else*: suena cerrada y tiembla |
 
 La variable `hasKey` empieza en `false` gracias al asset **Global Variables** de
-`Assets/Strand Demos/1 Basics/Resources`. Key y Door tienen **Save State**, por eso F5/F9 los recuerdan.
+`Assets/Strand Modules/Basics/Resources`. Key y Door tienen **Save State**, por eso F5/F9 los recuerdan.
 
 ## 4. Tu primer Event: un cubo que salta
 
@@ -77,13 +77,10 @@ cada salto, *Set variable* `jumps` con **ƒ Add** (**ƒ Variable** `jumps` + 1).
   Registro, desde donde instalás Inventory, Quests y Dialogue.
 - **Tools > Strand > Guide**: cada nodo con para qué sirve, cuándo usarlo y ejemplos que agregás con
   un click; conceptos, recetas, un glosario y lecciones paso a paso, en español e inglés.
-- **Tools > Strand > Demos**: Basics (esta demo), Intermedio (Trivia Rush, un quiz con timer) y
-  Avanzado (Nebula Run, un shooter espacial vertical). Cada paquete de módulo suma sus propias demos:
-  juegos que mezclan módulos (El portón de los hongos, La guardia nocturna, Subida a las nubes, La
-  prueba de la arena, el parque de cámaras) y una escena por módulo (Modules > Core, Character, Camera,
-  Behavior, Shooter, Melee, Stats…). Cada demo tiene un **recorrido guiado** en la Guía, en *Recorridos
-  por las demos*: abre la demo, le da Play y te lleva por los objetos importantes. La lista completa con
-  cada recorrido está en `demos.es.md` (**Tools > Strand > Help > Demos and Tours (Español)**).
+- **Tools > Strand > Demos**: Basics (esta demo) y una escena por cada paquete de módulo (Modules > Character,
+  Camera, Behavior, Shooter, Melee, Stats…). Cada demo tiene un **recorrido guiado** en la Guía, en *Recorridos
+  por las demos*: abre la demo, le da Play y te lleva por los objetos importantes. La lista completa con cada
+  recorrido está en `demos.es.md` (**Tools > Strand > Help > Demos and Tours (Español)**).
 - **Tools > Strand > Help**: cómo funciona el Registro de Módulos y cómo escribir uno propio.
 
 ## 6. Correr los tests en Unity (opcional)

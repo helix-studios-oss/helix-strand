@@ -6,7 +6,7 @@ Studios.
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
+Strand 0.8.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
 **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -42,3 +42,7 @@ No animations come with it: point **Get Up** at your own get-up states.
 
 The rules are in [`spec/ragdoll-v0.md`](../spec/ragdoll-v0.md). Every node has a page in the Strand
 Guide (**Tools > Strand > Guide**).
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Ragdoll** (needs the Character module): a light hit, a hard hit and a limp arm on three dummies, and your own fall.

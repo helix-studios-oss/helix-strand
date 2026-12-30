@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - Unreleased
 
 ### Added
 - Say: Expression, Gesture, Until (input, voice, gesture), Camera and Tag. Narrate: Until and Tag.

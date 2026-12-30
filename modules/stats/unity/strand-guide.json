@@ -498,8 +498,7 @@
         "stats.damage.deal@1",
         "stats.attribute.on-empty@1",
         "stats.stat.add-modifier@1",
-        "demo:stats",
-        "demo:arena-trial"
+        "demo:stats"
       ]
     },
     {
@@ -527,6 +526,12 @@
         "> On screen: Strand Stat Text, Attribute Bar, Attribute Units (hearts), Effect List and Damage Numbers, under Add Component > Strand > Stats UI."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "stat", "term": "Stat", "definition": "A number that describes a character, such as strength. Modifiers change it without losing the original.", "more": "topic:health-and-damage"},
+    {"id": "attribute", "term": "Attribute", "definition": "A value that goes up and down between limits, such as health or stamina. A stat can set its top.", "aliases": ["health"], "more": "topic:health-and-damage"},
+    {"id": "modifier", "term": "Modifier", "definition": "A change to a stat that can be taken off: +5 from a ring, 20 % more for ten seconds.", "more": "topic:health-and-damage"},
+    {"id": "status-effect", "term": "Effect", "definition": "Something that lasts on a character: poison, haste. It can stack, and it ends by itself.", "aliases": ["status", "buff"], "more": "topic:health-and-damage"}
   ],
   "lessons": [
     {

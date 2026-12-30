@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a26fe7eb4c5cfb15ac3c705fc1c8935, type: 3}
+  m_Name: Gem
+  m_EditorClassIdentifier: HelixStudios.Strand.Inventory::Strand.Modules.Inventory.StrandItem
+  id: gem
+  displayName: Gem
+  description: Goes in a socket and adds its damage to the weapon.
+  icon: {fileID: 0}
+  maxStack: 5
+  consumeOnUse: 0
+  properties:
+  - name: damage
+    type: 0
+    number: 2
+    text: 
+    flag: 0
+    vector: {x: 0, y: 0, z: 0}
+    reference: {fileID: 0}
+    items: []
+  weight: 0
+  model: {fileID: 0}
+  equipSlot: 
+  parent: {fileID: 0}
+  color: {r: 0.6, g: 0.4, b: 0.9, a: 1}
+  price: 0
+  currency: {fileID: 0}
+  width: 1
+  height: 1
+  sockets: 0
+  socketKind: {fileID: 0}
+  cooldown: 0
+  cooldownGroup: 
+  parts: []

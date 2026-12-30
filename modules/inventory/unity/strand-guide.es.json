@@ -102,8 +102,7 @@
       ],
       "related": [
         "inventory.item.move@1",
-        "inventory.bag.is-empty@1",
-        "demo:mushroom-gate"
+        "inventory.bag.is-empty@1"
       ]
     },
     "inventory.bag.clear@1": {
@@ -935,7 +934,6 @@
       "related": [
         "inventory.item.add@1",
         "inventory.ui.toggle@1",
-        "demo:mushroom-gate",
         "topic:item-kinds-and-copies",
         "topic:money-and-shops",
         "topic:crafting-and-equipment",
@@ -1019,6 +1017,12 @@
         "> Probalo en Tools > Strand > Demos > Modules > Inventory."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "item", "term": "Ítem", "definition": "Un tipo de cosa que se puede llevar: un asset con su nombre, ícono, precio y lo que hace al usarla.", "aliases": ["objeto", "item"], "more": "topic:items-and-bags"},
+    {"id": "bag", "term": "Bolsa", "definition": "Lo que guarda ítems: la mochila del jugador, un cofre, una tienda. Cualquier objeto puede tener una.", "aliases": ["bag", "inventario", "mochila"], "more": "topic:items-and-bags"},
+    {"id": "crafting", "term": "Fabricación", "definition": "Convertir ítems en otros con una receta: lo que pide, lo que da y dónde se hace.", "aliases": ["crafting", "receta"], "more": "topic:crafting-and-equipment"},
+    {"id": "equipment", "term": "Equipo", "definition": "Ítems puestos en lugares con nombre, como la mano o la cabeza. Pueden cambiar estadísticas y verse en el cuerpo.", "aliases": ["equipment"], "more": "topic:crafting-and-equipment"}
   ],
   "lessons": [
     {

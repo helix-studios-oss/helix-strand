@@ -527,7 +527,7 @@ public class McpTests
                 var r = Result(Tools.EventValidate(Json(ev.ToJsonString())));
                 if (!r["valid"]!.GetValue<bool>()) bad.Add($"{id} / {ex["title"]}: {r["problems"]}");
             }
-        var demoFiles = Directory.GetFiles(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data"), "*.json")
+        var demoFiles = Directory.GetFiles(Path.Combine(RepoRoot(), "tools/mcp/Strand.Mcp.Tests/Scenarios"), "*.json")
             .Concat(Directory.GetFiles(Path.Combine(RepoRoot(), "modules"), "*.json", SearchOption.AllDirectories)
                 .Where(f => f.Replace('\\', '/').Contains("/Demo/Data/")));
         foreach (var file in demoFiles)
@@ -539,11 +539,14 @@ public class McpTests
         Assert.Empty(bad);
     }
 
+    /// <summary>The Events of a small game that uses several modules at once.</summary>
+    static string Scenario(string name) => File.ReadAllText(Path.Combine(RepoRoot(), "tools/mcp/Strand.Mcp.Tests/Scenarios", name + ".json"));
+
     [Fact]
-    public void TheTriviaDemoRunsInTheSimulator()
+    public void TheTriviaScenarioRunsInTheSimulator()
     {
-        // The scene builder (DemoQuiz.cs) adds the hierarchy and local variables; the data file has the Events.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "engines/unity/com.helixstudios.strand/Editor/Demos/Data/quiz.json")))!;
+        // The scenario has the Events; the hierarchy and the local variables come from the game.
+        var demo = JsonNode.Parse(Scenario("quiz"))!;
         var events = demo["events"]!.AsArray();
         foreach (var e in events)
         {
@@ -558,10 +561,10 @@ public class McpTests
     }
 
     [Fact]
-    public void TheMushroomGateDemoRunsWithTheModules()
+    public void TheMushroomGateScenarioRunsWithTheModules()
     {
         // Dialogue, Quest and Inventory run for real: talk to the guard, pick three mushrooms, hand them in.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/quest/unity/Editor/Demo/Data/mushroom-gate.json")))!;
+        var demo = JsonNode.Parse(Scenario("mushroom-gate"))!;
         var events = demo["events"]!.AsArray();
         foreach (var e in events)
         {
@@ -580,7 +583,7 @@ public class McpTests
              {"fire":"unity.physics.on-trigger-exit@1","object":"Guard","target":"Player"},
              {"fire":"{{Enter}}","object":"Chest","target":"Player"},{"press":"<Keyboard>/e"},{"wait":1}]
             """;
-        // What the scene builder (DemoMushroomGate.cs) puts in the quest asset and the chest.
+        // The quest asset and what is in the chest.
         const string Setup = """
             {"items": [{"id": "potion", "name": "Healing Potion", "consumeOnUse": true}],
              "bags": {"Chest": {"slots": 8, "items": {"potion": 2, "coin": 10}}},
@@ -602,12 +605,12 @@ public class McpTests
     }
 
     [Fact]
-    public void TheNightWatchDemoRunsWithTheBehaviorModule()
+    public void TheNightWatchScenarioRunsWithTheBehaviorModule()
     {
         // The guard patrols, hears a whistle, investigates, spots the player and catches them; a hen flees and clucks.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/behavior/unity/Editor/Demo/Data/night-watch.json")))!;
+        var demo = JsonNode.Parse(Scenario("night-watch"))!;
         var events = demo["events"]!.AsArray();
-        // What the scene builder (DemoNightWatch.cs) places: the route, the guard's senses and start state.
+        // What the scene has: the route, the guard's senses and start state.
         const string Setup = """
             {"world": {
                "Guard": {"position": [10, 0, 10], "forward": [-1, 0, 0], "state": "patrol", "sight": {"range": 9, "angle": 100}},
@@ -945,11 +948,11 @@ public class McpTests
     }
 
     [Fact]
-    public void TheArenaTrialDemoRunsTheFirstWave()
+    public void TheArenaTrialScenarioRunsTheFirstWave()
     {
         // Two goblins come through the gate, walk up to the player and stab; the player keeps attacking
         // until both fall, and the second wave starts.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/melee/unity/Editor/Demo/Data/arena-trial.json")))!;
+        var demo = JsonNode.Parse(Scenario("arena-trial"))!;
         var events = demo["events"]!.AsArray();
         const string Stab = """{"name": "Stab", "damage": 8, "windup": 0.4, "active": 0.12, "recovery": 0.5, "reach": 1.5, "arc": 90, "stagger": 0.3}""";
         var setup = """
@@ -991,11 +994,11 @@ public class McpTests
     }
 
     [Fact]
-    public void TheCloudClimbDemoRunsWithTheCharacterAndTraversalModules()
+    public void TheCloudClimbScenarioRunsWithTheCharacterAndTraversalModules()
     {
         // The player climbs a ladder onto a tower, takes the feather and double jumps, falls into the kill zone
         // and comes back at the checkpoint, takes two coins and reaches the goal, which takes control away.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/traversal/unity/Editor/Demo/Data/cloud-climb.json")))!;
+        var demo = JsonNode.Parse(Scenario("cloud-climb"))!;
         var events = demo["events"]!.AsArray();
         const string Setup = """
             {"world": {"Spawn": {"position": [0, 0, 0]}, "Checkpoint 2": {"position": [0, 6, 12]}},
@@ -1035,11 +1038,11 @@ public class McpTests
     }
 
     [Fact]
-    public void TheCameraTourDemoSwitchesShotsWithButtonsAndTheGateCutscene()
+    public void TheCameraTourScenarioSwitchesShotsWithButtonsAndTheGateCutscene()
     {
         // Lock-on, aim, first person and back with Revert; the lever's animation shot flies over the gate and
         // gives the camera back when it ends; the boom pad shakes it.
-        var demo = JsonNode.Parse(File.ReadAllText(Path.Combine(RepoRoot(), "modules/camera/unity/Editor/Demo/Data/camera-tour.json")))!;
+        var demo = JsonNode.Parse(Scenario("camera-tour"))!;
         var events = demo["events"]!.AsArray();
         const string Setup = """
             {"characters": {"Player": {"position": [0, 0, -9], "forward": [0, 0, 1]}, "Target Dummy": {"position": [9, 0, -9], "player": false}},

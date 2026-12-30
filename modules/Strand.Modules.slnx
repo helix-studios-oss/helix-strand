@@ -11,6 +11,14 @@
   <Folder Name="/character/core/">
     <Project Path="character/core/Strand.Character.csproj" />
   </Folder>
+  <Folder Name="/destruction/" />
+  <Folder Name="/destruction/core/">
+    <Project Path="destruction/core/Strand.Destruction.csproj" />
+  </Folder>
+  <Folder Name="/perception/" />
+  <Folder Name="/perception/core/">
+    <Project Path="perception/core/Strand.Perception.csproj" />
+  </Folder>
   <Folder Name="/dialogue/" />
   <Folder Name="/dialogue/core/">
     <Project Path="dialogue/core/Strand.Dialogue.csproj" />

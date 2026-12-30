@@ -16,7 +16,7 @@
         "melee.fighter.in-reach@1",
         "melee.event.on-attack@1",
         "topic:melee-combat",
-        "demo:arena-trial"
+        "demo:melee"
       ],
       "examples": [
         {
@@ -87,7 +87,7 @@
       "related": [
         "melee.event.on-block@1",
         "melee.event.on-parry@1",
-        "demo:arena-trial"
+        "demo:melee"
       ],
       "examples": [
         {
@@ -795,7 +795,6 @@
         "topic:melee-defense",
         "topic:melee-weapons",
         "topic:health-and-damage",
-        "demo:arena-trial",
         "topic:melee-combos-and-targets",
         "demo:melee"
       ]
@@ -882,6 +881,12 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "combo", "term": "Combo", "definition": "Ataques que se encadenan cuando la siguiente pulsación llega a tiempo.", "more": "topic:melee-combos-and-targets"},
+    {"id": "parry", "term": "Parry", "definition": "Un bloqueo levantado justo antes de que llegue el golpe: no hace daño y deja abierto al atacante.", "aliases": ["desvío"], "more": "topic:melee-defense"},
+    {"id": "poise", "term": "Aplomo", "definition": "Cuánto aguanta un luchador antes de que un golpe lo haga trastabillar. Los enemigos pesados tienen más.", "aliases": ["poise", "stagger"], "more": "topic:melee-combos-and-targets"},
+    {"id": "execution", "term": "Ejecución", "definition": "Un golpe que termina a un enemigo que quedó abierto, con la cámara y los dos cuerpos moviéndose juntos.", "aliases": ["execution"], "more": "topic:melee-combos-and-targets"}
+  ],
   "lessons": [
     {
       "id": "tour-melee",
@@ -917,44 +922,6 @@
         },
         {
           "text": "El árbol de combos y la espada son assets, no Events. Leé [[topic:melee-combat]], [[topic:melee-defense]] y [[topic:melee-combos-and-targets]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-arena-trial",
-      "title": "La prueba de la arena",
-      "icon": "swords",
-      "order": 22,
-      "summary": "Dos oleadas de enemigos: Melee, Shooter, Stats, Character y Behavior en una sola pelea.",
-      "steps": [
-        {
-          "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:arena-trial",
-          "action": "open-demo:arena-trial"
-        },
-        {
-          "text": "Dale Play y probala: sobreviví las dos oleadas. El botón izquierdo ataca, el derecho cubre y **F** lanza una chispa. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Game**. *Waves* le manda un comando a cada enemigo y espera con [[node:core.control.wait-until@1]] hasta que caen todos.",
-          "check": "selection:node:core.control.wait-until@1",
-          "action": "select:Game"
-        },
-        {
-          "text": "Seleccioná **Goblin 1**. *Charge* corre hacia vos con [[node:behavior.move.to@1]], *Swing* ataca con [[node:melee.fighter.attack@1]] cuando [[node:melee.fighter.in-reach@1]], y *Die* corre con [[node:stats.attribute.on-empty@1]].",
-          "check": "selection:node:melee.fighter.attack@1",
-          "action": "select:Goblin 1"
-        },
-        {
-          "text": "Seleccioná **Crossbow**. Una torre que dispara: [[node:shooter.gun.aim-at@1]] y [[node:shooter.gun.fire@1]] en un ciclo.",
-          "check": "selection:node:shooter.gun.fire@1",
-          "action": "select:Crossbow"
-        },
-        {
-          "text": "Leé [[topic:melee-combat]] y [[topic:health-and-damage]].",
           "check": "manual"
         }
       ]

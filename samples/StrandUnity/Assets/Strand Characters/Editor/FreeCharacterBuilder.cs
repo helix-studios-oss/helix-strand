@@ -60,8 +60,9 @@ public static class FreeCharacterBuilder
         while (c.layers.Length > 0) c.RemoveLayer(0);
         while (c.parameters.Length > 0) c.RemoveParameter(0);
         foreach (var old in AssetDatabase.LoadAllAssetsAtPath(Controller).Where(o => o != c && o != null)) Object.DestroyImmediate(old, true);
-        foreach (var f in new[] { "Speed", "MoveX", "MoveZ", "VerticalSpeed" }) c.AddParameter(f, AnimatorControllerParameterType.Float);
-        foreach (var b in new[] { "Grounded", "Crouching", "Sit" }) c.AddParameter(b, AnimatorControllerParameterType.Bool);
+        foreach (var f in new[] { "Speed", "MoveX", "MoveZ", "VerticalSpeed", "MoveY" }) c.AddParameter(f, AnimatorControllerParameterType.Float);
+        c.AddParameter(new AnimatorControllerParameter { name = "ActionSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+        foreach (var b in new[] { "Grounded", "Crouching", "Sit", "RD_Riding" }) c.AddParameter(b, AnimatorControllerParameterType.Bool);
         c.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
         c.AddLayer("Base Layer");
         c.AddLayer("Actions");
@@ -71,13 +72,22 @@ public static class FreeCharacterBuilder
         c.layers = layers;
 
         var on = c.layers[0].stateMachine;
-        var move = Tree(c, "Move", 0, (Clip("Idle"), 0, 0), (Clip("Walk"), 0, Walk), (Clip("Run"), 0, Run), (Clip("Walk_Back"), 0, -Back), (Clip("Walk_Left"), -Side, 0), (Clip("Walk_Right"), Side, 0));
+        var move = Tree(c, "Move", Run, "MoveZ", (Clip("Idle"), 0, 0), (Clip("Walk"), 0, Walk), (Clip("Run"), 0, Run), (Clip("Walk_Back"), 0, -Back), (Clip("Walk_Left"), -Side, 0), (Clip("Walk_Right"), Side, 0));
         on.defaultState = move;
-        var crouch = Tree(c, "Crouch", 0, (Clip("Crouch_Idle"), 0, 0), (Clip("Crouch_Walk"), 0, CrouchWalk), (Clip("Crouch_Walk"), 0, -CrouchWalk), (Clip("Crouch_Walk"), CrouchWalk, 0), (Clip("Crouch_Walk"), -CrouchWalk, 0));
+        var crouch = Tree(c, "Crouch", Run, "MoveZ", (Clip("Crouch_Idle"), 0, 0), (Clip("Crouch_Walk"), 0, CrouchWalk), (Clip("Crouch_Walk"), 0, -CrouchWalk), (Clip("Crouch_Walk"), CrouchWalk, 0), (Clip("Crouch_Walk"), -CrouchWalk, 0));
+        // The walk of the Freeflow module's enemies: 1 is walking, 2.5 running.
+        Tree(c, "Locomotion", 1f, "MoveY", (Clip("Idle"), 0, 0), (Clip("Walk"), 0, 1), (Clip("Run"), 0, 2.5f), (Clip("Walk_Back"), 0, -1), (Clip("Walk_Left"), -1, 0), (Clip("Walk_Right"), 1, 0));
         var jump = State(on, "Jump", "Jump");
         var fall = State(on, "Fall", "Fall");
         var land = State(on, "Land", "Land");
         var sit = State(on, "Sit", "Sit");
+        // The Mounts module's names: a hop on and off, and the seat.
+        var ride = State(on, "RD_Move", "Ride");
+        foreach (var side in new[] { "Left", "Right", "Back" })
+        {
+            Go(State(on, "RD_Mount_" + side, "Jump"), ride, 0.3f, 0.5f);
+            Go(State(on, "RD_Dismount_" + side, "Jump"), move, 0.3f, 0.5f);
+        }
         foreach (var from in new[] { move, crouch, land })
         {
             Go(from, jump, 0.1f).AddCondition(AnimatorConditionMode.If, 0, "Jump");
@@ -89,6 +99,7 @@ public static class FreeCharacterBuilder
         Go(crouch, move, 0.25f).AddCondition(AnimatorConditionMode.IfNot, 0, "Crouching");
         Go(move, sit, 0.4f).AddCondition(AnimatorConditionMode.If, 0, "Sit");
         Go(sit, move, 0.4f).AddCondition(AnimatorConditionMode.IfNot, 0, "Sit");
+        Go(ride, move, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, "RD_Riding");
         Go(jump, fall, 0.2f, 0.85f);
         Go(jump, land, 0.1f, 0.5f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
         Go(fall, land, 0.1f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
@@ -101,9 +112,15 @@ public static class FreeCharacterBuilder
         actions.defaultState = empty;
         foreach (var (state, clip) in new[] { ("Roll", "Roll"), ("Pick Up", "Pick_Up"), ("Wave", "Wave"), ("Slash", "Slash_1"), ("Slash 2", "Slash_2"), ("Slash 3", "Slash_3"),
             ("Hit React", "Hit"), ("Hit", "Hit"), ("Jab", "Jab"), ("Cross", "Cross"), ("Get Up Back", "Get_Up_Back"), ("Get Up Belly", "Get_Up_Belly"), ("Climb Up", "Climb_Up"), ("Vault", "Vault") })
-            Go(State(actions, state, clip), empty, 0.2f, 0.85f);
+        {
+            var plays = State(actions, state, clip);
+            (plays.speedParameterActive, plays.speedParameter) = (true, "ActionSpeed");
+            Go(plays, empty, 0.2f, 0.85f);
+        }
+        // These hold until a module plays another one.
         State(actions, "Hang", "Hang");
-        State(actions, "Ride", "Ride");
+        State(actions, "Stun Loop", "Crouch_Idle");
+        State(actions, "Lying", "Get_Up_Back").speed = 0f;
         EditorUtility.SetDirty(c);
         return c;
     }
@@ -115,12 +132,12 @@ public static class FreeCharacterBuilder
         return s;
     }
 
-    // MoveX and MoveZ are 1 at the run speed, so each clip goes where its feet do not slide.
-    static AnimatorState Tree(AnimatorController c, string name, int layer, params (Motion Clip, float X, float Z)[] clips)
+    // Each clip goes at the speed it was made for, so the feet do not slide: MoveX and MoveZ are 1 at the run speed.
+    static AnimatorState Tree(AnimatorController c, string name, float one, string y, params (Motion Clip, float X, float Z)[] clips)
     {
-        var s = c.CreateBlendTreeInController(name, out var tree, layer);
-        (tree.blendType, tree.blendParameter, tree.blendParameterY) = (BlendTreeType.FreeformDirectional2D, "MoveX", "MoveZ");
-        foreach (var (clip, x, z) in clips) tree.AddChild(clip, new Vector2(x, z) / Run);
+        var s = c.CreateBlendTreeInController(name, out var tree, 0);
+        (tree.blendType, tree.blendParameter, tree.blendParameterY) = (BlendTreeType.FreeformDirectional2D, "MoveX", y);
+        foreach (var (clip, x, z) in clips) tree.AddChild(clip, new Vector2(x, z) / one);
         s.iKOnFeet = true;
         return s;
     }

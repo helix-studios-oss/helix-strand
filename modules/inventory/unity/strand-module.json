@@ -2,7 +2,7 @@
   "format": "strand.module/0",
   "id": "inventory",
   "name": "Inventory",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "summary": "Items, bags, money, shops, crafting and equipment, with a ready inventory window.",
   "description": "Item assets with kinds, sizes, sockets, cooldowns and values per copy. Any object can carry a bag (the player, a chest, a shop), as a list or a grid, with money in a currency of several coins. Shops buy and sell at their own rates; recipes craft at stations; items with parts can be dismantled; equipment shows on the character. A ready window shows a bag, two bags, a shop or a crafting station, with drag and drop; a hotbar uses items with keys. Bags are saved with Save State.",
   "icon": "backpack",
@@ -13,7 +13,7 @@
   "authors": [
     "Helix Studios"
   ],
-  "repository": "https://github.com/maxshdev/helix-strand",
+  "repository": "https://github.com/helix-studios-oss/helix-strand",
   "docs": "README.md",
   "tags": [
     "inventory",

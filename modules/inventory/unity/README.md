@@ -4,11 +4,11 @@ Items, bags and an inventory window. An official [Strand](../../../README.md) mo
 
 ## Install (Unity)
 
-Strand 0.5.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/inventory/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/inventory/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.

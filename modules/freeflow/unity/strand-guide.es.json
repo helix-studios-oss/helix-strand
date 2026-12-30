@@ -14,7 +14,8 @@
       "related": [
         "freeflow.fighter.is@1",
         "freeflow.event.on-hit@1",
-        "topic:freeflow"
+        "topic:freeflow",
+        "demo:freeflow"
       ],
       "examples": [
         {
@@ -74,7 +75,8 @@
       ],
       "related": [
         "freeflow.fighter.best-combo@1",
-        "freeflow.event.on-combo@1"
+        "freeflow.event.on-combo@1",
+        "demo:freeflow"
       ]
     },
     "freeflow.fighter.best-combo@1": {
@@ -195,7 +197,8 @@
       ],
       "related": [
         "freeflow.event.on-hurt@1",
-        "freeflow.fighter.combo@1"
+        "freeflow.fighter.combo@1",
+        "demo:freeflow"
       ]
     },
     "freeflow.event.on-hurt@1": {
@@ -307,7 +310,8 @@
       ],
       "related": [
         "freeflow.event.on-fight-start@1",
-        "freeflow.fighter.best-combo@1"
+        "freeflow.fighter.best-combo@1",
+        "demo:freeflow"
       ]
     }
   },
@@ -330,7 +334,53 @@
       "related": [
         "freeflow.fighter.press@1",
         "freeflow.event.on-hit@1",
-        "topic:melee-combat"
+        "topic:melee-combat",
+        "demo:freeflow"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "fighter", "term": "Luchador", "definition": "El personaje que pelea contra varios enemigos a la vez: cada golpe se desliza hasta el enemigo al que apunta.", "aliases": ["fighter"], "more": "topic:freeflow"},
+    {"id": "counter", "term": "Contraataque", "definition": "Responder a un ataque avisado justo antes de que llegue. Frena el golpe y lo devuelve.", "aliases": ["counter"], "more": "topic:freeflow"},
+    {"id": "takedown", "term": "Remate", "definition": "Un golpe que termina a un enemigo de una. Se gana con un combo suficientemente largo.", "aliases": ["takedown"], "more": "topic:freeflow"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-freeflow",
+      "title": "Uno contra cuatro",
+      "icon": "swords",
+      "order": 30,
+      "summary": "Golpear, contraatacar, esquivar y armar un combo, con dos golpes.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:freeflow",
+          "action": "open-demo:freeflow"
+        },
+        {
+          "text": "Dale Play y probala: apuntá a un enemigo con **WASD** y golpeá con el **botón izquierdo**; cuando aparece una marca sobre una cabeza, contraatacá con el **botón derecho** o esquivá con **Alt**. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Player**. En su **Strand Freeflow Fighter**, *Moves* dice qué estado usa cada golpe y en qué segundo pega. Sus Events solo muestran el combo: [[node:freeflow.event.on-hit@1]] y [[node:freeflow.fighter.combo@1]].",
+          "check": "selection:node:freeflow.event.on-hit@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Seleccioná **Fight**. Los enemigos son sus hijos, y **Strand Freeflow Director** les da los turnos para atacar. [[node:freeflow.event.on-fight-end@1]] la empieza de nuevo.",
+          "check": "selection:node:freeflow.event.on-fight-end@1",
+          "action": "select:Fight"
+        },
+        {
+          "text": "Seleccioná **Enemy 1**. Su **Strand Freeflow Enemy** tiene la vida, a qué distancia da vueltas y el golpe que tira.",
+          "check": "manual",
+          "action": "select:Enemy 1"
+        },
+        {
+          "text": "Leé [[topic:freeflow]]. Probá: subí *Max Attackers* en *Turns* del director.",
+          "check": "manual"
+        }
       ]
     }
   ]

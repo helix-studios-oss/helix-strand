@@ -100,6 +100,9 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "death-effect", "term": "Efecto de muerte", "definition": "Lo que se ve cuando un personaje muere: su cuerpo se vuelve pedazos que titilan, caen y se apagan.", "aliases": ["death effect"], "more": "topic:death-effect"}
+  ],
   "lessons": [
     {
       "id": "tour-vfx",

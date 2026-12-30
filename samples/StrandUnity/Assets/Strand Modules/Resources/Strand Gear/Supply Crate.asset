@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66810ac36f9d6b64b8c30afffbcd04d9, type: 3}
+  m_Name: Supply Crate
+  m_EditorClassIdentifier: HelixStudios.Strand.Inventory::Strand.Modules.Inventory.StrandLootTable
+  entries:
+  - item: {fileID: 11400000, guid: b1c437cb5d32bb845a0e2ffc99e02638, type: 2}
+    chance: 0.8
+    min: 12
+    max: 24
+  - item: {fileID: 11400000, guid: 42991d70724b4ac4b8c745073b09e4e1, type: 2}
+    chance: 0.6
+    min: 30
+    max: 60
+  - item: {fileID: 11400000, guid: f3c631ea6c2f4c64caad485e1573debd, type: 2}
+    chance: 0.5
+    min: 6
+    max: 12
+  - item: {fileID: 11400000, guid: a9b7c30bd49b40541a6ec55a5988c4a4, type: 2}
+    chance: 0.25
+    min: 1
+    max: 2

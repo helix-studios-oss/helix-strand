@@ -434,7 +434,6 @@
         "shooter.gun.aim-at@1",
         "shooter.event.on-hit@1",
         "topic:health-and-damage",
-        "demo:arena-trial",
         "topic:sights-and-scopes",
         "topic:special-guns",
         "topic:surfaces-and-wind",
@@ -535,6 +534,11 @@
         "Change it from Events with [[shooter.gun.set-aim@1|Set gun aim]] when a level changes its camera: the Shooter demo turns to a top-down shot with *mouse* aim in its west yard, and to a side shot with *side* aim in its south gallery."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "magazine", "term": "Magazine", "definition": "The rounds a gun can fire before it has to reload. The rest wait in the reserve.", "aliases": ["clip", "ammo"], "more": "topic:guns-and-shooting"},
+    {"id": "spread", "term": "Spread", "definition": "How far from the crosshair a bullet can go, in degrees. Aiming makes it smaller.", "more": "topic:guns-and-shooting"},
+    {"id": "projectile", "term": "Projectile", "definition": "A shot that travels and can be seen, such as an arrow or a rocket. Other shots hit at once.", "more": "topic:special-guns"}
   ],
   "lessons": [
     {

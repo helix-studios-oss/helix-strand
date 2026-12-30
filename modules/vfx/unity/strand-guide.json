@@ -100,6 +100,9 @@
    ]
   }
  ],
+ "glossary": [
+  {"id": "death-effect", "term": "Death effect", "definition": "What is seen when a character dies: its body turns into pieces that glitch, fall and go out.", "more": "topic:death-effect"}
+ ],
  "lessons": [
   {
    "id": "tour-vfx",

@@ -568,6 +568,11 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "awareness", "term": "Atención", "definition": "Cuánto sabe un guardia de un objetivo, de 0 a 1: nada, sospecha, alerta, enterado.", "aliases": ["awareness", "sigilo"], "more": "topic:stealth"},
+    {"id": "din", "term": "Ruido de fondo", "definition": "Qué tan ruidoso es un lugar. Donde hay más ruido de fondo, los sonidos se oyen menos lejos.", "aliases": ["din"], "more": "topic:stealth"},
+    {"id": "evidence", "term": "Evidencia", "definition": "Algo que un guardia puede notar fuera de lugar: una puerta abierta, una gema que falta, un cuerpo.", "aliases": ["evidence"], "more": "topic:stealth"}
+  ],
   "lessons": [
     {
       "id": "tour-perception",

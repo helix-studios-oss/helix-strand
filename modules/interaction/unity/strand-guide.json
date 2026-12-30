@@ -248,6 +248,10 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "interactive", "term": "Interactive", "definition": "An object a character can use: a button, a lever, a seat, a crate. The **Strand Interactive** says how.", "more": "topic:interaction"},
+    {"id": "interactor", "term": "Interactor", "definition": "The character who uses interactives. It finds the nearest one and reaches it with its hands.", "more": "topic:interaction"}
+  ],
   "lessons": [
     {
       "id": "tour-plaza",

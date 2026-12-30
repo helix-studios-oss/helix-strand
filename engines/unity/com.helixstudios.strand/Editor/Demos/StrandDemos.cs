@@ -12,8 +12,6 @@ namespace Strand.Unity.Editing
     public sealed class StrandDemoInfo
     {
         public string Id = "";
-        /// <summary>basics, intermediate, advanced, or modules (demos that installed modules add).</summary>
-        public string Level = "";
         public string Icon = "gamepad-2";
         public string TitleEn = "", TitleEs = "";
         public string SummaryEn = "", SummaryEs = "";
@@ -34,21 +32,19 @@ namespace Strand.Unity.Editing
         public string Controls => Es ? ControlsEs : ControlsEn;
     }
 
-    /// <summary>The demo scenes, from Basics to a complete game. Tools > Strand > Demos.</summary>
+    /// <summary>Basics and the demo scenes that the installed modules add. Tools > Strand > Demos.</summary>
     public static class StrandDemos
     {
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
-        static List<StrandDemoInfo>? all;
+        static readonly List<StrandDemoInfo> List = new List<StrandDemoInfo> { DemoBasics.Info() };
 #if UNITY_6000_7_OR_NEWER
         [global::Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
         static Dictionary<string, string>? eventNames;
 
         public static IReadOnlyList<StrandDemoInfo> All => List;
-
-        static List<StrandDemoInfo> List => all ??= new List<StrandDemoInfo> { DemoBasics.Info(), DemoQuiz.Info(), DemoShooter.Info() };
 
         /// <summary>
         /// Adds a module's demo to the Demos page of the Guide (call it from an [InitializeOnLoad] class).
@@ -66,17 +62,11 @@ namespace Strand.Unity.Editing
             return null;
         }
 
-        [MenuItem("Tools/Strand/Demos/Basics: Door and Key", false, 2)]
-        static void OpenBasics() => Open(Find("basics")!);
-
-        [MenuItem("Tools/Strand/Demos/Intermediate: Trivia Rush", false, 3)]
-        static void OpenQuiz() => Open(Find("quiz")!);
-
-        [MenuItem("Tools/Strand/Demos/Advanced: Nebula Run", false, 4)]
-        static void OpenShooter() => Open(Find("shooter")!);
-
         [MenuItem("Tools/Strand/Demos/All Demos (Guide)", false, 20)]
         static void OpenPage() => StrandGuide.OpenPage("demos");
+
+        [MenuItem("Tools/Strand/Demos/Basics: Door and Key", false, 2)]
+        static void OpenBasics() => Open(Find("basics")!);
 
         /// <summary>Opens a demo scene, creating it first if needed, and selects an object.</summary>
         public static void Open(StrandDemoInfo demo, string? select = null)

@@ -7,7 +7,7 @@ animation, stirrup and rein IK, and a whistle that calls the mount. An official
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
+Strand 0.8.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
 **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -56,3 +56,7 @@ mount's speed, turn and stride.
   target.
 
 The rules are in [spec/mounts-v0.md](../spec/mounts-v0.md).
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Mounts** (needs the Character module): a hover bike to get on, ride, jump with and whistle for.

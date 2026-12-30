@@ -6,7 +6,7 @@ Helix Studios.
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Stats 0.1.0-preview.1 or newer must be installed first. Strand
+Strand 0.8.0-preview.1 and Strand Stats 0.1.0-preview.1 or newer must be installed first. Strand
 Shooter and Strand Melee are optional: when they are installed, their hits reach dismembered characters
 and destructible objects by themselves.
 
@@ -43,3 +43,8 @@ and destructible objects by themselves.
   When it breaks.
 
 No sounds come with it: play your own from When a limb is severed and When it breaks.
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Destruction** (needs the Character module): a sword and three guns against dummies that lose their limbs, and
+crates, barrels, pillars and a wall that break.

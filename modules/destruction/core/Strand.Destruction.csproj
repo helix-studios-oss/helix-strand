@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Engine-independent part of the Destruction module: limbs that come off a body and the pain they cause, objects that break after enough damage, and their nodes. Damage goes through the Stats module. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>Strand.Modules.Destruction</RootNamespace>
+    <AssemblyName>Strand.Destruction</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../core/dotnet/src/Strand.Core/Strand.Core.csproj" />
+    <ProjectReference Include="../../stats/core/Strand.Stats.csproj" />
+  </ItemGroup>
+</Project>

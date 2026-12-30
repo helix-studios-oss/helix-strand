@@ -1,0 +1,143 @@
+{
+  "format": "strand.demo/0",
+  "events": [
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "locomotion-walk",
+        "name": "1 walks",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/1|<Gamepad>/dpad/left"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "locomotion.action.set-gait@1",
+            "params": {
+              "gait": "walk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "locomotion-run",
+        "name": "2 runs",
+        "triggers": [
+          {
+            "type": "input.button.on-press@1",
+            "params": {
+              "binding": "<Keyboard>/2|<Gamepad>/dpad/right"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "locomotion.action.set-gait@1",
+            "params": {
+              "gait": "run"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "locomotion-gait",
+        "name": "Say the gait when it changes",
+        "triggers": [
+          {
+            "type": "locomotion.event.on-gait-change@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Gait: ",
+                    {
+                      "signal": "locomotion.state.gait@1"
+                    }
+                  ]
+                }
+              },
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Player",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "locomotion-overlay",
+        "name": "Say what it holds when it changes",
+        "triggers": [
+          {
+            "type": "locomotion.event.on-overlay-change@1"
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.ui.show-message@1",
+            "params": {
+              "text": {
+                "signal": "core.text.concat@1",
+                "params": {
+                  "parts": [
+                    "Overlay: ",
+                    {
+                      "signal": "locomotion.state.overlay@1"
+                    }
+                  ]
+                }
+              },
+              "seconds": 1.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "object": "Fall Zone",
+      "references": [],
+      "document": {
+        "format": "strand.event/0",
+        "id": "locomotion-fall",
+        "name": "Off the edge: start again",
+        "triggers": [
+          {
+            "type": "unity.physics.on-trigger-enter@1",
+            "params": {
+              "tag": "Player"
+            }
+          }
+        ],
+        "instructions": [
+          {
+            "type": "unity.scene.reload@1"
+          }
+        ]
+      }
+    }
+  ]
+}

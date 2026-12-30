@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0-preview.1] - Unreleased
 
 ### Core
 - **Objects are values.** A Signal or a variable can hold a scene object (a door, the nearest enemy,
@@ -63,15 +63,21 @@
   into submenus.
 
 ### Guide and demos
+- **One scene per module.** Every module has its own demo now, new for Freeflow, Locomotion, Mounts, Ragdoll and
+  Traversal, each with a guided tour. They live in `Assets/Strand Modules`, one folder per demo. Basics stays.
+- **Removed**: the seven games Trivia Rush, Nebula Run, The Mushroom Gate, The Night Watch, Cloud Climb, Arena
+  Trial and Camera Tour. Copies already built in a project keep working.
+- **The wooden mannequin** is the character of the sample project (`samples/StrandUnity`), with 29 free animations,
+  instead of the Crash Dummy.
+- **Glossary**: 51 new terms, which come with their modules.
 - For scripts that build demos: `DemoCast` gives a scene the project's own character and dummies, and `DemoHelp` shows
   its controls with the picture of each button.
 - `StrandInspector.TypeList` draws a list of types to add, move and remove, for any module's Inspector.
 - **Demo tours**: every demo has a guided lesson that opens it, presses Play and selects the objects
   that matter, ticking itself as you go. They are listed apart from the first lessons, under *Demo
   tours*. Module packages add the tours of their own demos.
-- The **Demos** page groups the demos (Learn Strand, games with modules, one scene per module) and
-  each demo has its own page with every object and its Events: a click opens the demo with that
-  object selected. Module pages show the demos and tours that use them.
+- The **Demos** page lists every demo, and each one has its own page with every object and its Events: a click
+  opens the demo with that object selected. Module pages show the demos and tours that use them.
 - `demo:` links in the Guide open that demo's page (they led to "page not found"), and a demo of a
   package that is not installed is left out of "See also".
 - Lessons can select an object (`select:<name>`) and check that a demo is open (`demo:<id>`).
@@ -79,7 +85,6 @@
   nowhere.
 - `Documentation~/demos.md` (and `.es.md`): every demo with its menu, scene, package and tour steps.
   Tools > Strand > Help > Demos and Tours.
-- Nebula Run is back in the Demos page and its menu item: the Shooter module's own demo took its id.
 
 ### Fixed
 - "Failed to reload asset from disk" when entering and leaving Play mode with a rounded panel on screen.

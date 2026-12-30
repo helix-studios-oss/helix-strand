@@ -2,8 +2,9 @@
 
 ## [0.1.0-preview.1] - Unreleased
 
-First version. Needs Strand 0.7, Strand Stats 0.1 and Strand Character 0.3.
+First version. Needs Strand 0.8, Strand Stats 0.1 and Strand Character 0.3.
 
+- A demo and its guided tour.
 - Fixed: a blow starts where its **Start** says. Its clip skipped ahead when the blow had its own speed.
 - **Strand Freeflow Fighter**, next to the player's Strand Character: **Reach & Glide**, **Combo**,
   **Counter & Stun**, **Evade**, **Perfect Dodge**, **Damage**, **Moves** (Animator states with the

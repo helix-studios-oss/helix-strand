@@ -1,11 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - Unreleased
 
 ### Added
 
 - Guided tours in the Guide for the Shooter and Shooting Range demos.
-- The Shooter demo's id is now `shooter-module`: `shooter` is Nebula Run, the base package's Advanced demo, which it hid.
+- The Shooter demo's id is now `shooter-module`.
 - Sights on Strand Gun: down the sights, scope, laser and grenade arc, each with its own zoom,
   camera distance and spread. Switch sight, Sight, When it changes sight.
 - Lean out of cover (Q/E, d-pad left/right) and the Lean Instruction; the camera and the upper body follow.

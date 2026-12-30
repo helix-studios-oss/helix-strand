@@ -211,17 +211,25 @@ step), or from a git URL such as
 
 | Module | What it adds | Demo |
 |---|---|---|
-| Tween, Audio, Input, Save & Load | Built into the core package | Basics, Trivia Rush, Nebula Run |
-| [Inventory](modules/inventory/unity/) | Items, bags, an inventory window | The Mushroom Gate |
-| [Quest](modules/quest/unity/) | Quests with tasks, a tracker and a journal | The Mushroom Gate |
-| [Dialogue](modules/dialogue/unity/) | Lines, choices and a dialogue box | The Mushroom Gate |
-| [Behavior](modules/behavior/unity/) | AI agents with states, sight and hearing, patrols, scored decisions | The Night Watch |
-| [Character](modules/character/unity/) | Characters set up in the Inspector (player input, motion, driver, rotation, animation, IK, footsteps, ragdoll) that walk, run, jump, crouch and dash | Cloud Climb |
-| [Traversal](modules/traversal/unity/) | Ladders, ledges and zip lines (needs Character) | Cloud Climb |
-| [Stats](modules/stats/unity/) | Health, stamina, stats with modifiers, damage and timed effects | Arena Trial |
-| [Shooter](modules/shooter/unity/) | Guns with ammo, reloading, spread, projectiles and blasts (needs Stats) | Arena Trial |
-| [Melee](modules/melee/unity/) | Combos, blocks, parries and staggers (needs Stats) | Arena Trial |
-| [Camera](modules/camera/unity/) | Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, follow track, group, anchor peek, animation); Change and Revert with blends, shake, kick and zoom | Camera Tour |
+| Tween, Audio, Input, Save & Load | Built into the core package | Basics, Core |
+| [Inventory](modules/inventory/unity/) | Items, bags, shops, crafting, equipment and an inventory window | Inventory |
+| [Quest](modules/quest/unity/) | Quests with trees of tasks, a tracker, a journal, a compass and a minimap | Quests |
+| [Dialogue](modules/dialogue/unity/) | Lines, choices, actors, bubbles and a dialogue box | Dialogue |
+| [Behavior](modules/behavior/unity/) | AI agents with states, behavior trees, scored decisions, plans and patrols | Behavior |
+| [Perception](modules/perception/unity/) | Stealth: guards that see, hear, smell and remember, with light, din and evidence (needs Behavior) | Perception |
+| [Character](modules/character/unity/) | Characters set up in the Inspector (player input, motion, driver, rotation, animation, IK, footsteps, ragdoll) that walk, run, jump, crouch and do actions | Character |
+| [Locomotion](modules/locomotion/unity/) | Gaits, facing where it goes or where the camera looks, aiming, and overlays held over the legs (needs Character) | Locomotion |
+| [Traversal](modules/traversal/unity/) | Ladders, ledges, zip lines and parkour (needs Character) | Traversal |
+| [Interaction](modules/interaction/unity/) | Buttons, levers, seats and things to pick up, carry and push (needs Character) | Plaza |
+| [Ragdoll](modules/ragdoll/unity/) | Hits that swing a limb or knock the body down, falls and get-ups (needs Character) | Ragdoll |
+| [Mounts](modules/mounts/unity/) | Horses and other mounts to get on, ride and whistle for (needs Character) | Mounts |
+| [Stats](modules/stats/unity/) | Health, stamina, stats with modifiers, levels, damage and timed effects | Stats |
+| [Shooter](modules/shooter/unity/) | Guns with ammo, reloading, spread, projectiles and blasts (needs Stats) | Shooter, Range |
+| [Melee](modules/melee/unity/) | Combos, blocks, parries and staggers (needs Stats and Character) | Melee |
+| [Freeflow](modules/freeflow/unity/) | Fights against several enemies: strikes that glide to the target, counters, dodges and takedowns (needs Stats and Character) | Freeflow |
+| [Destruction](modules/destruction/unity/) | Limbs that come off and objects that break into pieces (needs Stats) | Destruction |
+| [VFX](modules/vfx/unity/) | Effects made from the body when a character dies (needs Stats) | VFX |
+| [Camera](modules/camera/unity/) | Shot Cameras set up in the Inspector (third person, first person, follow, fixed, lock-on, follow track, group, anchor peek, animation); Change and Revert with blends, shake, kick and zoom | Camera |
 
 Modules have a manifest and are listed in a [registry](docs/registry.md). Start your own from
 [writing a module](docs/module-authoring.md) and the [example module](modules/example-lights/unity/).
@@ -229,16 +237,17 @@ Modules have a manifest and are listed in a [registry](docs/registry.md). Start 
 ### Demos
 
 Every demo is built only with Strand Events and ships with its package. Open them from
-**Tools > Strand > Demos**.
+**Tools > Strand > Demos**: Basics, and one scene per module. [The full list](engines/unity/com.helixstudios.strand/Documentation~/demos.md)
+has the steps of each guided tour. To play them right away, open [samples/StrandUnity](samples/StrandUnity/).
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/mushroom-gate.jpg" alt="The Mushroom Gate"><br><b>The Mushroom Gate</b>: talk, accept a quest, collect, loot and open a gate (Inventory, Quest, Dialogue)</td>
-<td width="50%"><img src="docs/images/night-watch.jpg" alt="The Night Watch"><br><b>The Night Watch</b>: sneak past a guard that patrols, hears, chases and searches (Behavior)</td>
+<td width="50%"><img src="docs/images/freeflow.jpg" alt="The Freeflow demo"><br><b>Freeflow</b>: strike, counter and dodge while four fighters take turns (Freeflow, Stats, Character)</td>
+<td width="50%"><img src="docs/images/perception.jpg" alt="The Perception demo"><br><b>Perception</b>: steal a gem past guards that see, hear and remember (Perception, Behavior)</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/cloud-climb.jpg" alt="Cloud Climb"><br><b>Cloud Climb</b>: a platformer with ladders, ledges and zip lines (Character, Traversal)</td>
-<td width="50%"><img src="docs/images/arena-trial.jpg" alt="Arena Trial"><br><b>Arena Trial</b>: two waves of goblins, a brute and a crossbow tower (Stats, Shooter, Melee)</td>
+<td width="50%"><img src="docs/images/traversal.jpg" alt="The Traversal demo"><br><b>Traversal</b>: vault, climb, hang, slide and ride a zip line (Traversal, Character)</td>
+<td width="50%"><img src="docs/images/quests.jpg" alt="The Quests demo"><br><b>Quests</b>: a quest with a tree of tasks, a journal, a compass and a minimap (Quest, Dialogue)</td>
 </tr>
 </table>
 

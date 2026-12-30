@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dbbfe770bd1dfd4482d8bbc46dc6c78, type: 3}
+  m_Name: Mira
+  m_EditorClassIdentifier: HelixStudios.Strand.Dialogue::Strand.Modules.Dialogue.StrandDialogueActor
+  displayName: Mira
+  description: Keeper of the archive. Knows every word ever said on the platform.
+  color: {r: 0.96, g: 0.62, b: 0.22, a: 1}
+  portrait: {fileID: 21300000, guid: fb2569e6e1e9e004fa1da4f8ddd6f7b3, type: 3}
+  expressions:
+  - id: happy
+    portrait: {fileID: 21300000, guid: cbc2fcfe9fa6e0a45856f23995419530, type: 3}
+  - id: surprised
+    portrait: {fileID: 21300000, guid: 9e6b6b55dee6cb14d8e5a753ba251262, type: 3}
+  - id: thinking
+    portrait: {fileID: 21300000, guid: 778b57b5883974c40a05ffa60f808038, type: 3}
+  - id: worried
+    portrait: {fileID: 21300000, guid: 947354e4816f952489ce74cf0139b375, type: 3}
+  babble: 0
+  babbleClips: []
+  babblePitch: 1
+  babbleVariation: 0.08
+  babbleEvery: 3

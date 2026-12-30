@@ -4,11 +4,11 @@ Agents with states, sight, hearing, movement and decisions, written as Strand Ev
 
 ## Install (Unity)
 
-Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/behavior/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/behavior/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.
@@ -40,10 +40,7 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 - **Strand Agent** (senses, start state, think rate, a state label and the sight cone in the Scene
   view; while playing its Inspector shows the goal, the plan, the chain of nodes each run is in, and
   the blackboard) and **Strand Route** (patrol stops drawn as a path).
-- Demo: **Tools > Strand > Demos > Behavior: The Night Watch**. A guard patrols a courtyard at night,
-  hears your whistle, chases you when it sees you and searches where it lost you; hens run from you.
-  Take the idol and get out.
-- Module demo: **Tools > Strand > Demos > Modules > Behavior**. Four agents, one per style: a guard
+- Demo: **Tools > Strand > Demos > Modules > Behavior**. Four agents, one per style: a guard
   with states, a courier with a behavior tree, a villager with scores and a builder that plans how
   to keep its fire lit. Stand by the tree and it finds another way to get wood.
 

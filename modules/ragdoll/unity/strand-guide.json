@@ -15,7 +15,8 @@
       "related": [
         "ragdoll.action.fall@1",
         "ragdoll.event.on-hit@1",
-        "topic:ragdoll"
+        "topic:ragdoll",
+        "demo:ragdoll"
       ],
       "examples": [
         {
@@ -54,7 +55,8 @@
       ],
       "related": [
         "ragdoll.action.get-up@1",
-        "ragdoll.state.is-down@1"
+        "ragdoll.state.is-down@1",
+        "demo:ragdoll"
       ]
     },
     "ragdoll.action.get-up@1": {
@@ -80,7 +82,8 @@
         "> Fails while the body is down or getting up. A knock-down ends it."
       ],
       "related": [
-        "ragdoll.action.unlimp@1"
+        "ragdoll.action.unlimp@1",
+        "demo:ragdoll"
       ]
     },
     "ragdoll.action.unlimp@1": {
@@ -153,7 +156,8 @@
         "> Args: `faceUp` (true: it gets up from its back)."
       ],
       "related": [
-        "ragdoll.action.get-up@1"
+        "ragdoll.action.get-up@1",
+        "demo:ragdoll"
       ]
     }
   },
@@ -176,7 +180,52 @@
       "related": [
         "ragdoll.action.hit@1",
         "ragdoll.action.fall@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:ragdoll"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "ragdoll", "term": "Ragdoll", "definition": "A body moved by physics instead of its animation: it falls, rolls and lies where it lands.", "more": "topic:ragdoll"},
+    {"id": "limp", "term": "Limp", "definition": "A part of the body left to physics while the rest stays animated, such as a wounded arm.", "more": "topic:ragdoll"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-ragdoll",
+      "title": "Hits and falls",
+      "icon": "zap",
+      "order": 27,
+      "summary": "A light blow, a hard one, a limp arm and a fall, on four bodies.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:ragdoll",
+          "action": "open-demo:ragdoll"
+        },
+        {
+          "text": "Press Play and try it: **1** swings a limb, **2** knocks a body down, **3** leaves an arm limp and **F** makes you fall. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Game**. The two hits are the same Instruction, [[node:ragdoll.action.hit@1]]: only *Force* changes. How much force a body stands is in its **Strand Ragdoll**, under *Reactions*.",
+          "check": "selection:node:ragdoll.action.hit@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Select **Arm**. [[node:ragdoll.action.limp@1]] leaves a part of the body to physics while the rest goes on with its animation; [[node:ragdoll.action.unlimp@1]] gives it back.",
+          "check": "selection:node:ragdoll.action.limp@1",
+          "action": "select:Arm"
+        },
+        {
+          "text": "Select **Hard**. No Event makes it stand: the component does, from its back or its belly. Its only Event listens with [[node:ragdoll.event.on-get-up@1]].",
+          "check": "selection:node:ragdoll.event.on-get-up@1",
+          "action": "select:Hard"
+        },
+        {
+          "text": "Read [[topic:ragdoll]]. Try it: raise the *Force* of the first hit until it knocks **Light** down.",
+          "check": "manual"
+        }
       ]
     }
   ]

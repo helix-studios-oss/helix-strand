@@ -434,7 +434,6 @@
       "related": [
         "quest.quest.start@1",
         "quest.quest.is@1",
-        "demo:mushroom-gate",
         "topic:quest-trees-and-markers",
         "demo:quests",
         "demo:plaza"
@@ -469,6 +468,11 @@
         "> Probalo en Tools > Strand > Demos > Modules > Quests."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "quest", "term": "Misión", "definition": "Una meta para el jugador, con un título y tareas: un asset que se empieza, se completa o se falla.", "aliases": ["quest"], "more": "topic:quests-and-tasks"},
+    {"id": "task", "term": "Tarea", "definition": "Un paso de una misión. Puede contar (3 de 5) y tener sus propios pasos.", "aliases": ["task"], "more": "topic:quests-and-tasks"},
+    {"id": "journal", "term": "Diario", "definition": "La pantalla que lista las misiones: activas, terminadas y falladas.", "aliases": ["journal"], "more": "topic:quest-trees-and-markers"}
   ],
   "lessons": [
     {
@@ -505,44 +509,6 @@
         },
         {
           "text": "Las misiones y sus tareas son assets. Leé [[topic:quests-and-tasks]] y [[topic:quest-trees-and-markers]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-mushroom-gate",
-      "title": "El portón de los hongos",
-      "icon": "scroll-text",
-      "order": 29,
-      "summary": "Dialogue, Quest e Inventory en un pueblito, con guardar y cargar.",
-      "steps": [
-        {
-          "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:mushroom-gate",
-          "action": "open-demo:mushroom-gate"
-        },
-        {
-          "text": "Dale Play y probala: hablá con el guardia con **E**, juntá los hongos, vaciá el cofre y abrí el portón. **F5** guarda, **F9** carga. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Guard**. Un [[node:dialogue.choice.menu@1]] empieza la misión con [[node:quest.quest.start@1]]; cuando traés los hongos, [[node:inventory.item.remove@1]] te los saca.",
-          "check": "selection:node:quest.quest.start@1",
-          "action": "select:Guard"
-        },
-        {
-          "text": "Seleccioná **Mushroom 1**. Al juntarlo suma un objeto con [[node:inventory.item.add@1]] y cuenta para la misión con [[node:quest.task.add-progress@1]].",
-          "check": "selection:node:inventory.item.add@1",
-          "action": "select:Mushroom 1"
-        },
-        {
-          "text": "Seleccioná **Gate**. Se abre sola cuando la misión termina: [[node:quest.quest.on-change@1]].",
-          "check": "selection:node:quest.quest.on-change@1",
-          "action": "select:Gate"
-        },
-        {
-          "text": "Leé [[topic:save-games]]: una sola partida guarda la misión, la mochila y las variables.",
           "check": "manual"
         }
       ]

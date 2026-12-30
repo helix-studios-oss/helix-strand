@@ -1,0 +1,25 @@
+{
+    "name": "HelixStudios.Strand.Locomotion.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Locomotion.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character.Demo.Editor",
+        "HelixStudios.Strand.Locomotion",
+        "HelixStudios.Strand.Locomotion.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

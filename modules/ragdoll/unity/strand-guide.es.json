@@ -15,7 +15,8 @@
       "related": [
         "ragdoll.action.fall@1",
         "ragdoll.event.on-hit@1",
-        "topic:ragdoll"
+        "topic:ragdoll",
+        "demo:ragdoll"
       ],
       "examples": [
         {
@@ -54,7 +55,8 @@
       ],
       "related": [
         "ragdoll.action.get-up@1",
-        "ragdoll.state.is-down@1"
+        "ragdoll.state.is-down@1",
+        "demo:ragdoll"
       ]
     },
     "ragdoll.action.get-up@1": {
@@ -80,7 +82,8 @@
         "> Falla mientras el cuerpo está en el suelo o levantándose. Una caída lo termina."
       ],
       "related": [
-        "ragdoll.action.unlimp@1"
+        "ragdoll.action.unlimp@1",
+        "demo:ragdoll"
       ]
     },
     "ragdoll.action.unlimp@1": {
@@ -153,7 +156,8 @@
         "> Args: `faceUp` (true: se levanta de espaldas)."
       ],
       "related": [
-        "ragdoll.action.get-up@1"
+        "ragdoll.action.get-up@1",
+        "demo:ragdoll"
       ]
     }
   },
@@ -176,7 +180,52 @@
       "related": [
         "ragdoll.action.hit@1",
         "ragdoll.action.fall@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:ragdoll"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "ragdoll", "term": "Ragdoll", "definition": "Un cuerpo movido por la física en lugar de su animación: cae, rueda y queda donde aterriza.", "aliases": ["muñeco de trapo"], "more": "topic:ragdoll"},
+    {"id": "limp", "term": "Flojo", "definition": "Una parte del cuerpo librada a la física mientras el resto sigue animado, como un brazo herido.", "aliases": ["limp"], "more": "topic:ragdoll"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-ragdoll",
+      "title": "Golpes y caídas",
+      "icon": "zap",
+      "order": 27,
+      "summary": "Un golpe suave, uno fuerte, un brazo flojo y una caída, en cuatro cuerpos.",
+      "steps": [
+        {
+          "text": "Abrí la demo. La primera vez arma la escena.",
+          "check": "demo:ragdoll",
+          "action": "open-demo:ragdoll"
+        },
+        {
+          "text": "Dale Play y probala: **1** sacude una parte, **2** tira un cuerpo, **3** deja un brazo flojo y con **F** te caés vos. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Seleccioná **Game**. Los dos golpes son la misma Instruction, [[node:ragdoll.action.hit@1]]: solo cambia *Force*. Cuánta fuerza aguanta un cuerpo está en su **Strand Ragdoll**, en *Reactions*.",
+          "check": "selection:node:ragdoll.action.hit@1",
+          "action": "select:Game"
+        },
+        {
+          "text": "Seleccioná **Arm**. [[node:ragdoll.action.limp@1]] deja una parte del cuerpo a la física mientras el resto sigue con su animación; [[node:ragdoll.action.unlimp@1]] la devuelve.",
+          "check": "selection:node:ragdoll.action.limp@1",
+          "action": "select:Arm"
+        },
+        {
+          "text": "Seleccioná **Hard**. Ningún Event lo levanta: lo hace el componente, boca arriba o boca abajo. Su único Event escucha con [[node:ragdoll.event.on-get-up@1]].",
+          "check": "selection:node:ragdoll.event.on-get-up@1",
+          "action": "select:Hard"
+        },
+        {
+          "text": "Leé [[topic:ragdoll]]. Probá: subí el *Force* del primer golpe hasta que tire a **Light**.",
+          "check": "manual"
+        }
       ]
     }
   ]

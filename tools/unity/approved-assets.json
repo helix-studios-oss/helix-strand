@@ -1,5 +1,4 @@
 {
-  "samples/StrandUnity/Assets/CrashDummy/crush_dummy_UE4_skinned.fbx": "5dccea013cc71be462600c67f5a2d2d3d8971f0fba51b4358b6fec1e45852d33",
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Aim_Pistol.anim": "66e26c6dea47ba5ea5f357178896caeaf3a97e6c47a1fe32f875dc4ceb938d11",
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Aim_Rifle.anim": "ef863426eabed0b6c2a53cb3ba8d488536292cc610365bdc385e886198a52e32",
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Climb_Up.anim": "00d2db74a59b4a36e5a91732b106472b0c33e2cb57d63136ca820461389b6f8b",
@@ -29,5 +28,6 @@
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Walk_Left.anim": "afc354ce136373ed84ca1a64cfaeb8cc084f040f26e6bc04a864039352297d29",
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Walk_Right.anim": "d5080be25fe4f6ec69bbce6d88b5c599f385eea2f2604ea92cef7f29a87f809c",
   "samples/StrandUnity/Assets/Strand Characters/Animations/Free/STR_Free_Wave.anim": "f277cd5e735deb6e6de049a8d57b9c811c0ba2050c0fd597f5e8d0b0fcc01558",
-  "samples/StrandUnity/Assets/Strand Characters/Free Character.controller": "b2bc9ea12aa7eb4b5baafdb3250296e6e0106f61259d3fc2d64805bb4973d342"
+  "samples/StrandUnity/Assets/Strand Characters/Free Character.controller": "160b4b310a5004d4e6835c25069f5f7c246a93aec434d6600a4c9e6fce3dc059",
+  "samples/StrandUnity/Assets/Strand Modules/Freeflow/Enemy.controller": "3a4099ae1f8b7324384ef14066823e0f4a5f4ac92e4f6152f693dfee7dc64212"
 }

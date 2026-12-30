@@ -6,7 +6,7 @@ sparks. An official [Strand](../../../README.md) module by Helix Studios.
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Stats 0.1.0-preview.1 or newer must be installed first. It draws
+Strand 0.8.0-preview.1 and Strand Stats 0.1.0-preview.1 or newer must be installed first. It draws
 in the Universal Render Pipeline and in the Built-in Render Pipeline.
 
 ## What it adds
