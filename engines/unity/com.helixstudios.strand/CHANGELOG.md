@@ -63,6 +63,9 @@
   into submenus.
 
 ### Guide and demos
+- For scripts that build demos: `DemoCast` gives a scene the project's own character and dummies, and `DemoHelp` shows
+  its controls with the picture of each button.
+- `StrandInspector.TypeList` draws a list of types to add, move and remove, for any module's Inspector.
 - **Demo tours**: every demo has a guided lesson that opens it, presses Play and selects the objects
   that matter, ticking itself as you go. They are listed apart from the first lessons, under *Demo
   tours*. Module packages add the tours of their own demos.

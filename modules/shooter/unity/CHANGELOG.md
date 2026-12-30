@@ -21,6 +21,7 @@
 ### Fixed
 
 - Holding the trigger of a semi-automatic gun no longer fires it again after the hands come back up.
+- The *Fall High* and *Land Hard* states of an Animator count as being in the air, like *Fall* and *Land*.
 
 ## [0.1.0-preview.1] - 2026-12-11
 
