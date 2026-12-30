@@ -1,6 +1,6 @@
 {
   "name": "com.helixstudios.strand.shooter",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "displayName": "Strand Shooter",
   "description": "Guns from Events: ammo, magazines, reloading, fire rate, spread, shotguns, hitscan and flying bullets with blasts, aiming with the camera or the mouse, and Triggers for shots and hits. Damage goes through Strand Stats. A Strand module by Helix Studios.",
   "unity": "2022.3",
@@ -18,7 +18,7 @@
     "combat"
   ],
   "dependencies": {
-    "com.helixstudios.strand": "0.6.0-preview.1",
+    "com.helixstudios.strand": "0.8.0-preview.1",
     "com.helixstudios.strand.stats": "0.1.0-preview.1"
   }
 }

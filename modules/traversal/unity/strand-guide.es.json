@@ -15,7 +15,7 @@
         "traversal.action.let-go@1",
         "traversal.event.on-start@1",
         "topic:climbing-and-ledges",
-        "demo:cloud-climb"
+        "demo:traversal"
       ]
     },
     "traversal.action.let-go@1": {
@@ -60,7 +60,7 @@
       "related": [
         "traversal.event.on-end@1",
         "topic:climbing-and-ledges",
-        "demo:cloud-climb"
+        "demo:traversal"
       ],
       "examples": [
         {
@@ -140,7 +140,8 @@
       ],
       "related": [
         "traversal.action.parkour@1",
-        "topic:parkour"
+        "topic:parkour",
+        "demo:traversal"
       ],
       "examples": [
         {
@@ -188,7 +189,7 @@
         "traversal.action.grab@1",
         "traversal.event.on-start@1",
         "topic:character-movement",
-        "demo:cloud-climb"
+        "demo:traversal"
       ]
     },
     {
@@ -209,45 +210,49 @@
         "traversal.action.parkour@1",
         "topic:climbing-and-ledges",
         "topic:character-movement",
-        "demo:cloud-climb"
+        "demo:traversal"
       ]
     }
   ],
+  "glossary": [
+    {"id": "ledge", "term": "Borde", "definition": "Un borde del que colgarse. Lo marca un **Strand Ledge**, y el personaje puede moverse por él y subir.", "aliases": ["ledge", "cornisa"], "more": "topic:climbing-and-ledges"},
+    {"id": "parkour", "term": "Parkour", "definition": "Pasar por encima de lo que estorba con el botón de salto: saltar, subir, trepar, deslizarse.", "aliases": ["vault"], "more": "topic:parkour"}
+  ],
   "lessons": [
     {
-      "id": "tour-cloud-climb",
-      "title": "Subida a las nubes",
+      "id": "tour-traversal",
+      "title": "Paredes, bordes y una soga",
       "icon": "mountain",
       "order": 14,
-      "summary": "Un recorrido de islas flotantes: un trampolín, una pluma que suma un salto, una escalera, una cornisa y un tirolés, con pasos y aterrizajes.",
+      "summary": "Saltar, deslizarse, subir, colgarse, una escalera y una tirolesa, sobre cajas simples.",
       "steps": [
         {
           "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:cloud-climb",
-          "action": "open-demo:cloud-climb"
+          "check": "demo:traversal",
+          "action": "open-demo:traversal"
         },
         {
-          "text": "Dale Play y probala: subí hasta la isla de nubes. Mantené **Espacio** para saltar más alto, **Q** hace un dash. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
+          "text": "Dale Play y probala: **Espacio** salta la pared, sube al bloque y agarra el borde; **C** desliza si venís corriendo; caminá contra la escalera para treparla. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
           "check": "playing",
           "action": "play"
         },
         {
-          "text": "Seleccioná **Player**. *Footsteps*, *Jump sound* y *Hard landing* cuelgan de [[node:character.event.on-step@1]], [[node:character.event.on-jump@1]] y [[node:character.event.on-land@1]]; *Grab* y *Zip* de [[node:traversal.event.on-start@1]].",
-          "check": "selection:node:character.event.on-land@1",
+          "text": "Seleccioná **Player**. [[node:traversal.event.on-parkour@1]] se dispara con cada movimiento y [[node:traversal.event.on-start@1]] cuando se agarra de algo. Ningún Event hace los movimientos: **Strand Parkour** mide lo que hay adelante.",
+          "check": "selection:node:traversal.event.on-parkour@1",
           "action": "select:Player"
         },
         {
-          "text": "Seleccioná **Feather**. Al agarrarla cambia el salto con [[node:character.settings.jump@1]]: un salto más en el aire.",
-          "check": "selection:node:character.settings.jump@1",
-          "action": "select:Feather"
+          "text": "En su **Strand Parkour**, *Moves* prende o apaga cada movimiento y *Sizes* dice qué altura puede saltar, pisar y subir.",
+          "check": "manual",
+          "action": "select:Player"
         },
         {
-          "text": "Seleccioná **Kill Zone**. Una caída te manda al último checkpoint con [[node:character.action.teleport@1]].",
-          "check": "selection:node:character.action.teleport@1",
-          "action": "select:Kill Zone"
+          "text": "Seleccioná **Ledge**. La caja de atrás es solo una caja: el **Strand Ledge** marca el borde. La escalera y la soga funcionan igual.",
+          "check": "manual",
+          "action": "select:Ledge"
         },
         {
-          "text": "Leé [[topic:climbing-and-ledges]] y [[topic:parkour]]. Probá: seleccioná **Jump Pad** y subí la fuerza de su [[node:character.action.launch@1]].",
+          "text": "Leé [[topic:climbing-and-ledges]] y [[topic:parkour]]. Probá: bajá **High Block** hasta que lo suba en vez de colgarse.",
           "check": "manual"
         }
       ]

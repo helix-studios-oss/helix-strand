@@ -362,7 +362,6 @@
       "related": [
         "dialogue.line.say@1",
         "dialogue.choice.menu@1",
-        "demo:mushroom-gate",
         "topic:dialogue-actors-and-styles",
         "demo:dialogue",
         "demo:plaza"
@@ -399,6 +398,11 @@
         "> Probalo en Tools > Strand > Demos > Modules > Dialogue."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "actor", "term": "Actor", "definition": "Quien habla: un asset con nombre, color, voz y un retrato para cada expresión.", "aliases": ["speaker"], "more": "topic:dialogue-actors-and-styles"},
+    {"id": "choice", "term": "Elección", "definition": "El momento en que la conversación se detiene para que el jugador elija una respuesta. Cada **Option** tiene sus propias Instructions.", "aliases": ["choice", "opción"], "more": "topic:conversations"},
+    {"id": "bubble", "term": "Globo", "definition": "Una frase que aparece sobre la cabeza de quien la dice, sin detener al jugador.", "aliases": ["bubble"], "more": "topic:dialogue-actors-and-styles"}
   ],
   "lessons": [
     {

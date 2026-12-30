@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - 2026-12-30
+
+### Removed
+
+- The Mushroom Gate game. The module demo stays.
 
 ### Added
 

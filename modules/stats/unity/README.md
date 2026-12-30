@@ -4,11 +4,11 @@ Health, stamina and other stats with modifiers, damage with defense, and timed e
 
 ## Install (Unity)
 
-Strand 0.6.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/stats/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/stats/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.

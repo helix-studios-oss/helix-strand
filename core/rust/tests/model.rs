@@ -152,10 +152,7 @@ fn validation_passes_the_conformance_cases_with_the_cores_paths_and_codes() {
 
 fn unity_demos() -> Vec<PathBuf> {
     let r = root();
-    let mut files = vec![
-        r.join("engines/unity/com.helixstudios.strand/Editor/Demos/Data/quiz.json"),
-        r.join("engines/unity/com.helixstudios.strand/Editor/Demos/Data/shooter.json"),
-    ];
+    let mut files = vec![];
     for m in std::fs::read_dir(r.join("modules")).unwrap() {
         let d = m.unwrap().path().join("unity/Editor/Demo/Data");
         if d.is_dir() {

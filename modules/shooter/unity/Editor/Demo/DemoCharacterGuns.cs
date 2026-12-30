@@ -23,9 +23,9 @@ namespace Strand.Modules.Shooter.Demo
 
         static DemoCharacterGuns() => DemoCharacter.Extras.Add(Add);
 
-        static IEnumerable<DemoCharacter.HelpRow> Add(DemoBuilder b, GameObject player)
+        static IEnumerable<HelpRow> Add(DemoBuilder b, GameObject player)
         {
-            var (pistol, rifle, shotgun, launcher) = DemoRange.Arm(b, player, DemoCharacter.Prefab());
+            var (pistol, rifle, shotgun, launcher) = DemoRange.Arm(b, player, DemoCast.Prefab());
             Object.DestroyImmediate(rifle.gameObject);
             Object.DestroyImmediate(launcher.gameObject);
 #if STRAND_INVENTORY
@@ -51,12 +51,12 @@ namespace Strand.Modules.Shooter.Demo
 
             return new[]
             {
-                DemoCharacter.HelpRow.Words("1 / 2", "pistol / shotgun (again: away)"),
-                DemoCharacter.HelpRow.Of(pistol.AimInput, "with a gun: aim"),
-                DemoCharacter.HelpRow.Of(pistol.FireInput, "with a gun: fire"),
-                DemoCharacter.HelpRow.Of(Reload, "with a gun: reload"),
+                HelpRow.Words("1 / 2", "pistol / shotgun (again: away)"),
+                HelpRow.Of(pistol.AimInput, "with a gun: aim"),
+                HelpRow.Of(pistol.FireInput, "with a gun: fire"),
+                HelpRow.Of(Reload, "with a gun: reload"),
 #if STRAND_INVENTORY
-                DemoCharacter.HelpRow.Of(DemoRange.Backpack, "backpack"),
+                HelpRow.Of(DemoRange.Backpack, "backpack"),
 #endif
             };
         }

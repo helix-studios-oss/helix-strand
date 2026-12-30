@@ -434,7 +434,6 @@
         "shooter.gun.aim-at@1",
         "shooter.event.on-hit@1",
         "topic:health-and-damage",
-        "demo:arena-trial",
         "topic:sights-and-scopes",
         "topic:special-guns",
         "topic:surfaces-and-wind",
@@ -535,6 +534,11 @@
         "Cambialo desde Events con [[shooter.gun.set-aim@1|Set gun aim]] cuando un nivel cambia de cámara: la demo Shooter pasa a un plano de arriba con *mouse* en su patio oeste, y a un plano de costado con *side* en su galería sur."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "magazine", "term": "Cargador", "definition": "Los tiros que un arma puede hacer antes de recargar. Los demás esperan en la reserva.", "aliases": ["magazine", "munición"], "more": "topic:guns-and-shooting"},
+    {"id": "spread", "term": "Dispersión", "definition": "Cuánto se puede desviar una bala de la mira, en grados. Apuntar la achica.", "aliases": ["spread"], "more": "topic:guns-and-shooting"},
+    {"id": "projectile", "term": "Proyectil", "definition": "Un tiro que viaja y se ve, como una flecha o un cohete. Los demás pegan al instante.", "aliases": ["projectile"], "more": "topic:special-guns"}
   ],
   "lessons": [
     {

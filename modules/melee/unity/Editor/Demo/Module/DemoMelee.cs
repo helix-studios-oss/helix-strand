@@ -23,8 +23,8 @@ namespace Strand.Modules.Melee.ModuleDemo
     static class DemoMelee
     {
         const string Id = "melee";
-        const string Folder = DemoLayout.Root + "/Modules/Melee";
-        const string Scene = DemoLayout.Root + "/Modules/Melee.unity";
+        const string Folder = DemoLayout.Root + "/Melee";
+        const string Scene = Folder + "/Melee.unity";
         const string Data = "Packages/com.helixstudios.strand.melee/Editor/Demo/Data/melee.json";
         const string BorrowedSword = "Packages/com.helixstudios.strand.borrowed/Models/SM_Wep_Sword_01.fbx";
         // The same bindings as the Events in Data/melee.json.
@@ -44,7 +44,6 @@ namespace Strand.Modules.Melee.ModuleDemo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "swords",
                 TitleEn = "Module: Melee",
                 TitleEs = "Módulo: Melee",
@@ -71,7 +70,7 @@ namespace Strand.Modules.Melee.ModuleDemo
             var scene = DemoBuilder.NewScene();
             DemoCharacter.Studio(b, Folder, Radius);
             var world = new GameObject("Grounds").transform;
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var steel = b.Material("Melee Steel", new Color(0.72f, 0.74f, 0.78f));
 
             // ---- a skill asset: the charged slash, shared like any asset
@@ -159,19 +158,19 @@ namespace Strand.Modules.Melee.ModuleDemo
             Hud(stats);
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Melee",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(melee.AttackInput, "slash (again: combo)"),
-                DemoCharacter.HelpRow.Of(melee.AttackInput, "hold: charged slash"),
-                DemoCharacter.HelpRow.Of(Heavy, "thrust (stamina)"),
-                DemoCharacter.HelpRow.Of(Heavy, "after 2 slashes: spin"),
-                DemoCharacter.HelpRow.Of(melee.BlockInput, "block (in time: parry)"),
-                DemoCharacter.HelpRow.Of(Target, "lock on / let go"),
-                DemoCharacter.HelpRow.Of(NextTarget, "next target"),
-                DemoCharacter.HelpRow.Of(Execute, "execute an open foe"),
-                DemoCharacter.HelpRow.Words("Knight", "break its guard"),
-                DemoCharacter.HelpRow.Words("Brute", "break its poise"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/escape", "free the cursor"));
+            DemoHelp.Show("Melee",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(melee.AttackInput, "slash (again: combo)"),
+                HelpRow.Of(melee.AttackInput, "hold: charged slash"),
+                HelpRow.Of(Heavy, "thrust (stamina)"),
+                HelpRow.Of(Heavy, "after 2 slashes: spin"),
+                HelpRow.Of(melee.BlockInput, "block (in time: parry)"),
+                HelpRow.Of(Target, "lock on / let go"),
+                HelpRow.Of(NextTarget, "next target"),
+                HelpRow.Of(Execute, "execute an open foe"),
+                HelpRow.Words("Knight", "break its guard"),
+                HelpRow.Words("Brute", "break its poise"),
+                HelpRow.Of("<Keyboard>/escape", "free the cursor"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
             b.SaveScene(scene, Scene);
@@ -204,6 +203,7 @@ namespace Strand.Modules.Melee.ModuleDemo
             character.PlayerControlled = false;
             character.Footsteps.enabled = false;
             DemoCharacter.Keep(character);
+            DemoCast.Dress(go, "Enemy");
             Stats(go, health);
             go.AddComponent<StrandHealthBar>();
             var melee = Sword(b, go, steel, false);
@@ -214,7 +214,7 @@ namespace Strand.Modules.Melee.ModuleDemo
         }
 
         /// <summary>
-        /// A Strand Melee with one sword in the right hand (the borrowed Synty sword, else a box blade), out from the start
+        /// A Strand Melee with one sword in the right hand (the project's sword when it has one, else a box blade), out from the start
         /// and never put away by itself; the demo character's Animator plays its Slash, Slash 2 and Slash 3.
         /// </summary>
         static StrandMelee Sword(DemoBuilder b, GameObject owner, Material steel, bool player)

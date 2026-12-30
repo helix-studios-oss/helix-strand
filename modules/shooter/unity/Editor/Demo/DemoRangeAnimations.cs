@@ -12,9 +12,9 @@ using UnityEngine;
 namespace Strand.Modules.Shooter.Demo
 {
     /// <summary>
-    /// The Range's gun animations as the TPS Game Kit has them, when the project has the kit's clips (copied into Assets/Strand
-    /// Third Person/TPS Kit: its armed poses, Fire Mode Idle Animation, Rifle Idle Aiming, Crouched Idle, its turns on the
-    /// spot, ReloadRifle, Weapon Switch Back and Hips) and Mixamo's rifle locomotion pack ("Rifle Walk FL"...) and pistol
+    /// The Range's gun animations as the TPS Game Kit has them, when the project has the kit's clips (named
+    /// STR_Gun_..._N: its armed poses, Fire Mode Idle Animation, Rifle Idle Aiming, Crouched Idle, its turns on the
+    /// spot, Reload Rifle, Weapon Switch Back and Hips) and Mixamo's rifle locomotion pack ("Rifle Walk FL"...) and pistol
     /// and rifle idles (none ships with the package). A copy of the player's controller, its own base layer as it is (the
     /// kit walks unarmed and carries the gun with the arms), and over it, as the kit: "Gun Fire Arms" (the fire mode's arms)
     /// and "Gun Legs" (the fire mode's legs: strafing in 8 directions, stepping round on the spot by a float "Turn"),
@@ -28,8 +28,8 @@ namespace Strand.Modules.Shooter.Demo
 
         static readonly string[] Needed =
         {
-            "Pistol Idle", "Rifle Aim Idle", "Hold Pistol One Hand 2", "Hold Pistol One Hand Crouched", "Hold Rifle Two Hands 2", "Hold Rifle Crouched",
-            "Fire Mode Idle Animation", "Rifle Idle Aiming", "Crouched Idle",
+            "Pistol Idle", "Rifle Aim Idle", "Hold Pistol One Hand 02", "Hold Pistol One Hand Crouched", "Hold Rifle Two Hands 02", "Hold Rifle Crouched",
+            "Fire Mode Idle Animation", "Rifle Idle Aiming", "Crouched Idle", "Left Turn", "Right Turn", "Rifle Crouch Left Turn", "Rifle Crouch Right Turn",
         };
         static readonly string[] Ways = { "F", "FL", "FR", "L", "R", "B", "BL", "BR" };
 
@@ -42,13 +42,6 @@ namespace Strand.Modules.Shooter.Demo
                 var clip = Clip(name);
                 if (clip == null) return false;
                 clips[name] = clip;
-            }
-            // The kit's turns on the spot, by file (their clips are named otherwise: "RightTurn", "Crouched Left Turn"...).
-            foreach (var file in new[] { "Left Turn", "Right Turn", "Rifle Crouch Left Turn", "Rifle Crouch Right Turn" })
-            {
-                var clip = ClipIn(file);
-                if (clip == null) return false;
-                clips[file] = clip;
             }
             var animator = player.GetComponentInChildren<Animator>();
             var source = animator != null ? animator.runtimeAnimatorController as AnimatorController : null;
@@ -126,8 +119,8 @@ namespace Strand.Modules.Shooter.Demo
                 Go(low, stand, (AnimatorConditionMode.IfNot, 0f, crouching));
                 return layer;
             }
-            var rightArm = Carry("Gun Right Arm", rightMask, clips["Hold Pistol One Hand 2"], clips["Hold Pistol One Hand Crouched"]);
-            var bothArms = Carry("Gun Both Arms", Arms("Gun Both Arms"), clips["Hold Rifle Two Hands 2"], clips["Hold Rifle Crouched"]);
+            var rightArm = Carry("Gun Right Arm", rightMask, clips["Hold Pistol One Hand 02"], clips["Hold Pistol One Hand Crouched"]);
+            var bothArms = Carry("Gun Both Arms", Arms("Gun Both Arms"), clips["Hold Rifle Two Hands 02"], clips["Hold Rifle Crouched"]);
 
             // Under the Actions, which take the whole body.
             var layers = c.layers.ToList();
@@ -203,7 +196,7 @@ namespace Strand.Modules.Shooter.Demo
         }
 
         /// <summary>
-        /// The TPS Game Kit's hands, when the project has its clips (ReloadRifle, Weapon Switch Back and Hips; the kit
+        /// The TPS Game Kit's hands, when the project has its clips (Reload Rifle, Weapon Switch Back and Hips; the kit
         /// reloads every gun with the first): a layer over the arms whose Reload follows the gun's reload (a bool
         /// "Reloading", its time a float "Reload", both set by GunHands) and whose Draw Back and Draw Hips play as a gun is
         /// taken (its Draw Animation). The Character's hold lets the hands follow it (see GunHands). Null without the clips.
@@ -212,7 +205,7 @@ namespace Strand.Modules.Shooter.Demo
         /// </summary>
         static (AnimatorControllerLayer Actions, AnimatorControllerLayer Draw, Dictionary<string, float> Seconds)? Actions(AnimatorController c, Func<AvatarMask> arms, Func<AvatarMask> rightArm)
         {
-            var reload = Clip("ReloadRifle");
+            var reload = Clip("Reload Rifle");
             var fromBack = Clip("Weapon Switch Back");
             var fromHips = Clip("Weapon Switch Hips");
             if (reload == null || fromBack == null || fromHips == null) return null;
@@ -335,17 +328,13 @@ namespace Strand.Modules.Shooter.Demo
             }
         }
 
-        /// <summary>The first clip in the file named <paramref name="file"/> (an FBX's take).</summary>
-        static AnimationClip? ClipIn(string file) =>
-            // By the file's name: a type filter would match the clips' own names.
-            AssetDatabase.FindAssets(file).Select(AssetDatabase.GUIDToAssetPath).Distinct()
-                .Where(p => string.Equals(System.IO.Path.GetFileNameWithoutExtension(p), file, StringComparison.OrdinalIgnoreCase))
-                .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>()
-                .FirstOrDefault(clip => !clip.name.StartsWith("__preview__", StringComparison.Ordinal));
-
-        static AnimationClip? Clip(string name) =>
-            AssetDatabase.FindAssets(name + " t:AnimationClip").Select(AssetDatabase.GUIDToAssetPath).Distinct()
+        /// <summary>A gun clip by its short name: "Rifle Walk FL" is STR_Gun_Rifle_Walk_FL_N.</summary>
+        static AnimationClip? Clip(string name)
+        {
+            name = "STR_Gun_" + name.Replace(' ', '_') + "_N";
+            return AssetDatabase.FindAssets(name + " t:AnimationClip").Select(AssetDatabase.GUIDToAssetPath).Distinct()
                 .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>()
                 .FirstOrDefault(clip => string.Equals(clip.name, name, StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

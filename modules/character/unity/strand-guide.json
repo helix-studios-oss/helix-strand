@@ -101,8 +101,7 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.action.push@1",
-        "demo:cloud-climb"
+        "character.action.push@1"
       ],
       "examples": [
         {
@@ -181,8 +180,7 @@
         "Doors and portals to another part of the level."
       ],
       "related": [
-        "character.action.walk-to@1",
-        "demo:cloud-climb"
+        "character.action.walk-to@1"
       ],
       "examples": [
         {
@@ -459,8 +457,7 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.event.on-jump@1",
-        "demo:cloud-climb"
+        "character.event.on-jump@1"
       ],
       "examples": [
         {
@@ -1005,6 +1002,11 @@
         "demo:character"
       ]
     }
+  ],
+  "glossary": [
+    {"id": "action-set", "term": "Action Set", "definition": "An asset with the actions a character can do: dodge, roll, wave. Several characters can share it.", "more": "topic:character-movement"},
+    {"id": "stance", "term": "Stance", "definition": "How the character holds its body: standing, crouched or prone. It changes its height and its speed.", "more": "topic:character-movement"},
+    {"id": "ik", "term": "IK", "definition": "Inverse kinematics: moving a hand or a foot to a point and letting the arm or the leg follow.", "aliases": ["inverse kinematics"], "more": "topic:character-movement"}
   ],
   "lessons": [
     {

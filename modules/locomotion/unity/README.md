@@ -5,7 +5,7 @@ Gaits, rotation modes, aiming and overlays for Strand Characters, the way ALS la
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
+Strand 0.8.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
 **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -40,3 +40,8 @@ Strand Guide (**Tools > Strand > Guide**).
 
 The locomotion model follows the public design of ALS-Refactored and Epic's Game Animation Sample.
 No code from either is included.
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Locomotion** (needs the Character module): walk, run and sprint, turning with the camera, aiming, and a rifle and a
+pistol held over the same legs.

@@ -4,7 +4,7 @@ Player and scripted characters, set up in the Inspector and driven by Strand Eve
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```

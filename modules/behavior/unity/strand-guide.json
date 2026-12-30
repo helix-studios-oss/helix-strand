@@ -16,8 +16,7 @@
         "behavior.state.on-enter@1",
         "behavior.state.while-in@1",
         "behavior.state.is@1",
-        "topic:agent-states",
-        "demo:night-watch"
+        "topic:agent-states"
       ],
       "examples": [
         {
@@ -362,8 +361,7 @@
       ],
       "related": [
         "behavior.sense.on-lose-sight@1",
-        "behavior.sense.can-see@1",
-        "demo:night-watch"
+        "behavior.sense.can-see@1"
       ]
     },
     "behavior.sense.on-lose-sight@1": {
@@ -515,8 +513,7 @@
       ],
       "related": [
         "behavior.state.on-enter@1",
-        "behavior.move.wander@1",
-        "demo:night-watch"
+        "behavior.move.wander@1"
       ]
     },
     "behavior.move.wander@1": {
@@ -570,8 +567,7 @@
       "related": [
         "behavior.decide.option@1",
         "behavior.decide.first@1",
-        "topic:agent-decisions",
-        "demo:night-watch"
+        "topic:agent-decisions"
       ],
       "examples": [
         {
@@ -1417,12 +1413,11 @@
         "[[behavior.state.set@1|Change state]] from anywhere: a sight Trigger, a noise, a timer, another agent. The runs the old state started stop at once, so a patrol never keeps walking during a chase.",
         "## The Strand Agent component",
         "Optional: the state it starts in, its sight (range, field of view, eye height) and hearing, and *Show State* to see the state above it while playing. Select it while playing to see what it saw and heard.",
-        "> A guard needs about four states: patrol, investigate, chase and search. The Night Watch demo has them all."
+        "> A guard needs about four states: patrol, investigate, chase and search."
       ],
       "related": [
         "behavior.state.set@1",
         "behavior.state.on-enter@1",
-        "demo:night-watch",
         "demo:behavior"
       ]
     },
@@ -1444,8 +1439,7 @@
       ],
       "related": [
         "behavior.sense.on-see@1",
-        "behavior.move.to@1",
-        "demo:night-watch"
+        "behavior.move.to@1"
       ]
     },
     {
@@ -1465,7 +1459,6 @@
       "related": [
         "behavior.decide.best@1",
         "behavior.decide.first@1",
-        "demo:night-watch",
         "topic:behavior-trees",
         "topic:goal-planning",
         "demo:behavior"
@@ -1542,6 +1535,13 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "agent", "term": "Agent", "definition": "An object that decides what to do by itself: a guard, a villager, a hen. Its **Strand Agent** component shows what it is thinking.", "aliases": ["npc"], "more": "topic:agent-states"},
+    {"id": "agent-state", "term": "State", "definition": "What an agent is doing now, by name: patrol, chase, search. It is in one state at a time, and each one is an Event.", "more": "topic:agent-states"},
+    {"id": "behavior-tree", "term": "Behavior tree", "definition": "Instructions that try things in order until one works, and start again. They live inside an Event: there is no graph to draw.", "more": "topic:behavior-trees"},
+    {"id": "belief", "term": "Belief", "definition": "Something an agent holds as true, such as \"the fire is lit\". Plans are made from beliefs.", "more": "topic:goal-planning"},
+    {"id": "plan", "term": "Plan", "definition": "The actions an agent puts one after another to reach a goal. When something changes, it makes another one.", "aliases": ["goal"], "more": "topic:goal-planning"}
+  ],
   "lessons": [
     {
       "id": "tour-behavior",
@@ -1576,50 +1576,12 @@
           "action": "select:Villager"
         },
         {
-          "text": "Select the yellow **Builder**. [[node:behavior.plan.make@1]] chains actions ([[node:behavior.plan.action@1]]) to reach its goal ([[node:behavior.plan.goal@1]]): keep the fire lit.",
+          "text": "Select the brown **Builder**. [[node:behavior.plan.make@1]] chains actions ([[node:behavior.plan.action@1]]) to reach its goal ([[node:behavior.plan.goal@1]]): keep the fire lit.",
           "check": "selection:node:behavior.plan.make@1",
           "action": "select:Builder"
         },
         {
           "text": "Read [[topic:agent-states]], [[topic:behavior-trees]], [[topic:agent-decisions]] and [[topic:goal-planning]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-night-watch",
-      "title": "The Night Watch",
-      "icon": "bot",
-      "order": 18,
-      "summary": "A small stealth game: a guard with states, sight and hearing, and hens that flee from you.",
-      "steps": [
-        {
-          "text": "Open the demo. The first time, it builds the scene for you.",
-          "check": "demo:night-watch",
-          "action": "open-demo:night-watch"
-        },
-        {
-          "text": "Press Play and try it: steal the idol and get out. **Q** whistles to lure the guard. The panel on the left lists every key. Keep it playing for the next steps.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Select **Guard**. *Spot the player* runs on [[node:behavior.sense.on-see@1]], *Hear a noise* on [[node:behavior.sense.on-hear@1]], and each state (*Patrol*, *Chase*, *Search*) on [[node:behavior.state.on-enter@1]].",
-          "check": "selection:node:behavior.sense.on-see@1",
-          "action": "select:Guard"
-        },
-        {
-          "text": "Select **Player**. *Whistle* makes a noise the guard can hear with [[node:behavior.sense.make-noise@1]].",
-          "check": "selection:node:behavior.sense.make-noise@1",
-          "action": "select:Player"
-        },
-        {
-          "text": "Select **Hen 1**. It picks between wandering and fleeing with [[node:behavior.decide.best@1]], and its clucks are noises the guard hears too.",
-          "check": "selection:node:behavior.move.flee@1",
-          "action": "select:Hen 1"
-        },
-        {
-          "text": "Read [[topic:senses-and-moving]] and [[topic:agent-states]]. The [[demo:perception]] demo adds light, cover and suspicion.",
           "check": "manual"
         }
       ]

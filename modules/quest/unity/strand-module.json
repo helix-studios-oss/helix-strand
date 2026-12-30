@@ -2,7 +2,7 @@
   "format": "strand.module/0",
   "id": "quest",
   "name": "Quests",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "summary": "Quests with task trees and progress, a tracker, a journal, a compass, screen markers and a minimap.",
   "description": "Quest assets with task trees that open together, in order, any one or by hand, progress counts (collect 3 mushrooms) or progress from a variable, and optional or hidden tasks. Instructions start, complete, fail, restart and track quests and tasks; Conditions, Signals and Triggers follow them. A tracker and a journal with tabs show them, and points of interest show on a compass, screen markers and a minimap. Progress is saved with Save & Load.",
   "icon": "scroll-text",
@@ -13,7 +13,7 @@
   "authors": [
     "Helix Studios"
   ],
-  "repository": "https://github.com/maxshdev/helix-strand",
+  "repository": "https://github.com/helix-studios-oss/helix-strand",
   "docs": "README.md",
   "tags": [
     "quests",

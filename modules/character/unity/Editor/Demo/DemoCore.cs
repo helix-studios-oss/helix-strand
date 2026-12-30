@@ -20,8 +20,8 @@ namespace Strand.Modules.Character.Demo
     static class DemoCore
     {
         const string Id = "core";
-        const string Folder = DemoLayout.Root + "/Modules/Core";
-        const string Scene = DemoLayout.Root + "/Modules/Core.unity";
+        const string Folder = DemoLayout.Root + "/Core";
+        const string Scene = Folder + "/Core.unity";
         const string Data = "Packages/com.helixstudios.strand.character/Editor/Demo/Data/core.json";
         const float Radius = 12f;
 
@@ -35,7 +35,6 @@ namespace Strand.Modules.Character.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "boxes",
                 TitleEn = "Module: Core toolbox",
                 TitleEs = "Módulo: caja de herramientas",
@@ -71,7 +70,7 @@ namespace Strand.Modules.Character.Demo
             var ring = b.Material("Core Ring", new Color(1f, 0.3f, 0.25f), 2f);
 
             var data = DemoData.LoadAt(Data);
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", new Vector3(0, 0, -1), new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -166,16 +165,16 @@ namespace Strand.Modules.Character.Demo
             }
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Core toolbox",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/f|<Gamepad>/buttonWest", "pick up a coin"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/b|<Gamepad>/buttonNorth", "blast the crates"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/g|<Gamepad>/rightTrigger", "throw a ball"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/h|<Gamepad>/dpad/up", "hat on / off"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/tab|<Gamepad>/rightShoulder", "lock on a dummy"),
-                DemoCharacter.HelpRow.Words("`", "console: spawn 5"),
-                DemoCharacter.HelpRow.Words("Select", "Game: its lists"));
+            DemoHelp.Show("Core toolbox",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run"),
+                HelpRow.Of("<Keyboard>/f|<Gamepad>/buttonWest", "pick up a coin"),
+                HelpRow.Of("<Keyboard>/b|<Gamepad>/buttonNorth", "blast the crates"),
+                HelpRow.Of("<Keyboard>/g|<Gamepad>/rightTrigger", "throw a ball"),
+                HelpRow.Of("<Keyboard>/h|<Gamepad>/dpad/up", "hat on / off"),
+                HelpRow.Of("<Keyboard>/tab|<Gamepad>/rightShoulder", "lock on a dummy"),
+                HelpRow.Words("`", "console: spawn 5"),
+                HelpRow.Words("Select", "Game: its lists"));
 
             DemoData.Attach(data, name => GameObject.Find(name), Folder, o => o != "Ball");
             DemoCharacter.Keep(character);

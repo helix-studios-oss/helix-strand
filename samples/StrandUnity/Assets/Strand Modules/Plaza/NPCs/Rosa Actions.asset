@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4585d1cb567e01144875eb3bf44c82c8, type: 3}
+  m_Name: Rosa Actions
+  m_EditorClassIdentifier: HelixStudios.Strand.Character::Strand.Modules.Character.StrandActionSet
+  description: 'Rosa''s gestures: Events play them with Do action.'
+  actions:
+  - rid: 962112938594795546
+  - rid: 962112938594795547
+  - rid: 962112938594795548
+  - rid: 962112938594795549
+  - rid: 962112938594795550
+  - rid: 962112938594795551
+  - rid: 962112938594795552
+  - rid: 962112938594795553
+  - rid: 962112938594795554
+  - rid: 962112938594795555
+  idle:
+    enabled: 1
+    after: 7
+    gestures:
+    - tap
+    - watch
+    random: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 962112938594795546
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: wave
+        input: 
+        animation:
+          state: Wave
+          fade: 0.1
+        duration: 2.5
+        standStill: 1
+        interruptible: 0
+        moments: []
+    - rid: 962112938594795547
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: nod
+        input: 
+        animation:
+          state: Nod
+          fade: 0.1
+        duration: 1.8
+        standStill: 1
+        interruptible: 0
+        moments: []
+    - rid: 962112938594795548
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: cheer
+        input: 
+        animation:
+          state: Cheer
+          fade: 0.1
+        duration: 3.2
+        standStill: 1
+        interruptible: 0
+        moments: []
+    - rid: 962112938594795549
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: point
+        input: 
+        animation:
+          state: Point
+          fade: 0.1
+        duration: 2.4
+        standStill: 1
+        interruptible: 0
+        moments: []
+    - rid: 962112938594795550
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: react
+        input: 
+        animation:
+          state: Hit React
+          fade: 0.1
+        duration: 0.9
+        standStill: 1
+        interruptible: 0
+        moments: []
+    - rid: 962112938594795551
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: tap
+        input: 
+        animation:
+          state: Foot Tap
+          fade: 0.1
+        duration: 2.6
+        standStill: 1
+        interruptible: 1
+        moments: []
+    - rid: 962112938594795552
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: look
+        input: 
+        animation:
+          state: Look Around
+          fade: 0.1
+        duration: 3.4
+        standStill: 1
+        interruptible: 1
+        moments: []
+    - rid: 962112938594795553
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: yawn
+        input: 
+        animation:
+          state: Yawn
+          fade: 0.1
+        duration: 3.3
+        standStill: 1
+        interruptible: 1
+        moments: []
+    - rid: 962112938594795554
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: watch
+        input: 
+        animation:
+          state: Check Watch
+          fade: 0.1
+        duration: 2.6
+        standStill: 1
+        interruptible: 1
+        moments: []
+    - rid: 962112938594795555
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: water
+        input: 
+        animation:
+          state: Pick Up
+          fade: 0.1
+        duration: 2.9
+        standStill: 1
+        interruptible: 0
+        moments: []

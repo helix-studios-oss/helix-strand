@@ -16,15 +16,10 @@ namespace Strand.Unity.Editing
     }
 
     /// <summary>
-    /// Reads the Event documents of a demo from <c>Editor/Demos/Data/&lt;demo&gt;.json</c>
-    /// (format <c>strand.demo/0</c>) and attaches them to the objects of a scene being built.
+    /// Reads the Event documents of a demo from its JSON file (format <c>strand.demo/0</c>) and attaches them to the objects of a scene being built.
     /// </summary>
     public static class DemoData
     {
-        public const string Folder = "Packages/com.helixstudios.strand/Editor/Demos/Data/";
-
-        public static List<DemoEvent> Load(string file) => LoadAt(Folder + file);
-
         /// <summary>Reads a strand.demo/0 file by asset path, such as Packages/&lt;module&gt;/Editor/Demo/Data/demo.json.</summary>
         public static List<DemoEvent> LoadAt(string assetPath)
         {

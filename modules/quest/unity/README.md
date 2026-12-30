@@ -4,11 +4,11 @@ Quests with tasks, an on-screen tracker and a journal. An official [Strand](../.
 
 ## Install (Unity)
 
-Strand 0.5.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + > Install
 package from git URL**:
 
 ```
-https://github.com/maxshdev/helix-strand.git?path=/modules/quest/unity
+https://github.com/helix-studios-oss/helix-strand.git?path=/modules/quest/unity
 ```
 
 Or open **Tools > Strand > Modules**, tab **Registry**, and install it from there.
@@ -28,9 +28,8 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
   markers** (with distance, waiting at the screen's edge when off screen) and the **minimap** while
   its quest or task is active. The three appear by themselves.
 - Quest progress is saved with the game by the Save module.
-- Demos (**Tools > Strand > Demos**): **Modules > Quests** (Character, Camera and Dialogue too: a
-  task tree, an escort, hidden discoveries and a key-or-toll vault) and **The Mushroom Gate**
-  (Inventory and Dialogue too).
+- Demo: **Tools > Strand > Demos > Modules > Quests** (Character, Camera and Dialogue too): a task tree, an
+  escort, hidden discoveries and a key-or-toll vault.
 
 Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with `quest.quest.start@1`, `quest.task.add-progress@1`, `quest.quest.on-change@1` and the topic *Task trees, markers and the journal*.
 

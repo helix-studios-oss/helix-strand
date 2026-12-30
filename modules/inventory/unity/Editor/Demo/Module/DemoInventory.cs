@@ -24,8 +24,8 @@ namespace Strand.Modules.Inventory.Demo
     static class DemoInventory
     {
         const string Id = "inventory";
-        const string Folder = DemoLayout.Root + "/Modules/Inventory";
-        const string Scene = DemoLayout.Root + "/Modules/Inventory.unity";
+        const string Folder = DemoLayout.Root + "/Inventory";
+        const string Scene = Folder + "/Inventory.unity";
         const string Data = "Packages/com.helixstudios.strand.inventory/Editor/Demo/Data/inventory.json";
         // The same bindings as the Events in Data/inventory.json.
         const string Talk = "<Keyboard>/e|<Gamepad>/buttonWest";
@@ -45,7 +45,6 @@ namespace Strand.Modules.Inventory.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "backpack",
                 TitleEn = "Module: Inventory",
                 TitleEs = "Módulo: Inventory",
@@ -82,7 +81,7 @@ namespace Strand.Modules.Inventory.Demo
             var scene = DemoBuilder.NewScene();
             DemoCharacter.Studio(b, Folder, Radius);
             var world = new GameObject("Market").transform;
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var items = MakeItems(b);
 
             // ---- the player: a grid backpack, money, a hotbar and a sword at the hip
@@ -113,6 +112,7 @@ namespace Strand.Modules.Inventory.Demo
             Prop(b, world, "Stall Apples", stallAt + new Vector3(-0.9f, 1.1f, -0.8f), new Vector3(0.5f, 0.2f, 0.4f), new Color(0.45f, 0.75f, 0.3f), keepCollider: false);
             Prop(b, world, "Stall Potions", stallAt + new Vector3(0.9f, 1.15f, -0.8f), new Vector3(0.4f, 0.3f, 0.3f), new Color(0.9f, 0.3f, 0.5f), keepCollider: false);
             var mara = Npc(b, prefab, "Mara", stallAt + new Vector3(0, 0, 0.3f), new Color(0.95f, 0.6f, 0.35f));
+            DemoCast.Dress(mara, "Merchant");
             mara.transform.rotation = Quaternion.LookRotation(Vector3.back);
             var stock = mara.AddComponent<StrandInventory>();
             stock.Configure("Mara's Stall", 0,
@@ -153,10 +153,13 @@ namespace Strand.Modules.Inventory.Demo
 
             // ---- the training dummy and the whetstone, north
             var dummy = Station(world, "Training Dummy", new Vector3(-1.5f, 0, 10.5f), 2.3f);
-            Prop(b, dummy, "Dummy Post", new Vector3(0, 0.9f, 0), new Vector3(0.18f, 1.8f, 0.18f), Wood * 0.8f);
-            Prop(b, dummy, "Dummy Body", new Vector3(0, 1.25f, 0), new Vector3(0.6f, 0.7f, 0.35f), new Color(0.85f, 0.75f, 0.5f), PrimitiveType.Capsule);
-            Prop(b, dummy, "Dummy Arms", new Vector3(0, 1.45f, 0), new Vector3(1.3f, 0.12f, 0.12f), Wood * 0.8f, keepCollider: false);
-            Prop(b, dummy, "Dummy Head", new Vector3(0, 1.85f, 0), new Vector3(0.38f, 0.38f, 0.38f), new Color(0.85f, 0.75f, 0.5f), PrimitiveType.Sphere, keepCollider: false);
+            if (!DemoCast.Stand(dummy.transform, "Enemy"))
+            {
+                Prop(b, dummy, "Dummy Post", new Vector3(0, 0.9f, 0), new Vector3(0.18f, 1.8f, 0.18f), Wood * 0.8f);
+                Prop(b, dummy, "Dummy Body", new Vector3(0, 1.25f, 0), new Vector3(0.6f, 0.7f, 0.35f), new Color(0.85f, 0.75f, 0.5f), PrimitiveType.Capsule);
+                Prop(b, dummy, "Dummy Arms", new Vector3(0, 1.45f, 0), new Vector3(1.3f, 0.12f, 0.12f), Wood * 0.8f, keepCollider: false);
+                Prop(b, dummy, "Dummy Head", new Vector3(0, 1.85f, 0), new Vector3(0.38f, 0.38f, 0.38f), new Color(0.85f, 0.75f, 0.5f), PrimitiveType.Sphere, keepCollider: false);
+            }
             Label(world, "Dummy Label", new Vector3(-1.5f, 2.5f, 10.5f), "DUMMY", Wood);
             var whetstone = Station(world, "Whetstone", new Vector3(2.5f, 0, 10.5f), 2f);
             Prop(b, whetstone, "Whetstone Frame", new Vector3(0, 0.35f, 0), new Vector3(0.9f, 0.7f, 0.5f), Wood * 0.85f);
@@ -178,15 +181,15 @@ namespace Strand.Modules.Inventory.Demo
 
             Cameras(player);
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Inventory",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(Backpack, "backpack"),
-                DemoCharacter.HelpRow.Of(Talk, "trade, open, craft, mend"),
-                DemoCharacter.HelpRow.Words("1-5", "hotbar"),
-                DemoCharacter.HelpRow.Of(Hit, "hit the dummy"),
-                DemoCharacter.HelpRow.Of("<Mouse>/leftButton", "use, buy, sell, move"),
-                DemoCharacter.HelpRow.Of("<Mouse>/rightButton", "item menu; hold: camera"),
-                DemoCharacter.HelpRow.Words("Drag", "move, onto hotbar, out: drop"));
+            DemoHelp.Show("Inventory",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(Backpack, "backpack"),
+                HelpRow.Of(Talk, "trade, open, craft, mend"),
+                HelpRow.Words("1-5", "hotbar"),
+                HelpRow.Of(Hit, "hit the dummy"),
+                HelpRow.Of("<Mouse>/leftButton", "use, buy, sell, move"),
+                HelpRow.Of("<Mouse>/rightButton", "item menu; hold: camera"),
+                HelpRow.Words("Drag", "move, onto hotbar, out: drop"));
 
             AssetDatabase.SaveAssets();
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);

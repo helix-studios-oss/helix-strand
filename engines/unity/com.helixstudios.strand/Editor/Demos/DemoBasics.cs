@@ -8,15 +8,14 @@ namespace Strand.Unity.Editing
     /// <summary>Basics: a key, a door and a lamp. Variables, input, tweens, sounds, save and load.</summary>
     internal static class DemoBasics
     {
-        const string Folder = DemoLayout.Root + "/1 Basics";
-        const string Scene = DemoLayout.Scenes + "/1 Basics.unity";
+        const string Folder = DemoLayout.Root + "/Basics";
+        const string Scene = Folder + "/Basics.unity";
 
         public static StrandDemoInfo Info()
         {
             var info = new StrandDemoInfo
             {
                 Id = "basics",
-                Level = "basics",
                 Icon = "key-round",
                 TitleEn = "Basics: the door and the key",
                 TitleEs = "Basics: la puerta y la llave",

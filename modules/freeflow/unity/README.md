@@ -6,7 +6,7 @@ that take turns to attack. An official [Strand](../../../README.md) module by He
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1, Strand Stats 0.1.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must
+Strand 0.8.0-preview.1, Strand Stats 0.1.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must
 be installed first. Then, in **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -52,3 +52,8 @@ No animations come with it: point **Moves** and the enemies' **Animation** at yo
 
 The rules are in [`spec/freeflow-v0.md`](../spec/freeflow-v0.md). Every node has a page in the Strand
 Guide (**Tools > Strand > Guide**).
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Freeflow** (needs the Character module): four fighters who take turns to attack: strikes, counters, dodges, stuns
+and takedowns.

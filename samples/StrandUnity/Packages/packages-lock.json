@@ -11,7 +11,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.6.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.camera": {
@@ -19,7 +19,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.character": {
@@ -27,7 +27,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.destruction": {
@@ -35,7 +35,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.stats": "0.1.0-preview.1"
       }
     },
@@ -44,7 +44,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.5.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.freeflow": {
@@ -52,7 +52,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.stats": "0.1.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
@@ -62,7 +62,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
     },
@@ -71,7 +71,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.5.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.locomotion": {
@@ -79,7 +79,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
     },
@@ -88,7 +88,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.stats": "0.1.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
@@ -98,7 +98,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
     },
@@ -107,7 +107,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.6.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.behavior": "0.1.0-preview.1",
         "com.helixstudios.strand.character": "0.1.0-preview.1"
       }
@@ -117,7 +117,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.5.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.ragdoll": {
@@ -125,7 +125,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
     },
@@ -134,7 +134,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.6.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.stats": "0.1.0-preview.1"
       }
     },
@@ -143,7 +143,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.6.0-preview.1"
+        "com.helixstudios.strand": "0.8.0-preview.1"
       }
     },
     "com.helixstudios.strand.traversal": {
@@ -151,7 +151,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.character": "0.3.0-preview.1"
       }
     },
@@ -160,7 +160,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.helixstudios.strand": "0.7.0-preview.1",
+        "com.helixstudios.strand": "0.8.0-preview.1",
         "com.helixstudios.strand.stats": "0.1.0-preview.1"
       }
     },

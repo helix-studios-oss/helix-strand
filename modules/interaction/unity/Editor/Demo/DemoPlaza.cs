@@ -29,8 +29,8 @@ namespace Strand.Modules.Interaction.Demo
     static class DemoPlaza
     {
         const string Id = "plaza";
-        const string Folder = DemoLayout.Root + "/Modules/Plaza";
-        const string Scene = DemoLayout.Root + "/Modules/Plaza.unity";
+        const string Folder = DemoLayout.Root + "/Plaza";
+        const string Scene = Folder + "/Plaza.unity";
         const string Data = "Packages/com.helixstudios.strand.interaction/Editor/Demo/Data/plaza.json";
         const float Half = 20;                                  // the floor is 40 x 40 m
         const float Yaw = 215, Pitch = 57, Distance = 13;       // the camera: from a corner, high, never turning
@@ -48,7 +48,6 @@ namespace Strand.Modules.Interaction.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "users",
                 TitleEn = "Modules: Plaza",
                 TitleEs = "Módulos: Plaza",
@@ -153,7 +152,7 @@ namespace Strand.Modules.Interaction.Demo
             Glasses(b, pickups, At(-13.6f, 12.7f));
 
             // ---- the player: basic actions only (no air jump), talks, picks up and sits with the interact button
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var start = At(0, -7);
             var player = DemoCharacter.Character(b, "Player", start, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
@@ -168,11 +167,11 @@ namespace Strand.Modules.Interaction.Demo
 
             // ---- the NPCs
             var npcs = new GameObject("NPCs").transform;
-            var rosa = Npc(b, npcs, prefab, "Rosa", new Color(1f, 0.35f, 0.6f), At(6.6f, 2.2f), Facing(180), "idle", 7, "tap", "watch");
-            var tom = Npc(b, npcs, prefab, "Tom", new Color(0.25f, 0.55f, 1f), bench.position, Facing(180), "sitting", 0);
+            var rosa = Npc(b, npcs, prefab, "Rosa", "Quest", new Color(1f, 0.35f, 0.6f), At(6.6f, 2.2f), Facing(180), "idle", 7, "tap", "watch");
+            var tom = Npc(b, npcs, prefab, "Tom", "Quest", new Color(0.25f, 0.55f, 1f), bench.position, Facing(180), "sitting", 0);
             Get<StrandInteractor>(tom).Focus.showPrompt = false;   // he sits with the Interaction module, like the player
-            var ivy = Npc(b, npcs, prefab, "Ivy", new Color(0.3f, 0.8f, 0.35f), At(-10, 3.6f), Facing(0), "patrol", 0);
-            var pip = Npc(b, npcs, prefab, "Pip", new Color(0.6f, 0.4f, 1f), At(3.5f, -4.5f), Facing(200), "wait", 4, "look", "yawn");
+            var ivy = Npc(b, npcs, prefab, "Ivy", "Civilian", new Color(0.3f, 0.8f, 0.35f), At(-10, 3.6f), Facing(0), "patrol", 0);
+            var pip = Npc(b, npcs, prefab, "Pip", "Companion", new Color(0.6f, 0.4f, 1f), At(3.5f, -4.5f), Facing(200), "wait", 4, "look", "yawn");
             DemoBuilder.Locals(rosa, DemoBuilder.Bool("greeted"), DemoBuilder.Bool("decided"));
             DemoBuilder.Locals(tom, DemoBuilder.Bool("noticed"), DemoBuilder.Bool("decided"), DemoBuilder.Bool("thanked"));
             DemoBuilder.Locals(ivy, DemoBuilder.Bool("decided"));
@@ -205,15 +204,15 @@ namespace Strand.Modules.Interaction.Demo
             }
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Plaza",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run (hold)"),
-                DemoCharacter.HelpRow.Of(walking?.jump ?? "", "jump"),
-                DemoCharacter.HelpRow.Of(walking?.crouch ?? "", "crouch (hold)"),
-                DemoCharacter.HelpRow.Of(interactor.Input.interact, "talk, pick up, sit"),
-                DemoCharacter.HelpRow.Of(Next, "talking: next line"),
-                DemoCharacter.HelpRow.Of(Backpack, "backpack"),
-                DemoCharacter.HelpRow.Of(Journal, "quest journal"));
+            DemoHelp.Show("Plaza",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run (hold)"),
+                HelpRow.Of(walking?.jump ?? "", "jump"),
+                HelpRow.Of(walking?.crouch ?? "", "crouch (hold)"),
+                HelpRow.Of(interactor.Input.interact, "talk, pick up, sit"),
+                HelpRow.Of(Next, "talking: next line"),
+                HelpRow.Of(Backpack, "backpack"),
+                HelpRow.Of(Journal, "quest journal"));
             var prompt = Prompt(interactor.Input.interact);
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
@@ -255,7 +254,7 @@ namespace Strand.Modules.Interaction.Demo
         /// starts in <paramref name="state"/>, gestures of its own (idle ones after <paramref name="idleAfter"/> s) and
         /// a talk interactive: the player's interact button walks up to it and fires When used on its Events.
         /// </summary>
-        static GameObject Npc(DemoBuilder b, Transform parent, GameObject? prefab, string name, Color color, Vector3 at, Quaternion facing,
+        static GameObject Npc(DemoBuilder b, Transform parent, GameObject? prefab, string name, string role, Color color, Vector3 at, Quaternion facing,
             string state, float idleAfter, params string[] idle)
         {
             var npc = DemoCharacter.Character(b, name, at, color, prefab);
@@ -264,7 +263,7 @@ namespace Strand.Modules.Interaction.Demo
             var character = npc.GetComponent<StrandCharacter>();
             character.PlayerControlled = false;
             character.Actions.sets.Add(Gestures(b, name, idleAfter, idle));
-            if (prefab != null) Paint(b, npc, name, color);
+            if (prefab != null && !DemoCast.Dress(npc, role)) Paint(b, npc, name, color);
             Speaker(npc, name, color);
             var agent = Get<StrandAgent>(npc);
             agent.StartState = state;
@@ -300,7 +299,7 @@ namespace Strand.Modules.Interaction.Demo
             Add("look", "Look Around", 3.4f, true);
             Add("yawn", "Yawn", 3.3f, true);
             Add("watch", "Check Watch", 2.6f, true);
-            Add("water", "Reach Low", 2.9f);
+            Add("water", "Pick Up", 2.9f);
             set.idle.enabled = idle.Length > 0;
             set.idle.after = Mathf.Max(0.5f, idleAfter);
             set.idle.gestures.AddRange(idle);

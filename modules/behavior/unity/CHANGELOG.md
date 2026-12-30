@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0-preview.1] - 2026-12-30
 
+- Removed: the The Night Watch game. The module demo stays.
 - Movement Instructions (Move to, Move to position, Patrol, Wander, Flee) walk agents that are Strand Characters
   through the Character module, with their animations and turn speed, when that module is installed.
 - Turn to face position (`behavior.move.face-position@1`): turn toward a point, such as where a noise came from.

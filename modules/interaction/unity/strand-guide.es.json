@@ -248,6 +248,10 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "interactive", "term": "Interactivo", "definition": "Un objeto que un personaje puede usar: un botón, una palanca, un asiento, una caja. El **Strand Interactive** dice cómo.", "aliases": ["interactive"], "more": "topic:interaction"},
+    {"id": "interactor", "term": "Interactor", "definition": "El personaje que usa los interactivos. Encuentra el más cercano y lo alcanza con las manos.", "more": "topic:interaction"}
+  ],
   "lessons": [
     {
       "id": "tour-plaza",

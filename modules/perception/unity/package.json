@@ -18,7 +18,7 @@
     "senses"
   ],
   "dependencies": {
-    "com.helixstudios.strand": "0.6.0-preview.1",
+    "com.helixstudios.strand": "0.8.0-preview.1",
     "com.helixstudios.strand.behavior": "0.1.0-preview.1",
     "com.helixstudios.strand.character": "0.1.0-preview.1"
   }

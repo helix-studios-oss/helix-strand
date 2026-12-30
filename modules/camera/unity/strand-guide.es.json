@@ -19,8 +19,7 @@
       "related": [
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
-        "topic:camera-shots",
-        "demo:camera-tour"
+        "topic:camera-shots"
       ],
       "examples": [
         {
@@ -438,8 +437,7 @@
       ],
       "related": [
         "camera.shot.revert@1",
-        "topic:camera-shots",
-        "demo:camera-tour"
+        "topic:camera-shots"
       ],
       "examples": [
         {
@@ -502,7 +500,6 @@
         "camera.shot.revert@1",
         "camera.event.on-shot-change@1",
         "topic:camera-effects",
-        "demo:camera-tour",
         "demo:camera",
         "demo:range"
       ]
@@ -526,6 +523,11 @@
         "demo:camera"
       ]
     }
+  ],
+  "glossary": [
+    {"id": "shot", "term": "Toma", "definition": "Una forma de mirar la escena, armada en una **Shot Camera**: tercera persona, fija, lock-on… La Main Camera muestra una por vez.", "aliases": ["shot", "shot camera"], "more": "topic:camera-shots"},
+    {"id": "blend", "term": "Transición", "definition": "El tiempo que tarda la cámara en pasar de una toma a otra. 0 es un corte.", "aliases": ["blend"], "more": "topic:camera-shots"},
+    {"id": "lock-on", "term": "Fijar el blanco", "definition": "Dejar la cámara, y muchas veces al personaje, mirando a un enemigo.", "aliases": ["lock-on"], "more": "topic:camera-shots"}
   ],
   "lessons": [
     {
@@ -561,45 +563,7 @@
           "action": "select:Player"
         },
         {
-          "text": "Leé [[topic:camera-shots]] y [[topic:camera-effects]]. Después recorré el parque en [[demo:camera-tour]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-camera-tour",
-      "title": "El parque de cámaras",
-      "icon": "video",
-      "order": 16,
-      "summary": "Una estación por cada tipo de toma. La mayoría de los cambios no necesitan Events: los hacen las zonas.",
-      "steps": [
-        {
-          "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:camera-tour",
-          "action": "open-demo:camera-tour"
-        },
-        {
-          "text": "Dale Play y probala: recorré las estaciones. **Q** fija objetivo, **F** apunta, **X** cambia de hombro y **V** pasa a primera persona. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Player**. *Lock on* apunta la toma a un objetivo con [[node:camera.shot.set-look-at@1]]; *Aim* y *First person* usan [[node:camera.shot.change@1]] y [[node:camera.shot.revert@1]].",
-          "check": "selection:node:camera.shot.set-look-at@1",
-          "action": "select:Player"
-        },
-        {
-          "text": "Seleccioná **Lever**. Abrir el portón cambia la toma con [[node:camera.shot.change@1]], hace zoom con [[node:camera.shot.zoom@1]] y sacude con [[node:camera.effect.shake@1]].",
-          "check": "selection:node:camera.shot.zoom@1",
-          "action": "select:Lever"
-        },
-        {
-          "text": "Seleccioná **Gate Dolly**. [[node:camera.event.on-animation-end@1]] espera que termine la toma animada y devuelve la cámara.",
-          "check": "selection:node:camera.event.on-animation-end@1",
-          "action": "select:Gate Dolly"
-        },
-        {
-          "text": "Las estaciones cambian de toma con componentes **Camera Zone**, armados en el Inspector. Leé [[topic:camera-shots]].",
+          "text": "Leé [[topic:camera-shots]] y [[topic:camera-effects]].",
           "check": "manual"
         }
       ]

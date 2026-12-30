@@ -498,8 +498,7 @@
         "stats.damage.deal@1",
         "stats.attribute.on-empty@1",
         "stats.stat.add-modifier@1",
-        "demo:stats",
-        "demo:arena-trial"
+        "demo:stats"
       ]
     },
     {
@@ -527,6 +526,12 @@
         "> En pantalla: Strand Stat Text, Attribute Bar, Attribute Units (corazones), Effect List y Damage Numbers, en Add Component > Strand > Stats UI."
       ]
     }
+  ],
+  "glossary": [
+    {"id": "stat", "term": "Estadística", "definition": "Un número que describe a un personaje, como la fuerza. Los modificadores lo cambian sin perder el original.", "aliases": ["stat"], "more": "topic:health-and-damage"},
+    {"id": "attribute", "term": "Atributo", "definition": "Un valor que sube y baja entre límites, como la vida o la energía. Una estadística puede poner su máximo.", "aliases": ["attribute", "vida"], "more": "topic:health-and-damage"},
+    {"id": "modifier", "term": "Modificador", "definition": "Un cambio a una estadística que se puede sacar: +5 por un anillo, 20 % más durante diez segundos.", "aliases": ["modifier"], "more": "topic:health-and-damage"},
+    {"id": "status-effect", "term": "Efecto", "definition": "Algo que dura sobre un personaje: veneno, rapidez. Se puede acumular y termina solo.", "aliases": ["estado alterado", "buff"], "more": "topic:health-and-damage"}
   ],
   "lessons": [
     {

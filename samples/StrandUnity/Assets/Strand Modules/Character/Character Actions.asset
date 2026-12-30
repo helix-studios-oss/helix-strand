@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4585d1cb567e01144875eb3bf44c82c8, type: 3}
+  m_Name: Character Actions
+  m_EditorClassIdentifier: HelixStudios.Strand.Character::Strand.Modules.Character.StrandActionSet
+  description: Dodge, roll, slide, crouch, wave, prone, walk toggle and an idle stretch.
+  actions:
+  - rid: 962112938594795520
+  - rid: 962112938594795521
+  - rid: 962112938594795522
+  - rid: 962112938594795523
+  - rid: 962112938594795524
+  - rid: 962112938594795525
+  - rid: 962112938594795526
+  - rid: 962112938594795527
+  idle:
+    enabled: 1
+    after: 6
+    gestures:
+    - stretch
+    random: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 962112938594795520
+      type: {class: ActionDodge, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: dodge
+        input: <Keyboard>/leftAlt|<Gamepad>/rightShoulder
+        animation:
+          state: Dodge
+          fade: 0.1
+        distance: 3
+        duration: 0.5
+        cooldown: 0.3
+        buffer: 0.15
+        backWithoutInput: 1
+        invulnerable:
+          from: 0.05
+          to: 0.35
+    - rid: 962112938594795521
+      type: {class: ActionRoll, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: roll
+        input: <Keyboard>/v|<Gamepad>/buttonNorth
+        animation:
+          state: Roll
+          fade: 0.1
+        distance: 4
+        duration: 0.8
+        cooldown: 0.2
+        buffer: 0.15
+        backWithoutInput: 0
+        invulnerable:
+          from: 0.1
+          to: 0.5
+    - rid: 962112938594795522
+      type: {class: ActionSlide, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: slide
+        input: <Keyboard>/c|<Keyboard>/leftCtrl|<Gamepad>/buttonEast
+        animation:
+          state: Slide
+          fade: 0.1
+        duration: 0.8
+        speed: 8
+        minSpeed: 3.5
+        cooldown: 0.3
+        onCrouchWhileRunning: 0
+    - rid: 962112938594795523
+      type: {class: ActionStance, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: crouch
+        input: <Keyboard>/c|<Keyboard>/leftCtrl|<Gamepad>/buttonEast
+        animation:
+          state: 
+          fade: 0.1
+        stance: 1
+        toggle: 1
+        hold: 0
+    - rid: 962112938594795524
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: wave
+        input: <Keyboard>/g|<Gamepad>/buttonWest
+        animation:
+          state: Wave
+          fade: 0.1
+        duration: 2.5
+        standStill: 1
+        interruptible: 0
+        moments:
+        - At: 0.5
+          Name: hello
+    - rid: 962112938594795525
+      type: {class: ActionStance, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: prone
+        input: <Keyboard>/z|<Gamepad>/dpad/down
+        animation:
+          state: 
+          fade: 0.1
+        stance: 2
+        toggle: 1
+        hold: 0
+    - rid: 962112938594795526
+      type: {class: ActionWalkToggle, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: walk
+        input: <Keyboard>/capsLock|<Gamepad>/dpad/up
+        animation:
+          state: 
+          fade: 0.1
+        speedScale: 0.5
+    - rid: 962112938594795527
+      type: {class: ActionGesture, ns: Strand.Modules.Character, asm: HelixStudios.Strand.Character}
+      data:
+        id: stretch
+        input: 
+        animation:
+          state: Stretch
+          fade: 0.1
+        duration: 3
+        standStill: 1
+        interruptible: 1
+        moments: []

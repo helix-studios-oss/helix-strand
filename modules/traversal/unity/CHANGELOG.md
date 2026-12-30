@@ -1,9 +1,10 @@
 # Changelog
 
-## [0.2.0-preview.1] - Unreleased
+## [0.2.0-preview.1] - 2026-12-30
 
-Parkour. Needs Strand 0.7 and Strand Character 0.3.
+Parkour. Needs Strand 0.8 and Strand Character 0.3.
 
+- A new demo, a course with every move, and its guided tour. The Cloud Climb game is gone.
 - **Strand Parkour**, next to a Strand Character, set up in the Inspector in sections: **Moves** (which
   of them it does, and sprint vaults and slides by itself), **Sizes**, **Timing**, **Animation** (an
   Animator state per move) and **Probes** (layers; the Scene view draws what they see). The jump button

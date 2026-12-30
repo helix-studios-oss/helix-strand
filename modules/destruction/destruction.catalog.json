@@ -1,0 +1,294 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.destruction",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "destruction.limb.sever@1",
+      "kind": "instruction",
+      "title": "Sever a limb",
+      "description": "Cuts a limb off a character with a Strand Dismember (an arm takes its forearm along): it flies off as a piece with its own physics, and the stump is capped. Losing a lethal limb empties its health. Finishes with ok = false when the limb is already off.",
+      "icon": "bone",
+      "summary": "sever {character}'s {limb}",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        },
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "head",
+          "values": [
+            "random",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "random": "A random one still on",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 6,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The limb flies away from this object. Empty: outward from the body.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.limb.mend@1",
+      "kind": "instruction",
+      "title": "Mend limbs",
+      "description": "Puts every limb of a character back on and forgets their wounds (a respawn, a revive). The pieces already cut off stay where they are until they fade.",
+      "icon": "heart-pulse",
+      "summary": "mend {character}'s limbs",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.limb.is-severed@1",
+      "kind": "condition",
+      "title": "Limb is severed",
+      "description": "True when a character has lost that limb (or any limb).",
+      "icon": "bone",
+      "summary": "{character}'s {limb} is severed",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Dismember. Self by default."
+        },
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "any": "Any limb",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.damage@1",
+      "kind": "instruction",
+      "title": "Damage an object",
+      "description": "Takes health off a Strand Destructible, as a hit does; at 0 it breaks into pieces. Finishes with ok = false when it is not destructible or already broken.",
+      "icon": "brick-wall",
+      "summary": "damage {object} by {amount}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "default": 10,
+          "description": "Health it takes off. At 0 the object breaks.",
+          "label": "Amount"
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "It breaks away from this object. Empty: from its middle.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.break@1",
+      "kind": "instruction",
+      "title": "Break",
+      "description": "Breaks a Strand Destructible into pieces now, whatever its health (a trap, a cutscene). An explosive one blows up. Finishes with ok = false when it is already broken.",
+      "icon": "brick-wall",
+      "summary": "break {object}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        },
+        {
+          "name": "force",
+          "type": "number",
+          "required": false,
+          "default": 4,
+          "description": "How hard what comes off is thrown (an impulse, about m/s for a light piece).",
+          "label": "Force"
+        },
+        {
+          "name": "from",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The pieces fly away from this object. Empty: from its middle.",
+          "label": "From"
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.rebuild@1",
+      "kind": "instruction",
+      "title": "Rebuild",
+      "description": "Makes a broken Strand Destructible whole again where it started, with full health. Finishes with ok = false when it is not broken.",
+      "icon": "refresh-cw",
+      "summary": "rebuild {object}",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.object.is-broken@1",
+      "kind": "condition",
+      "title": "Is broken",
+      "description": "True while a Strand Destructible lies in pieces.",
+      "icon": "brick-wall",
+      "summary": "{object} is broken",
+      "params": [
+        {
+          "name": "object",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The object, with a Strand Destructible. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "destruction.event.on-sever@1",
+      "kind": "trigger",
+      "title": "When a limb is severed",
+      "description": "Fires on a character's own Events when it loses a limb (by a hit or Sever a limb). Args: limb, lethal (true when losing it kills). Other: who cut it.",
+      "icon": "bone",
+      "summary": "When[ its {limb}] is severed",
+      "params": [
+        {
+          "name": "limb",
+          "type": "enum",
+          "required": false,
+          "default": "any",
+          "values": [
+            "any",
+            "head",
+            "left-arm",
+            "left-forearm",
+            "right-arm",
+            "right-forearm",
+            "left-leg",
+            "left-shin",
+            "right-leg",
+            "right-shin"
+          ],
+          "label": "Limb",
+          "optionLabels": {
+            "any": "Any limb",
+            "head": "Head",
+            "left-arm": "Left arm",
+            "left-forearm": "Left forearm",
+            "right-arm": "Right arm",
+            "right-forearm": "Right forearm",
+            "left-leg": "Left leg",
+            "left-shin": "Left shin",
+            "right-leg": "Right leg",
+            "right-shin": "Right shin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "destruction.event.on-break@1",
+      "kind": "trigger",
+      "title": "When it breaks",
+      "description": "Fires on a Strand Destructible's own Events when it breaks into pieces. Other: what broke it.",
+      "icon": "brick-wall",
+      "summary": "When it breaks",
+      "params": []
+    }
+  ]
+}

@@ -32,44 +32,44 @@
       "engines": { "unity": { "package": "com.helixstudios.strand" } }
     },
     {
-      "id": "dialogue", "name": "Dialogue", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "dialogue", "name": "Dialogue", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Conversations as Strand Events: lines, choices with conditions, speakers and a dialogue box.",
       "icon": "messages-square", "color": "#F59E0B", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["story", "npc", "choices"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/dialogue",
-      "engines": { "unity": { "package": "com.helixstudios.strand.dialogue", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/dialogue/unity", "minStrand": "0.5.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.dialogue", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/dialogue/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "quest", "name": "Quests", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "quest", "name": "Quests", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Quests and tasks with progress, an on-screen tracker and a journal. Saved with the game.",
       "icon": "scroll-text", "color": "#EAB308", "category": "Narrative", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["missions", "objectives"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/quest",
-      "engines": { "unity": { "package": "com.helixstudios.strand.quest", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/quest/unity", "minStrand": "0.5.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.quest", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/quest/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "inventory", "name": "Inventory", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "inventory", "name": "Inventory", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Items, bags and an inventory window: pick up, use, move and save items.",
       "icon": "backpack", "color": "#A3E635", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["items", "equipment", "loot"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/inventory",
-      "engines": { "unity": { "package": "com.helixstudios.strand.inventory", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/inventory/unity", "minStrand": "0.5.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.inventory", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/inventory/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "stats", "name": "Stats", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "stats", "name": "Stats", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Health, stamina and other stats with modifiers, damage with defense, and timed effects.",
       "icon": "heart-pulse", "color": "#F87171", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["health", "damage", "rpg", "buffs"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/stats",
-      "engines": { "unity": { "package": "com.helixstudios.strand.stats", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/stats/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.stats", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/stats/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "behavior", "name": "Behavior", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "behavior", "name": "Behavior", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Agents with states, sight, hearing, movement and scored decisions: patrol, chase, search and flee, built from Events.",
       "icon": "bot", "color": "#2DD4BF", "category": "AI", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["ai", "npc", "state machine", "senses"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/behavior",
-      "engines": { "unity": { "package": "com.helixstudios.strand.behavior", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/behavior/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.behavior", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/behavior/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "character", "name": "Character", "version": "0.3.0-preview.1", "status": "available", "verified": true,
@@ -77,7 +77,7 @@
       "icon": "person-standing", "color": "#38BDF8", "category": "Gameplay", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["character controller", "platformer", "third person", "movement", "camera"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/character",
-      "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.character", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/character/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "traversal", "name": "Traversal", "version": "0.2.0-preview.1", "status": "available", "verified": true,
@@ -86,16 +86,16 @@
       "tags": ["climbing", "ledge", "zip line", "platformer", "parkour"],
       "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/traversal",
-      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.traversal", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/traversal/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "shooter", "name": "Shooter", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "id": "shooter", "name": "Shooter", "version": "0.2.0-preview.1", "status": "available", "verified": true,
       "summary": "Guns with ammo, reloading, spread, projectiles and blasts that deal damage through Stats.",
       "icon": "crosshair", "color": "#FB7185", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["guns", "combat", "shooter", "turret"],
       "dependencies": { "stats": "0.1.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/shooter",
-      "engines": { "unity": { "package": "com.helixstudios.strand.shooter", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/shooter/unity", "minStrand": "0.6.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.shooter", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/shooter/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "melee", "name": "Melee", "version": "0.2.0-preview.1", "status": "available", "verified": true,
@@ -104,15 +104,15 @@
       "tags": ["combat", "melee", "combo", "parry", "counter", "soulslike"],
       "dependencies": { "stats": "0.1.0-preview.1", "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/melee",
-      "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.melee", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/melee/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
-      "id": "camera", "name": "Camera", "version": "0.2.0-preview.2", "status": "available", "verified": true,
+      "id": "camera", "name": "Camera", "version": "0.3.0-preview.1", "status": "available", "verified": true,
       "summary": "Shot Cameras set up in the Inspector: third person, first person, lock-on, tracks, cutscenes, blends, shake and zoom.",
       "icon": "video", "color": "#818CF8", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
       "tags": ["camera", "cinematic", "third person", "lock-on", "first person", "camera shake"],
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/camera",
-      "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.camera", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/camera/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "locomotion", "name": "Locomotion", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -121,7 +121,7 @@
       "tags": ["locomotion", "third person", "strafe", "aiming", "overlay"],
       "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/locomotion",
-      "engines": { "unity": { "package": "com.helixstudios.strand.locomotion", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/locomotion/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.locomotion", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/locomotion/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "interaction", "name": "Interaction", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -130,7 +130,7 @@
       "tags": ["interaction", "third person", "pick up", "cover", "ik"],
       "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/interaction",
-      "engines": { "unity": { "package": "com.helixstudios.strand.interaction", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/interaction/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.interaction", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/interaction/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "ragdoll", "name": "Ragdoll", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -139,7 +139,7 @@
       "tags": ["ragdoll", "physics", "hit reaction", "third person"],
       "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/ragdoll",
-      "engines": { "unity": { "package": "com.helixstudios.strand.ragdoll", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/ragdoll/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.ragdoll", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/ragdoll/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "freeflow", "name": "Freeflow", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -148,7 +148,7 @@
       "tags": ["freeflow", "combat", "brawler", "counter", "combo"],
       "dependencies": { "stats": "0.1.0-preview.1", "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/freeflow",
-      "engines": { "unity": { "package": "com.helixstudios.strand.freeflow", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/freeflow/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.freeflow", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/freeflow/unity", "minStrand": "0.8.0-preview.1" } }
     },
     {
       "id": "mounts", "name": "Mounts", "version": "0.1.0-preview.1", "status": "available", "verified": true,
@@ -157,7 +157,34 @@
       "tags": ["mounts", "horse", "riding", "gallop", "whistle"],
       "dependencies": { "character": "0.3.0-preview.1" },
       "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/mounts",
-      "engines": { "unity": { "package": "com.helixstudios.strand.mounts", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/mounts/unity", "minStrand": "0.7.0-preview.1" } }
+      "engines": { "unity": { "package": "com.helixstudios.strand.mounts", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/mounts/unity", "minStrand": "0.8.0-preview.1" } }
+    },
+    {
+      "id": "perception", "name": "Perception", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Stealth senses: awareness from sight, light, noise, scent and touch, evidence and guards that alert each other.",
+      "icon": "eye", "color": "#F59E0B", "category": "AI", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["ai", "stealth", "senses", "awareness", "light"],
+      "dependencies": { "behavior": "0.1.0-preview.1", "character": "0.1.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/perception",
+      "engines": { "unity": { "package": "com.helixstudios.strand.perception", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/perception/unity", "minStrand": "0.8.0-preview.1" } }
+    },
+    {
+      "id": "destruction", "name": "Destruction", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Dismemberment and destructible objects: limbs cut off by hits, objects that shatter, explosive barrels.",
+      "icon": "bone", "color": "#E11D48", "category": "Combat", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["dismemberment", "destruction", "gore", "physics", "combat"],
+      "dependencies": { "stats": "0.1.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/destruction",
+      "engines": { "unity": { "package": "com.helixstudios.strand.destruction", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/destruction/unity", "minStrand": "0.8.0-preview.1" } }
+    },
+    {
+      "id": "vfx", "name": "VFX", "version": "0.1.0-preview.1", "status": "available", "verified": true,
+      "summary": "Death effects: the body breaks into translucent cubes that glitch, fall and go out like sparks.",
+      "icon": "sparkles", "color": "#E879F9", "category": "Presentation", "authors": ["Helix Studios"], "license": "MIT OR Apache-2.0",
+      "tags": ["vfx", "effects", "death", "glitch", "dissolve"],
+      "dependencies": { "stats": "0.1.0-preview.1" },
+      "repository": "https://github.com/helix-studios-oss/helix-strand", "docs": "https://github.com/helix-studios-oss/helix-strand/tree/main/modules/vfx",
+      "engines": { "unity": { "package": "com.helixstudios.strand.vfx", "git": "https://github.com/helix-studios-oss/helix-strand.git?path=/modules/vfx/unity", "minStrand": "0.8.0-preview.1" } }
     }
   ]
 }

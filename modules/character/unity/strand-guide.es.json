@@ -101,8 +101,7 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.action.push@1",
-        "demo:cloud-climb"
+        "character.action.push@1"
       ],
       "examples": [
         {
@@ -181,8 +180,7 @@
         "Puertas y portales a otra parte del nivel."
       ],
       "related": [
-        "character.action.walk-to@1",
-        "demo:cloud-climb"
+        "character.action.walk-to@1"
       ],
       "examples": [
         {
@@ -459,8 +457,7 @@
       ],
       "related": [
         "character.action.jump@1",
-        "character.event.on-jump@1",
-        "demo:cloud-climb"
+        "character.event.on-jump@1"
       ],
       "examples": [
         {
@@ -1005,6 +1002,11 @@
         "demo:character"
       ]
     }
+  ],
+  "glossary": [
+    {"id": "action-set", "term": "Action Set", "definition": "Un asset con las acciones que un personaje puede hacer: esquivar, rodar, saludar. Varios personajes pueden compartirlo.", "more": "topic:character-movement"},
+    {"id": "stance", "term": "Postura", "definition": "Cómo lleva el cuerpo el personaje: de pie, agachado o cuerpo a tierra. Cambia su altura y su velocidad.", "aliases": ["stance"], "more": "topic:character-movement"},
+    {"id": "ik", "term": "IK", "definition": "Cinemática inversa: llevar una mano o un pie a un punto y que el brazo o la pierna acompañen.", "aliases": ["cinemática inversa"], "more": "topic:character-movement"}
   ],
   "lessons": [
     {

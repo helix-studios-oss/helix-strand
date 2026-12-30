@@ -22,14 +22,14 @@ package, the legacy Input Manager, or both.
 
 1. **Window > Package Manager > + > Add package from git URL…** and paste
    `https://github.com/helix-studios-oss/helix-strand.git?path=/engines/unity/com.helixstudios.strand`.
-   Or **Install package from tarball…** with `com.helixstudios.strand-0.7.0-preview.1.tgz`, or
+   Or **Install package from tarball…** with `com.helixstudios.strand-0.8.0-preview.1.tgz`, or
    **Install package from disk…** and the folder's `package.json`.
 2. When it compiles, the **Tools > Strand** menu appears.
 
 ## 2. Try the demo
 
 1. **Tools > Strand > Demos > Basics: Door and Key** creates and opens
-   `Assets/Strand Demos/Scenes/1 Basics.unity`.
+   `Assets/Strand Modules/Basics/Basics.unity`.
 2. Press **Play** and try:
    - **Space** without the key: the door is locked (sound and message).
    - **K**: you pick up the key. The lamp turns from red to green **on its own**, because it reacts
@@ -53,7 +53,7 @@ package, the legacy Input Manager, or both.
 | Door › Open the door | On press Space | *If* `hasKey`: open, wait, close. *Else*: locked sound and a shake |
 
 `hasKey` starts as `false` thanks to the **Global Variables** asset in
-`Assets/Strand Demos/1 Basics/Resources`. Key and Door have **Save State**, which is why F5/F9 remember them.
+`Assets/Strand Modules/Basics/Resources`. Key and Door have **Save State**, which is why F5/F9 remember them.
 
 ## 4. Your first Event: a jumping cube
 
@@ -77,13 +77,10 @@ change** `jumps` → *Show message* with **ƒ Join text** (`Jumps: ` + **ƒ Run 
   Registry, where you can install Inventory, Quests and Dialogue.
 - **Tools > Strand > Guide**: every node with what it is for, when to use it and examples you can add
   with one click; concepts, recipes, a glossary and step-by-step lessons, in English and Spanish.
-- **Tools > Strand > Demos**: Basics (this demo), Intermediate (Trivia Rush, a quiz with a timer)
-  and Advanced (Nebula Run, a vertical space shooter). Each module package adds its own demos: games
-  that mix modules (The Mushroom Gate, The Night Watch, Cloud Climb, Arena Trial, the camera park)
-  and one scene per module (Modules > Core, Character, Camera, Behavior, Shooter, Melee, Stats…).
-  Every demo has a **guided tour** in the Guide, under *Demo tours*: it opens the demo, presses Play
-  and walks you through the objects that matter. The full list with every tour is in `demos.md`
-  (**Tools > Strand > Help > Demos and Tours**).
+- **Tools > Strand > Demos**: Basics (this demo) and one scene per module package (Modules > Character, Camera,
+  Behavior, Shooter, Melee, Stats…). Every demo has a **guided tour** in the Guide, under *Demo tours*: it opens
+  the demo, presses Play and walks you through the objects that matter. The full list with every tour is in
+  `demos.md` (**Tools > Strand > Help > Demos and Tours**).
 - **Tools > Strand > Help**: how the Module Registry works and how to write your own module.
 
 ## 6. Run the tests in Unity (optional)

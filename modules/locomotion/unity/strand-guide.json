@@ -14,7 +14,8 @@
       "related": [
         "locomotion.state.gait-is@1",
         "locomotion.event.on-gait-change@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ],
       "examples": [
         {
@@ -83,7 +84,8 @@
         "locomotion.action.next-overlay@1",
         "locomotion.state.overlay-is@1",
         "locomotion.event.on-overlay-change@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ],
       "examples": [
         {
@@ -197,7 +199,8 @@
       ],
       "related": [
         "locomotion.state.gait-is@1",
-        "topic:locomotion"
+        "topic:locomotion",
+        "demo:locomotion"
       ]
     },
     "locomotion.event.on-aim@1": {
@@ -246,7 +249,52 @@
         "locomotion.action.set-gait@1",
         "locomotion.action.aim@1",
         "locomotion.action.set-overlay@1",
-        "topic:character-movement"
+        "topic:character-movement",
+        "demo:locomotion"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "gait", "term": "Gait", "definition": "How fast the character goes: walk, run or sprint. Each has a top speed forwards, sideways and backwards.", "more": "topic:locomotion"},
+    {"id": "overlay", "term": "Overlay", "definition": "A pose laid over the upper body while the legs keep walking: holding a rifle, a box, a torch.", "more": "topic:locomotion"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-locomotion",
+      "title": "Gaits and overlays",
+      "icon": "footprints",
+      "order": 28,
+      "summary": "Walk, run and sprint, strafe with the camera, aim, and hold a rifle or a pistol.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:locomotion",
+          "action": "open-demo:locomotion"
+        },
+        {
+          "text": "Press Play and try it: **1** walks, **2** runs, **Shift** sprints, **R** turns with the camera and **Q** changes what it holds. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Player**. **1** and **2** run [[node:locomotion.action.set-gait@1]]; [[node:locomotion.event.on-gait-change@1]] tells the rest of the game.",
+          "check": "selection:node:locomotion.action.set-gait@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "In its **Strand Locomotion**, open *Gaits*. Each gait has a speed forward, sideways and back: change one while it plays.",
+          "check": "manual",
+          "action": "select:Player"
+        },
+        {
+          "text": "Open *Overlays*. The rifle and the pistol are assets: a clip for the upper body and the object in the hand, over the same legs. Double-click one to see it.",
+          "check": "manual",
+          "action": "select:Player"
+        },
+        {
+          "text": "Read [[topic:locomotion]]. Try it: add a third overlay with a clip of your own.",
+          "check": "manual"
+        }
       ]
     }
   ]

@@ -104,12 +104,12 @@ Conditions and Signals return a default unless you give a value in `stubs`, for 
 dotnet test tools/mcp/Strand.Mcp.Tests
 ```
 
-The tests check every guide example and demo Event against the catalog, play the Trivia Rush demo
+The tests check every guide example and demo Event against the catalog, play small games (`Strand.Mcp.Tests/Scenarios`)
 in the simulator, compile the scaffolded code with Roslyn and talk to the server over stdio.
 
 After changing Unity nodes, refresh the snapshot: open a project with the package, then copy its
 `Library/Strand/catalog.json` over `engines/unity/catalog/unity.catalog.json` (keep the `engine`,
-`package` and `version` fields). For Godot, export the catalog with the Godot test runner and
+`package` and `version` fields, and leave out the nodes that a `modules/*/*.catalog.json` has). For Godot, export the catalog with the Godot test runner and
 `python3 tools/godot/catalog.py` (see [engines/godot](../../engines/godot/)); CI checks it. The Stage
 snapshot is rewritten by `STRAND_UPDATE_SNAPSHOTS=1 dotnet test engines/stage/Strand.Stage.Tests`, and the
 Unreal catalog by `python3 tools/unreal/make_catalog.py` (its source). A test

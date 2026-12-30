@@ -392,9 +392,9 @@ namespace Strand.Unity.Editing
             grid.style.flexDirection = FlexDirection.Row;
             grid.style.flexWrap = Wrap.Wrap;
             grid.Add(Tile("book-marked", S.BrandLight, T("Glossary", "Glosario"),
-                T($"{book.Terms.Count} terms explained, from Args to While.", $"{book.Terms.Count} términos explicados, de Args a While."), "glossary"));
+                T($"{book.Terms.Count} terms explained, from the core and your modules.", $"{book.Terms.Count} términos explicados, del núcleo y de tus módulos."), "glossary"));
             int demos = StrandDemos.All.Count;
-            grid.Add(Tile("gamepad-2", S.Accent(NodeKind.Trigger), "Demos",
+            if (demos > 0) grid.Add(Tile("gamepad-2", S.Accent(NodeKind.Trigger), "Demos",
                 tours > 0
                     ? T($"{demos} scenes made only with Strand, {tours} with a guided tour.", $"{demos} escenas hechas solo con Strand, {tours} con recorrido guiado.")
                     : T($"{demos} scenes made only with Strand.", $"{demos} escenas hechas solo con Strand."), "demos"));
@@ -823,40 +823,20 @@ namespace Strand.Unity.Editing
                 T("Scenes made only with Strand Events. Open one, press Play, then select objects to read their Events. Installed modules add their own demos here. A demo with a guided tour walks you through it step by step.",
                   "Escenas hechas solo con Strand Events. Abrí una, dale Play y seleccioná objetos para leer sus Events. Los módulos instalados suman sus propias demos acá. Una demo con recorrido guiado te lleva paso a paso."), null));
             var book = GuideLibrary.Current;
-            // First the three games that teach Strand, then games that mix modules, then one scene per module.
-            int Section(StrandDemoInfo d) => d.Level != "modules" ? 0 : d.ScenePath.StartsWith(DemoLayout.Root + "/Modules/", StringComparison.Ordinal) ? 2 : 1;
-            int LevelRank(string level) => level == "basics" ? 0 : level == "intermediate" ? 1 : 2;
             var demos = new List<StrandDemoInfo>(StrandDemos.All);
-            demos.Sort((a, b) => Section(a) != Section(b) ? Section(a).CompareTo(Section(b))
-                : LevelRank(a.Level) != LevelRank(b.Level) ? LevelRank(a.Level).CompareTo(LevelRank(b.Level))
-                : string.CompareOrdinal(a.Title, b.Title));
-            int section = -1;
-            foreach (var demo in demos)
-            {
-                var d = demo;
-                if (Section(d) != section)
-                {
-                    section = Section(d);
-                    view.Add(section == 0 ? SectionTitle(T("Learn Strand", "Aprender Strand"), "graduation-cap", S.Running)
-                        : section == 1 ? SectionTitle(T("Games with modules", "Juegos con módulos"), "gamepad-2", S.BrandLight)
-                        : SectionTitle(T("One scene per module", "Una escena por módulo"), "package", S.ForTheme(S.Hex("#A78BFA"))));
-                }
-                view.Add(DemoCard(book, d, true));
-            }
+            demos.Sort((a, b) => string.CompareOrdinal(a.Title, b.Title));
+            foreach (var demo in demos) view.Add(DemoCard(book, demo, true));
         }
 
         VisualElement DemoCard(GuideBook book, StrandDemoInfo d, bool linkTitle)
         {
             var card = Card();
             var top = S.Row();
-            top.Add(StrandIcons.Badge(d.Icon, LevelColor(d.Level), 34));
+            top.Add(StrandIcons.Badge(d.Icon, S.ForTheme(S.Hex("#A78BFA")), 34));
             var titles = new VisualElement();
             titles.style.marginLeft = 10;
             titles.style.flexShrink = 1;
-            var titleRow = S.Row();
-            titleRow.Add(Title(d.Title, 15));
-            titleRow.Add(S.Chip(LevelName(d.Level), LevelColor(d.Level)));
-            titles.Add(titleRow);
+            titles.Add(Title(d.Title, 15));
             titles.Add(Muted(d.Summary, 12));
             top.Add(titles);
             card.Add(top);
@@ -1462,22 +1442,6 @@ namespace Strand.Unity.Editing
             ParamType.Object => T("Object", "Objeto"),
             ParamType.Asset => "Asset",
             _ => T("Any value", "Cualquier valor"),
-        };
-
-        static string LevelName(string level) => level switch
-        {
-            "basics" => "Basics",
-            "intermediate" => T("Intermediate", "Intermedio"),
-            "modules" => T("Modules", "Módulos"),
-            _ => T("Advanced", "Avanzado"),
-        };
-
-        static Color LevelColor(string level) => level switch
-        {
-            "basics" => S.ForTheme(S.Hex("#4ADE80")),
-            "intermediate" => S.ForTheme(S.Hex("#F5B040")),
-            "modules" => S.ForTheme(S.Hex("#A78BFA")),
-            _ => S.ForTheme(S.Hex("#F87171")),
         };
     }
 }

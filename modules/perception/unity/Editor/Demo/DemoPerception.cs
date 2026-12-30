@@ -21,8 +21,8 @@ namespace Strand.Modules.Perception.Demo
     static class DemoPerception
     {
         const string Id = "perception";
-        const string Folder = DemoLayout.Root + "/Modules/Perception";
-        const string Scene = DemoLayout.Root + "/Modules/Perception.unity";
+        const string Folder = DemoLayout.Root + "/Perception";
+        const string Scene = Folder + "/Perception.unity";
         const string Data = "Packages/com.helixstudios.strand.perception/Editor/Demo/Data/perception.json";
         // The same bindings as the Whistle and Restart Events in Data/perception.json.
         const string Whistle = "<Keyboard>/q|<Gamepad>/buttonNorth";
@@ -39,7 +39,6 @@ namespace Strand.Modules.Perception.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "eye",
                 TitleEn = "Module: Perception",
                 TitleEs = "Módulo: Perception",
@@ -148,7 +147,7 @@ namespace Strand.Modules.Perception.Demo
             din.Din = 0.85f;
 
             // ---- the player: leaves a scent trail for the tracker
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", new Vector3(0, 0, -9.2f), new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -191,13 +190,13 @@ namespace Strand.Modules.Perception.Demo
             }
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Perception",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run (loud)"),
-                DemoCharacter.HelpRow.Of(walking?.crouch ?? "", "crouch (quiet, hidden in grass)"),
-                DemoCharacter.HelpRow.Of(Whistle, "whistle: lure a guard"),
-                DemoCharacter.HelpRow.Of(Restart, "restart"),
-                DemoCharacter.HelpRow.Words("Goal", "steal the gem, back to the gate"));
+            DemoHelp.Show("Perception",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run (loud)"),
+                HelpRow.Of(walking?.crouch ?? "", "crouch (quiet, hidden in grass)"),
+                HelpRow.Of(Whistle, "whistle: lure a guard"),
+                HelpRow.Of(Restart, "restart"),
+                HelpRow.Words("Goal", "steal the gem, back to the gate"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
             b.SaveScene(scene, Scene);
@@ -278,7 +277,7 @@ namespace Strand.Modules.Perception.Demo
             guard.tag = "Untagged";   // the demo character prefab is tagged Player
             guard.transform.rotation = Quaternion.Euler(0, facing, 0);
             guard.GetComponent<StrandCharacter>().PlayerControlled = false;
-            if (prefab != null) Tint(b, guard, name, color);
+            if (prefab != null && !DemoCast.Dress(guard, smell ? "Boss" : "Enemy")) Tint(b, guard, name, color);
             var agent = guard.AddComponent<StrandAgent>();
             agent.StartState = state;
             var senses = guard.AddComponent<StrandPerception>();

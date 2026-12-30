@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.1.0-preview.1] - Unreleased
+## [0.1.0-preview.1] - 2026-12-30
 
-First version. Needs Strand 0.7 and Strand Stats 0.1.
+First version. Needs Strand 0.8 and Strand Stats 0.1.
 
 - **Strand Dismember**, on a character with a humanoid model: **Limbs** (which come off, which are
   lethal), **Hits** (cut when wounded enough, only with the killing blow, or never; limb health,

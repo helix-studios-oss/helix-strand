@@ -7,6 +7,7 @@
         "HelixStudios.Strand.Editor",
         "HelixStudios.Strand.Character",
         "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character.Demo.Editor",
         "HelixStudios.Strand.Traversal",
         "HelixStudios.Strand.Traversal.Core"
     ],

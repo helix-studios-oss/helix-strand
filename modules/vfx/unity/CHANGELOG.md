@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.1.0-preview.1] - Unreleased
+## [0.1.0-preview.1] - 2026-12-30
 
-First version. Needs Strand 0.7 and Strand Stats 0.1.
+First version. Needs Strand 0.8 and Strand Stats 0.1.
 
 - **Strand Death Effect**, on a character or an NPC: plays an effect made from its body as it is
   posed when it dies. Sections **When** (health runs out or only from Events, the Strand Stats it

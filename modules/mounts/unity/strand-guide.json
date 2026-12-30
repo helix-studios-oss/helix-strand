@@ -14,7 +14,8 @@
       "related": [
         "mounts.rider.get-off@1",
         "mounts.event.on-mount@1",
-        "topic:mounts"
+        "topic:mounts",
+        "demo:mounts"
       ],
       "examples": [
         {
@@ -70,7 +71,8 @@
       ],
       "related": [
         "mounts.event.on-call@1",
-        "mounts.mount.is@1"
+        "mounts.mount.is@1",
+        "demo:mounts"
       ]
     },
     "mounts.rider.is@1": {
@@ -189,7 +191,8 @@
       ],
       "related": [
         "mounts.event.on-dismount@1",
-        "mounts.rider.get-on@1"
+        "mounts.rider.get-on@1",
+        "demo:mounts"
       ]
     },
     "mounts.event.on-dismount@1": {
@@ -237,7 +240,8 @@
         "> Args: `gait`, `from`."
       ],
       "related": [
-        "mounts.mount.gait@1"
+        "mounts.mount.gait@1",
+        "demo:mounts"
       ]
     },
     "mounts.event.on-jump@1": {
@@ -297,7 +301,47 @@
       "related": [
         "mounts.rider.get-on@1",
         "mounts.rider.call@1",
-        "mounts.mount.is@1"
+        "mounts.mount.is@1",
+        "demo:mounts"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "mount", "term": "Mount", "definition": "What a character rides: a horse, a bike. It has its own speeds, turns and jumps.", "more": "topic:mounts"},
+    {"id": "rider", "term": "Rider", "definition": "The character on a mount. While it rides, its buttons drive the mount.", "more": "topic:mounts"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-mounts",
+      "title": "Riding",
+      "icon": "bike",
+      "order": 29,
+      "summary": "A bike to get on, ride, jump with, leave and whistle for.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:mounts",
+          "action": "open-demo:mounts"
+        },
+        {
+          "text": "Press Play and try it: **E** gets on and off, **Shift** speeds up, **Space** jumps and **U** whistles for the bike. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Hover Bike**. **Strand Mount** has its gaits, its turning and the points for the rider's hands and feet; [[node:mounts.event.on-gait@1]] fires when it goes from one gait to the next.",
+          "check": "selection:node:mounts.event.on-gait@1",
+          "action": "select:Hover Bike"
+        },
+        {
+          "text": "Select **Player**. **Strand Rider** has the keys; [[node:mounts.event.on-mount@1]] and [[node:mounts.event.on-dismount@1]] say when it is on or off.",
+          "check": "selection:node:mounts.event.on-mount@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Read [[topic:mounts]]. Try it: in *Gaits* of the bike, raise *Gallop Speed*, or put your own model under it.",
+          "check": "manual"
+        }
       ]
     }
   ]

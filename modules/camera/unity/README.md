@@ -6,7 +6,7 @@ shots and go back, with blends, wall avoidance, shake, kick and zoom. An officia
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + >
+Strand 0.8.0-preview.1 or newer must be installed first. Then, in **Window > Package Manager > + >
 Install package from git URL**:
 
 ```
@@ -53,10 +53,9 @@ Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start wi
 
 ## Demo
 
-**Tools > Strand > Demos > Camera: Camera Tour** (needs the Character module): a park with a
-station for each type of shot, lock-on, aiming, first person, an animation shot over the gate and a
-pad that shakes the camera. It builds its scene in `Assets/Strand Demos/8 Camera`; every shot in it
-is a Shot Camera you can open in the Inspector.
+**Tools > Strand > Demos > Modules > Camera** (needs the Character module): third person, first person, top
+down, a fixed side shot, an orbit and a lock-on around one platform, with blends, zoom, shoulder switch,
+shake and kick. Every shot in it is a Shot Camera you can open in the Inspector.
 
 ## Spec
 

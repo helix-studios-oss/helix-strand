@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b4e00a2fbe0a7651822462e8d91b0c, type: 3}
+  m_Name: Tom's Glasses
+  m_EditorClassIdentifier: HelixStudios.Strand.Quests::Strand.Modules.Quests.StrandQuest
+  id: toms-glasses
+  title: Tom's Glasses
+  description: Old Tom lost his glasses and can barely see the plaza.
+  tasks:
+  - id: find
+    title: Find Tom's glasses
+    description: He was smelling the flowers in Ivy's garden this morning.
+    required: 1
+    optional: 0
+    parent: 
+    subtasks: 0
+    hidden: 0
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  - id: bring
+    title: Give them back to Tom
+    description: He sits on the bench by the fountain.
+    required: 1
+    optional: 0
+    parent: 
+    subtasks: 0
+    hidden: 0
+    variable: 
+    color: {r: 0, g: 0, b: 0, a: 0}
+    icon: {fileID: 0}
+  order: 1
+  completesByItself: 1
+  hidden: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
+  icon: {fileID: 0}

@@ -14,7 +14,8 @@
       "related": [
         "freeflow.fighter.is@1",
         "freeflow.event.on-hit@1",
-        "topic:freeflow"
+        "topic:freeflow",
+        "demo:freeflow"
       ],
       "examples": [
         {
@@ -74,7 +75,8 @@
       ],
       "related": [
         "freeflow.fighter.best-combo@1",
-        "freeflow.event.on-combo@1"
+        "freeflow.event.on-combo@1",
+        "demo:freeflow"
       ]
     },
     "freeflow.fighter.best-combo@1": {
@@ -195,7 +197,8 @@
       ],
       "related": [
         "freeflow.event.on-hurt@1",
-        "freeflow.fighter.combo@1"
+        "freeflow.fighter.combo@1",
+        "demo:freeflow"
       ]
     },
     "freeflow.event.on-hurt@1": {
@@ -307,7 +310,8 @@
       ],
       "related": [
         "freeflow.event.on-fight-start@1",
-        "freeflow.fighter.best-combo@1"
+        "freeflow.fighter.best-combo@1",
+        "demo:freeflow"
       ]
     }
   },
@@ -330,7 +334,53 @@
       "related": [
         "freeflow.fighter.press@1",
         "freeflow.event.on-hit@1",
-        "topic:melee-combat"
+        "topic:melee-combat",
+        "demo:freeflow"
+      ]
+    }
+  ],
+  "glossary": [
+    {"id": "fighter", "term": "Fighter", "definition": "The character who fights several enemies at once: each strike glides to the enemy it points at.", "more": "topic:freeflow"},
+    {"id": "counter", "term": "Counter", "definition": "Answering a warned attack just before it lands. It stops the blow and hits back.", "more": "topic:freeflow"},
+    {"id": "takedown", "term": "Takedown", "definition": "A blow that ends an enemy at once. It is earned with a long enough combo.", "more": "topic:freeflow"}
+  ],
+  "lessons": [
+    {
+      "id": "tour-freeflow",
+      "title": "One against four",
+      "icon": "swords",
+      "order": 30,
+      "summary": "Strike, counter, dodge and build a combo, with two punches.",
+      "steps": [
+        {
+          "text": "Open the demo. The first time, it builds the scene for you.",
+          "check": "demo:freeflow",
+          "action": "open-demo:freeflow"
+        },
+        {
+          "text": "Press Play and try it: point at an enemy with **WASD** and strike with the **left mouse**; when a mark shows over a head, counter with the **right mouse** or dodge with **Alt**. The panel on the left lists every key. Keep it playing for the next steps.",
+          "check": "playing",
+          "action": "play"
+        },
+        {
+          "text": "Select **Player**. In its **Strand Freeflow Fighter**, *Moves* says which state each blow plays and at what second it lands. Its Events only show the combo: [[node:freeflow.event.on-hit@1]] and [[node:freeflow.fighter.combo@1]].",
+          "check": "selection:node:freeflow.event.on-hit@1",
+          "action": "select:Player"
+        },
+        {
+          "text": "Select **Fight**. The enemies are its children, and **Strand Freeflow Director** gives them turns to attack. [[node:freeflow.event.on-fight-end@1]] starts it again.",
+          "check": "selection:node:freeflow.event.on-fight-end@1",
+          "action": "select:Fight"
+        },
+        {
+          "text": "Select **Enemy 1**. Its **Strand Freeflow Enemy** has its health, how close it circles and the blow it throws.",
+          "check": "manual",
+          "action": "select:Enemy 1"
+        },
+        {
+          "text": "Read [[topic:freeflow]]. Try it: raise *Max Attackers* in the director's *Turns*.",
+          "check": "manual"
+        }
       ]
     }
   ]

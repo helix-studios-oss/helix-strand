@@ -23,16 +23,7 @@ namespace HelixStudios.Strand.DevTools
         // ---------------------------------------------------------------- demos
 
         [MenuItem(Menu + "Demos/Open Basics", priority = 25)] static void OpenBasics() => OpenDemo("basics", false);
-        [MenuItem(Menu + "Demos/Open Trivia", priority = 26)] static void OpenQuiz() => OpenDemo("quiz", false);
-        [MenuItem(Menu + "Demos/Open Shooter", priority = 27)] static void OpenShooter() => OpenDemo("shooter", false);
         [MenuItem(Menu + "Demos/Rebuild Basics", priority = 40)] static void RebuildBasics() => OpenDemo("basics", true);
-        [MenuItem(Menu + "Demos/Rebuild Trivia", priority = 41)] static void RebuildQuiz() => OpenDemo("quiz", true);
-        [MenuItem(Menu + "Demos/Rebuild Shooter", priority = 42)] static void RebuildShooter() => OpenDemo("shooter", true);
-        [MenuItem(Menu + "Demos/Rebuild Mushroom Gate", priority = 43)] static void RebuildVillage() => OpenDemo("mushroom-gate", true);
-        [MenuItem(Menu + "Demos/Rebuild Night Watch", priority = 44)] static void RebuildNightWatch() => OpenDemo("night-watch", true);
-        [MenuItem(Menu + "Demos/Rebuild Cloud Climb", priority = 45)] static void RebuildCloudClimb() => OpenDemo("cloud-climb", true);
-        [MenuItem(Menu + "Demos/Rebuild Arena Trial", priority = 46)] static void RebuildArena() => OpenDemo("arena-trial", true);
-        [MenuItem(Menu + "Demos/Rebuild Camera Tour", priority = 47)] static void RebuildCameraTour() => OpenDemo("camera-tour", true);
 
         static void OpenDemo(string id, bool rebuild)
         {
@@ -41,7 +32,7 @@ namespace HelixStudios.Strand.DevTools
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.isDirty)
             {
-                if (scene.path.StartsWith("Assets/Strand Demo", StringComparison.Ordinal)) EditorSceneManager.SaveScene(scene);
+                if (scene.path.StartsWith("Assets/Strand Modules", StringComparison.Ordinal)) EditorSceneManager.SaveScene(scene);
                 else { Debug.LogWarning("[Strand Dev] The open scene has unsaved changes and is not a demo: save it first."); return; }
             }
             var demos = WindowCapture.FindType("Strand.Unity.Editing.StrandDemos");
@@ -60,17 +51,7 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Select/Key", priority = 31)] static void SelectKey() => Select("Key");
         [MenuItem(Menu + "Select/Lamp", priority = 32)] static void SelectLamp() => Select("Lamp");
         [MenuItem(Menu + "Select/Game", priority = 33)] static void SelectGame() => Select("Game");
-        [MenuItem(Menu + "Select/Timer", priority = 45)] static void SelectTimer() => Select("Timer");
-        [MenuItem(Menu + "Select/Answer 1", priority = 46)] static void SelectAnswer() => Select("Answer 1");
-        [MenuItem(Menu + "Select/Question 1", priority = 47)] static void SelectQuestion() => Select("Question 1");
-        [MenuItem(Menu + "Select/Ship", priority = 60)] static void SelectShip() => Select("Ship");
-        [MenuItem(Menu + "Select/Spawner", priority = 61)] static void SelectSpawner() => Select("Spawner");
-        [MenuItem(Menu + "Select/Score Label", priority = 62)] static void SelectScore() => Select("Score Label");
-        [MenuItem(Menu + "Select/Prefab Enemy Drone", priority = 63)] static void SelectDrone() => SelectAsset("Assets/Strand Demos/3 Advanced/Prefabs/Enemy Drone.prefab");
-        [MenuItem(Menu + "Select/Prefab Power Up", priority = 64)] static void SelectPowerUp() => SelectAsset("Assets/Strand Demos/3 Advanced/Prefabs/Power Up.prefab");
-        [MenuItem(Menu + "Select/Basics Globals", priority = 80)] static void SelectBasicsGlobals() => SelectAsset("Assets/Strand Demos/1 Basics/Resources/Basics Globals.asset");
-        [MenuItem(Menu + "Select/Trivia Globals", priority = 81)] static void SelectTriviaGlobals() => SelectAsset("Assets/Strand Demos/2 Intermediate/Resources/Trivia Rush Globals.asset");
-        [MenuItem(Menu + "Select/Shooter Globals", priority = 82)] static void SelectShooterGlobals() => SelectAsset("Assets/Strand Demos/3 Advanced/Resources/Nebula Run Globals.asset");
+        [MenuItem(Menu + "Select/Basics Globals", priority = 80)] static void SelectBasicsGlobals() => SelectAsset("Assets/Strand Modules/Basics/Resources/Basics Globals.asset");
 
         static void SelectAsset(string path)
         {
@@ -403,30 +384,6 @@ namespace HelixStudios.Strand.DevTools
         [MenuItem(Menu + "Press/V", priority = 81)] static void PressV() => Press("<Keyboard>/v");
         [MenuItem(Menu + "Press/X", priority = 82)] static void PressX() => Press("<Keyboard>/x");
         [MenuItem(Menu + "Press/Left Alt", priority = 83)] static void PressAlt() => Press("<Keyboard>/leftAlt");
-        [MenuItem(Menu + "Teleport/Start", priority = 1)] static void TpStart() => Teleport(new Vector3(0, 0, -9), 0);
-        [MenuItem(Menu + "Teleport/Boom Pad", priority = 2)] static void TpPad() => Teleport(new Vector3(5, 0, -4), 0);
-        [MenuItem(Menu + "Teleport/Tower Zone", priority = 3)] static void TpTower() => Teleport(new Vector3(-12, 0, 4), -90);
-        [MenuItem(Menu + "Teleport/Gallery Zone", priority = 4)] static void TpGallery() => Teleport(new Vector3(14, 0, 14), 0);
-        [MenuItem(Menu + "Teleport/Totem Zone", priority = 5)] static void TpTotems() => Teleport(new Vector3(-13, 0, 21), 0);
-        [MenuItem(Menu + "Teleport/Lever", priority = 6)] static void TpLever() => Teleport(new Vector3(0, 0, 29), 0);
-        [MenuItem(Menu + "Teleport/Beacon", priority = 7)] static void TpBeacon() => Teleport(new Vector3(0, 0, 49), 0);
-        [MenuItem(Menu + "Teleport/Main Path", priority = 8)] static void TpPath() => Teleport(new Vector3(0, 0, 12), 0);
-        [MenuItem(Menu + "Teleport/Lookout", priority = 9)] static void TpLookout() => Teleport(new Vector3(-18, 0.2f, -8), 0);
-
-        /// <summary>Camera Tour helper: moves the Player (CharacterController off while moving) and faces it by yaw.</summary>
-        static void Teleport(Vector3 at, float yaw)
-        {
-            if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }
-            var player = Find("Player");
-            if (player == null) { Debug.LogWarning("[Strand Dev] No Player"); return; }
-            var controller = player.GetComponent<CharacterController>();
-            bool was = controller != null && controller.enabled;
-            if (controller != null) controller.enabled = false;
-            player.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            if (controller != null) controller.enabled = was;
-            Physics.SyncTransforms();
-            Debug.Log(FormattableString.Invariant($"[Strand Dev] Teleported the Player to ({at.x:0.#}, {at.y:0.#}, {at.z:0.#})"));
-        }
 
         /// <summary>Camera module: the current shot, blending, and where the main camera is.</summary>
         [MenuItem(Menu + "Log Camera State", priority = 126)]
@@ -529,7 +486,7 @@ namespace HelixStudios.Strand.DevTools
         static readonly string[] Enemies = { "Goblin 1", "Goblin 2", "Goblin 3", "Brute", "Tower" };
         static readonly string[] Wasd = { "<Keyboard>/w", "<Keyboard>/a", "<Keyboard>/s", "<Keyboard>/d" };
 
-        /// <summary>Arena Trial helper: walks the Player to the nearest living enemy (camera-relative WASD) and attacks.</summary>
+        /// <summary>Walks the Player to the nearest living enemy (camera-relative WASD) and attacks.</summary>
         static void StartFight(float seconds)
         {
             if (!EditorApplication.isPlaying) { Debug.LogWarning("[Strand Dev] Enter Play mode first."); return; }

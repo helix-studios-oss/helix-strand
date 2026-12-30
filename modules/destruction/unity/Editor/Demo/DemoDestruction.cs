@@ -25,8 +25,8 @@ namespace Strand.Modules.Destruction.Demo
     static class DemoDestruction
     {
         const string Id = "destruction";
-        const string Folder = DemoLayout.Root + "/Modules/Destruction";
-        const string Scene = DemoLayout.Root + "/Modules/Destruction.unity";
+        const string Folder = DemoLayout.Root + "/Destruction";
+        const string Scene = Folder + "/Destruction.unity";
         const string Data = "Packages/com.helixstudios.strand.destruction/Editor/Demo/Data/destruction.json";
         // Borrowed third-party models in a private local package: never published. Without it, a box blade.
         const string BorrowedSword = "Packages/com.helixstudios.strand.borrowed/Models/SM_Wep_Sword_01.fbx";
@@ -44,7 +44,6 @@ namespace Strand.Modules.Destruction.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "bone",
                 TitleEn = "Module: Destruction",
                 TitleEs = "Módulo: Destruction",
@@ -73,7 +72,7 @@ namespace Strand.Modules.Destruction.Demo
             new GameObject("Game");
 
             // ---- the player: a sword with empty hands, three guns on 1 to 3
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", new Vector3(0, 0, -5), new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -188,22 +187,22 @@ namespace Strand.Modules.Destruction.Demo
 
             var walking = character.Player as PlayerDirectional;
             var melee = player.GetComponent<StrandMelee>();
-            DemoCharacter.Help("Destruction",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(walking?.run ?? "", "run (hold)"),
-                DemoCharacter.HelpRow.Of(walking?.jump ?? "", "jump"),
-                DemoCharacter.HelpRow.Of(melee.AttackInput, "sword: slash (again: combo)"),
-                DemoCharacter.HelpRow.Of(melee.BlockInput, "sword: block"),
-                DemoCharacter.HelpRow.Words("1 / 2 / 3", "pistol / shotgun / launcher"),
-                DemoCharacter.HelpRow.Words("Same key", "back to the sword"),
-                DemoCharacter.HelpRow.Of(pistol.FireInput, "gun: fire"),
-                DemoCharacter.HelpRow.Of(pistol.AimInput, "gun: aim (hold)"),
-                DemoCharacter.HelpRow.Of(pistol.ReloadInput, "gun: reload"),
-                DemoCharacter.HelpRow.Words("Limbs", "wounded enough: off"),
-                DemoCharacter.HelpRow.Words("Barrels", "explode"),
-                DemoCharacter.HelpRow.Words("Walls", "break bit by bit"),
-                DemoCharacter.HelpRow.Of(Restart, "restart"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/escape", "free the cursor"));
+            DemoHelp.Show("Destruction",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(walking?.run ?? "", "run (hold)"),
+                HelpRow.Of(walking?.jump ?? "", "jump"),
+                HelpRow.Of(melee.AttackInput, "sword: slash (again: combo)"),
+                HelpRow.Of(melee.BlockInput, "sword: block"),
+                HelpRow.Words("1 / 2 / 3", "pistol / shotgun / launcher"),
+                HelpRow.Words("Same key", "back to the sword"),
+                HelpRow.Of(pistol.FireInput, "gun: fire"),
+                HelpRow.Of(pistol.AimInput, "gun: aim (hold)"),
+                HelpRow.Of(pistol.ReloadInput, "gun: reload"),
+                HelpRow.Words("Limbs", "wounded enough: off"),
+                HelpRow.Words("Barrels", "explode"),
+                HelpRow.Words("Walls", "break bit by bit"),
+                HelpRow.Of(Restart, "restart"),
+                HelpRow.Of("<Keyboard>/escape", "free the cursor"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
             // Silent, as every module demo: no clips anywhere (guns, steps, the HUD).
@@ -220,7 +219,7 @@ namespace Strand.Modules.Destruction.Demo
         }
 
         /// <summary>
-        /// A Strand Melee with one sword in the right hand (the borrowed Synty sword, else a box blade), out from the start
+        /// A Strand Melee with one sword in the right hand (the project's sword when it has one, else a box blade), out from the start
         /// and never put away by itself; the demo character's Animator plays its Slash, Slash 2 and Slash 3.
         /// </summary>
         static void Sword(DemoBuilder b, GameObject player)
@@ -250,7 +249,7 @@ namespace Strand.Modules.Destruction.Demo
             }
             else
             {
-                // A box blade, its pivot at the guard like the Synty sword (blade +Y).
+                // A box blade, its pivot at the guard like the project's sword (blade +Y).
                 model = new GameObject();
                 b.Primitive(PrimitiveType.Cube, "Blade", new Vector3(0, 0.38f, 0), new Vector3(0.03f, 0.9f, 0.09f), steel, model.transform, keepCollider: false);
             }
@@ -308,7 +307,7 @@ namespace Strand.Modules.Destruction.Demo
             character.Footsteps.enabled = false;
             DemoCharacter.Keep(character);
             if (PrefabUtility.IsPartOfPrefabInstance(go)) PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
-            if (prefab != null)
+            if (prefab != null && !DemoCast.Dress(go, "Enemy"))
                 foreach (var r in go.GetComponentsInChildren<Renderer>())
                 {
                     r.sharedMaterials = Enumerable.Repeat(color, r.sharedMaterials.Length).ToArray();

@@ -6,7 +6,7 @@ Studios.
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
+Strand 0.8.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then, in
 **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -41,3 +41,8 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 
 The rules are in [`spec/interaction-v0.md`](../spec/interaction-v0.md). Every node has a page in the
 Strand Guide (**Tools > Strand > Guide**).
+
+## Demo
+
+**Tools > Strand > Demos > Modules > Plaza**: a square with things to pick up, sit on and use, and people to talk to.
+It also needs the Behavior, Dialogue, Inventory and Quest modules.

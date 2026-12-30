@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fea5568fad80954184c12243b1e68c5, type: 3}
+  m_Name: Make Sapphire
+  m_EditorClassIdentifier: HelixStudios.Strand.Inventory::Strand.Modules.Inventory.StrandRecipe
+  id: make-sapphire
+  displayName: Sapphire
+  description: 
+  station: alchemy
+  ingredients:
+  - item: {fileID: 11400000, guid: 7b69fbb05f575e24da8055b5a41b5b72, type: 2}
+    amount: 4
+  - item: {fileID: 11400000, guid: e236712165a8d20468c5c00b4a1bd637, type: 2}
+    amount: 1
+  results:
+  - item: {fileID: 11400000, guid: 29ea3839cee116947ba9e537a7963631, type: 2}
+    amount: 1

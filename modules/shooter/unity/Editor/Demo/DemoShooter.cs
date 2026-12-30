@@ -23,9 +23,9 @@ namespace Strand.Modules.Shooter.Demo
     [InitializeOnLoad]
     public static class DemoShooter
     {
-        const string Id = "shooter-module"; // "shooter" is Nebula Run, the Advanced demo
-        const string Folder = DemoLayout.Root + "/Modules/Shooter";
-        const string Scene = DemoLayout.Root + "/Modules/Shooter.unity";
+        const string Id = "shooter-module";
+        const string Folder = DemoLayout.Root + "/Shooter";
+        const string Scene = Folder + "/Shooter.unity";
         const string Data = "Packages/com.helixstudios.strand.shooter/Editor/Demo/Data/shooter.json";
         // The same bindings as the Events in Data/shooter.json.
         const string View = "<Keyboard>/v|<Gamepad>/rightStickPress";
@@ -42,7 +42,6 @@ namespace Strand.Modules.Shooter.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "crosshair",
                 TitleEn = "Modules: Shooter",
                 TitleEs = "Módulos: Shooter",
@@ -86,7 +85,7 @@ namespace Strand.Modules.Shooter.Demo
             b.Primitive(PrimitiveType.Cube, "Floor", new Vector3(0, -0.5f, 3), new Vector3(46, 1, 46), concrete, world);
 
             // ---- the player: the Range's guns (without the shotgun) and four more
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             var player = DemoCharacter.Character(b, "Player", Vector3.zero, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -272,28 +271,28 @@ namespace Strand.Modules.Shooter.Demo
 #endif
 
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Shooter",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(pistol.FireInput, "fire"),
-                DemoCharacter.HelpRow.Of(pistol.AimInput, "aim (hold)"),
-                DemoCharacter.HelpRow.Of(pistol.SightInput, "change sight"),
-                DemoCharacter.HelpRow.Words("Q / E", "lean out of cover"),
-                DemoCharacter.HelpRow.Of(pistol.ReloadInput, "reload"),
-                DemoCharacter.HelpRow.Words("1 - 8", "pick a gun"),
-                DemoCharacter.HelpRow.Of(View, "first / third person"),
-                DemoCharacter.HelpRow.Of(Shoulder, "switch shoulder"),
-                DemoCharacter.HelpRow.Words("1 2", "aim: down the sights"),
-                DemoCharacter.HelpRow.Words("3", "scope, laser; pierces 2"),
-                DemoCharacter.HelpRow.Words("4", "aim: shows the arc"),
-                DemoCharacter.HelpRow.Words("5 6", "flames | spins up"),
-                DemoCharacter.HelpRow.Words("7", "homes in on a dummy"),
-                DemoCharacter.HelpRow.Words("8", "fire: light on / off"),
-                DemoCharacter.HelpRow.Words("Pads", "wind | calm | ammo"),
-                DemoCharacter.HelpRow.Words("West", "top down: mouse aims"),
-                DemoCharacter.HelpRow.Words("South", "side view: mouse aims"),
-                DemoCharacter.HelpRow.Words("East", "turret: take cover"),
-                DemoCharacter.HelpRow.Of(Restart, "restart"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/escape", "free the cursor"));
+            DemoHelp.Show("Shooter",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(pistol.FireInput, "fire"),
+                HelpRow.Of(pistol.AimInput, "aim (hold)"),
+                HelpRow.Of(pistol.SightInput, "change sight"),
+                HelpRow.Words("Q / E", "lean out of cover"),
+                HelpRow.Of(pistol.ReloadInput, "reload"),
+                HelpRow.Words("1 - 8", "pick a gun"),
+                HelpRow.Of(View, "first / third person"),
+                HelpRow.Of(Shoulder, "switch shoulder"),
+                HelpRow.Words("1 2", "aim: down the sights"),
+                HelpRow.Words("3", "scope, laser; pierces 2"),
+                HelpRow.Words("4", "aim: shows the arc"),
+                HelpRow.Words("5 6", "flames | spins up"),
+                HelpRow.Words("7", "homes in on a dummy"),
+                HelpRow.Words("8", "fire: light on / off"),
+                HelpRow.Words("Pads", "wind | calm | ammo"),
+                HelpRow.Words("West", "top down: mouse aims"),
+                HelpRow.Words("South", "side view: mouse aims"),
+                HelpRow.Words("East", "turret: take cover"),
+                HelpRow.Of(Restart, "restart"),
+                HelpRow.Of("<Keyboard>/escape", "free the cursor"));
 
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);
 

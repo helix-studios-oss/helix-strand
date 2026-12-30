@@ -1,9 +1,10 @@
 # Changelog
 
-## [0.1.0-preview.1] - Unreleased
+## [0.1.0-preview.1] - 2026-12-30
 
-First version. Needs Strand 0.7 and Strand Character 0.3.
+First version. Needs Strand 0.8 and Strand Character 0.3.
 
+- A demo and its guided tour.
 - **Strand Mount**: **Gaits**, **Turning**, **Jump & Breath**, **Ground & Walls**, **Seat**, **Getting On
   & Off**, **Called**, **Animation** (`MT_` states, jump windows) and **Sounds**, with Play buttons for
   Neigh, Shake, Jump, Rest and Throw off.

@@ -140,6 +140,10 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "destructible", "term": "Destructible", "definition": "An object with health that breaks into pieces when it runs out. It can come back whole after a while.", "more": "topic:destruction"},
+    {"id": "sever", "term": "Sever", "definition": "Taking a limb off a character: it falls as a piece with its own physics.", "aliases": ["dismember"], "more": "topic:destruction"}
+  ],
   "lessons": [
     {
       "id": "tour-destruction",

@@ -25,10 +25,9 @@ namespace Strand.Modules.Character.Demo
     public static class DemoCharacter
     {
         const string Id = "character";
-        const string Folder = DemoLayout.Root + "/Modules/Character";
-        const string Scene = DemoLayout.Root + "/Modules/Character.unity";
+        const string Folder = DemoLayout.Root + "/Character";
+        const string Scene = Folder + "/Character.unity";
         const string Data = "Packages/com.helixstudios.strand.character/Editor/Demo/Data/character.json";
-        const string PrefabLabel = "StrandDemoCharacter";
         const float Radius = 1.6f;
         /// <summary>The studio's plain background, for the camera's clear colour.</summary>
         public static readonly Color Background = new Color(0.2f, 0.22f, 0.25f);
@@ -62,7 +61,6 @@ namespace Strand.Modules.Character.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "person-standing",
                 TitleEn = "Module: Character",
                 TitleEs = "Módulo: Character",
@@ -92,7 +90,7 @@ namespace Strand.Modules.Character.Demo
             Studio(b, Folder);
 
             // ---- the character
-            var prefab = Prefab();
+            var prefab = DemoCast.Prefab();
             var player = Character(b, "Player", Vector3.zero, new Color(0.655f, 0.545f, 0.98f), prefab);
             player.tag = "Player";
             var character = player.GetComponent<StrandCharacter>();
@@ -132,7 +130,7 @@ namespace Strand.Modules.Character.Demo
             var walking = character.Player as PlayerDirectional;
             string InputOf<T>() where T : CharacterActionType => character.Actions.sets.SelectMany(s => s.actions).OfType<T>().First().input;
             string prone = character.Actions.sets.SelectMany(s => s.actions).OfType<ActionStance>().First(a => a.stance == Stance.Prone).input;
-            Help("Character", new[]
+            DemoHelp.Show("Character", new[]
             {
                 HelpRow.Of(walking?.move ?? "wasd", "walk"),
                 HelpRow.Of(walking?.run ?? "", "run (hold)"),
@@ -203,17 +201,12 @@ namespace Strand.Modules.Character.Demo
             return stage;
         }
 
-        /// <summary>The project's character prefab (a Strand Character with the asset label StrandDemoCharacter), or null.</summary>
-        public static GameObject? Prefab() =>
-            AssetDatabase.FindAssets("l:" + PrefabLabel + " t:GameObject").Select(AssetDatabase.GUIDToAssetPath)
-                .Select(AssetDatabase.LoadAssetAtPath<GameObject>).FirstOrDefault(g => g != null && g.TryGetComponent<StrandCharacter>(out _));
-
         /// <summary>The ball the character looks at, dragged with the mouse: "Look Target".</summary>
         public static GameObject LookBall(DemoBuilder b)
         {
             var ball = b.Primitive(PrimitiveType.Sphere, "Look Target", new Vector3(0.9f, 1.5f, 1.4f), Vector3.one * 0.22f,
                 b.Material("Look Target", new Color(0.3f, 0.85f, 0.95f), 0.6f));
-            // shortcut: the drag helper is a script in the project (Assets/Strand Third Person/Scripts), not the package; without it the ball stays put.
+            // shortcut: the drag helper is a script in the project (Assets/Strand Characters/Scripts), not the package; without it the ball stays put.
             var drag = TypeCache.GetTypesDerivedFrom<MonoBehaviour>().FirstOrDefault(t => t.Name == "StrandDemoDrag");
             if (drag != null) ball.AddComponent(drag);
             // Between the camera and the character it would push the camera in.
@@ -386,121 +379,74 @@ namespace Strand.Modules.Character.Demo
             return go;
         }
 
-        /// <summary>The controls, always on screen at the left (rich text lines). Needs uGUI.</summary>
-        public static void Help(params string[] lines)
+        /// <summary>
+        /// A character the player does not control, in the colour of its role (see <see cref="DemoCast.Dress"/>). Change its
+        /// settings and then <see cref="Keep"/> them.
+        /// </summary>
+        public static GameObject Npc(DemoBuilder b, string name, string role, Vector3 at, float yaw, Color color)
         {
-#if STRAND_UGUI
-            var panel = HelpPanel(new Vector2(250, 400));
-            var label = new GameObject("Controls", typeof(RectTransform), typeof(Text)).GetComponent<RectTransform>();
-            label.SetParent(panel, false);
-            label.anchorMin = Vector2.zero;
-            label.anchorMax = Vector2.one;
-            label.offsetMin = new Vector2(18, 14);
-            label.offsetMax = new Vector2(-14, -14);
-            var text = label.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 16;
-            text.lineSpacing = 1.15f;
-            text.color = new Color(0.92f, 0.93f, 0.95f);
-            text.alignment = TextAnchor.UpperLeft;
-            text.raycastTarget = false;
-            text.text = string.Join("\n", lines);
-#endif
+            var go = Character(b, name, at, color, DemoCast.Prefab());
+            go.tag = "Untagged";   // the character prefab is tagged Player
+            go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            DemoCast.Dress(go, role);
+            var character = go.GetComponent<StrandCharacter>();
+            character.PlayerControlled = false;
+            Keep(character);
+            return go;
         }
 
-        /// <summary>A line of the controls panel: a binding (its picture follows the device in use) or fixed words, and what it does.</summary>
-        public readonly struct HelpRow
+        /// <summary>How fast a character walks and runs, in m/s.</summary>
+        public static void Speeds(StrandCharacter character, float walk, float run)
         {
-            public readonly string Binding, Fixed, Text;
-            HelpRow(string binding, string words, string text) { Binding = binding; Fixed = words; Text = text; }
-            public static HelpRow Of(string binding, string text) => new HelpRow(binding, "", text);
-            public static HelpRow Words(string words, string text) => new HelpRow("", words, text);
+            if (character.Motion is not MotionController motion) return;
+            motion.speeds.walk = new StrandNumber(walk);
+            motion.speeds.run = new StrandNumber(run);
+            Keep(character);
+        }
+
+        /// <summary>Far under the platform, a zone for whoever falls off it: the demo's data says what it does.</summary>
+        public static void FallZone()
+        {
+            var zone = new GameObject("Fall Zone").AddComponent<BoxCollider>();
+            zone.transform.position = Vector3.down * 8;
+            (zone.size, zone.isTrigger) = (new Vector3(400, 4, 400), true);
+        }
+
+        /// <summary>The scene's camera behind the player, following it: how far, and the degrees it looks down and to the side.</summary>
+        public static void Follow(GameObject player, float distance, float pitch, float yaw)
+        {
+            var camera = Camera.main;
+            if (camera == null) return;
+            const float LookHeight = 1.1f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Background;
+            camera.fieldOfView = 40;
+            camera.nearClipPlane = 0.05f;
+            var follow = camera.gameObject.AddComponent<StrandFollowCamera>();
+            (follow.Target, follow.Distance, follow.Pitch, follow.Yaw) = (player.transform, distance, pitch, yaw);
+            var settings = new SerializedObject(follow);
+            settings.FindProperty("lookHeight").floatValue = LookHeight;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            var rotation = Quaternion.Euler(pitch, yaw, 0);
+            camera.transform.SetPositionAndRotation(player.transform.position + Vector3.up * LookHeight + rotation * Vector3.back * distance, rotation);
         }
 
         /// <summary>
-        /// The controls, always on screen at the left: one row per control with the button's picture for the device in
-        /// use (an Input Prompt of the Input module), so it shows Space on the keyboard and A, Cross or B on a gamepad.
+        /// A plain shape the character wears: it moves with a bone of its model (in the T-pose it is edited in, <paramref name="offset"/>
+        /// meters from it), or with the whole capsule when there is no model.
         /// </summary>
-        public static void Help(string title, params HelpRow[] rows)
+        public static GameObject Wear(DemoBuilder b, GameObject character, HumanBodyBones bone, PrimitiveType shape, string name, Vector3 offset, Vector3 scale, Material material, Quaternion? turn = null)
         {
-#if STRAND_UGUI
-            const float Row = 28, Top = 50, Key = 62, Box = Key - 8;
-            var panel = HelpPanel(new Vector2(270, Top + rows.Length * Row + 14));
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Text Label(string name, Transform parent, Vector2 at, Vector2 size, string text, int fontSize, bool bold, TextAnchor align = TextAnchor.MiddleLeft)
-            {
-                var rect = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<RectTransform>();
-                rect.SetParent(parent, false);
-                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-                rect.anchoredPosition = at;
-                rect.sizeDelta = size;
-                var t = rect.GetComponent<Text>();
-                t.font = font;
-                t.fontSize = fontSize;
-                t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-                t.color = new Color(0.92f, 0.93f, 0.95f);
-                t.alignment = align;
-                t.horizontalOverflow = HorizontalWrapMode.Overflow;
-                t.raycastTarget = false;
-                t.text = text;
-                return t;
-            }
-            Label("Title", panel, new Vector2(18, -12), new Vector2(230, 30), title, 20, true);
-            for (int i = 0; i < rows.Length; i++)
-            {
-                var row = new GameObject("Row " + (i + 1) + " " + rows[i].Text, typeof(RectTransform)).GetComponent<RectTransform>();
-                row.SetParent(panel, false);
-                row.anchorMin = row.anchorMax = row.pivot = new Vector2(0, 1);
-                row.anchoredPosition = new Vector2(18, -Top - i * Row);
-                row.sizeDelta = new Vector2(240, Row);
-                Label("Text", row, new Vector2(Key, 0), new Vector2(240 - Key, Row), rows[i].Text, 15, false);
-                if (rows[i].Binding.Length == 0)
-                {
-                    Label("Key", row, Vector2.zero, new Vector2(Box, Row), rows[i].Fixed, 14, true, TextAnchor.MiddleCenter);
-                    continue;
-                }
-                // The picture, centred in the key column; without one (WASD) the bold name of the key instead.
-                var glyph = new GameObject("Prompt", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-                glyph.SetParent(row, false);
-                // Centre pivot: Preserve Aspect places the picture around it.
-                glyph.anchorMin = glyph.anchorMax = new Vector2(0, 1);
-                glyph.pivot = new Vector2(0.5f, 0.5f);
-                glyph.anchoredPosition = new Vector2(Box / 2, -Row / 2);
-                glyph.sizeDelta = new Vector2(Box, Row - 4);
-                var image = glyph.GetComponent<Image>();
-                image.raycastTarget = false;
-                var prompt = glyph.gameObject.AddComponent<StrandInputPrompt>();
-                prompt.binding = rows[i].Binding;
-                prompt.image = image;
-                prompt.label = Label("Key", glyph, Vector2.zero, new Vector2(Box, Row - 4), "", 14, true, TextAnchor.MiddleCenter);
-                prompt.Refresh();
-            }
-#endif
+            var animator = character.GetComponentInChildren<Animator>();
+            var place = animator != null && animator.isHuman ? animator.GetBoneTransform(bone) : null;
+            float size = character.transform.lossyScale.x;
+            var from = place != null ? place.position : character.transform.TransformPoint(bone == HumanBodyBones.Head ? new Vector3(0, 1.5f, 0)
+                : bone == HumanBodyBones.RightHand ? new Vector3(0.45f, 1, 0.2f) : bone == HumanBodyBones.LeftHand ? new Vector3(-0.45f, 1, 0.2f) : new Vector3(0, 1.15f, 0));
+            var worn = b.Primitive(shape, name, Vector3.zero, scale * size, material, null, keepCollider: false);
+            worn.transform.SetPositionAndRotation(from + character.transform.rotation * offset * size, character.transform.rotation * (turn ?? Quaternion.identity));
+            worn.transform.SetParent(place != null ? place : character.transform, true);
+            return worn;
         }
-
-#if STRAND_UGUI
-        static RectTransform HelpPanel(Vector2 size)
-        {
-            var canvas = new GameObject("Help", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvas.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            var panel = new GameObject("Panel", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-            panel.SetParent(canvas.transform, false);
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0, 0.5f);
-            panel.anchoredPosition = new Vector2(24, 0);
-            panel.sizeDelta = size;
-            var image = panel.GetComponent<Image>();
-            image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            image.type = Image.Type.Sliced;
-            image.color = new Color(0.08f, 0.09f, 0.11f, 0.6f);
-            image.raycastTarget = false;
-            return panel;
-        }
-#endif
 
         /// <summary>Script changes to a prefab instance are lost on save unless recorded as overrides.</summary>
         public static void Keep(StrandCharacter character)

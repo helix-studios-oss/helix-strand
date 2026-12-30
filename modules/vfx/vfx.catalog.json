@@ -1,0 +1,84 @@
+{
+  "format": "strand.catalog/0",
+  "package": "com.helixstudios.strand.vfx",
+  "version": "0.1.0-preview.1",
+  "nodes": [
+    {
+      "id": "vfx.death.play@1",
+      "kind": "instruction",
+      "title": "Play death effect",
+      "description": "Plays a character's Strand Death Effect now, made from its body as it is posed at this moment, and hides the body. For deaths that Events decide (a cutscene, a trap, the end of a death animation) and for characters without Strand Stats. Finishes with ok = false when it has no Strand Death Effect or its body is already hidden.",
+      "icon": "sparkles",
+      "summary": "play {character}'s death effect",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Death Effect. Self by default."
+        },
+        {
+          "name": "wait",
+          "type": "bool",
+          "required": false,
+          "default": true,
+          "description": "On: goes on when the effect has ended. Off: goes on at once.",
+          "label": "Wait until it ends"
+        }
+      ]
+    },
+    {
+      "id": "vfx.death.restore@1",
+      "kind": "instruction",
+      "title": "Restore body",
+      "description": "Brings back the body a Strand Death Effect hid: stops the effect if it is still playing, shows the body, turns its colliders on again and reactivates the object if the effect deactivated it. For respawns and revives. Finishes with ok = false when it has no Strand Death Effect.",
+      "icon": "rotate-ccw",
+      "summary": "restore {character}'s body",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Death Effect. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "vfx.death.is-playing@1",
+      "kind": "condition",
+      "title": "Death effect is playing",
+      "description": "True while a character's Strand Death Effect plays.",
+      "icon": "sparkles",
+      "summary": "{character}'s death effect is playing",
+      "params": [
+        {
+          "name": "character",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "description": "The character, with a Strand Death Effect. Self by default."
+        }
+      ]
+    },
+    {
+      "id": "vfx.death.on-start@1",
+      "kind": "trigger",
+      "title": "When its death effect starts",
+      "description": "Fires on a character's own Events when its Strand Death Effect starts (after the delay of its When section): the moment for a sound.",
+      "icon": "sparkles",
+      "summary": "When its death effect starts",
+      "params": []
+    },
+    {
+      "id": "vfx.death.on-end@1",
+      "kind": "trigger",
+      "title": "When its death effect ends",
+      "description": "Fires on a character's own Events when the last piece of its Strand Death Effect is gone, before the object is deactivated or destroyed: drop loot, count the kill, start a respawn.",
+      "icon": "sparkles",
+      "summary": "When its death effect ends",
+      "params": []
+    }
+  ]
+}

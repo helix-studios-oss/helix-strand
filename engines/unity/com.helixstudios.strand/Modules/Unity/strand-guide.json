@@ -1703,7 +1703,7 @@
         "- **Hits** (falling crates, a ball against a wall): normal colliders and [[node:unity.physics.on-collision-enter@1]].",
         "- One of the two objects needs a **Rigidbody** (it can be *Is Kinematic* if you move it yourself).",
         "- The *tag* field filters who counts: `Player` only reacts to objects tagged Player. Empty accepts anything.",
-        "> No free tag? Check the Target's name: [[node:core.compare.text@1]] with ƒ [[node:unity.gameobject.name@1]] of Target *contains* \"Laser\". The Advanced demo does this."
+        "> No free tag? Check the Target's name: [[node:core.compare.text@1]] with ƒ [[node:unity.gameobject.name@1]] of Target *contains* \"Laser\"."
       ],
       "related": [
         "node:unity.physics.on-trigger-enter@1",

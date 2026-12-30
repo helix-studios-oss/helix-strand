@@ -21,8 +21,8 @@ namespace Strand.Modules.Dialogue.Demo
     static class DemoDialogue
     {
         const string Id = "dialogue";
-        const string Folder = DemoLayout.Root + "/Modules/Dialogue";
-        const string Scene = DemoLayout.Root + "/Modules/Dialogue.unity";
+        const string Folder = DemoLayout.Root + "/Dialogue";
+        const string Scene = Folder + "/Dialogue.unity";
         const string Data = "Packages/com.helixstudios.strand.dialogue/Editor/Demo/Data/dialogue.json";
         // The same binding as the Events in Data/dialogue.json.
         const string Talk = "<Keyboard>/e|<Gamepad>/buttonWest";
@@ -38,7 +38,6 @@ namespace Strand.Modules.Dialogue.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "messages-square",
                 TitleEn = "Module: Dialogue",
                 TitleEs = "Módulo: Dialogue",
@@ -66,7 +65,7 @@ namespace Strand.Modules.Dialogue.Demo
             DemoCharacter.Studio(b, Folder, Radius);
             var world = new GameObject("Grounds").transform;
             var shots = new GameObject("Shots").transform;
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             b.Globals("Dialogue", DemoBuilder.Number("mira_visits"));
 
             // ---- the player
@@ -92,6 +91,7 @@ namespace Strand.Modules.Dialogue.Demo
                 mira.Expressions.Add(new StrandDialogueActor.Expression { id = mood, portrait = Portrait(b, "Mira", hair, backdrop, mood, glasses: true) });
             EditorUtility.SetDirty(mira);
             var miraGo = Npc(b, prefab, "Mira", new Vector3(-4.5f, 0, 3.5f), mira.Color);
+            DemoCast.Dress(miraGo, "Merchant");
             var miraSpeaker = miraGo.AddComponent<StrandSpeaker>();
             miraSpeaker.Actor = mira;
             miraSpeaker.GestureLayer = "Upper Body";
@@ -104,6 +104,7 @@ namespace Strand.Modules.Dialogue.Demo
 
             // ---- Rook: a Speaker without an actor (its own name, color and portrait), at the gate
             var rook = Npc(b, prefab, "Rook", new Vector3(4.5f, 0, 4.5f), new Color(0.45f, 0.6f, 0.85f));
+            DemoCast.Dress(rook, "Companion");
             var rookSpeaker = rook.AddComponent<StrandSpeaker>();
             rookSpeaker.DisplayName = "Rook";
             rookSpeaker.Color = new Color(0.45f, 0.65f, 0.95f);
@@ -129,9 +130,11 @@ namespace Strand.Modules.Dialogue.Demo
             Label(world, "Sign Label", new Vector3(-7.5f, 1.9f, -1.5f), "THE ARCHIVE", new Color(0.3f, 0.2f, 0.12f));
             Prop(b, world, "Fountain", new Vector3(0.5f, 0.35f, 9.5f), new Vector3(2.4f, 0.7f, 2.4f), new Color(0.35f, 0.75f, 0.8f), PrimitiveType.Cylinder);
             var pip = Npc(b, prefab, "Pip", new Vector3(-1.2f, 0, 8.6f), new Color(0.5f, 0.85f, 0.45f));
+            DemoCast.Dress(pip, "Civilian");
             pip.transform.rotation = Quaternion.LookRotation(Vector3.right);
             pip.AddComponent<StrandSpeaker>().Color = new Color(0.45f, 0.85f, 0.4f);
             var tess = Npc(b, prefab, "Tess", new Vector3(2.2f, 0, 8.6f), new Color(0.9f, 0.45f, 0.7f), reach: false);
+            DemoCast.Dress(tess, "Healer");
             tess.transform.rotation = Quaternion.LookRotation(Vector3.left);
             tess.AddComponent<StrandSpeaker>().Color = new Color(0.95f, 0.45f, 0.75f);
 
@@ -152,15 +155,15 @@ namespace Strand.Modules.Dialogue.Demo
 
             Cameras(player);
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Dialogue",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(Talk, "talk to whoever is near"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/space", "finish the line, go on"),
-                DemoCharacter.HelpRow.Words("1-9", "pick an answer"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/h", "history of the talk"),
-                DemoCharacter.HelpRow.Of("<Mouse>/rightButton", "hold: turn the camera"),
-                DemoCharacter.HelpRow.Words("Rook", "needs a password"),
-                DemoCharacter.HelpRow.Words("Pads", "change the box style"));
+            DemoHelp.Show("Dialogue",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(Talk, "talk to whoever is near"),
+                HelpRow.Of("<Keyboard>/space", "finish the line, go on"),
+                HelpRow.Words("1-9", "pick an answer"),
+                HelpRow.Of("<Keyboard>/h", "history of the talk"),
+                HelpRow.Of("<Mouse>/rightButton", "hold: turn the camera"),
+                HelpRow.Words("Rook", "needs a password"),
+                HelpRow.Words("Pads", "change the box style"));
 
             AssetDatabase.SaveAssets();
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);

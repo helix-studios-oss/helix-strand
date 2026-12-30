@@ -4,7 +4,7 @@ Climbing, ledges, zip lines and parkour for Strand Characters, written as Strand
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then,
+Strand 0.8.0-preview.1 and Strand Character 0.3.0-preview.1 or newer must be installed first. Then,
 in **Window > Package Manager > + > Install package from git URL**:
 
 ```
@@ -35,9 +35,8 @@ Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start wi
 
 ## Demo
 
-**Tools > Strand > Demos > Character: Cloud Climb**: a platform course with a jump pad, a moving
-lift, a ladder, a ledge, a double-jump feather, a zip line and coins. It builds its scene in
-`Assets/Strand Demos/6 Character`.
+**Tools > Strand > Demos > Modules > Traversal** (needs the Character module): a course with a wall to vault,
+blocks to climb, a ledge to hang from, a bar to slide under, a ladder and a zip line.
 
 ## Spec
 

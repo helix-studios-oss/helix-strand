@@ -4,7 +4,7 @@ Close combat with combos, blocks, parries and staggers, written as Strand Events
 
 ## Install (Unity)
 
-Strand 0.7.0-preview.1, Strand Stats 0.1.0-preview.1 and Strand Character 0.3.0-preview.1 or newer
+Strand 0.8.0-preview.1, Strand Stats 0.1.0-preview.1 and Strand Character 0.3.0-preview.1 or newer
 must be installed first. Then, in
 **Window > Package Manager > + > Install package from git URL**:
 
@@ -51,13 +51,7 @@ Or open **Tools > Strand > Modules**, tab **Registry**, and install it from ther
 
 ## Demo
 
-**Tools > Strand > Demos > Combat: Arena Trial** builds a scene where two waves of enemies come
-through an arena gate: goblins and a brute that chase and swing, and a crossbow tower. The player has
-a sword and shield and a spark wand. It needs the Character, Shooter and Behavior modules too (the
-menu appears once they are installed).
-
-**Tools > Strand > Demos > Modules > Melee** is a smaller scene for this module alone (with Character
-and Camera): break a shield knight's guard and an armored brute's poise, then execute them; combos,
+**Tools > Strand > Demos > Modules > Melee** (needs the Character and Camera modules): break a shield knight's guard and an armored brute's poise, then execute them; combos,
 a charged slash, a spin and a lock-on camera.
 
 Every node has a page in the Strand Guide (**Tools > Strand > Guide**). Start with the topics

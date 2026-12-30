@@ -170,6 +170,8 @@ namespace Strand.Modules.Ragdoll
                 var t = Bone(Parts[i]);
                 if (t == null || bodyOf.ContainsKey(Parts[i])) continue;
                 var rb = t.GetComponent<Rigidbody>();
+                // A ragdoll the prefab already has may hold the chest by the spine (Build Ragdoll does): left out, it would hang the whole body.
+                if (rb == null && Parts[i] == HumanBodyBones.Chest && Bone(HumanBodyBones.Spine) is { } spine && spine != null) rb = spine.GetComponent<Rigidbody>();
                 if (rb == null)
                 {
                     if (!build) continue;

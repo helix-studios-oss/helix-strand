@@ -1,0 +1,304 @@
+[
+  {
+    "file": "STR_Free_Aim_Pistol.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Pistol_Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": true,
+    "seconds": 1.67
+  },
+  {
+    "file": "STR_Free_Aim_Rifle.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Pistol_Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, both arms and the twist of the torso posed by hand for a rifle",
+    "loop": true,
+    "seconds": 1.67
+  },
+  {
+    "file": "STR_Free_Climb_Up.anim",
+    "source": "Posed by hand on the wooden mannequin, ends in Quaternius, Universal Animation Library (Standard)",
+    "original": "Idle_Loop (last 0.26 s)",
+    "licence": "Own work and CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "without the path the Traversal module gives the body (made for 1.8 m up, 0.95 m forward)",
+    "loop": false,
+    "seconds": 1.1,
+    "note": "1.1 s, the length of the module's climb"
+  },
+  {
+    "file": "STR_Free_Cross.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Punch_Cross",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 1.0
+  },
+  {
+    "file": "STR_Free_Crouch_Idle.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Crouch_Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, raised 2 cm",
+    "loop": true,
+    "seconds": 2.93
+  },
+  {
+    "file": "STR_Free_Crouch_Walk.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Crouch_Fwd_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, cycle moved so its feet match STR_Free_Walk, raised 1 cm",
+    "loop": true,
+    "seconds": 2.0,
+    "speed_m_s": 0.76
+  },
+  {
+    "file": "STR_Free_Fall.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Jump_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": true,
+    "seconds": 2.5
+  },
+  {
+    "file": "STR_Free_Get_Up_Back.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "LayToIdle",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, raised while it lies",
+    "loop": false,
+    "seconds": 1.53
+  },
+  {
+    "file": "STR_Free_Get_Up_Belly.anim",
+    "source": "Generated locally with NVIDIA Kimodo-SOMA-RP-v1.1",
+    "original": "prompt: a person lying face down on the ground pushes up with both hands, gets on one knee and stands up",
+    "licence": "Own work. The model is under the NVIDIA Open Model License, which claims no rights over its outputs",
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, foot goals baked, fingers from STR_Free_Idle, trimmed, floor travel reduced, raised while the hands push",
+    "loop": false,
+    "seconds": 3.1
+  },
+  {
+    "file": "STR_Free_Hang.anim",
+    "source": "Posed by hand on the wooden mannequin",
+    "original": "",
+    "changes": "",
+    "licence": "Own work",
+    "url": "",
+    "loop": true,
+    "seconds": 3.0,
+    "note": "edge 1.8 m above the root and 0.42 m in front, where the module hangs the body"
+  },
+  {
+    "file": "STR_Free_Hit.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Hit_Chest",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 0.33
+  },
+  {
+    "file": "STR_Free_Idle.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": true,
+    "seconds": 2.5
+  },
+  {
+    "file": "STR_Free_Jab.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Punch_Jab",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 0.87
+  },
+  {
+    "file": "STR_Free_Jump.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Jump_Start",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 1.33
+  },
+  {
+    "file": "STR_Free_Land.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Jump_Land",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 1.27
+  },
+  {
+    "file": "STR_Free_Pick_Up.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "Farm_Harvest",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 2.5
+  },
+  {
+    "file": "STR_Free_Ride.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Driving_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, hips at 0.65 m, legs posed around a saddle, bob of a walking horse",
+    "loop": true,
+    "seconds": 1.67,
+    "note": "hips 0.65 m above the root, the default Seated Hips"
+  },
+  {
+    "file": "STR_Free_Roll.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Roll",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 1.47
+  },
+  {
+    "file": "STR_Free_Run.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Jog_Fwd_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, cycle moved so its feet match STR_Free_Walk",
+    "loop": true,
+    "seconds": 0.93,
+    "speed_m_s": 5.4
+  },
+  {
+    "file": "STR_Free_Sit.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Sitting_Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": true,
+    "seconds": 1.67
+  },
+  {
+    "file": "STR_Free_Slash_1.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "Sword_Regular_A + Sword_Regular_A_Rec",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, joined",
+    "loop": false,
+    "seconds": 1.4,
+    "note": "chain to Slash_2 at 0.43 s"
+  },
+  {
+    "file": "STR_Free_Slash_2.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "Sword_Regular_B + Sword_Regular_B_Rec",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, joined",
+    "loop": false,
+    "seconds": 1.57,
+    "note": "chain to Slash_3 at 0.53 s"
+  },
+  {
+    "file": "STR_Free_Slash_3.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "Sword_Regular_C",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 2.0
+  },
+  {
+    "file": "STR_Free_Vault.anim",
+    "source": "Quaternius, Universal Animation Library 2 (Standard)",
+    "original": "ClimbUp_1m",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library-2",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": false,
+    "seconds": 0.67,
+    "note": "keep Lift Body on"
+  },
+  {
+    "file": "STR_Free_Walk.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Walk_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced",
+    "loop": true,
+    "seconds": 1.33,
+    "speed_m_s": 0.98
+  },
+  {
+    "file": "STR_Free_Walk_Back.anim",
+    "source": "Generated locally with NVIDIA Kimodo-SOMA-RP-v1.1",
+    "original": "prompt: a person walks backward in a straight line at a steady relaxed pace, facing forward",
+    "licence": "Own work. The model is under the NVIDIA Open Model License, which claims no rights over its outputs",
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, foot goals baked, fingers from STR_Free_Idle, one cycle cut and closed, cycle moved so its feet match STR_Free_Walk",
+    "loop": true,
+    "seconds": 0.93,
+    "speed_m_s": 1.46
+  },
+  {
+    "file": "STR_Free_Walk_Left.anim",
+    "source": "Generated locally with NVIDIA Kimodo-SOMA-RP-v1.1",
+    "original": "prompt: a person walks sideways to the left with side steps, the chest and hips always facing forward",
+    "licence": "Own work. The model is under the NVIDIA Open Model License, which claims no rights over its outputs",
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, foot goals baked, fingers from STR_Free_Idle, one cycle cut and closed, cycle moved so its feet match STR_Free_Walk",
+    "loop": true,
+    "seconds": 1.03,
+    "speed_m_s": 1.31
+  },
+  {
+    "file": "STR_Free_Walk_Right.anim",
+    "source": "Generated locally with NVIDIA Kimodo-SOMA-RP-v1.1",
+    "original": "prompt: a person walks sideways to the left with side steps, the chest and hips always facing forward",
+    "licence": "Own work. The model is under the NVIDIA Open Model License, which claims no rights over its outputs",
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, foot goals baked, fingers from STR_Free_Idle, one cycle cut and closed, mirrored, cycle moved so its feet match STR_Free_Walk",
+    "loop": true,
+    "seconds": 1.03,
+    "speed_m_s": 1.31
+  },
+  {
+    "file": "STR_Free_Wave.anim",
+    "source": "Quaternius, Universal Animation Library (Standard)",
+    "original": "Idle_Loop",
+    "licence": "CC0 1.0",
+    "url": "https://quaternius.itch.io/universal-animation-library",
+    "changes": "Retargeted to humanoid muscles, turned to face forward, in place, keys reduced, right arm posed by hand",
+    "loop": false,
+    "seconds": 2.4
+  }
+]

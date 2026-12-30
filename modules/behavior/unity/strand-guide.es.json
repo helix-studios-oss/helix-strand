@@ -16,8 +16,7 @@
         "behavior.state.on-enter@1",
         "behavior.state.while-in@1",
         "behavior.state.is@1",
-        "topic:agent-states",
-        "demo:night-watch"
+        "topic:agent-states"
       ],
       "examples": [
         {
@@ -362,8 +361,7 @@
       ],
       "related": [
         "behavior.sense.on-lose-sight@1",
-        "behavior.sense.can-see@1",
-        "demo:night-watch"
+        "behavior.sense.can-see@1"
       ]
     },
     "behavior.sense.on-lose-sight@1": {
@@ -515,8 +513,7 @@
       ],
       "related": [
         "behavior.state.on-enter@1",
-        "behavior.move.wander@1",
-        "demo:night-watch"
+        "behavior.move.wander@1"
       ]
     },
     "behavior.move.wander@1": {
@@ -570,8 +567,7 @@
       "related": [
         "behavior.decide.option@1",
         "behavior.decide.first@1",
-        "topic:agent-decisions",
-        "demo:night-watch"
+        "topic:agent-decisions"
       ],
       "examples": [
         {
@@ -1417,12 +1413,11 @@
         "[[behavior.state.set@1|Change state]] desde cualquier lado: un Trigger de vista, un ruido, un temporizador, otro agente. Las ejecuciones que empezó el estado anterior se cortan en el acto, así que una patrulla nunca sigue caminando durante una persecución.",
         "## El componente Strand Agent",
         "Opcional: el estado con el que arranca, su vista (alcance, campo de visión, altura de los ojos) y su oído, y *Show State* para ver el estado arriba mientras se juega. Seleccionalo mientras jugás para ver qué vio y qué escuchó.",
-        "> A un guardia le alcanzan unos cuatro estados: patrol, investigate, chase y search. La demo The Night Watch los tiene todos."
+        "> A un guardia le alcanzan unos cuatro estados: patrol, investigate, chase y search."
       ],
       "related": [
         "behavior.state.set@1",
         "behavior.state.on-enter@1",
-        "demo:night-watch",
         "demo:behavior"
       ]
     },
@@ -1444,8 +1439,7 @@
       ],
       "related": [
         "behavior.sense.on-see@1",
-        "behavior.move.to@1",
-        "demo:night-watch"
+        "behavior.move.to@1"
       ]
     },
     {
@@ -1465,7 +1459,6 @@
       "related": [
         "behavior.decide.best@1",
         "behavior.decide.first@1",
-        "demo:night-watch",
         "topic:behavior-trees",
         "topic:goal-planning",
         "demo:behavior"
@@ -1542,6 +1535,13 @@
       ]
     }
   ],
+  "glossary": [
+    {"id": "agent", "term": "Agente", "definition": "Un objeto que decide solo qué hacer: un guardia, un aldeano, una gallina. Su componente **Strand Agent** muestra lo que está pensando.", "aliases": ["npc"], "more": "topic:agent-states"},
+    {"id": "agent-state", "term": "Estado", "definition": "Lo que un agente está haciendo ahora, por su nombre: patrullar, perseguir, buscar. Está en un solo estado a la vez, y cada uno es un Event.", "more": "topic:agent-states"},
+    {"id": "behavior-tree", "term": "Árbol de comportamiento", "definition": "Instructions que prueban cosas en orden hasta que una funciona, y vuelven a empezar. Viven dentro de un Event: no hay que dibujar ningún grafo.", "aliases": ["behavior tree"], "more": "topic:behavior-trees"},
+    {"id": "belief", "term": "Creencia", "definition": "Algo que un agente da por cierto, como \"el fuego está prendido\". Los planes se arman con creencias.", "aliases": ["belief"], "more": "topic:goal-planning"},
+    {"id": "plan", "term": "Plan", "definition": "Las acciones que un agente encadena para llegar a una meta. Cuando algo cambia, arma otro.", "aliases": ["meta"], "more": "topic:goal-planning"}
+  ],
   "lessons": [
     {
       "id": "tour-behavior",
@@ -1576,50 +1576,12 @@
           "action": "select:Villager"
         },
         {
-          "text": "Seleccioná el **Builder** amarillo. [[node:behavior.plan.make@1]] encadena acciones ([[node:behavior.plan.action@1]]) para llegar a su objetivo ([[node:behavior.plan.goal@1]]): mantener el fuego prendido.",
+          "text": "Seleccioná el **Builder** marrón. [[node:behavior.plan.make@1]] encadena acciones ([[node:behavior.plan.action@1]]) para llegar a su objetivo ([[node:behavior.plan.goal@1]]): mantener el fuego prendido.",
           "check": "selection:node:behavior.plan.make@1",
           "action": "select:Builder"
         },
         {
           "text": "Leé [[topic:agent-states]], [[topic:behavior-trees]], [[topic:agent-decisions]] y [[topic:goal-planning]].",
-          "check": "manual"
-        }
-      ]
-    },
-    {
-      "id": "tour-night-watch",
-      "title": "La guardia nocturna",
-      "icon": "bot",
-      "order": 18,
-      "summary": "Un juego de sigilo chico: un guardia con estados, vista y oído, y gallinas que huyen de vos.",
-      "steps": [
-        {
-          "text": "Abrí la demo. La primera vez arma la escena.",
-          "check": "demo:night-watch",
-          "action": "open-demo:night-watch"
-        },
-        {
-          "text": "Dale Play y probala: robá el ídolo y escapá. **Q** silba para atraer al guardia. El panel de la izquierda tiene todas las teclas. Dejala andando para los pasos que siguen.",
-          "check": "playing",
-          "action": "play"
-        },
-        {
-          "text": "Seleccioná **Guard**. *Spot the player* corre con [[node:behavior.sense.on-see@1]], *Hear a noise* con [[node:behavior.sense.on-hear@1]], y cada estado (*Patrol*, *Chase*, *Search*) con [[node:behavior.state.on-enter@1]].",
-          "check": "selection:node:behavior.sense.on-see@1",
-          "action": "select:Guard"
-        },
-        {
-          "text": "Seleccioná **Player**. *Whistle* hace un ruido que el guardia puede oír con [[node:behavior.sense.make-noise@1]].",
-          "check": "selection:node:behavior.sense.make-noise@1",
-          "action": "select:Player"
-        },
-        {
-          "text": "Seleccioná **Hen 1**. Elige entre pasear y huir con [[node:behavior.decide.best@1]], y sus cacareos son ruidos que el guardia también oye.",
-          "check": "selection:node:behavior.move.flee@1",
-          "action": "select:Hen 1"
-        },
-        {
-          "text": "Leé [[topic:senses-and-moving]] y [[topic:agent-states]]. La demo [[demo:perception]] suma luz, escondites y sospecha.",
           "check": "manual"
         }
       ]

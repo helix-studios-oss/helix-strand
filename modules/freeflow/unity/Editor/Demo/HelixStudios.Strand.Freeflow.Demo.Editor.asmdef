@@ -1,0 +1,25 @@
+{
+    "name": "HelixStudios.Strand.Freeflow.Demo.Editor",
+    "rootNamespace": "Strand.Modules.Freeflow.Demo",
+    "references": [
+        "HelixStudios.Strand.Core",
+        "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Editor",
+        "HelixStudios.Strand.Character",
+        "HelixStudios.Strand.Character.Core",
+        "HelixStudios.Strand.Character.Demo.Editor",
+        "HelixStudios.Strand.Freeflow",
+        "HelixStudios.Strand.Freeflow.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -21,8 +21,8 @@ namespace Strand.Modules.Quests.Demo
     static class DemoQuests
     {
         const string Id = "quests";
-        const string Folder = DemoLayout.Root + "/Modules/Quests";
-        const string Scene = DemoLayout.Root + "/Modules/Quests.unity";
+        const string Folder = DemoLayout.Root + "/Quests";
+        const string Scene = Folder + "/Quests.unity";
         const string Data = "Packages/com.helixstudios.strand.quest/Editor/Demo/Data/quests.json";
         // The same binding as the Events in Data/quests.json.
         const string Talk = "<Keyboard>/e|<Gamepad>/buttonWest";
@@ -40,7 +40,6 @@ namespace Strand.Modules.Quests.Demo
             var info = new StrandDemoInfo
             {
                 Id = Id,
-                Level = "modules",
                 Icon = "scroll-text",
                 TitleEn = "Module: Quests",
                 TitleEs = "Módulo: Quests",
@@ -67,7 +66,7 @@ namespace Strand.Modules.Quests.Demo
             var scene = DemoBuilder.NewScene();
             DemoCharacter.Studio(b, Folder, Radius);
             var world = new GameObject("Grounds").transform;
-            var prefab = DemoCharacter.Prefab();
+            var prefab = DemoCast.Prefab();
             b.Globals("Quests", DemoBuilder.Number("crystals"), DemoBuilder.Bool("has_key"));
             Quests(b);
 
@@ -83,6 +82,7 @@ namespace Strand.Modules.Quests.Demo
 
             // ---- the Warden, by the middle, marked until the first talk
             var warden = Npc(b, prefab, "Warden", new Vector3(0, 0, -3.5f), new Color(0.75f, 0.6f, 0.4f));
+            DemoCast.Dress(warden, "Quest");
             var speaker = warden.AddComponent<StrandSpeaker>();
             speaker.DisplayName = "Warden";
             speaker.Color = new Color(0.95f, 0.75f, 0.45f);
@@ -110,6 +110,7 @@ namespace Strand.Modules.Quests.Demo
             for (int i = 0; i < 5; i++)
                 Tree(b, world, "West Tree " + (i + 1), new Vector3(-14.5f + (i % 2) * 2.2f, 0, 3 + i * 2.2f));
             var pip = Npc(b, prefab, "Pip", new Vector3(-12.5f, 0, 8f), PipAmber, reach: true, scale: 0.7f);
+            DemoCast.Dress(pip, "Civilian");
             var pipSpeaker = pip.AddComponent<StrandSpeaker>();
             pipSpeaker.DisplayName = "Pip";
             pipSpeaker.Color = PipAmber;
@@ -171,15 +172,15 @@ namespace Strand.Modules.Quests.Demo
 
             Cameras(player);
             var walking = character.Player as PlayerDirectional;
-            DemoCharacter.Help("Quests",
-                DemoCharacter.HelpRow.Of(walking?.move ?? "wasd", "walk"),
-                DemoCharacter.HelpRow.Of(Talk, "talk to the Warden"),
-                DemoCharacter.HelpRow.Words("1-9", "pick an answer"),
-                DemoCharacter.HelpRow.Of("<Keyboard>/j", "journal: tabs, track quests"),
-                DemoCharacter.HelpRow.Of("<Mouse>/rightButton", "hold: turn the camera"),
-                DemoCharacter.HelpRow.Words("Slimes", "walk into them"),
-                DemoCharacter.HelpRow.Words("Crystals", "walk into them"),
-                DemoCharacter.HelpRow.Words("Markers", "compass, screen, minimap"));
+            DemoHelp.Show("Quests",
+                HelpRow.Of(walking?.move ?? "wasd", "walk"),
+                HelpRow.Of(Talk, "talk to the Warden"),
+                HelpRow.Words("1-9", "pick an answer"),
+                HelpRow.Of("<Keyboard>/j", "journal: tabs, track quests"),
+                HelpRow.Of("<Mouse>/rightButton", "hold: turn the camera"),
+                HelpRow.Words("Slimes", "walk into them"),
+                HelpRow.Words("Crystals", "walk into them"),
+                HelpRow.Words("Markers", "compass, screen, minimap"));
 
             AssetDatabase.SaveAssets();
             DemoData.Attach(DemoData.LoadAt(Data), name => GameObject.Find(name), Folder);

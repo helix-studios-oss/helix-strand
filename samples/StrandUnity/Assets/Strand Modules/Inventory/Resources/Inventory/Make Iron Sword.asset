@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fea5568fad80954184c12243b1e68c5, type: 3}
+  m_Name: Make Iron Sword
+  m_EditorClassIdentifier: HelixStudios.Strand.Inventory::Strand.Modules.Inventory.StrandRecipe
+  id: make-iron-sword
+  displayName: Iron Sword
+  description: 
+  station: anvil
+  ingredients:
+  - item: {fileID: 11400000, guid: 7111f4626b9dde846893dc96c6162520, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 7956c0106c9fca54da4590b2468476aa, type: 2}
+    amount: 1
+  results:
+  - item: {fileID: 11400000, guid: 28214f5604e5f964c8fcb7e2b5f4dd37, type: 2}
+    amount: 1
