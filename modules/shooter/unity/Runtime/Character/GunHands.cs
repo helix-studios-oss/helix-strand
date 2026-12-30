@@ -41,7 +41,7 @@ namespace Strand.Modules.Shooter
 #endif
         static readonly HashSet<int> Walking = new HashSet<int> { Animator.StringToHash("Move"), Animator.StringToHash("Crouch") },
             Carrying = new HashSet<int> { Animator.StringToHash("Move"), Animator.StringToHash("Crouch"), Animator.StringToHash("Jump"),
-                Animator.StringToHash("Fall"), Animator.StringToHash("Land"), Animator.StringToHash("Air Jump") };
+                Animator.StringToHash("Fall"), Animator.StringToHash("Land"), Animator.StringToHash("Air Jump"), Animator.StringToHash("Fall High"), Animator.StringToHash("Land Hard") };
 
         // Each character with the kit's gun layers, its Animator, and which of them hold a gun this frame; where each faced last frame.
 #if UNITY_6000_7_OR_NEWER

@@ -4,6 +4,7 @@
     "references": [
         "HelixStudios.Strand.Core",
         "HelixStudios.Strand.Unity",
+        "HelixStudios.Strand.Input",
         "UnityEngine.UI"
     ],
     "includePlatforms": [

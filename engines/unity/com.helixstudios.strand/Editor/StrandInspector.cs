@@ -249,6 +249,63 @@ namespace Strand.Unity.Editing
             so.Update();
         }
 
+        /// <summary>
+        /// A list of [SerializeReference] values: one foldout per value with its type's icon, name and
+        /// <paramref name="nameField"/>, its settings, and an Add button with a searchable list of the types that derive
+        /// from <paramref name="baseType"/>. <paramref name="noun"/>: what one of them is called ("Action").
+        /// </summary>
+        public static void TypeList(SerializedProperty list, Type baseType, string noun, string nameField, AdvancedDropdownState state)
+        {
+            int remove = -1, up = -1;
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                var element = list.GetArrayElementAtIndex(i);
+                var type = ManagedType(element);
+                var info = type != null ? StrandTypeAttribute.Of(type) : null;
+                string id = element.FindPropertyRelative(nameField)?.stringValue ?? "";
+                string title = (info?.Title ?? "Empty") + (id.Length > 0 ? "  ·  " + id : "");
+                if (!SectionHeader(title, StrandIcons.Get(info?.Icon ?? "circle-dot"), element)) continue;
+                EditorGUI.indentLevel++;
+                Description(element);
+                if (type != null) Fields(element);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.FlexibleSpace();
+                    using (new EditorGUI.DisabledScope(i == 0))
+                        if (GUILayout.Button(new GUIContent("Move Up"), EditorStyles.miniButtonLeft, GUILayout.Width(70))) up = i;
+                    if (GUILayout.Button(new GUIContent("Remove"), EditorStyles.miniButtonRight, GUILayout.Width(70))) remove = i;
+                }
+                EditorGUI.indentLevel--;
+                EditorGUILayout.Space(2);
+            }
+
+            if (list.arraySize == 0) EditorGUILayout.LabelField("Nothing here yet.", Muted);
+            var row = EditorGUI.IndentedRect(EditorGUILayout.GetControlRect(false, 24));
+            if (GUI.Button(row, new GUIContent("  Add " + noun, Tinted("plus"))))
+            {
+                var so = list.serializedObject;
+                string path = list.propertyPath;
+                new StrandTypeDropdown(state, noun, baseType, t =>
+                {
+                    so.Update();
+                    var p = so.FindProperty(path);
+                    Undo.RecordObjects(so.targetObjects, "Add " + noun);
+                    p.arraySize++;
+                    var added = p.GetArrayElementAtIndex(p.arraySize - 1);
+                    added.managedReferenceValue = Activator.CreateInstance(t);
+                    added.isExpanded = true;
+                    so.ApplyModifiedProperties();
+                }).Show(row);
+            }
+
+            if (remove >= 0)
+            {
+                list.GetArrayElementAtIndex(remove).managedReferenceValue = null;
+                list.DeleteArrayElementAtIndex(remove);
+            }
+            else if (up > 0) list.MoveArrayElement(up, up - 1);
+        }
+
         /// <summary>The picked type's description, in small grey text.</summary>
         public static void Description(SerializedProperty property)
         {
