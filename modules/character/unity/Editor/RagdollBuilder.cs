@@ -10,7 +10,7 @@ namespace Strand.Modules.Character.Editing
     /// Builds a ragdoll on a humanoid model: colliders, rigidbodies and joints on the hips, spine, head, arms
     /// and legs, sized from the bones. Everything is undoable.
     /// </summary>
-    static class RagdollBuilder
+    public static class RagdollBuilder
     {
         const float TotalMass = 70f;
 
