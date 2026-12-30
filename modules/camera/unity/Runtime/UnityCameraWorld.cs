@@ -117,6 +117,7 @@ namespace Strand.Modules.Camera
                 var hit = hits[i];
                 if (hit.collider == null || hit.distance <= 0f) continue;
                 if (skip != null && hit.transform.IsChildOf(skip.transform)) continue;
+                if (hit.collider.GetComponentInParent<CharacterController>() != null) continue;   // somebody in between is not a wall
                 if (best == null || hit.distance < best) best = hit.distance;
             }
             return best;

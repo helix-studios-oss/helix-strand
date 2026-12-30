@@ -336,4 +336,55 @@ public class CharacterActionTests
         Assert.False(run.Completed);
         Assert.Null(Service.Do("Hero", "dodge"));
     }
+
+    [Fact]
+    public void AnotherModuleHoldsItSlowsItAndRefusesItsActions()
+    {
+        var hero = Hero();
+        Run(0.1);
+        var state = Service.Character("Hero");
+
+        hero.Input = Input(z: 1);
+        Run(1);
+        double full = state.Velocity.Flat.Length;
+        state.SpeedScale = 0.5;
+        Run(1);
+        Assert.InRange(state.Velocity.Flat.Length, full * 0.45, full * 0.55);
+        state.SpeedScale = 1;
+
+        // Busy: neither walks nor jumps, but a dash goes on.
+        state.Busy = true;
+        hero.Input = Input(z: 1, jump: true);
+        Run(1);
+        Assert.InRange(state.Velocity.Flat.Length, 0, 0.01);
+        Assert.True(state.Grounded);
+        double z = hero.Position.Z;
+        state.Dash(new Vec3(0, 0, 1), 2, 0.2);
+        Run(0.2);
+        Assert.InRange(hero.Position.Z - z, 1.7, 2.3);
+        state.Busy = false;
+        hero.Input = Input();
+        Run(1);
+
+        state.Allow = spec => spec.Id != "dodge";
+        Assert.Null(Service.Press("Hero", "dodge"));
+        state.Allow = null;
+        Assert.NotNull(Service.Press("Hero", "dodge"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ADashEndsAtAWalkOrStopsDead(bool stops)
+    {
+        Hero();
+        Run(0.1);
+        var state = Service.Character("Hero");
+        state.Dash(new Vec3(0, 0, 1), 4, 0.2, stops);
+        int frames = 0;
+        while (state.Velocity.Flat.Length > 19 && frames++ < 60) Run(Dt);
+        Assert.InRange(frames, 10, 14);
+        if (stops) Assert.InRange(state.Velocity.Flat.Length, 0, 0.01);
+        else Assert.InRange(state.Velocity.Flat.Length, 0.5, state.Settings.WalkSpeed);
+    }
 }

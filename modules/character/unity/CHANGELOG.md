@@ -41,6 +41,14 @@ Actions, set up in the Inspector and shared in Action Sets.
   Sight** brings a held gun to the eye in first person (its *Sight* child, or a little over the muzzle
   line, at *Down Sight Distance*), and the **Target** hook lets a module point the aim and the facing
   somewhere else than the camera (the Shooter's cursor aim).
+- **Hooks** for other modules: `Busy` holds the walking and the jump, `SpeedScale` slows it, `Allow` can
+  refuse an action, and a dash can end standing still.
+- **Toward A Target** (Rotation) with an empty target faces the character's own one, the lock-on.
+- Fixed: the jump press that lets go of a ledge, a ladder or a zip line no longer jumps as well.
+- Fixed: a dash on the ground stays on the ground. It counted as being in the air after a moment.
+- Fixed: with its time almost stopped, a character on the ground no longer counts as falling.
+- Fixed: the bones of the Ragdoll section are smoothed between physics steps only while physics moves
+  them. Before, animated bones read far from where they are seen.
 
 ## [0.2.0-preview.1] - 2026-12-12
 

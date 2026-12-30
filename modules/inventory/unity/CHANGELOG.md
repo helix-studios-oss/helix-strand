@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The item a slot starts with stays on: it could be put away in the first frame.
+
 ### Added
 
 - Kinds of items: an item's Parent; it inherits looks, price and properties, and item triggers fire for its kinds.

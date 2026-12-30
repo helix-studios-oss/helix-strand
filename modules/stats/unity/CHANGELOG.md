@@ -9,6 +9,7 @@
 - Attributes can have a minimum. C# events on the service: Damaged, AttributeChanged, LeveledUp.
 - Screen UI: Stat Text, Attribute Bar, Attribute Units, Effect List, Damage Numbers.
 - A Stats demo scene.
+- Fixed: "Failed to reload asset from disk" when entering and leaving Play mode.
 
 ## [0.1.0-preview.1] - 2026-12-11
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- *Avoid Walls* looks past characters: somebody between the camera and the player is not a wall.
 - Lean node (`camera.effect.lean@1`): lean the view left, right or back to the middle, eased, with
   its own distance and tilt (peeking around a corner).
 - Camera lean: `CameraService.Lean` moves the view sideways and rolls it (the Shooter's lean out of cover).

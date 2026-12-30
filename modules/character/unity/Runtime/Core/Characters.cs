@@ -124,6 +124,18 @@ namespace Strand.Modules.Character
         /// </summary>
         public double TimeScale { get; set; } = 1;
 
+        /// <summary>
+        /// Another module has it busy (a sword swing, a stagger): the input neither moves it nor makes it jump. Dashes,
+        /// pushes and falls go on.
+        /// </summary>
+        public bool Busy { get; set; }
+
+        /// <summary>The share of its speed another module leaves it (a raised guard), 1 for all.</summary>
+        public double SpeedScale { get; set; } = 1;
+
+        /// <summary>Another module's word on whether an action may start now (a dodge without stamina). Null: always.</summary>
+        public Func<ActionSpec, bool>? Allow { get; set; }
+
         /// <summary>Velocity in meters per second; Y is up.</summary>
         public Vec3 Velocity { get; set; }
 
@@ -169,6 +181,7 @@ namespace Strand.Modules.Character
         double jumpBuffer;
         double highest;
         double dashLeft;
+        bool dashStops;
         Vec3 dashVelocity;
         double pushLeft;
         double stride;
@@ -239,13 +252,14 @@ namespace Strand.Modules.Character
             }
         }
 
-        /// <summary>Moves it fast in a direction for some seconds, ignoring gravity.</summary>
-        public void Dash(Vec3 direction, double distance, double seconds)
+        /// <summary>Moves it fast in a direction for some seconds, ignoring gravity. At the end it goes on at a walk, or stops dead.</summary>
+        public void Dash(Vec3 direction, double distance, double seconds, bool stops = false)
         {
             if (Controller != null) return;
             seconds = Math.Max(0.02, seconds);
             dashVelocity = direction.Flat.Normalized * (distance / seconds);
             dashLeft = seconds;
+            dashStops = stops;
             Velocity = dashVelocity;
         }
 
@@ -300,7 +314,12 @@ namespace Strand.Modules.Character
         {
             time += dt;
             if (jumpWait > 0) jumpWait = Math.Max(0, jumpWait - dt);
-            if (Controller != null || dt <= 0) return;
+            if (Controller != null)
+            {
+                jumpHeld = Player && playerInput.Jump; // the press that lets go of a ledge or a zip line is not a jump too
+                return;
+            }
+            if (dt <= 0) return;
             var s = Settings;
             world.TryGetPosition(Object, out var position);
 
@@ -318,6 +337,7 @@ namespace Strand.Modules.Character
                 }
             }
             input = FilterInput(input, events);
+            if (Busy) input = CharacterInput.None;
             TickActions(world, Action == null ? input : new CharacterInput(actionMove, false, false, false), dt, events);
             input = FilterInput(input, events);
 
@@ -349,6 +369,8 @@ namespace Strand.Modules.Character
                 shapeTurn = Math.Max(0, shape.TurnSpeed);
             }
 
+            topSpeed *= Math.Max(0, SpeedScale);
+
             // Horizontal speed.
             var horizontal = Velocity.Flat;
             if (ActionVelocity() is Vec3 acting)
@@ -360,11 +382,15 @@ namespace Strand.Modules.Character
                 horizontal = dashVelocity;
                 dashLeft -= dt;
                 // At the end of the dash, keep going no faster than walking.
-                if (dashLeft <= 0) horizontal = dashVelocity.Normalized * Math.Min(dashVelocity.Length, s.WalkSpeed);
+                if (dashLeft <= 0) horizontal = dashStops ? Vec3.Zero : dashVelocity.Normalized * Math.Min(dashVelocity.Length, s.WalkSpeed);
             }
             else if (pushLeft > 0)
             {
                 pushLeft -= dt;
+            }
+            else if (Busy && !Grounded)
+            {
+                // A blow in the air keeps the jump's momentum.
             }
             else
             {
@@ -399,7 +425,7 @@ namespace Strand.Modules.Character
 
             // Gravity.
             double vy = Velocity.Y;
-            if (dashLeft > 0) vy = 0;
+            if (dashLeft > 0) vy = Grounded ? -StickDown : 0;   // on the ground it stays on it; in the air it goes level
             else if (Grounded && vy <= 0) vy = -StickDown;
             else
             {

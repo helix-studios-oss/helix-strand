@@ -177,13 +177,13 @@ namespace Strand.Modules.Ragdoll
                 }
                 var col = rb.GetComponent<Collider>();
                 if (col == null) continue;
-                rb.isKinematic = true;
+                bodies.Add(rb);
+                Loosen(bodies.Count - 1, false);
                 rb.detectCollisions = false;
                 col.enabled = false;
                 foreach (var mine in own)
                     if (mine != null) Physics.IgnoreCollision(col, mine, true);
-                bodyOf[Parts[i]] = bodies.Count;
-                bodies.Add(rb);
+                bodyOf[Parts[i]] = bodies.Count - 1;
                 colliders.Add(col);
                 bodyBone.Add(Parts[i]);
             }
@@ -226,7 +226,6 @@ namespace Strand.Modules.Ragdoll
 #endif
             rb.maxDepenetrationVelocity = 3f;
             rb.solverIterations = 14;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
             float scale = Mathf.Max(1e-4f, t.lossyScale.x);
             var end = Child[i] != HumanBodyBones.LastBone ? Bone(Child[i]) : null;
             if (Parts[i] == HumanBodyBones.Chest && end == null) end = Bone(HumanBodyBones.Head);
@@ -251,6 +250,13 @@ namespace Strand.Modules.Ragdoll
                 sphere.radius = Radius[i] / scale;
             }
             return rb;
+        }
+
+        /// <summary>To physics, or back to the animation: an animated bone that is also smoothed between physics steps reads, until the next animation, far from where it is seen.</summary>
+        void Loosen(int i, bool on)
+        {
+            bodies[i].interpolation = on ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+            bodies[i].isKinematic = !on;
         }
 
         Transform? Bone(HumanBodyBones bone)
@@ -289,7 +295,7 @@ namespace Strand.Modules.Ragdoll
                 var rb = bodies[i];
                 colliders[i].enabled = true;
                 rb.detectCollisions = true;
-                rb.isKinematic = false;
+                Loosen(i, true);
                 // Each piece starts with the speed it had in the animation: the body keeps its momentum.
                 var v = Vector3.ClampMagnitude(trackVel[i], 12f) * 0.6f + velocity * 0.4f;
 #if UNITY_6000_0_OR_NEWER
@@ -320,7 +326,7 @@ namespace Strand.Modules.Ragdoll
             snapHips = hips != null ? hips.position : at;
             for (int i = 0; i < bodies.Count; i++)
             {
-                bodies[i].isKinematic = true;
+                Loosen(i, false);
                 bodies[i].detectCollisions = false;
                 colliders[i].enabled = false;
             }
@@ -428,7 +434,7 @@ namespace Strand.Modules.Ragdoll
                 // The swinging part does not collide: it only swings from its joints.
                 colliders[b].enabled = false;
                 rb.detectCollisions = false;
-                rb.isKinematic = false;
+                Loosen(b, true);
 #if UNITY_6000_0_OR_NEWER
                 rb.linearVelocity = trackVel[b];
 #else
@@ -454,7 +460,7 @@ namespace Strand.Modules.Ragdoll
                     snapLocal[b] = bodies[b].transform.localRotation;
                 }
             limbTime = smooth ? 0f : -1f;
-            foreach (int b in simulated) bodies[b].isKinematic = true;
+            foreach (int b in simulated) Loosen(b, false);
             simulated.Clear();
         }
 
