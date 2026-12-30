@@ -78,6 +78,9 @@
   Tools > Strand > Help > Demos and Tours.
 - Nebula Run is back in the Demos page and its menu item: the Shooter module's own demo took its id.
 
+### Fixed
+- "Failed to reload asset from disk" when entering and leaving Play mode with a rounded panel on screen.
+
 ## [0.7.0-preview.1] - 2026-12-12
 
 Pieces for modules that are set up in the Inspector, like Game Creator: the Camera and Character

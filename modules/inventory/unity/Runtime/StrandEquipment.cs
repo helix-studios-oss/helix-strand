@@ -65,7 +65,7 @@ namespace Strand.Modules.Inventory
         /// <summary>Sets the slots up from code (demo builders, tests).</summary>
         public void Configure(params Slot[] places) => slots = new List<Slot>(places);
 
-        void OnEnable() => active.Add(this);
+        void OnEnable() { if (service != null) active.Add(this); }   // first by Start: before it, it wears nothing yet
         void OnDisable() => active.Remove(this);
 
         void Start()
@@ -76,6 +76,7 @@ namespace Strand.Modules.Inventory
             foreach (var slot in slots)
                 if (slot.item != null) Equip(slot.item);
             Remember();
+            active.Add(this);
         }
 
         void Remember()

@@ -325,6 +325,7 @@ namespace Strand.Modules.Character
 
         readonly List<Rigidbody> parts = new List<Rigidbody>();
         readonly List<Collider> colliders = new List<Collider>();
+        readonly Dictionary<Rigidbody, RigidbodyInterpolation> smoothing = new Dictionary<Rigidbody, RigidbodyInterpolation>();
         bool found;
 
         /// <summary>The ragdoll's bodies (every Rigidbody below the character, not on it).</summary>
@@ -335,16 +336,27 @@ namespace Strand.Modules.Character
             parts.Clear();
             colliders.Clear();
             foreach (var rb in character.GetComponentsInChildren<Rigidbody>(true))
-                if (rb.gameObject != character.gameObject) parts.Add(rb);
+                if (rb.gameObject != character.gameObject)
+                {
+                    parts.Add(rb);
+                    smoothing.TryAdd(rb, rb.interpolation);
+                }
             foreach (var col in character.GetComponentsInChildren<Collider>(true))
                 if (col.gameObject != character.gameObject && col.attachedRigidbody != null && parts.Contains(col.attachedRigidbody)) colliders.Add(col);
             found = true;
             // The bones follow the animation until the ragdoll starts; the body's own collider ignores them.
             var own = character.GetComponents<Collider>();
-            foreach (var rb in parts) rb.isKinematic = true;
+            foreach (var rb in parts) Loosen(rb, false);
             foreach (var col in colliders)
                 foreach (var o in own)
                     if (o != null) Physics.IgnoreCollision(o, col, true);
+        }
+
+        /// <summary>To physics, or back to the animation: an animated bone that is also smoothed between physics steps reads, until the next animation, far from where it is seen.</summary>
+        void Loosen(Rigidbody rb, bool on)
+        {
+            rb.interpolation = on && smoothing.TryGetValue(rb, out var own) ? own : RigidbodyInterpolation.None;
+            rb.isKinematic = !on;
         }
 
         public bool Has(StrandCharacter character)
@@ -365,7 +377,7 @@ namespace Strand.Modules.Character
                 if (animator != null) animator.enabled = false;
                 foreach (var rb in parts)
                 {
-                    rb.isKinematic = false;
+                    Loosen(rb, true);
 #if UNITY_6000_0_OR_NEWER
                     rb.linearVelocity = keepVelocity ? velocity : Vector3.zero;
 #else
@@ -382,7 +394,7 @@ namespace Strand.Modules.Character
                 at = hit.point;
             var facing = hips != null ? Vector3.ProjectOnPlane(hips.forward, Vector3.up) : character.transform.forward;
             if (facing.sqrMagnitude < 1e-4f) facing = character.transform.forward;
-            foreach (var rb in parts) rb.isKinematic = true;
+            foreach (var rb in parts) Loosen(rb, false);
             character.Driver.SetActive(character, true);
             character.Driver.Teleport(character, at, Quaternion.LookRotation(facing.normalized, Vector3.up));
             if (animator != null) animator.enabled = true;

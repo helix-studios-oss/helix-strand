@@ -31,7 +31,8 @@ namespace Strand.Modules.Freeflow
             {
                 if (!a.HasState(layer, hash)) continue;
                 SetSpeed(a, speedParameter, speed);
-                a.CrossFadeInFixedTime(hash, Mathf.Max(0f, fade), layer, Mathf.Max(0f, from));
+                // Unity counts the offset in seconds of the state, which its speed shortens: a second of the clip has to be divided by it.
+                a.CrossFadeInFixedTime(hash, Mathf.Max(0f, fade), layer, Mathf.Max(0f, from) / (hasSpeed ? Mathf.Max(0.01f, speed) : 1f));
                 lastLayer = layer;
                 return true;
             }

@@ -13,5 +13,7 @@ First version. Needs Strand 0.7 and Strand Character 0.3.
   drops the whole body with the speed it had; the character follows the body and gets up where it
   lies, blending from the fallen pose.
 - GameObject > Strand > Character > Add Ragdoll.
+- Fixed: while the animation moved the body, its bones read far from where they are seen (a sword missed
+  what it went through). They are smoothed between physics steps only while physics moves them.
 - Nodes: Ragdoll hit, Fall limp, Get up, Go limp, Stop going limp; Ragdoll is, Is down, Ragdoll mode;
   When the ragdoll changes, When the body is hit, When it gets up.

@@ -78,6 +78,8 @@ namespace Strand.Modules.Character
             }
 
             if (inPlace) motion = new Vector3(0, motion.y, 0);
+            // With its time almost stopped (a hit pause) the push down gets too short to feel the floor it stands on.
+            if (motion.y < 0) motion.y = Mathf.Min(motion.y, controller.minMoveDistance * -2f);
             ground = null;
             var flags = controller.enabled ? controller.Move(motion) : CollisionFlags.None;
             if (ground != null)

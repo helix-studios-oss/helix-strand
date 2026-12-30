@@ -376,6 +376,7 @@ namespace Strand.Modules.Character
             if (Controller != null && !(spec.Kind == ActionKind.Module && Controller is ICharacterActionHandler holder &&
                                         ReferenceEquals(holder, FindHandler?.Invoke(spec.Handler)))) return false;
             if (CooldownOf(spec.Id) > 0) return false;
+            if (Allow != null && !Allow(spec)) return false;
             if (spec.NeedsGround && !Grounded) return false;
             if (spec.NotProne && Prone && !(spec.Kind == ActionKind.Stance)) return false;
             // A timed action does not cut another one short, unless that one is an idle or interruptible gesture.

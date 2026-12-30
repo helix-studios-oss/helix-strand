@@ -36,12 +36,12 @@ namespace Strand.Modules.Character
         Description = "Keeps facing a target and strafes around it (lock-on). Without a target it faces where it moves.")]
     public sealed class RotationTarget : CharacterRotation
     {
-        [Tooltip("What to face.")]
+        [Tooltip("What to face. Empty: the character's own target, the one Events and the Melee module's lock-on set.")]
         public StrandTarget target = new StrandTarget(StrandTarget.Mode.Object);
 
         public override Vector3? Facing(StrandCharacter character, CharacterState state, Vector3 moving)
         {
-            var go = target.Resolve(character.gameObject);
+            var go = target.IsNone ? state.Target as GameObject : target.Resolve(character.gameObject);
             if (go == null || go == character.gameObject) return moving.sqrMagnitude > 1e-6f ? moving : (Vector3?)null;
             var to = go.transform.position - character.transform.position;
             to.y = 0;

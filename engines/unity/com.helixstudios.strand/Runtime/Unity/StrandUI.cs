@@ -42,7 +42,7 @@ namespace Strand.Unity
             {
                 if (rounded != null) return rounded;
                 const int size = 32, radius = 10;
-                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
                 var pixels = new Color32[size * size];
                 for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
@@ -55,7 +55,6 @@ namespace Strand.Unity
                 texture.SetPixels32(pixels);
                 texture.Apply();
                 rounded = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, new Vector4(radius + 1, radius + 1, radius + 1, radius + 1));
-                rounded.hideFlags = HideFlags.HideAndDontSave;
                 return rounded;
             }
         }

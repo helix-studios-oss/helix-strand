@@ -37,7 +37,7 @@ namespace Strand.Modules.Stats
 
         static Sprite Draw(int w, int h, System.Func<int, int, float> alpha, Vector4 border)
         {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var px = new Color32[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
@@ -45,7 +45,6 @@ namespace Strand.Modules.Stats
             tex.SetPixels32(px);
             tex.Apply();
             var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, border);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
         }
 

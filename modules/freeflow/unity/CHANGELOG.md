@@ -4,6 +4,7 @@
 
 First version. Needs Strand 0.7, Strand Stats 0.1 and Strand Character 0.3.
 
+- Fixed: a blow starts where its **Start** says. Its clip skipped ahead when the blow had its own speed.
 - **Strand Freeflow Fighter**, next to the player's Strand Character: **Reach & Glide**, **Combo**,
   **Counter & Stun**, **Evade**, **Perfect Dodge**, **Damage**, **Moves** (Animator states with the
   start, impact and end seconds of their clips), **Animation**, **Player** (buttons) and **Effects**.
